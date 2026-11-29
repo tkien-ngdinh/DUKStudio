@@ -1,6 +1,7 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../api/client.js';
+import { getOnce } from '../utils/requests.js';
 import { LoadingState, ErrorState, EmptyState } from '../components/DataStates.jsx';
 import { formatMoney } from '../utils/format.js';
 
@@ -11,19 +12,16 @@ export default function CustomerGalleryPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
+  const requestIdRef = useRef(0);
+  const [reloadTrigger, setReloadTrigger] = useState(0);
+
   const [booking, setBooking] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   // Selection state
   const [selectedIds, setSelectedIds] = useState([]);
-  const [notes, setNotes] = useState(() => {
-    try {
-      return sessionStorage.getItem(`dukstudio_notes_${id}`) || '';
-    } catch {
-      return '';
-    }
-  });
+  const [notes, setNotes] = useState('');
   const [selectionSaving, setSelectionSaving] = useState(false);
   const [selectionError, setSelectionError] = useState(null);
   const [selectionSuccess, setSelectionSuccess] = useState(null);
@@ -32,34 +30,103 @@ export default function CustomerGalleryPage() {
   const [paymentMethod, setPaymentMethod] = useState('bank_transfer');
   const [payingRemaining, setPayingRemaining] = useState(false);
   const [paymentError, setPaymentError] = useState(null);
+  const [jobIncompleteError, setJobIncompleteError] = useState(false);
 
   // Receive deliverables state
   const [receiving, setReceiving] = useState(false);
   const [receiveError, setReceiveError] = useState(null);
   const [receiveSuccess, setReceiveSuccess] = useState(null);
 
-  const fetchBooking = useCallback(async () => {
-    if (!id) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await apiFetch(`/api/bookings/${encodeURIComponent(id)}`);
-      const b = data?.booking;
-      setBooking(b);
-      setSelectedIds(Array.isArray(b?.selectedPhotoIds) ? b.selectedPhotoIds : []);
-      if (b?.retouchNotes || b?.notes) {
-        setNotes(b.retouchNotes || b.notes);
-      }
-    } catch (err) {
-      setError(err?.message || 'Không thể tải thông tin thư viện ảnh.');
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
+  const handleRetry = useCallback(() => {
+    setReloadTrigger((prev) => prev + 1);
+  }, []);
 
   useEffect(() => {
-    fetchBooking();
-  }, [fetchBooking]);
+    if (!id) return;
+
+    const currentRequestId = ++requestIdRef.current;
+    let isCancelled = false;
+
+    // 1. Immediately reset / sync all state for the new route/ID
+    setBooking(null);
+    setLoading(true);
+    setError(null);
+    setSelectedIds([]);
+    setSelectionError(null);
+    setSelectionSuccess(null);
+    setSelectionSaving(false);
+    setPaymentError(null);
+    setPayingRemaining(false);
+    setReceiveError(null);
+    setReceiveSuccess(null);
+    setReceiving(false);
+
+    // Load notes specifically for this ID from sessionStorage (isolated per booking)
+    try {
+      const savedNotes = sessionStorage.getItem(`dukstudio_notes_${id}`);
+      setNotes(savedNotes || '');
+    } catch {
+      setNotes('');
+    }
+
+    // Load persisted job-incomplete block specifically for this booking ID
+    try {
+      const isBlocked = sessionStorage.getItem(`dukstudio_job_incomplete_${id}`) === 'true';
+      setJobIncompleteError(isBlocked);
+    } catch {
+      setJobIncompleteError(false);
+    }
+
+    // 2. Fetch booking using getOnce to coalesce StrictMode duplicate GETs
+    getOnce(`/api/bookings/${encodeURIComponent(id)}`)
+      .then((data) => {
+        // Drop response if unmounted or superseded by a newer request/route change
+        if (isCancelled || requestIdRef.current !== currentRequestId) return;
+
+        const b = data?.booking;
+        if (!b) {
+          setBooking(null);
+          return;
+        }
+
+        setBooking(b);
+        setSelectedIds(Array.isArray(b?.selectedPhotoIds) ? b.selectedPhotoIds : []);
+
+        if (b?.retouchNotes || b?.notes) {
+          setNotes(b.retouchNotes || b.notes);
+          try {
+            sessionStorage.setItem(`dukstudio_notes_${id}`, b.retouchNotes || b.notes);
+          } catch {
+            // ignore
+          }
+        }
+
+        // Reliable evidence from API data that final payment or completion is reached:
+        // Clear persisted incomplete block
+        if (b?.hasFinalPayment || b?.paymentStatus === 'Đã thanh toán đủ' || b?.status === 'Hoàn thành') {
+          try {
+            sessionStorage.removeItem(`dukstudio_job_incomplete_${id}`);
+          } catch {
+            // ignore
+          }
+          setJobIncompleteError(false);
+        }
+      })
+      .catch((err) => {
+        if (isCancelled || requestIdRef.current !== currentRequestId) return;
+        setError(err?.message || 'Không thể tải thông tin thư viện ảnh.');
+      })
+      .finally(() => {
+        if (!isCancelled && requestIdRef.current === currentRequestId) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+      if (requestIdRef.current === currentRequestId) requestIdRef.current += 1;
+    };
+  }, [id, reloadTrigger]);
 
   useEffect(() => {
     if (booking?.id) {
@@ -100,58 +167,47 @@ export default function CustomerGalleryPage() {
   // Submit selected photos to POST /api/gallery/:id/select
   const handleSaveSelection = async (e) => {
     e?.preventDefault();
-    if (selectionSaving || isSelectionLocked) return;
+    if (selectionSaving || isSelectionLocked || !booking || booking.id !== id) return;
+    const bookingId = id;
+    const requestId = requestIdRef.current;
+    const photoIds = [...selectedIds];
+    const submittedNotes = notes.trim();
 
-    if (selectedIds.length === 0) {
+    if (photoIds.length === 0) {
       setSelectionError('Vui lòng chọn ít nhất 1 ảnh để gửi chỉnh sửa.');
       return;
     }
-
-    if (selectedIds.length > maxSelect) {
-      setSelectionError(`Số ảnh đã chọn vượt quá giới hạn tối đa ${maxSelect} ảnh.`);
+    if (photoIds.length > maxSelect) {
+      setSelectionError('Số ảnh đã chọn vượt quá giới hạn tối đa ' + maxSelect + ' ảnh.');
       return;
     }
 
     setSelectionSaving(true);
     setSelectionError(null);
     setSelectionSuccess(null);
-
     try {
-      const payload = {
-        photoIds: selectedIds
-      };
-      if (notes.trim()) {
-        payload.notes = notes.trim();
-        try {
-          sessionStorage.setItem(`dukstudio_notes_${id}`, notes.trim());
-        } catch {
-          // ignore
-        }
+      const payload = { photoIds };
+      if (submittedNotes) {
+        payload.notes = submittedNotes;
+        try { sessionStorage.setItem('dukstudio_notes_' + bookingId, submittedNotes); } catch { /* ignore */ }
       }
-
-      const res = await apiFetch(`/api/gallery/${encodeURIComponent(id)}/select`, {
-        method: 'POST',
-        body: payload
+      const res = await apiFetch('/api/gallery/' + encodeURIComponent(bookingId) + '/select', {
+        method: 'POST', body: payload
       });
+      if (requestIdRef.current !== requestId) return;
 
-      setSelectionSuccess(
-        `Đã lưu thành công ${res.selectedCount || selectedIds.length} ảnh cần chỉnh sửa vào hệ thống!`
-      );
-      // Update local booking data
-      setBooking((prev) =>
-        prev
-          ? {
-              ...prev,
-              selectedPhotoIds: [...selectedIds],
-              photoStatus: res.status || 'Đã chọn ảnh'
-            }
-          : prev
-      );
+      setSelectionSuccess('Đã lưu thành công ' + (res.selectedCount || photoIds.length) + ' ảnh cần chỉnh sửa vào hệ thống!');
+      setBooking((prev) => prev?.id === bookingId ? {
+        ...prev,
+        selectedPhotoIds: photoIds,
+        photoStatus: res.status || 'Đã chọn ảnh'
+      } : prev);
     } catch (err) {
+      if (requestIdRef.current !== requestId) return;
       const fieldsErr = err?.fields?.photoIds || err?.fields?.notes;
       setSelectionError(fieldsErr || err?.message || 'Không thể lưu lựa chọn ảnh. Vui lòng thử lại.');
     } finally {
-      setSelectionSaving(false);
+      if (requestIdRef.current === requestId) setSelectionSaving(false);
     }
   };
 
@@ -161,55 +217,73 @@ export default function CustomerGalleryPage() {
     booking?.paymentStatus === 'Đã cọc 30%' ||
     booking?.paymentStatus === 'Đã thanh toán đủ'
   );
-  const isPhotographyJobDone = previews.length > 0;
+
+  // Condition 2: Photographer job complete
+  // From customer-readable booking data:
+  // - Previews must be present
+  // - photoStatus must be active beyond 'Chưa có ảnh' (e.g. 'Chờ chọn ảnh', 'Đã chọn ảnh', etc.)
+  // - And not flagged as incomplete by server response (409 CONFLICT)
+  const isPhotoStatusReady = Boolean(
+    booking?.photoStatus &&
+    booking?.photoStatus !== 'Chưa có ảnh'
+  );
+  const isPhotographyJobComplete = Boolean(
+    previews.length > 0 &&
+    isPhotoStatusReady &&
+    !jobIncompleteError
+  );
+
   const hasSavedSelection = Array.isArray(booking?.selectedPhotoIds) && booking.selectedPhotoIds.length > 0;
   const isRemainingUnpaid = !(booking?.hasFinalPayment || booking?.paymentStatus === 'Đã thanh toán đủ');
   const isBookingConfirmed = booking?.status === 'Đã đặt lịch';
 
   const canPayRemaining =
     hasDepositSettled &&
-    isPhotographyJobDone &&
+    isPhotographyJobComplete &&
     hasSavedSelection &&
     isRemainingUnpaid &&
     isBookingConfirmed;
 
+  // After a prior 409, let the customer explicitly recheck with the authoritative server.
+  const canRecheckRemainingPayment = Boolean(
+    jobIncompleteError && hasDepositSettled && hasSavedSelection && isRemainingUnpaid && isBookingConfirmed
+  );
+  const canInitiateRemainingPayment = canPayRemaining || canRecheckRemainingPayment;
+
   // Initiate 70% remaining payment -> redirect to /payment/test
   const handleInitiateRemainingPayment = async () => {
-    if (payingRemaining || !canPayRemaining) return;
-
+    if (payingRemaining || !canInitiateRemainingPayment || !booking || booking.id !== id) return;
+    const bookingId = id;
+    const requestId = requestIdRef.current;
     setPayingRemaining(true);
     setPaymentError(null);
-
     try {
       const res = await apiFetch('/api/payments/remaining', {
-        method: 'POST',
-        body: {
-          bookingId: booking.id,
-          paymentMethod
-        }
+        method: 'POST', body: { bookingId, paymentMethod }
       });
-
       const payment = res?.payment;
-      if (!payment || !payment.transactionId) {
-        throw new Error('Máy chủ không trả về thông tin giao dịch thanh toán.');
-      }
-
-      const txWithMethod = {
-        ...payment,
-        paymentMethod
-      };
-
+      if (!payment?.transactionId) throw new Error('Máy chủ không trả về thông tin giao dịch thanh toán.');
+      const txWithMethod = { ...payment, paymentMethod };
       try {
         sessionStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify(txWithMethod));
         sessionStorage.removeItem(LAST_TERMINAL_KEY);
-      } catch {
-        // ignore
-      }
-
+        sessionStorage.removeItem('dukstudio_job_incomplete_' + bookingId);
+      } catch { /* router state still carries the transaction */ }
+      if (requestIdRef.current === requestId) setJobIncompleteError(false);
+      // Finish the exact checkout the customer explicitly initiated.
       navigate('/payment/test', { state: { transaction: txWithMethod } });
     } catch (err) {
-      setPaymentError(err?.message || 'Không thể khởi tạo giao dịch thanh toán 70% còn lại.');
-      setPayingRemaining(false);
+      const isPrerequisiteConflict = err?.code === 'CONFLICT' &&
+        (err?.message?.includes('photography job') || err?.message?.includes('photo selections'));
+      if (isPrerequisiteConflict) {
+        try { sessionStorage.setItem('dukstudio_job_incomplete_' + bookingId, 'true'); } catch { /* ignore */ }
+      }
+      if (requestIdRef.current === requestId) {
+        if (isPrerequisiteConflict) setJobIncompleteError(true);
+        setPaymentError(err?.message || 'Không thể khởi tạo giao dịch thanh toán 70% còn lại.');
+      }
+    } finally {
+      if (requestIdRef.current === requestId) setPayingRemaining(false);
     }
   };
 
@@ -222,33 +296,30 @@ export default function CustomerGalleryPage() {
 
   // Confirm photo receipt -> POST /api/gallery/:id/receive
   const handleReceivePhotos = async () => {
-    if (receiving || !canReceivePhotos) return;
-
+    if (receiving || !canReceivePhotos || !booking || booking.id !== id) return;
+    const bookingId = id;
+    const requestId = requestIdRef.current;
     setReceiving(true);
     setReceiveError(null);
     setReceiveSuccess(null);
-
     try {
-      const res = await apiFetch(`/api/gallery/${encodeURIComponent(id)}/receive`, {
-        method: 'POST',
-        body: {}
+      const res = await apiFetch('/api/gallery/' + encodeURIComponent(bookingId) + '/receive', {
+        method: 'POST', body: {}
       });
-
+      if (requestIdRef.current !== requestId) return;
       setReceiveSuccess('Đã xác nhận nhận ảnh thành công! Hợp đồng dịch vụ hoàn tất.');
-      setBooking((prev) =>
-        prev
-          ? {
-              ...prev,
-              status: res?.booking?.status || 'Hoàn thành',
-              photoStatus: 'Đã nhận ảnh',
-              finalLink: res?.booking?.finalLink || prev.finalLink
-            }
-          : prev
-      );
+      setBooking((prev) => prev?.id === bookingId ? {
+        ...prev,
+        status: res?.booking?.status || 'Hoàn thành',
+        photoStatus: 'Đã nhận ảnh',
+        finalLink: res?.booking?.finalLink || prev.finalLink
+      } : prev);
     } catch (err) {
-      setReceiveError(err?.message || 'Không thể xác nhận nhận ảnh. Vui lòng thử lại.');
+      if (requestIdRef.current === requestId) {
+        setReceiveError(err?.message || 'Không thể xác nhận nhận ảnh. Vui lòng thử lại.');
+      }
     } finally {
-      setReceiving(false);
+      if (requestIdRef.current === requestId) setReceiving(false);
     }
   };
 
@@ -263,7 +334,7 @@ export default function CustomerGalleryPage() {
   if (error) {
     return (
       <div className="page-main">
-        <ErrorState message={error} onRetry={fetchBooking} />
+        <ErrorState message={error} onRetry={handleRetry} />
       </div>
     );
   }
@@ -415,7 +486,15 @@ export default function CustomerGalleryPage() {
                         className="booking-textarea"
                         placeholder="Ví dụ: Chỉnh sáng da tự nhiên, làm mờ hậu cảnh góc chụp bên phải..."
                         value={notes}
-                        onChange={(e) => setNotes(e.target.value)}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setNotes(val);
+                          try {
+                            sessionStorage.setItem(`dukstudio_notes_${id}`, val);
+                          } catch {
+                            // ignore
+                          }
+                        }}
                         disabled={selectionSaving}
                       />
                     </div>
@@ -452,9 +531,18 @@ export default function CustomerGalleryPage() {
                   <span className="checklist-icon">{hasDepositSettled ? '✓' : '✗'}</span>
                   <span>1. Đã thanh toán cọc 30% ({hasDepositSettled ? 'Đã hoàn tất' : 'Chưa hoàn tất'})</span>
                 </li>
-                <li className={`checklist-item ${isPhotographyJobDone ? 'checklist-item--met' : 'checklist-item--pending'}`}>
-                  <span className="checklist-icon">{isPhotographyJobDone ? '✓' : '✗'}</span>
-                  <span>2. Buổi chụp và ảnh xem trước đã hoàn tất ({isPhotographyJobDone ? 'Đã tải ảnh' : 'Đang xử lý'})</span>
+                <li className={`checklist-item ${isPhotographyJobComplete ? 'checklist-item--met' : 'checklist-item--pending'}`}>
+                  <span className="checklist-icon">{isPhotographyJobComplete ? '✓' : '✗'}</span>
+                  <span>
+                    2. Công việc nhiếp ảnh (Photographer):{' '}
+                    {isPhotographyJobComplete
+                      ? 'Đã có ảnh xem trước (Chờ xác thực máy chủ khi thanh toán)'
+                      : jobIncompleteError
+                        ? 'Chưa hoàn thành (Máy chủ xác nhận studio chưa hoàn tất)'
+                        : previews.length === 0 || !isPhotoStatusReady
+                          ? 'Chưa hoàn thành (Studio chưa phát hành ảnh xem trước)'
+                          : 'Chưa hoàn thành'}
+                  </span>
                 </li>
                 <li className={`checklist-item ${hasSavedSelection ? 'checklist-item--met' : 'checklist-item--pending'}`}>
                   <span className="checklist-icon">{hasSavedSelection ? '✓' : '✗'}</span>
@@ -480,9 +568,25 @@ export default function CustomerGalleryPage() {
             ) : (
               <div>
                 {!canPayRemaining && (
-                  <p style={{ color: '#b91c1c', fontSize: '0.9375rem', fontWeight: 600, margin: 'var(--space-2) 0' }}>
-                    Chưa đủ điều kiện thanh toán 70%. Bạn cần hoàn thành tất cả các điều kiện được đánh dấu [✗] ở trên.
-                  </p>
+                  <div style={{ margin: 'var(--space-2) 0' }}>
+                    <p style={{ color: '#b91c1c', fontSize: '0.9375rem', fontWeight: 600, margin: 'var(--space-1) 0' }}>
+                      Chưa đủ điều kiện thanh toán 70%. Bạn cần hoàn thành tất cả các điều kiện được đánh dấu [✗] ở trên:
+                    </p>
+                    <ul style={{ margin: 'var(--space-1) 0', paddingLeft: 'var(--space-4)', color: '#b91c1c', fontSize: '0.875rem' }}>
+                      {!hasDepositSettled && <li>1. Khoản cọc 30% chưa được thanh toán.</li>}
+                      {!isPhotographyJobComplete && (
+                        <li>
+                          2.{' '}
+                          {jobIncompleteError
+                            ? 'Công việc của nhiếp ảnh gia chưa ở trạng thái "Hoàn thành" trên hệ thống. Vui lòng liên hệ studio để cập nhật tiến độ.'
+                            : 'Buổi chụp ảnh chưa hoàn tất hoặc ảnh xem trước chưa được studio tải lên.'}
+                        </li>
+                      )}
+                      {!hasSavedSelection && <li>3. Bạn chưa lưu danh sách ảnh chọn cần chỉnh sửa (tối thiểu 1 ảnh).</li>}
+                      {!isRemainingUnpaid && <li>4. Hợp đồng đã hoàn tất thanh toán 70%.</li>}
+                      {!isBookingConfirmed && <li>Booking chưa ở trạng thái &quot;Đã đặt lịch&quot;.</li>}
+                    </ul>
+                  </div>
                 )}
 
                 <div className="booking-field-group" style={{ maxWidth: 360, marginTop: 'var(--space-2)' }}>
@@ -513,6 +617,17 @@ export default function CustomerGalleryPage() {
                       ? 'Đang khởi tạo thanh toán...'
                       : `Thanh toán 70% còn lại (${formatMoney(booking.price?.remaining || 0)})`}
                   </button>
+                  {jobIncompleteError && canRecheckRemainingPayment && (
+                    <button
+                      type="button"
+                      className="blue-cta"
+                      onClick={handleInitiateRemainingPayment}
+                      disabled={payingRemaining}
+                      style={{ marginTop: 'var(--space-2)', width: '100%' }}
+                    >
+                      {payingRemaining ? '\u0110ang ki\u1ec3m tra \u0111i\u1ec1u ki\u1ec7n v\u1edbi m\u00e1y ch\u1ee7...' : 'Ki\u1ec3m tra l\u1ea1i \u0111i\u1ec1u ki\u1ec7n thanh to\u00e1n'}
+                    </button>
+                  )}
                 </div>
               </div>
             )}
