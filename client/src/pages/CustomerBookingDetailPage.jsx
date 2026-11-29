@@ -103,6 +103,7 @@ export default function CustomerBookingDetailPage() {
         };
         try {
           sessionStorage.setItem('dukstudio_pending_tx', JSON.stringify(txPayload));
+          sessionStorage.removeItem('dukstudio_last_terminal_tx');
         } catch {
           // ignore storage failure
         }

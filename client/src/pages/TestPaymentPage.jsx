@@ -4,36 +4,105 @@ import { apiFetch } from '../api/client.js';
 import { EmptyState } from '../components/DataStates.jsx';
 import { formatDateTime, formatMoney } from '../utils/format.js';
 
-const STORAGE_KEY = 'dukstudio_pending_tx';
+const PENDING_STORAGE_KEY = 'dukstudio_pending_tx';
+const TERMINAL_STORAGE_KEY = 'dukstudio_terminal_txs';
+const LAST_TERMINAL_KEY = 'dukstudio_last_terminal_tx';
+
+function getTerminalTxs() {
+  try {
+    const raw = sessionStorage.getItem(TERMINAL_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function isTxTerminal(txId) {
+  if (!txId) return false;
+  const terminals = getTerminalTxs();
+  return Boolean(terminals[txId]);
+}
+
+function markTerminalTx(txId, outcomeData) {
+  if (!txId) return;
+  try {
+    const terminals = getTerminalTxs();
+    terminals[txId] = outcomeData;
+    sessionStorage.setItem(TERMINAL_STORAGE_KEY, JSON.stringify(terminals));
+  } catch {
+    // ignore
+  }
+}
 
 export default function TestPaymentPage() {
   const location = useLocation();
 
-  // Retrieve pending transaction from router state or sessionStorage
-  const [tx, setTx] = useState(() => {
-    if (location.state?.transaction) {
-      return location.state.transaction;
-    }
+  const [init] = useState(() => {
+    // 1. Check if there is an active pending transaction in sessionStorage
     try {
-      const raw = sessionStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
+      const rawPending = sessionStorage.getItem(PENDING_STORAGE_KEY);
+      if (rawPending) {
+        const parsed = JSON.parse(rawPending);
+        if (parsed?.transactionId) {
+          if (isTxTerminal(parsed.transactionId)) {
+            sessionStorage.removeItem(PENDING_STORAGE_KEY);
+          } else {
+            return { tx: parsed, outcome: null };
+          }
+        }
+      }
     } catch {
-      // ignore JSON parse error
+      // ignore
     }
-    return null;
+
+    // 2. Check location.state if passed via router navigate
+    if (location.state?.transaction) {
+      const navTx = location.state.transaction;
+      if (navTx?.transactionId && !isTxTerminal(navTx.transactionId)) {
+        try {
+          sessionStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify(navTx));
+        } catch {
+          // ignore
+        }
+        return { tx: navTx, outcome: null };
+      }
+    }
+
+    // 3. Check if there is a last terminal transaction (e.g. reloaded after success or failure)
+    try {
+      const rawTerminal = sessionStorage.getItem(LAST_TERMINAL_KEY);
+      if (rawTerminal) {
+        const parsed = JSON.parse(rawTerminal);
+        if (parsed?.tx?.transactionId && parsed.outcome) {
+          return { tx: parsed.tx, outcome: parsed.outcome };
+        }
+      }
+    } catch {
+      // ignore
+    }
+
+    // 4. Default: No pending or terminal transaction
+    return { tx: null, outcome: null };
   });
 
+  const [tx, setTx] = useState(init.tx);
+  const [outcome, setOutcome] = useState(init.outcome);
   const [submitting, setSubmitting] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [apiError, setApiError] = useState(null);
-  const [outcome, setOutcome] = useState(null); // { result: 'success' | 'failure', data: {...} }
 
   useEffect(() => {
     document.title = 'DUKStudio — Cổng thanh toán thử';
   }, []);
 
   const handleResult = async (resultType) => {
-    if (submitting || !tx || !tx.transactionId) return;
+    if (submitting || retrying || !tx || !tx.transactionId) return;
+
+    // Terminal guard: cannot submit outcome if transaction has already ended
+    if (isTxTerminal(tx.transactionId)) {
+      setApiError('Giao dịch này đã kết thúc và không thể chuyển sang kết quả khác.');
+      return;
+    }
 
     setSubmitting(true);
     setApiError(null);
@@ -47,19 +116,25 @@ export default function TestPaymentPage() {
         }
       });
 
-      if (resultType === 'success') {
-        try {
-          sessionStorage.removeItem(STORAGE_KEY);
-        } catch {
-          // ignore storage removal error
-        }
-      }
-
-      setOutcome({
+      // HTTP 200 OK: API confirmed result. Mark as terminal and cease pending state.
+      const outcomeData = {
         result: resultType,
         data: res
-      });
+      };
+
+      markTerminalTx(tx.transactionId, outcomeData);
+
+      try {
+        sessionStorage.removeItem(PENDING_STORAGE_KEY);
+        sessionStorage.setItem(LAST_TERMINAL_KEY, JSON.stringify({ tx, outcome: outcomeData }));
+        window.history.replaceState({}, document.title);
+      } catch {
+        // ignore storage removal errors
+      }
+
+      setOutcome(outcomeData);
     } catch (err) {
+      // HTTP / Network failure: Keep transaction pending so customer can retry sending the same transaction
       setApiError(err?.message || 'Không thể gửi kết quả thanh toán tới máy chủ.');
     } finally {
       setSubmitting(false);
@@ -67,7 +142,13 @@ export default function TestPaymentPage() {
   };
 
   const handleRetryWithNewTransaction = async () => {
-    if (retrying || !tx || !tx.bookingId) return;
+    if (submitting || retrying || !tx || !tx.bookingId) return;
+
+    // Precondition guard: Only allow retry when previous transaction reached terminal failure
+    if (!outcome || outcome.result !== 'failure') {
+      setApiError('Chỉ có thể tạo giao dịch mới khi giao dịch trước đó đã kết thúc thất bại.');
+      return;
+    }
 
     setRetrying(true);
     setApiError(null);
@@ -83,7 +164,7 @@ export default function TestPaymentPage() {
 
       const newPayment = res?.payment;
       if (!newPayment || !newPayment.transactionId) {
-        throw new Error('Không nhận được mã giao dịch mới từ máy chủ.');
+        throw new Error('Máy chủ không trả về thông tin giao dịch mới.');
       }
 
       const updatedTx = {
@@ -91,8 +172,11 @@ export default function TestPaymentPage() {
         paymentMethod: tx.paymentMethod || 'bank_transfer'
       };
 
+      // Save new transaction as the ONLY active pending transaction
       try {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(updatedTx));
+        sessionStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify(updatedTx));
+        sessionStorage.removeItem(LAST_TERMINAL_KEY);
+        window.history.replaceState({ usr: { transaction: updatedTx } }, document.title);
       } catch {
         // ignore
       }
@@ -118,6 +202,8 @@ export default function TestPaymentPage() {
         return method || 'Chuyển khoản';
     }
   };
+
+  const isCurrentTxTerminal = tx && isTxTerminal(tx.transactionId);
 
   return (
     <div className="page-main">
@@ -148,8 +234,8 @@ export default function TestPaymentPage() {
           />
         )}
 
-        {/* Trường hợp 2: Có giao dịch và chưa chọn kết quả */}
-        {tx && !outcome && (
+        {/* Trường hợp 2: Có giao dịch đang pending (chưa terminal và chưa có outcome) */}
+        {tx && !outcome && !isCurrentTxTerminal && (
           <section className="test-payment-card" aria-labelledby="tx-info-heading">
             <h2 id="tx-info-heading">Thông tin giao dịch cọc 30%</h2>
 
@@ -205,7 +291,7 @@ export default function TestPaymentPage() {
                 type="button"
                 className="btn-payment-success"
                 onClick={() => handleResult('success')}
-                disabled={submitting}
+                disabled={submitting || retrying}
               >
                 {submitting ? 'Đang gửi kết quả...' : 'Mô phỏng thanh toán thành công'}
               </button>
@@ -214,7 +300,7 @@ export default function TestPaymentPage() {
                 type="button"
                 className="btn-payment-failure"
                 onClick={() => handleResult('failure')}
-                disabled={submitting}
+                disabled={submitting || retrying}
               >
                 {submitting ? 'Đang gửi kết quả...' : 'Mô phỏng thanh toán thất bại'}
               </button>
@@ -232,7 +318,9 @@ export default function TestPaymentPage() {
             </p>
             <p>
               <strong>Trạng thái booking đã cập nhật:</strong>{' '}
-              <span className="status-badge status-badge--confirmed">Đã đặt lịch</span>
+              <span className="status-badge status-badge--confirmed">
+                {outcome.data?.booking?.status || 'Đã đặt lịch'}
+              </span>
             </p>
             <p className="section-note">
               Lịch chụp của bạn đã được giữ an toàn. Studio sẽ liên hệ và gửi nhắc lịch tự động trước ngày chụp.
@@ -259,11 +347,13 @@ export default function TestPaymentPage() {
             </p>
             <p>
               <strong>Trạng thái booking hiện tại:</strong>{' '}
-              <span className="status-badge status-badge--waiting-deposit">Chờ cọc 30%</span>{' '}
+              <span className="status-badge status-badge--waiting-deposit">
+                {outcome.data?.booking?.status || 'Chờ cọc 30%'}
+              </span>{' '}
               (Lịch chụp chưa được giữ).
             </p>
             <p className="section-note">
-              Bạn có thể khởi tạo một giao dịch mới để thử lại, hoặc quay về trang chi tiết booking để chọn phương thức khác.
+              Giao dịch này đã kết thúc thất bại. Bạn có thể khởi tạo một giao dịch mới để thử lại, hoặc quay về trang chi tiết booking để chọn phương thức khác.
             </p>
 
             {apiError && (
@@ -277,7 +367,7 @@ export default function TestPaymentPage() {
                 type="button"
                 className="pink-cta"
                 onClick={handleRetryWithNewTransaction}
-                disabled={retrying}
+                disabled={retrying || submitting}
               >
                 {retrying ? 'Đang khởi tạo giao dịch mới...' : 'Thử lại thanh toán (Tạo giao dịch mới)'}
               </button>
