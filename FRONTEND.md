@@ -107,4 +107,5 @@ Updated as the work goes on; the final list is written before submission.
 - Task 7 (`client/` Vite + React Router scaffold, `vite.config.js` `/api` proxy, `AuthContext` + `useAuth`, `ProtectedRoute`, `apiFetch`, shared `Loading`/`Error+Retry`/`Empty` states, `Layout`, `NotFoundPage`, and `/login`) is complete.
 - Task 8 (G1 `HomePage` at `/` and G3/G6 customer `CustomerChatPage` at `/chat`) is complete.
 - Task 9 (G8 `StaffJobsPage` at `/staff/jobs` and G11 `SuperadminSettingsPage` at `/superadmin/settings`) is complete.
-- Remaining feature screens pending in subsequent tasks (currently routed to clean scaffold placeholders): `/my-bookings`, `/bookings/:id`, `/payment/test`, `/gallery/:id` (G7, G9) and `/admin/conversations`, `/admin/conversations/:id`, `/admin/bookings`, `/admin/bookings/:id` (G4, G5, G6 admin, G10).
+- G7 Customer flow (`MyBookingsPage` at `/my-bookings`, `CustomerBookingDetailPage` at `/bookings/:id`, and `TestPaymentPage` at `/payment/test` (after G7)) is complete.
+- Remaining feature screens pending in subsequent tasks (currently routed to clean scaffold placeholders): `/gallery/:id` (G9) and `/admin/conversations`, `/admin/conversations/:id`, `/admin/bookings`, `/admin/bookings/:id` (G4, G5, G6 admin, G10).

@@ -5,6 +5,9 @@ import RoutePlaceholder from './components/RoutePlaceholder.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import CustomerChatPage from './pages/CustomerChatPage.jsx';
+import MyBookingsPage from './pages/MyBookingsPage.jsx';
+import CustomerBookingDetailPage from './pages/CustomerBookingDetailPage.jsx';
+import TestPaymentPage from './pages/TestPaymentPage.jsx';
 import AdminConversationsPage from './pages/admin/AdminConversationsPage.jsx';
 import AdminConversationDetailPage from './pages/admin/AdminConversationDetailPage.jsx';
 import AdminBookingsPage from './pages/admin/AdminBookingsPage.jsx';
@@ -37,12 +40,7 @@ export default function App() {
           path="/my-bookings"
           element={
             <ProtectedRoute allowedRoles={['customer']}>
-              <RoutePlaceholder
-                step="G7"
-                title="Lịch chụp của tôi"
-                description="Danh sách booking của khách hàng và nhắc lịch tự động."
-                endpoints={['GET /api/bookings', 'GET /api/reminders']}
-              />
+              <MyBookingsPage />
             </ProtectedRoute>
           }
         />
@@ -51,12 +49,7 @@ export default function App() {
           path="/bookings/:id"
           element={
             <ProtectedRoute allowedRoles={['customer']}>
-              <RoutePlaceholder
-                step="G7"
-                title="Chi tiết booking"
-                description="Xem thông tin gói chụp, lịch đã thống nhất, giá gói, cọc 30% và phần còn lại 70%."
-                endpoints={['GET /api/bookings/:id', 'POST /api/payments/deposit']}
-              />
+              <CustomerBookingDetailPage />
             </ProtectedRoute>
           }
         />
@@ -65,12 +58,7 @@ export default function App() {
           path="/payment/test"
           element={
             <ProtectedRoute allowedRoles={['customer']}>
-              <RoutePlaceholder
-                step="G7 (after G7 payment initiation)"
-                title="Cổng thanh toán thử (Test Payment)"
-                description="Màn hình mô phỏng kết quả thanh toán thành công hoặc thất bại; nếu mở trước khi tạo giao dịch sẽ hiển thị thông báo."
-                endpoints={['POST /api/payments/test-result']}
-              />
+              <TestPaymentPage />
             </ProtectedRoute>
           }
         />

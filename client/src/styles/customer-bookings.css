@@ -1,0 +1,560 @@
+/* Customer Bookings, Reminders & Test Payment Styles (G7)
+   - Uses tokens from tokens.css exclusively
+   - Mobile-first: 360px -> min-width: 768px -> min-width: 1280px
+   - No horizontal scroll, tap targets >= 44px
+*/
+
+/* ==========================================================================
+   1. My Bookings Page (/my-bookings)
+   ========================================================================== */
+.customer-bookings-section,
+.customer-reminders-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.customer-bookings-section h2,
+.customer-reminders-section h2 {
+  color: var(--deep-blue);
+  font-size: 1.45rem;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.customer-bookings-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.customer-booking-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--round);
+  background: var(--white);
+  border: 2px solid var(--border-color);
+  box-shadow: 0 8px 20px rgba(3, 105, 214, 0.08);
+  min-width: 0;
+}
+
+.customer-booking-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--divider);
+}
+
+.customer-booking-id-link {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--blue);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.customer-booking-id-link:hover {
+  color: var(--deep-blue);
+}
+
+.badge-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  font-family: var(--font-chakra);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.status-badge--waiting-deposit {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.status-badge--confirmed {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.status-badge--completed {
+  background: #e0e7ff;
+  color: #3730a3;
+  border: 1px solid #a5b4fc;
+}
+
+.status-badge--cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.status-badge--payment {
+  background: var(--surface-tint);
+  color: var(--deep-blue);
+  border: 1px solid var(--border-color);
+}
+
+.customer-booking-body {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.customer-booking-package {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.customer-booking-schedule-box {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--surface-tint);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  font-size: 0.9375rem;
+}
+
+.customer-booking-schedule-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.customer-booking-schedule-label {
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.customer-booking-schedule-value {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.customer-booking-finance-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--light-blue);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.customer-booking-finance-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: 0.9375rem;
+}
+
+.customer-booking-finance-item dt {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.customer-booking-finance-item dd {
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.customer-booking-finance-item.highlight {
+  padding-top: var(--space-1);
+  border-top: 1px dashed var(--blue);
+}
+
+.customer-booking-finance-item.highlight dt,
+.customer-booking-finance-item.highlight dd {
+  color: var(--deep-blue);
+  font-weight: 800;
+}
+
+.customer-booking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  padding-top: var(--space-2);
+}
+
+/* Reminders list */
+.reminders-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.reminder-item-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--white);
+  border: 2px solid var(--border-color);
+  border-left: 6px solid var(--blue);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 12px rgba(3, 105, 214, 0.05);
+}
+
+.reminder-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.reminder-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ink);
+  margin: 0;
+}
+
+.reminder-meta-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: 0.9375rem;
+  color: var(--ink-muted);
+}
+
+.reminder-meta-item strong {
+  color: var(--ink);
+}
+
+.reminder-badge--sent {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.reminder-badge--pending {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+/* ==========================================================================
+   2. Booking Detail Page (/bookings/:id)
+   ========================================================================== */
+.booking-detail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.payment-method-fieldset {
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  background: var(--white);
+  margin: 0;
+}
+
+.payment-method-legend {
+  font-weight: 700;
+  color: var(--ink);
+  padding: 0 var(--space-1);
+}
+
+.payment-methods-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.payment-method-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  cursor: pointer;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-tint);
+  border: 1px solid var(--border-color);
+}
+
+.payment-method-option input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--blue);
+}
+
+.payment-method-label {
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.deposit-success-banner {
+  padding: var(--space-3);
+  background: var(--lime-soft);
+  border: 2px solid var(--lime-border);
+  border-radius: var(--radius-md);
+  color: var(--forest-ink);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   3. Test Payment Sandbox Page (/payment/test)
+   ========================================================================== */
+.test-payment-container {
+  max-width: 48rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.test-payment-notice {
+  padding: var(--space-3) var(--space-4);
+  background: #fffbeb;
+  border: 2px solid #b45309;
+  border-radius: var(--radius-md);
+  color: var(--warning-ink);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.test-payment-card {
+  padding: var(--space-4);
+  background: var(--white);
+  border: 2px solid var(--deep-blue);
+  border-radius: var(--round);
+  box-shadow: 0 12px 28px rgba(3, 105, 214, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.test-payment-card h2 {
+  color: var(--deep-blue);
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+.test-payment-dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  background: var(--surface-tint);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.test-payment-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: baseline;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--divider);
+}
+
+.test-payment-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.test-payment-row dt {
+  color: var(--ink-muted);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.test-payment-row dd {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1rem;
+  text-align: right;
+  margin: 0;
+}
+
+.test-payment-status-message {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #166534;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.test-payment-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.btn-payment-success {
+  display: inline-flex;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: #15803d;
+  color: var(--white);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-payment-success:hover:not(:disabled) {
+  background: #166534;
+}
+
+.btn-payment-success:disabled {
+  background: var(--disabled-bg);
+  color: var(--disabled-ink);
+  border: 1px solid var(--disabled-border);
+  cursor: not-allowed;
+}
+
+.btn-payment-failure {
+  display: inline-flex;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--pink);
+  color: var(--white);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-payment-failure:hover:not(:disabled) {
+  background: var(--pink-hover);
+}
+
+.btn-payment-failure:disabled {
+  background: var(--disabled-bg);
+  color: var(--disabled-ink);
+  border: 1px solid var(--disabled-border);
+  cursor: not-allowed;
+}
+
+.payment-result-card {
+  padding: var(--space-4);
+  border-radius: var(--round);
+  border: 2px solid;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.payment-result-card--success {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #14532d;
+}
+
+.payment-result-card--success h2 {
+  color: #15803d;
+  font-size: 1.45rem;
+  margin: 0;
+}
+
+.payment-result-card--failure {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-ink);
+}
+
+.payment-result-card--failure h2 {
+  color: var(--danger-ink);
+  font-size: 1.45rem;
+  margin: 0;
+}
+
+.payment-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints: 768px & 1280px
+   ========================================================================== */
+@media (min-width: 768px) {
+  .customer-booking-schedule-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .customer-booking-finance-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .customer-booking-finance-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .customer-booking-finance-item.highlight {
+    padding-top: 0;
+    border-top: 0;
+    border-left: 1px dashed var(--blue);
+    padding-left: var(--space-2);
+  }
+
+  .payment-methods-options {
+    flex-direction: row;
+  }
+
+  .test-payment-actions {
+    flex-direction: row;
+  }
+
+  .test-payment-actions button {
+    flex: 1;
+  }
+}
+
+@media (min-width: 1280px) {
+  .customer-bookings-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
