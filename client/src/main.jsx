@@ -8,6 +8,7 @@ import './styles/base.css';
 import './styles/states.css';
 import './styles/style.css';
 import './styles/staff-admin.css';
+import './styles/customer-bookings.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
