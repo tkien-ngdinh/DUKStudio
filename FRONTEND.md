@@ -108,4 +108,5 @@ Updated as the work goes on; the final list is written before submission.
 - Task 8 (G1 `HomePage` at `/` and G3/G6 customer `CustomerChatPage` at `/chat`) is complete.
 - Task 9 (G8 `StaffJobsPage` at `/staff/jobs` and G11 `SuperadminSettingsPage` at `/superadmin/settings`) is complete.
 - G7 Customer flow (`MyBookingsPage` at `/my-bookings`, `CustomerBookingDetailPage` at `/bookings/:id`, and `TestPaymentPage` at `/payment/test` (after G7)) is complete.
-- Remaining feature screens pending in subsequent tasks (currently routed to clean scaffold placeholders): `/gallery/:id` (G9) and `/admin/conversations`, `/admin/conversations/:id`, `/admin/bookings`, `/admin/bookings/:id` (G4, G5, G6 admin, G10).
+- G9 Customer flow (`CustomerGalleryPage` at `/gallery/:id`, photo selection up to 30 photos, 70% remaining balance payment checkout via `/payment/test`, and deliverable confirmation "Nhận ảnh" completing the booking) is complete.
+- Remaining feature screens pending in subsequent tasks (currently routed to clean scaffold placeholders): `/admin/conversations`, `/admin/conversations/:id`, `/admin/bookings`, `/admin/bookings/:id` (G4, G5, G6 admin, G10).

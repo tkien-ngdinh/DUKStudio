@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import CustomerChatPage from './pages/CustomerChatPage.jsx';
 import MyBookingsPage from './pages/MyBookingsPage.jsx';
 import CustomerBookingDetailPage from './pages/CustomerBookingDetailPage.jsx';
+import CustomerGalleryPage from './pages/CustomerGalleryPage.jsx';
 import TestPaymentPage from './pages/TestPaymentPage.jsx';
 import AdminConversationsPage from './pages/admin/AdminConversationsPage.jsx';
 import AdminConversationDetailPage from './pages/admin/AdminConversationDetailPage.jsx';
@@ -67,17 +68,7 @@ export default function App() {
           path="/gallery/:id"
           element={
             <ProtectedRoute allowedRoles={['customer']}>
-              <RoutePlaceholder
-                step="G9"
-                title="Thư viện ảnh xem trước"
-                description="Chọn tối đa 30 ảnh chỉnh sửa, thanh toán 70% còn lại và xác nhận Nhận ảnh."
-                endpoints={[
-                  'GET /api/bookings/:id',
-                  'POST /api/gallery/:id/select',
-                  'POST /api/payments/remaining',
-                  'POST /api/gallery/:id/receive'
-                ]}
-              />
+              <CustomerGalleryPage />
             </ProtectedRoute>
           }
         />

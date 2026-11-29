@@ -287,6 +287,15 @@ export default function CustomerBookingDetailPage() {
                   <p style={{ margin: 0 }}>
                     ✦ Khoản cọc 30% đã được ghi nhận thành công ({booking.paymentStatus}). Lịch chụp của bạn đã được xác nhận.
                   </p>
+                  <div style={{ marginTop: 'var(--space-2)' }}>
+                    <Link
+                      to={`/gallery/${encodeURIComponent(booking.id)}`}
+                      className="pink-cta"
+                      style={{ display: 'inline-block', textDecoration: 'none' }}
+                    >
+                      Xem thư viện ảnh &amp; Chọn ảnh &rarr;
+                    </Link>
+                  </div>
                 </div>
               )}
 

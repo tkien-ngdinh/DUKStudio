@@ -127,7 +127,8 @@ export default function TestPaymentPage() {
       try {
         sessionStorage.removeItem(PENDING_STORAGE_KEY);
         sessionStorage.setItem(LAST_TERMINAL_KEY, JSON.stringify({ tx, outcome: outcomeData }));
-        window.history.replaceState({}, document.title);
+        const currentState = window.history.state || {};
+        window.history.replaceState({ ...currentState, usr: null }, document.title);
       } catch {
         // ignore storage removal errors
       }
@@ -140,6 +141,8 @@ export default function TestPaymentPage() {
       setSubmitting(false);
     }
   };
+
+  const isRemaining = tx?.type === 'remaining';
 
   const handleRetryWithNewTransaction = async () => {
     if (submitting || retrying || !tx || !tx.bookingId) return;
@@ -154,7 +157,8 @@ export default function TestPaymentPage() {
     setApiError(null);
 
     try {
-      const res = await apiFetch('/api/payments/deposit', {
+      const endpoint = isRemaining ? '/api/payments/remaining' : '/api/payments/deposit';
+      const res = await apiFetch(endpoint, {
         method: 'POST',
         body: {
           bookingId: tx.bookingId,
@@ -176,7 +180,8 @@ export default function TestPaymentPage() {
       try {
         sessionStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify(updatedTx));
         sessionStorage.removeItem(LAST_TERMINAL_KEY);
-        window.history.replaceState({ usr: { transaction: updatedTx } }, document.title);
+        const currentState = window.history.state || {};
+        window.history.replaceState({ ...currentState, usr: { transaction: updatedTx } }, document.title);
       } catch {
         // ignore
       }
@@ -209,10 +214,12 @@ export default function TestPaymentPage() {
     <div className="page-main">
       <div className="test-payment-container">
         <div className="page-heading">
-          <p className="eyebrow">&lt; G7 · Sandbox &gt;</p>
+          <p className="eyebrow">{isRemaining ? '< G9 · Sandbox >' : '< G7 · Sandbox >'}</p>
           <h1>Cổng thanh toán thử nghiệm</h1>
           <p className="page-subtitle">
-            Mô phỏng quy trình xử lý giao dịch cọc 30% tại cổng thanh toán bên thứ ba.
+            {isRemaining
+              ? 'Mô phỏng quy trình xử lý giao dịch thanh toán 70% còn lại tại cổng thanh toán bên thứ ba.'
+              : 'Mô phỏng quy trình xử lý giao dịch cọc 30% tại cổng thanh toán bên thứ ba.'}
           </p>
         </div>
 
@@ -237,7 +244,9 @@ export default function TestPaymentPage() {
         {/* Trường hợp 2: Có giao dịch đang pending (chưa terminal và chưa có outcome) */}
         {tx && !outcome && !isCurrentTxTerminal && (
           <section className="test-payment-card" aria-labelledby="tx-info-heading">
-            <h2 id="tx-info-heading">Thông tin giao dịch cọc 30%</h2>
+            <h2 id="tx-info-heading">
+              {isRemaining ? 'Thông tin giao dịch thanh toán 70% còn lại' : 'Thông tin giao dịch cọc 30%'}
+            </h2>
 
             <dl className="test-payment-dl">
               <div className="test-payment-row">
@@ -259,7 +268,7 @@ export default function TestPaymentPage() {
                 </dd>
               </div>
               <div className="test-payment-row">
-                <dt>Số tiền cọc 30%</dt>
+                <dt>{isRemaining ? 'Số tiền thanh toán 70%' : 'Số tiền cọc 30%'}</dt>
                 <dd>{formatMoney(tx.amount)}</dd>
               </div>
               <div className="test-payment-row">
@@ -311,23 +320,30 @@ export default function TestPaymentPage() {
         {/* Trường hợp 3: Kết quả Thành công */}
         {tx && outcome && outcome.result === 'success' && (
           <section className="payment-result-card payment-result-card--success" role="alert">
-            <h2>Thanh toán cọc 30% thành công!</h2>
+            <h2>{isRemaining ? 'Thanh toán 70% còn lại thành công!' : 'Thanh toán cọc 30% thành công!'}</h2>
             <p>
-              Khoản cọc <strong>{formatMoney(tx.amount)}</strong> cho booking{' '}
+              Khoản {isRemaining ? 'thanh toán 70% còn lại' : 'cọc 30%'} <strong>{formatMoney(tx.amount)}</strong> cho booking{' '}
               <strong>{tx.bookingId}</strong> đã được ghi nhận thành công vào hệ thống DUKStudio.
             </p>
             <p>
-              <strong>Trạng thái booking đã cập nhật:</strong>{' '}
+              <strong>Trạng thái thanh toán:</strong>{' '}
               <span className="status-badge status-badge--confirmed">
-                {outcome.data?.booking?.status || 'Đã đặt lịch'}
+                {outcome.data?.booking?.paymentStatus || (isRemaining ? 'Đã thanh toán đủ' : outcome.data?.booking?.status || 'Đã đặt lịch')}
               </span>
             </p>
             <p className="section-note">
-              Lịch chụp của bạn đã được giữ an toàn. Studio sẽ liên hệ và gửi nhắc lịch tự động trước ngày chụp.
+              {isRemaining
+                ? 'Bạn đã hoàn tất thanh toán toàn bộ chi phí hợp đồng. Giờ đây bạn có thể quay lại trang Thư viện ảnh để xác nhận nhận ảnh và tải bộ ảnh hoàn thiện khi studio đính kèm.'
+                : 'Lịch chụp của bạn đã được giữ an toàn. Studio sẽ liên hệ và gửi nhắc lịch tự động trước ngày chụp.'}
             </p>
 
             <div className="payment-result-actions">
-              <Link to={`/bookings/${encodeURIComponent(tx.bookingId)}`} className="pink-cta">
+              {isRemaining && (
+                <Link to={`/gallery/${encodeURIComponent(tx.bookingId)}`} className="pink-cta">
+                  Về Thư viện ảnh / Nhận ảnh
+                </Link>
+              )}
+              <Link to={`/bookings/${encodeURIComponent(tx.bookingId)}`} className={isRemaining ? 'blue-cta' : 'pink-cta'}>
                 Xem chi tiết booking {tx.bookingId}
               </Link>
               <Link to="/my-bookings" className="blue-cta">
@@ -343,14 +359,15 @@ export default function TestPaymentPage() {
             <h2>Thanh toán không thành công</h2>
             <p>
               {outcome.data?.message ||
-                'Giao dịch thanh toán cọc đã thất bại. Trạng thái booking của bạn không thay đổi.'}
+                (isRemaining
+                  ? 'Giao dịch thanh toán 70% còn lại đã thất bại. Trạng thái thanh toán của bạn không thay đổi.'
+                  : 'Giao dịch thanh toán cọc đã thất bại. Trạng thái booking của bạn không thay đổi.')}
             </p>
             <p>
-              <strong>Trạng thái booking hiện tại:</strong>{' '}
+              <strong>Trạng thái hiện tại:</strong>{' '}
               <span className="status-badge status-badge--waiting-deposit">
-                {outcome.data?.booking?.status || 'Chờ cọc 30%'}
-              </span>{' '}
-              (Lịch chụp chưa được giữ).
+                {outcome.data?.booking?.paymentStatus || outcome.data?.booking?.status || (isRemaining ? 'Đã cọc 30%' : 'Chờ cọc 30%')}
+              </span>
             </p>
             <p className="section-note">
               Giao dịch này đã kết thúc thất bại. Bạn có thể khởi tạo một giao dịch mới để thử lại, hoặc quay về trang chi tiết booking để chọn phương thức khác.
@@ -371,6 +388,12 @@ export default function TestPaymentPage() {
               >
                 {retrying ? 'Đang khởi tạo giao dịch mới...' : 'Thử lại thanh toán (Tạo giao dịch mới)'}
               </button>
+
+              {isRemaining && (
+                <Link to={`/gallery/${encodeURIComponent(tx.bookingId)}`} className="blue-cta">
+                  Quay về Thư viện ảnh
+                </Link>
+              )}
 
               <Link to={`/bookings/${encodeURIComponent(tx.bookingId)}`} className="blue-cta">
                 Quay về chi tiết booking {tx.bookingId}

@@ -195,12 +195,19 @@ export default function MyBookingsPage() {
                         Chi tiết booking
                       </Link>
 
-                      {b.status === 'Chờ cọc 30%' && (
+                      {b.status === 'Chờ cọc 30%' ? (
                         <Link
                           to={`/bookings/${encodeURIComponent(b.id)}`}
                           className="pink-cta"
                         >
                           Thanh toán cọc 30%
+                        </Link>
+                      ) : (
+                        <Link
+                          to={`/gallery/${encodeURIComponent(b.id)}`}
+                          className="pink-cta"
+                        >
+                          Thư viện ảnh
                         </Link>
                       )}
                     </div>
