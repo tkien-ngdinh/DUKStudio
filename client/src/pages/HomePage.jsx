@@ -168,7 +168,7 @@ export default function HomePage() {
                       </h3>
                       <p className="service-desc">{service.description}</p>
                     </div>
-                    <div className="service-pricing-badge" aria-label={`Giá khởi điểm từ ${formatVND(service.startingPrice)} trên mỗi ${service.unit}`}>
+                    <div className="service-pricing-badge">
                       <span className="service-price-label">Khởi điểm từ</span>
                       <strong className="service-starting-price">
                         {formatVND(service.startingPrice)}
@@ -367,6 +367,7 @@ export default function HomePage() {
                         </div>
                         <div
                           className="review-rating"
+                          role="img"
                           aria-label={`Đánh giá ${starCount} trên 5 sao`}
                         >
                           <span className="review-stars" aria-hidden="true">

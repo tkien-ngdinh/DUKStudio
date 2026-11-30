@@ -867,7 +867,7 @@ export default function CustomerChatPage() {
 
               {/* Inquiry Request Details Banner (if conversation has request) */}
               {activeConv.request && (
-                <div className="chat-request-banner" aria-label="Thông tin yêu cầu đặt lịch ban đầu">
+                <div className="chat-request-banner">
                   <h3 className="request-banner-title">Yêu cầu chụp đã gửi</h3>
                   <div className="request-banner-grid">
                     <div>
@@ -916,7 +916,7 @@ export default function CustomerChatPage() {
               )}
 
               {/* Message History Stream */}
-              <ol className="chat-messages" aria-label="Lịch sử tin nhắn">
+              <ol className="chat-messages">
                 {activeConv.messages && activeConv.messages.length > 0 ? (
                   activeConv.messages.map((m) => {
                     const isCustomer = m.sender === 'customer';
@@ -932,7 +932,7 @@ export default function CustomerChatPage() {
 
                         {/* Proposal display (Read-only for G3; Accept/Decline actions belong to G6 prompt) */}
                         {m.proposal && (
-                          <div className="proposal-box" aria-label="Lịch chụp studio đề xuất">
+                          <div className="proposal-box">
                             <p className="proposal-box-title">
                               <strong>Lịch studio đề xuất:</strong>
                             </p>

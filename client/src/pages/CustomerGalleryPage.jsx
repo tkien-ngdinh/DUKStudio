@@ -326,7 +326,10 @@ export default function CustomerGalleryPage() {
   if (loading) {
     return (
       <div className="page-main">
-        <LoadingState message="Đang tải thư viện ảnh và thông tin bàn giao..." />
+        <div className="page-heading">
+          <h1>Thư viện ảnh</h1>
+        </div>
+        <LoadingState label="Đang tải thư viện ảnh và thông tin bàn giao..." />
       </div>
     );
   }
@@ -334,6 +337,9 @@ export default function CustomerGalleryPage() {
   if (error) {
     return (
       <div className="page-main">
+        <div className="page-heading">
+          <h1>Thư viện ảnh</h1>
+        </div>
         <ErrorState message={error} onRetry={handleRetry} />
       </div>
     );
@@ -342,6 +348,9 @@ export default function CustomerGalleryPage() {
   if (!booking) {
     return (
       <div className="page-main">
+        <div className="page-heading">
+          <h1>Thư viện ảnh</h1>
+        </div>
         <EmptyState
           title="Không tìm thấy booking"
           description="Booking không tồn tại hoặc bạn không có quyền xem thư viện ảnh này."
@@ -425,7 +434,7 @@ export default function CustomerGalleryPage() {
               />
             ) : (
               <>
-                <ul className="gallery-grid" aria-label="Danh sách ảnh xem trước">
+                <ul className="gallery-grid">
                   {previews.map((photo, idx) => {
                     const isSelected = selectedIds.includes(photo.id);
                     const checkboxId = `photo-check-${photo.id}`;

@@ -2664,3 +2664,19 @@
   .admin-booking-actions { grid-column: 1 / -1; padding: var(--space-4); }
   .booking-action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Touch Targets for Customer Booking & Gallery (A11y D4) */
+.customer-booking-id-link,
+.reminder-card-link,
+.booking-back-link {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.booking-select {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+}
+
