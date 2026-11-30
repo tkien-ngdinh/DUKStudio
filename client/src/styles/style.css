@@ -2531,7 +2531,18 @@
   color: var(--deep-blue);
   font-size: 1.1rem;
   font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  cursor: pointer;
 }
+.admin-bookings-link:hover,
+.admin-bookings-link:focus-visible {
+  color: var(--forest-ink);
+  text-decoration-color: currentColor;
+}
+.admin-bookings-table tbody tr:hover,
+.admin-bookings-table tbody tr:focus-within { background: var(--light-blue); }
 
 .admin-booking-detail { display: grid; gap: var(--space-3); min-width: 0; }
 .admin-booking-card {
