@@ -2306,6 +2306,9 @@
 }
 .admin-request-error p { margin: 0 0 var(--space-2); }
 .admin-chat .message { overflow-wrap: anywhere; }
+/* Side follows the viewer (own messages on the right), colour stays with the sender. */
+.chat-messages .message--mine { align-self: flex-end; border-bottom-left-radius: var(--radius-lg); border-bottom-right-radius: var(--space-1); }
+.chat-messages .message--theirs { align-self: flex-start; border-bottom-right-radius: var(--radius-lg); border-bottom-left-radius: var(--space-1); }
 .admin-reply-form {
   padding: var(--space-3);
   border-top: 2px solid var(--divider);
@@ -2528,7 +2531,18 @@
   color: var(--deep-blue);
   font-size: 1.1rem;
   font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  cursor: pointer;
 }
+.admin-bookings-link:hover,
+.admin-bookings-link:focus-visible {
+  color: var(--forest-ink);
+  text-decoration-color: currentColor;
+}
+.admin-bookings-table tbody tr:hover,
+.admin-bookings-table tbody tr:focus-within { background: var(--light-blue); }
 
 .admin-booking-detail { display: grid; gap: var(--space-3); min-width: 0; }
 .admin-booking-card {
