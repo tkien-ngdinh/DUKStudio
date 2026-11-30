@@ -1,3 +1,4 @@
+import { useAuth } from '../../context/AuthContext.jsx';
 import { formatDate, formatDateTime } from '../../utils/format.js';
 
 /**
@@ -52,14 +53,24 @@ export function ProposalBox({ proposal }) {
 }
 
 export default function ChatMessageList({ messages, emptyText = 'Hội thoại chưa có tin nhắn nào.' }) {
+  const { user } = useAuth();
   const list = Array.isArray(messages) ? messages : [];
+  // Side follows the viewer (own side on the right); colour follows the sender (message--guest / message--duk).
+  const viewerIsCustomer = user?.role === 'customer';
   return (
     <ol className="chat-messages" aria-label="Lịch sử tin nhắn">
       {list.length === 0 ? (
         <li className="empty-subtext">{emptyText}</li>
       ) : (
         list.map((m) => (
-          <li key={m.id} className={`message ${m.sender === 'customer' ? 'message--guest' : 'message--duk'}`}>
+          <li
+            key={m.id}
+            className={[
+              'message',
+              m.sender === 'customer' ? 'message--guest' : 'message--duk',
+              (m.sender === 'customer') === viewerIsCustomer ? 'message--mine' : 'message--theirs'
+            ].join(' ')}
+          >
             <p className="message-person">
               {m.senderName}
               {m.timestamp && (

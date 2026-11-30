@@ -2306,6 +2306,9 @@
 }
 .admin-request-error p { margin: 0 0 var(--space-2); }
 .admin-chat .message { overflow-wrap: anywhere; }
+/* Side follows the viewer (own messages on the right), colour stays with the sender. */
+.chat-messages .message--mine { align-self: flex-end; border-bottom-left-radius: var(--radius-lg); border-bottom-right-radius: var(--space-1); }
+.chat-messages .message--theirs { align-self: flex-start; border-bottom-right-radius: var(--radius-lg); border-bottom-left-radius: var(--space-1); }
 .admin-reply-form {
   padding: var(--space-3);
   border-top: 2px solid var(--divider);
