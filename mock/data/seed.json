@@ -437,7 +437,7 @@
           "sender": "customer",
           "senderName": "Trương Minh Khôi",
           "text": "Bên mình chụp kỷ yếu cho lớp 42 bạn giá sao ạ?",
-          "sentAt": "2026-10-23T03:15:00Z"
+          "timestamp": "2026-10-23T03:15:00Z"
         }
       ]
     },
@@ -461,14 +461,14 @@
           "sender": "customer",
           "senderName": "Đỗ Minh Châu",
           "text": "Mình muốn chụp ảnh CV ngày 31/10, cần mang trang phục gì?",
-          "sentAt": "2026-10-22T08:00:00Z"
+          "timestamp": "2026-10-22T08:00:00Z"
         },
         {
           "id": "m-1003-02",
           "sender": "admin",
           "senderName": "Thảo",
           "text": "Bạn mang áo sơ mi sáng màu nhé. Studio đề xuất chụp 31/10 lúc 10:00–11:00 với Tuấn ở Phòng A.",
-          "sentAt": "2026-10-22T08:20:00Z",
+          "timestamp": "2026-10-22T08:20:00Z",
           "proposal": {
             "id": "p-1003-01",
             "date": "2026-10-31",
@@ -504,7 +504,7 @@
           "sender": "customer",
           "senderName": "Huỳnh Thu Hà",
           "text": "Cảm ơn studio, mình đã nhận ảnh rồi ạ.",
-          "sentAt": "2026-10-14T05:00:00Z"
+          "timestamp": "2026-10-14T05:00:00Z"
         }
       ]
     }
