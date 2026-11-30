@@ -725,3 +725,11 @@ Content-Type: application/json
   - Documented the optional `extras` request field as coordination data only; extras have no separate booking price and do not alter the package price.
   - Removed legacy price and unit fields from seeded extras so their stored data cannot imply that they add charges to bookings.
   - Renamed the English label for `Đã chốt lịch` to *Schedule Confirmed* to distinguish conversation state from the booking's deposit state.
+
+- **2026-11-27** (mock edits, backfilled on 2026-11-30):
+  - `mock/routes/chat.mjs` (commit `849e49c`): `GET /api/conversations` now allows the `customer` role and returns only that customer's own conversations. Reason: the contract already lists `Customer/Admin` for this endpoint, but the mock still returned `403` for customers.
+  - `mock/data/seed.json` and `mock/data/store.mjs` (commit `115d086`): the seeded proposal status `accepted` became `agreed`, and `POST /api/bookings` accepts only `agreed`. Reason: `agreed` is the only accepted-state value defined in this contract.
+
+- **2026-11-28** (mock edits, backfilled on 2026-11-30):
+  - `mock/data/seed.json` (commit `71182b1`): the `c-linh-05` proposal now uses `date`, `makeup`, `shoot`, `room`, `status` instead of `makeupStart`/`makeupEnd`/`shootStart`/`shootEnd`/`roomId`. Reason: those are the only proposal fields this contract defines.
+  - `mock/routes/chat.mjs` (commit `860e2e4`): `POST /api/conversations/:id/respond-proposal` copies `agreed`/`declined` to the latest proposal message when it is a separate object from the active proposal (seeded `c-linh-05`). Reason: `GET /api/conversations/:id` must show the same status as the active proposal.
