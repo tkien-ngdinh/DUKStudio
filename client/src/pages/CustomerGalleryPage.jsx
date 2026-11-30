@@ -372,7 +372,7 @@ export default function CustomerGalleryPage() {
           <Link to="/my-bookings" className="booking-back-link">
             &larr; Về Lịch chụp của tôi
           </Link>
-          <span style={{ color: 'var(--muted)' }}>/</span>
+          <span style={{ color: 'var(--forest-ink-subtle)' }}>/</span>
           <Link to={`/bookings/${encodeURIComponent(booking.id)}`} className="booking-back-link">
             Chi tiết booking {booking.id}
           </Link>
@@ -395,7 +395,7 @@ export default function CustomerGalleryPage() {
                 <h2 id="gallery-select-heading" style={{ margin: 0, color: 'var(--deep-blue)' }}>
                   Chọn ảnh chỉnh sửa ({booking.packageName || booking.serviceName})
                 </h2>
-                <p style={{ margin: 'var(--space-1) 0 0', color: 'var(--muted)', fontSize: '0.9375rem' }}>
+                <p style={{ margin: 'var(--space-1) 0 0', color: 'var(--forest-ink-subtle)', fontSize: '1rem' }}>
                   Gói chụp cho phép chọn tối đa <strong>{maxSelect}</strong> ảnh để nhiếp ảnh gia chỉnh sửa hoàn thiện.
                 </p>
               </div>
@@ -528,7 +528,7 @@ export default function CustomerGalleryPage() {
           {/* Section 2: 70% Remaining Payment Gate */}
           <section className="gallery-section-card" aria-labelledby="remaining-payment-heading">
             <h2 id="remaining-payment-heading">Thanh toán 70% còn lại</h2>
-            <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9375rem' }}>
+            <p style={{ margin: 0, color: 'var(--forest-ink-subtle)', fontSize: '1rem' }}>
               Số tiền còn lại cần thanh toán sau buổi chụp:{' '}
               <strong style={{ color: 'var(--deep-blue)', fontSize: '1.1rem' }}>
                 {formatMoney(booking.price?.remaining || 0)}
@@ -580,7 +580,7 @@ export default function CustomerGalleryPage() {
               <div>
                 {!canPayRemaining && (
                   <div style={{ margin: 'var(--space-2) 0' }}>
-                    <p style={{ color: '#b91c1c', fontSize: '0.9375rem', fontWeight: 600, margin: 'var(--space-1) 0' }}>
+                    <p style={{ color: '#b91c1c', fontSize: '1rem', fontWeight: 600, margin: 'var(--space-1) 0' }}>
                       Chưa đủ điều kiện thanh toán 70%. Bạn cần hoàn thành tất cả các điều kiện được đánh dấu [✗] ở trên:
                     </p>
                     <ul style={{ margin: 'var(--space-1) 0', paddingLeft: 'var(--space-4)', color: '#b91c1c', fontSize: '0.875rem' }}>
@@ -647,7 +647,7 @@ export default function CustomerGalleryPage() {
           {/* Section 3: Final Deliverables & "Nhận ảnh" */}
           <section className="gallery-section-card" aria-labelledby="receive-photos-heading">
             <h2 id="receive-photos-heading">Bàn giao &amp; Nhận ảnh hoàn thiện</h2>
-            <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9375rem' }}>
+            <p style={{ margin: 0, color: 'var(--forest-ink-subtle)', fontSize: '1rem' }}>
               Sau khi đã chọn ảnh, thanh toán 70% còn lại và studio đính kèm liên kết hoàn thiện, bạn có thể tải ảnh và xác nhận nhận sản phẩm.
             </p>
 
@@ -712,7 +712,7 @@ export default function CustomerGalleryPage() {
                     {receiving ? 'Đang xử lý...' : 'Nhận ảnh'}
                   </button>
                   {!canReceivePhotos && (
-                    <p style={{ color: 'var(--muted)', fontSize: '0.875rem', marginTop: 'var(--space-1)' }}>
+                    <p style={{ color: 'var(--forest-ink-subtle)', fontSize: '1rem', marginTop: 'var(--space-1)' }}>
                       Nút &quot;Nhận ảnh&quot; sẽ sẵn sàng khi bạn đã thanh toán 70% còn lại và studio đã đính kèm liên kết tải ảnh hoàn thiện.
                     </p>
                   )}

@@ -926,7 +926,7 @@ export default function CustomerChatPage() {
                         className={`message ${isCustomer ? 'message--guest' : 'message--duk'}`}
                       >
                         <p className="message-person">
-                          {m.senderName} · {formatTime(m.timestamp)}
+                          {m.senderName} · {formatTime(m.timestamp || m.sentAt)}
                         </p>
                         <p>{m.text}</p>
 

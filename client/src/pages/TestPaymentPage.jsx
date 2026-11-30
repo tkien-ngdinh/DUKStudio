@@ -358,10 +358,12 @@ export default function TestPaymentPage() {
           <section className="payment-result-card payment-result-card--failure" role="alert">
             <h2>Thanh toán không thành công</h2>
             <p>
-              {outcome.data?.message ||
-                (isRemaining
-                  ? 'Giao dịch thanh toán 70% còn lại đã thất bại. Trạng thái thanh toán của bạn không thay đổi.'
-                  : 'Giao dịch thanh toán cọc đã thất bại. Trạng thái booking của bạn không thay đổi.')}
+              {outcome.data?.message?.startsWith('Payment failed')
+                ? 'Thanh toán thất bại. Trạng thái đặt lịch của bạn không đổi; bạn có thể thử lại.'
+                : outcome.data?.message ||
+                  (isRemaining
+                    ? 'Giao dịch thanh toán 70% còn lại đã thất bại. Trạng thái thanh toán của bạn không thay đổi.'
+                    : 'Giao dịch thanh toán cọc đã thất bại. Trạng thái booking của bạn không thay đổi.')}
             </p>
             <p>
               <strong>Trạng thái hiện tại:</strong>{' '}
