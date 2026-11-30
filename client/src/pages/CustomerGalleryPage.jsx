@@ -519,6 +519,17 @@ export default function CustomerGalleryPage() {
                         {selectionSaving ? 'Đang lưu lựa chọn...' : `Lưu lựa chọn (${selectedIds.length} ảnh)`}
                       </button>
                     </div>
+
+                    {selectionSuccess && (
+                      <div className="form-banner-success" role="alert" style={{ marginTop: 'var(--space-2)' }}>
+                        {selectionSuccess}
+                      </div>
+                    )}
+                    {selectionError && (
+                      <div className="form-banner-error" role="alert" style={{ marginTop: 'var(--space-2)' }}>
+                        {selectionError}
+                      </div>
+                    )}
                   </form>
                 )}
               </>

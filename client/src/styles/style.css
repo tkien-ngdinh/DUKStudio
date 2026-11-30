@@ -256,7 +256,8 @@
   border-radius: var(--radius-md);
   background: #f3f5f6;
   color: #24374c;
-  resize: vertical;
+  resize: none;
+  overflow: hidden;
   font-family: var(--font-chat);
   font-size: 1rem;
   line-height: 1.4;
@@ -2379,6 +2380,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
+  margin-bottom: var(--space-8);
 }
 .admin-clash-panel {
   min-width: 0;

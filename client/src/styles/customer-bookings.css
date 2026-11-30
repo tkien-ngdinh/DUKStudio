@@ -790,6 +790,45 @@
   word-break: break-all;
 }
 
+.booking-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.booking-field-label {
+  display: block;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.booking-textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 96px;
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  background: var(--white);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.booking-textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(3, 105, 214, 0.15);
+}
+
 /* ==========================================================================
    Responsive Breakpoints: 768px & 1280px
    ========================================================================== */
