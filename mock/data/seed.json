@@ -470,15 +470,10 @@
           "text": "Bạn mang áo sơ mi sáng màu nhé. Studio đề xuất chụp 31/10 lúc 10:00–11:00 với Tuấn ở Phòng A.",
           "timestamp": "2026-10-22T08:20:00Z",
           "proposal": {
-            "id": "p-1003-01",
             "date": "2026-10-31",
-            "makeupStart": null,
-            "makeupEnd": null,
-            "shootStart": "10:00",
-            "shootEnd": "11:00",
-            "makeupArtistId": null,
-            "photographerId": "u-tuan",
-            "roomId": "room-a",
+            "makeup": null,
+            "shoot": "10:00 - 11:00",
+            "room": "Phòng A",
             "status": "pending"
           }
         }

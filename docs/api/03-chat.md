@@ -735,3 +735,5 @@ Content-Type: application/json
   - `mock/routes/chat.mjs` (commit `860e2e4`): `POST /api/conversations/:id/respond-proposal` copies `agreed`/`declined` to the latest proposal message when it is a separate object from the active proposal (seeded `c-linh-05`). Reason: `GET /api/conversations/:id` must show the same status as the active proposal.
 
 - **2026-11-30** (Hạ Uyên): `mock/data/seed.json` — renamed the message time field `sentAt` to `timestamp` in `c-1002`, `c-1003` and `c-1004` (4 messages). Reason: this contract defines only `timestamp`; the mock reads only `timestamp`, so an admin reply on `c-1002` failed with `500 Invalid time value`.
+
+- **2026-11-30** (Hạ Uyên): `mock/data/seed.json` — the `c-1003` proposal now uses `date`, `makeup`, `shoot`, `room`, `status` (`makeup` is `null` because the portrait package has no make-up) instead of `makeupStart`/`makeupEnd`/`shootStart`/`shootEnd`/`roomId`/`photographerId`. Reason: same as `c-linh-05` on 2026-11-28; the admin chat showed no room or shoot time because those names are not in this contract.
