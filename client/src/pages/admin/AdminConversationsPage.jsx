@@ -71,7 +71,8 @@ export default function AdminConversationsPage() {
         </p>
       </div>
 
-      <ul className="admin-status-tabs" aria-label="Lọc hội thoại theo trạng thái">
+      <nav aria-label="Lọc hội thoại theo trạng thái">
+      <ul className="admin-status-tabs">
         {STATUS_TABS.map((tab) => {
           const isActive = tab.status === activeTab.status;
           return (
@@ -88,6 +89,7 @@ export default function AdminConversationsPage() {
           );
         })}
       </ul>
+      </nav>
 
       <section className="admin-convo-panel" aria-labelledby="admin-convo-heading">
         <h2 id="admin-convo-heading">

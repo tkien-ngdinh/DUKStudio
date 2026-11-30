@@ -58,7 +58,7 @@ export default function ChatMessageList({ messages, emptyText = 'Hội thoại c
   // Side follows the viewer (own side on the right); colour follows the sender (message--guest / message--duk).
   const viewerIsCustomer = user?.role === 'customer';
   return (
-    <ol className="chat-messages" aria-label="Lịch sử tin nhắn">
+    <ol className="chat-messages">
       {list.length === 0 ? (
         <li className="empty-subtext">{emptyText}</li>
       ) : (
