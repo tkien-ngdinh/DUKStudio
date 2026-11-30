@@ -443,7 +443,9 @@ export default function CustomerGalleryPage() {
                             loading="lazy"
                             onError={(e) => {
                               e.currentTarget.onerror = null;
-                              e.currentTarget.src = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="%23f1f5f9"/><text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="20" fill="%2364748b">DUKStudio</text><text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="14" fill="%2394a3b8">Ảnh xem trước #${idx + 1}</text></svg>`;
+                              e.currentTarget.src = `data:image/svg+xml;utf8,${encodeURIComponent(
+                                `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f1f5f9"/><text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="20" fill="#64748b">DUKStudio</text><text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#94a3b8">Ảnh xem trước #${idx + 1}</text></svg>`
+                              )}`;
                             }}
                           />
                           <div className="gallery-watermark">DUKStudio</div>
@@ -698,11 +700,11 @@ export default function CustomerGalleryPage() {
                     onClick={handleReceivePhotos}
                     disabled={!canReceivePhotos || receiving}
                   >
-                    {receiving ? 'Đang xác nhận nhận ảnh...' : 'Xác nhận nhận ảnh'}
+                    {receiving ? 'Đang xử lý...' : 'Nhận ảnh'}
                   </button>
                   {!canReceivePhotos && (
                     <p style={{ color: 'var(--muted)', fontSize: '0.875rem', marginTop: 'var(--space-1)' }}>
-                      Nút &quot;Xác nhận nhận ảnh&quot; sẽ sẵn sàng khi bạn đã thanh toán 70% còn lại và studio đã đính kèm liên kết tải ảnh hoàn thiện.
+                      Nút &quot;Nhận ảnh&quot; sẽ sẵn sàng khi bạn đã thanh toán 70% còn lại và studio đã đính kèm liên kết tải ảnh hoàn thiện.
                     </p>
                   )}
                 </div>
