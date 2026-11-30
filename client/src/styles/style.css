@@ -256,12 +256,22 @@
   border-radius: var(--radius-md);
   background: #f3f5f6;
   color: #24374c;
-  resize: none;
-  overflow: hidden;
+  resize: none !important;
+  overflow: hidden !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none;
   font-family: var(--font-chat);
   font-size: 1rem;
   line-height: 1.4;
   box-sizing: border-box;
+}
+.chat-controls textarea::-webkit-resizer {
+  display: none !important;
+}
+.chat-controls textarea::-webkit-scrollbar {
+  display: none !important;
+  width: 0;
+  height: 0;
 }
 .chat-controls textarea:focus {
   background: var(--white);
@@ -1810,7 +1820,7 @@
    ============================================================ */
 
 .chat-page-main {
-  padding-bottom: var(--space-8);
+  padding-bottom: 0;
 }
 
 .chat-layout-wrapper {
@@ -1818,7 +1828,7 @@
   flex-direction: column;
   gap: var(--space-4);
   max-width: 900px;
-  margin: 0 auto var(--space-8);
+  margin: 0 auto;
 }
 
 /* Conversation Navigation & Tabs */
@@ -2380,7 +2390,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
-  margin-bottom: var(--space-8);
 }
 .admin-clash-panel {
   min-width: 0;

@@ -3,7 +3,7 @@
 .page-main {
   max-width: 74rem;
   margin: 0 auto;
-  padding: var(--space-4) var(--space-3) var(--space-8);
+  padding: var(--space-4) var(--space-3) 0;
   min-width: 0;
 }
 
