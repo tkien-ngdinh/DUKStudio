@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiFetch } from '../api/client.js';
 import { EmptyState, ErrorState, LoadingState } from '../components/DataStates.jsx';
 
@@ -865,6 +866,18 @@ export default function CustomerChatPage() {
                 <span className="chat-state">{activeConv.status}</span>
               </header>
 
+              {/* Confirmed Booking Link Banner (if conversation is already booked) */}
+              {activeConv.bookingId && (
+                <div className="chat-booked-banner">
+                  <span>
+                    Cuộc trò chuyện này đã chốt lịch thành công (Mã booking: <strong>{activeConv.bookingId}</strong>).
+                  </span>
+                  <Link to={`/bookings/${encodeURIComponent(activeConv.bookingId)}`}>
+                    Xem chi tiết booking &rarr;
+                  </Link>
+                </div>
+              )}
+
               {/* Inquiry Request Details Banner (if conversation has request) */}
               {activeConv.request && (
                 <div className="chat-request-banner">
@@ -1019,7 +1032,7 @@ export default function CustomerChatPage() {
                 <div className="chat-controls">
                   <textarea
                     id="chat-message-input"
-                    rows="2"
+                    rows="1"
                     placeholder="Nhắn tin cho DUKStudio..."
                     value={newMsgText}
                     onChange={(e) => {

@@ -248,9 +248,10 @@
 .chat-controls { display: flex; align-items: stretch; gap: var(--space-2); }
 .chat-controls textarea {
   min-width: 0;
-  min-height: var(--tap-min);
+  min-height: 44px;
+  height: 44px;
   flex: 1;
-  padding: var(--space-2) var(--space-3);
+  padding: 10px var(--space-3);
   border: 2px solid var(--disabled-border);
   border-radius: var(--radius-md);
   background: #f3f5f6;
@@ -258,18 +259,39 @@
   resize: vertical;
   font-family: var(--font-chat);
   font-size: 1rem;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+.chat-controls textarea:focus {
+  background: var(--white);
+  border-color: var(--blue);
+  outline: none;
 }
 .chat-controls button {
   min-width: var(--tap-min);
   min-height: var(--tap-min);
   border: 0;
   border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-4);
   background: var(--disabled-bg);
   color: var(--disabled-ink);
   font-family: var(--font-chat);
   font-weight: 600;
   font-size: 1rem;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.chat-controls button:not(:disabled) {
+  background: var(--deep-blue);
+  color: var(--white);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(3, 105, 214, 0.25);
+}
+.chat-controls button:not(:disabled):hover {
+  background: var(--blue);
+}
+.chat-controls button:not(:disabled):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
 }
 .chat-hint {
   font-size: .875rem;
@@ -1478,7 +1500,7 @@
 }
 
 .package-features-list li {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: inherit;
   line-height: 1.4;
 }
@@ -1487,7 +1509,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  font-size: 0.875rem;
+  font-size: 1rem;
   padding: var(--space-2);
   border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.45);
@@ -1549,14 +1571,14 @@
 }
 
 .accessory-desc {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--ink-muted);
   margin-bottom: var(--space-2);
   line-height: 1.4;
 }
 
 .accessory-price {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--ink);
   margin: 0;
 }
@@ -1628,7 +1650,7 @@
 }
 
 .sample-description {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--ink-muted);
   line-height: 1.4;
   margin: 0;
@@ -1795,7 +1817,7 @@
   flex-direction: column;
   gap: var(--space-4);
   max-width: 900px;
-  margin: 0 auto;
+  margin: 0 auto var(--space-8);
 }
 
 /* Conversation Navigation & Tabs */
@@ -1823,7 +1845,7 @@
   background: var(--white);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease-in-out;
@@ -1886,7 +1908,7 @@
 
 .inquiry-form-header p {
   color: var(--muted-ink);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   margin: 0;
 }
 
@@ -1898,7 +1920,7 @@
   border: 1px solid var(--danger-ink);
   color: var(--danger-ink);
   font-weight: 600;
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 .form-stack {
@@ -1947,7 +1969,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   cursor: pointer;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--ink);
   user-select: none;
 }
@@ -1979,12 +2001,33 @@
   background: #f0f7ff;
   border-bottom: 2px solid #c8e1ff;
   padding: var(--space-3);
-  font-size: 0.875rem;
+  font-size: 1rem;
+}
+
+.chat-booked-banner {
+  background: #f0fdf4;
+  border-bottom: 2px solid #86efac;
+  padding: var(--space-3);
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chat-booked-banner a {
+  font-weight: 700;
+  color: var(--blue);
+  text-decoration: underline;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .request-banner-title {
   margin: 0 0 var(--space-2) 0;
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -2021,14 +2064,14 @@
 .proposal-box-title {
   margin: 0 0 var(--space-2) 0;
   color: var(--blue);
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 .proposal-box-details {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 0.875rem;
+  gap: 6px;
+  font-size: 1rem;
 }
 
 .proposal-box-details p {
@@ -2083,7 +2126,7 @@
   background: var(--lime);
   color: var(--deep-blue);
   font-family: var(--font-body);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease-in-out;
@@ -2110,7 +2153,7 @@
   background: var(--white);
   color: var(--danger-ink);
   font-family: var(--font-body);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease-in-out;
@@ -2138,7 +2181,7 @@
   border: 1px solid var(--danger-ink);
   border-radius: var(--radius-sm);
   color: var(--danger-ink);
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 

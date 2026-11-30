@@ -71,12 +71,34 @@
   color: var(--deep-blue);
 }
 
+.booking-detail-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.booking-detail-nav-separator {
+  color: var(--ink-muted);
+  user-select: none;
+  font-weight: 600;
+  padding: 0 var(--space-1);
+}
+
 .reminder-card-link,
 .booking-back-link {
   min-height: 44px;
   min-width: 44px;
   display: inline-flex;
   align-items: center;
+}
+
+.reminder-card-link {
+  font-size: 1rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  margin-left: var(--space-1);
 }
 
 .booking-back-link {
@@ -114,7 +136,7 @@
   padding: var(--space-1) var(--space-2);
   border-radius: 999px;
   font-family: var(--font-chakra);
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -168,7 +190,7 @@
   background: var(--surface-tint);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-color);
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 .customer-booking-schedule-row {
@@ -202,7 +224,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: var(--space-2);
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 .customer-booking-finance-item dt {
@@ -276,9 +298,16 @@
 .reminder-meta-list {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2) var(--space-4);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--ink-muted);
+}
+
+.reminder-meta-item {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .reminder-meta-item strong {
@@ -426,7 +455,7 @@
 .test-payment-row dt {
   color: var(--ink-muted);
   font-weight: 600;
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 .test-payment-row dd {
@@ -443,7 +472,7 @@
   background: #f0fdf4;
   border: 1px solid #86efac;
   color: #166534;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 
@@ -657,6 +686,7 @@
   user-select: none;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .gallery-photo-footer {
@@ -671,7 +701,7 @@
   gap: var(--space-2);
   min-height: var(--tap-min);
   cursor: pointer;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--ink);
 }
@@ -723,7 +753,7 @@
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   border: 1px solid var(--border-color);
   background: var(--surface-tint);

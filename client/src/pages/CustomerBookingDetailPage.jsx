@@ -123,6 +123,12 @@ export default function CustomerBookingDetailPage() {
 
   return (
     <div className="page-main">
+      <nav className="booking-detail-nav" aria-label="Điều hướng">
+        <Link to="/my-bookings" className="booking-back-link">
+          &larr; Về Lịch chụp của tôi
+        </Link>
+      </nav>
+
       <div className="page-heading">
         <p className="eyebrow">&lt; G7 &gt;</p>
         <h1>Chi tiết booking {id}</h1>

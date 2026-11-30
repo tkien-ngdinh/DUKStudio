@@ -368,15 +368,15 @@ export default function CustomerGalleryPage() {
     <div className="page-main">
       <div className="customer-bookings-container">
         {/* Navigation Breadcrumb */}
-        <div className="booking-detail-nav">
+        <nav className="booking-detail-nav" aria-label="Điều hướng">
           <Link to="/my-bookings" className="booking-back-link">
             &larr; Về Lịch chụp của tôi
           </Link>
-          <span style={{ color: 'var(--forest-ink-subtle)' }}>/</span>
+          <span className="booking-detail-nav-separator" aria-hidden="true">/</span>
           <Link to={`/bookings/${encodeURIComponent(booking.id)}`} className="booking-back-link">
             Chi tiết booking {booking.id}
           </Link>
-        </div>
+        </nav>
 
         {/* Page Heading */}
         <div className="page-heading">
@@ -472,7 +472,7 @@ export default function CustomerGalleryPage() {
                             <span className="gallery-photo-meta">
                               <span>Ảnh #{idx + 1} ({photo.id})</span>
                               {isSelected && (
-                                <span style={{ color: 'var(--blue)', fontSize: '0.8125rem' }}>
+                                <span style={{ color: 'var(--blue)', fontSize: '1rem' }}>
                                   ✓ Đã chọn
                                 </span>
                               )}
@@ -583,7 +583,7 @@ export default function CustomerGalleryPage() {
                     <p style={{ color: '#b91c1c', fontSize: '1rem', fontWeight: 600, margin: 'var(--space-1) 0' }}>
                       Chưa đủ điều kiện thanh toán 70%. Bạn cần hoàn thành tất cả các điều kiện được đánh dấu [✗] ở trên:
                     </p>
-                    <ul style={{ margin: 'var(--space-1) 0', paddingLeft: 'var(--space-4)', color: '#b91c1c', fontSize: '0.875rem' }}>
+                    <ul style={{ margin: 'var(--space-1) 0', paddingLeft: 'var(--space-4)', color: '#b91c1c', fontSize: '1rem' }}>
                       {!hasDepositSettled && <li>1. Khoản cọc 30% chưa được thanh toán.</li>}
                       {!isPhotographyJobComplete && (
                         <li>
