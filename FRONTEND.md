@@ -79,27 +79,48 @@ List of client routes in the React SPA (using `BrowserRouter`):
 | `/admin/bookings` | Admin | G10 | `GET /api/bookings` | Studio master booking management dashboard |
 | `/admin/bookings/GS-1023` | Admin | G10 | `GET /api/bookings/GS-1023`, `GET /api/schedule`, `PATCH /api/bookings/GS-1023`, `POST /api/bookings/GS-1023/final-link` | Booking management: reschedule with the clash check, cancel, add the final file link |
 | `/superadmin/settings` | Superadmin | G11 | `GET /api/admin/accounts`, `POST /api/admin/accounts`, `GET /api/admin/settings`, `PUT /api/admin/settings` | Administrator account provisioning and studio configuration |
+| any other path | Everyone | n/a | none | Not-found page with a link back to the home page |
+
+Rules for every protected route: a signed-out visitor is sent to `/login` and returned to the route they asked for after signing in; a signed-in user with the wrong role sees a forbidden message. Ids such as `GS-1023` and `c-1003` exist from the first start of the mock (`mock/data/seed.json`); `GS-1024` exists only after the Admin creates the booking in G6.
 
 ---
 
 ## 5. Product owner decisions
 
-Key architectural and product decisions agreed upon with the team:
-1. **DUKStudio Brand Identity**: DUKStudio serves as the concrete reference brand operating on the GradStudio platform.
-2. **Interactive Payment Sandbox**: The internal test payment view (`/payment/test`) provides explicit "Success" and "Failure" triggers to accurately simulate the third-party redirect flow required for PA#4.
-3. **Descriptive Schedule Conflict Explanations**: Clash checks must return plain-text narrative explanations (e.g. *"09:00 clashes because Mai is busy 08:00–12:00"*), alongside recommending next available slots (e.g. 14:00).
+Decisions agreed by the team (the PA#3 kickoff meeting, recorded in `brief.md`, which stays local) and where each one is written down in the repository:
+
+1. **One brand, two names.** The team and the repository are DUKStudio; the product shown on every page is GradStudio. See [AGENTS.md](AGENTS.md) (section 1).
+2. **One error shape for every status of 400 or more**, and a 400 lists each wrong field under `fields` so forms can show it next to the input. See [docs/api/README.md](docs/api/README.md) (error shape) and [docs/api/01-auth.md](docs/api/01-auth.md) (first 400 example).
+3. **Demo accounts and stable tokens** (`token-<account name>`, kept when the mock restarts), so the same five accounts work in the client and in `contract-check`. See section 3 above and [docs/api/01-auth.md](docs/api/01-auth.md).
+4. **Clash check explains itself in words** and offers a free slot: 09:00 clashes because Mai is busy 08:00–12:00, try 14:00. A clash is never shown by colour alone. See [docs/api/04-schedule.md](docs/api/04-schedule.md).
+5. **Tạo booking stays disabled until the customer agrees to the proposed time**, the screen says why, and `POST /api/bookings` returns 409 if it is sent anyway. See [docs/api/05-bookings.md](docs/api/05-bookings.md) and [docs/api/03-chat.md](docs/api/03-chat.md).
+6. **Test payment page with a Success and a Failure button**, labelled as a test payment, that follows the same redirect and result handling as a real gateway so PA#4 only changes the destination. A failed deposit leaves the booking at Chờ cọc 30%. See [docs/api/06-payments.md](docs/api/06-payments.md).
+7. **Up to 30 photos can be chosen for retouching**; the 70% balance is paid before Nhận ảnh works, and Nhận ảnh turns the booking into Hoàn thành. See [docs/api/09-gallery.md](docs/api/09-gallery.md).
+8. **Changing role means signing out and signing in again.** There is no role switch button, and the login screen has exactly one e-mail or user name field, one password field and one submit button. See [docs/api/01-auth.md](docs/api/01-auth.md).
+9. **Contract before code.** The client calls only endpoints written in `docs/api/`; a missing endpoint is added to the contract and committed first, and `docs/api/` and `mock/` are not edited to hide a client problem. See [AGENTS.md](AGENTS.md) (section 9).
 
 ---
 
 ## 6. Libraries
 
-- `react` & `react-dom` (v18+): Core UI component architecture.
-- `react-router-dom`: Client-side SPA navigation via `BrowserRouter`.
-- `vite`: Fast frontend build tooling, development server, and `/api` proxying.
-- *Zero extraneous UI frameworks or CSS libraries*: Styles inherit from the semantic design token architecture established in PA#2 (`style.css`).
+| Package | Version range | Why |
+|---|---|---|
+| `react`, `react-dom` | ^18.3.1 | UI components |
+| `react-router-dom` | ^6.28.0 | Routing with `BrowserRouter` |
+| `vite` (dev) | ^6.0.11 | Dev server, production build, `/api` proxy for both `dev` and `preview` |
+| `@vitejs/plugin-react` (dev) | ^4.3.4 | JSX transform for Vite |
+
+No UI kit, CSS framework, state library, form library or icon font. Styles are plain CSS (`client/src/styles/`) built on the PA#2 `style.css` tokens. Fonts and images are served from the repository, so the build works offline. The mock server and `tools/contract-check.mjs` use only Node built-in modules.
 
 ---
 
 ## 7. Not done
 
-All G1–G11 screens are implemented, including the Admin conversation and booking detail routes. Payment outcomes, email reminder status, and uploaded preview files use the PA#3 mock. The real payment gateway, email delivery, and preview storage are PA#4 work.
+All G1–G11 screens and all 30 contract endpoints are implemented against the mock. What is not done:
+
+- **Real services (PA#4 work).** The payment gateway, e-mail delivery of reminders and preview file storage are simulated by the mock. Mock data lives in memory and resets when the mock restarts, apart from the stable tokens.
+- **Rendered-HTML W3C check for the Admin screens** (`/admin/conversations`, `/admin/conversations/:id`) was not run after the `aria-label` fix; only a local DOM check was done.
+- **Hand checks still open for the Admin screens:** hover and focus on the booking id link with a real pointer and Tab, and the full pass with the network off on the `vite preview` build as all five accounts.
+- **`makeup: null` in the `c-1003` proposal.** The contract says a string; the portrait package has no make-up session, so the seed keeps `null`.
+- **Customer chat shows the proposal date as `2026-10-17`** while the Admin chat shows `17/10/2026`.
+- **No automated tests for the client.** Verification is the mock modes, the contract check and manual width checks.
