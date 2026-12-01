@@ -13,22 +13,21 @@ export default function ProtectedRoute({ allowedRoles, children }) {
   const { isAuthenticated, isInitializing, sessionError, retrySession, user } = useAuth();
   const location = useLocation();
 
-  if (isInitializing) {
+  if (isInitializing || sessionError) {
     return (
       <div className="page-main">
-        <LoadingState label="Đang xác thực phiên đăng nhập..." />
-      </div>
-    );
-  }
-
-  if (sessionError) {
-    return (
-      <div className="page-main">
-        <ErrorState
-          title="Không thể xác thực phiên đăng nhập"
-          message={sessionError}
-          onRetry={retrySession}
-        />
+        <div className="page-heading">
+          <h1>Xác thực phiên đăng nhập</h1>
+        </div>
+        {isInitializing ? (
+          <LoadingState label="Đang xác thực phiên đăng nhập..." />
+        ) : (
+          <ErrorState
+            title="Không thể xác thực phiên đăng nhập"
+            message={sessionError}
+            onRetry={retrySession}
+          />
+        )}
       </div>
     );
   }
