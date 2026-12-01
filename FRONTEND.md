@@ -102,11 +102,4 @@ Key architectural and product decisions agreed upon with the team:
 
 ## 7. Not done
 
-Updated as the work goes on; the final list is written before submission.
-
-- Task 7 (`client/` Vite + React Router scaffold, `vite.config.js` `/api` proxy, `AuthContext` + `useAuth`, `ProtectedRoute`, `apiFetch`, shared `Loading`/`Error+Retry`/`Empty` states, `Layout`, `NotFoundPage`, and `/login`) is complete.
-- Task 8 (G1 `HomePage` at `/` and G3/G6 customer `CustomerChatPage` at `/chat`) is complete.
-- Task 9 (G8 `StaffJobsPage` at `/staff/jobs` and G11 `SuperadminSettingsPage` at `/superadmin/settings`) is complete.
-- G7 Customer flow (`MyBookingsPage` at `/my-bookings`, `CustomerBookingDetailPage` at `/bookings/:id`, and `TestPaymentPage` at `/payment/test` (after G7)) is complete.
-- G9 Customer flow (`CustomerGalleryPage` at `/gallery/:id`, photo selection up to 30 photos, 70% remaining balance payment checkout via `/payment/test`, and deliverable confirmation "Nhận ảnh" completing the booking) is complete.
-- Remaining feature screens pending in subsequent tasks (currently routed to clean scaffold placeholders): `/admin/conversations`, `/admin/conversations/:id`, `/admin/bookings`, `/admin/bookings/:id` (G4, G5, G6 admin, G10).
+All G1–G11 screens are implemented, including the Admin conversation and booking detail routes. Payment outcomes, email reminder status, and uploaded preview files use the PA#3 mock. The real payment gateway, email delivery, and preview storage are PA#4 work.
