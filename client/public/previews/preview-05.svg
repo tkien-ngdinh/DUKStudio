@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="grad5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c2d12" />
+      <stop offset="100%" stop-color="#451a03" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#grad5)" />
+  <rect x="100" y="80" width="600" height="440" rx="20" fill="none" stroke="#fbbf24" stroke-width="2" stroke-opacity="0.25" />
+  <circle cx="400" cy="300" r="180" fill="#f59e0b" fill-opacity="0.08" />
+  <path d="M 200 450 L 400 150 L 600 450 Z" fill="none" stroke="#fde68a" stroke-width="2" stroke-opacity="0.15" />
+  <g transform="translate(400, 300) rotate(-25)">
+    <text text-anchor="middle" dominant-baseline="central" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="72" fill="#ffffff" fill-opacity="0.35" letter-spacing="8">DUKStudio</text>
+    <text y="50" text-anchor="middle" dominant-baseline="central" font-family="system-ui, -apple-system, sans-serif" font-weight="600" font-size="20" fill="#ffffff" fill-opacity="0.35" letter-spacing="4">WATERMARKED PREVIEW #05</text>
+  </g>
+  <rect x="40" y="520" width="160" height="40" rx="8" fill="#000000" fill-opacity="0.3"/>
+  <text x="120" y="545" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="bold" fill="#ffffff">SAMPLE PHOTO 05</text>
+</svg>

@@ -61,10 +61,67 @@
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .customer-booking-id-link:hover {
   color: var(--deep-blue);
+}
+
+.booking-detail-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.booking-detail-nav-separator {
+  color: var(--ink-muted);
+  user-select: none;
+  font-weight: 600;
+  padding: 0 var(--space-1);
+}
+
+.reminder-card-link,
+.booking-back-link {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.reminder-card-link {
+  font-size: 1rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  margin-left: var(--space-1);
+}
+
+.booking-back-link {
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.booking-back-link:hover {
+  color: var(--deep-blue);
+}
+
+.booking-select {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  font-size: 1rem;
+  line-height: 1.5;
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background-color: var(--white);
+  color: var(--ink);
+  width: 100%;
 }
 
 .badge-group {
@@ -79,7 +136,7 @@
   padding: var(--space-1) var(--space-2);
   border-radius: 999px;
   font-family: var(--font-chakra);
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -133,7 +190,7 @@
   background: var(--surface-tint);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-color);
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 .customer-booking-schedule-row {
@@ -167,7 +224,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: var(--space-2);
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 .customer-booking-finance-item dt {
@@ -241,9 +298,16 @@
 .reminder-meta-list {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2) var(--space-4);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--ink-muted);
+}
+
+.reminder-meta-item {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .reminder-meta-item strong {
@@ -391,7 +455,7 @@
 .test-payment-row dt {
   color: var(--ink-muted);
   font-weight: 600;
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 .test-payment-row dd {
@@ -408,7 +472,7 @@
   background: #f0fdf4;
   border: 1px solid #86efac;
   color: #166534;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 
@@ -622,6 +686,7 @@
   user-select: none;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .gallery-photo-footer {
@@ -636,7 +701,7 @@
   gap: var(--space-2);
   min-height: var(--tap-min);
   cursor: pointer;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--ink);
 }
@@ -688,7 +753,7 @@
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   border: 1px solid var(--border-color);
   background: var(--surface-tint);
@@ -723,6 +788,45 @@
 
 .gallery-final-link-box a {
   word-break: break-all;
+}
+
+.booking-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.booking-field-label {
+  display: block;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.booking-textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 96px;
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  background: var(--white);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.booking-textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(3, 105, 214, 0.15);
 }
 
 /* ==========================================================================

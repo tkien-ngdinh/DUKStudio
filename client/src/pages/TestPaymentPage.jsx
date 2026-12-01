@@ -218,14 +218,14 @@ export default function TestPaymentPage() {
           <h1>Cổng thanh toán thử nghiệm</h1>
           <p className="page-subtitle">
             {isRemaining
-              ? 'Mô phỏng quy trình xử lý giao dịch thanh toán 70% còn lại tại cổng thanh toán bên thứ ba.'
-              : 'Mô phỏng quy trình xử lý giao dịch cọc 30% tại cổng thanh toán bên thứ ba.'}
+              ? 'Thanh toán thử nghiệm quy trình xử lý giao dịch thanh toán 70% còn lại tại cổng thanh toán bên thứ ba.'
+              : 'Thanh toán thử nghiệm quy trình xử lý giao dịch cọc 30% tại cổng thanh toán bên thứ ba.'}
           </p>
         </div>
 
         {/* Cảnh báo rõ ràng đây là thanh toán thử */}
         <div className="test-payment-notice" role="note">
-          <strong>Thông báo thử nghiệm:</strong> Đây là môi trường mô phỏng thanh toán thử nghiệm (sandbox) của DUKStudio. Không có khoản tiền thật nào bị trừ khỏi tài khoản của bạn.
+          <strong>Thông báo thử nghiệm:</strong> Đây là môi trường thanh toán thử nghiệm (sandbox) của DUKStudio. Không có khoản tiền thật nào bị trừ khỏi tài khoản của bạn.
         </div>
 
         {/* Trường hợp 1: Mở trực tiếp không có giao dịch đang chờ */}
@@ -286,7 +286,7 @@ export default function TestPaymentPage() {
             </dl>
 
             <div className="test-payment-status-message">
-              ✦ Giao dịch đang chờ bạn xác nhận kết quả mô phỏng. Hệ thống không tự gửi kết quả thanh toán khi bạn chưa chọn.
+              ✦ Giao dịch đang chờ bạn xác nhận kết quả thử nghiệm. Hệ thống không tự gửi kết quả thanh toán khi bạn chưa chọn.
             </div>
 
             {apiError && (
@@ -302,7 +302,7 @@ export default function TestPaymentPage() {
                 onClick={() => handleResult('success')}
                 disabled={submitting || retrying}
               >
-                {submitting ? 'Đang gửi kết quả...' : 'Mô phỏng thanh toán thành công'}
+                {submitting ? 'Đang gửi kết quả...' : 'Thanh toán thử: Thành công'}
               </button>
 
               <button
@@ -311,7 +311,7 @@ export default function TestPaymentPage() {
                 onClick={() => handleResult('failure')}
                 disabled={submitting || retrying}
               >
-                {submitting ? 'Đang gửi kết quả...' : 'Mô phỏng thanh toán thất bại'}
+                {submitting ? 'Đang gửi kết quả...' : 'Thanh toán thử: Thất bại'}
               </button>
             </div>
           </section>
@@ -358,10 +358,12 @@ export default function TestPaymentPage() {
           <section className="payment-result-card payment-result-card--failure" role="alert">
             <h2>Thanh toán không thành công</h2>
             <p>
-              {outcome.data?.message ||
-                (isRemaining
-                  ? 'Giao dịch thanh toán 70% còn lại đã thất bại. Trạng thái thanh toán của bạn không thay đổi.'
-                  : 'Giao dịch thanh toán cọc đã thất bại. Trạng thái booking của bạn không thay đổi.')}
+              {outcome.data?.message?.startsWith('Payment failed')
+                ? 'Thanh toán thất bại. Trạng thái đặt lịch của bạn không đổi; bạn có thể thử lại.'
+                : outcome.data?.message ||
+                  (isRemaining
+                    ? 'Giao dịch thanh toán 70% còn lại đã thất bại. Trạng thái thanh toán của bạn không thay đổi.'
+                    : 'Giao dịch thanh toán cọc đã thất bại. Trạng thái booking của bạn không thay đổi.')}
             </p>
             <p>
               <strong>Trạng thái hiện tại:</strong>{' '}

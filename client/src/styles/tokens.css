@@ -17,6 +17,8 @@
   --space-4: 24px;
   --space-5: 32px;
   --space-6: 48px;
+  --space-7: 48px;
+  --space-8: 48px;
 
   /* WCAG AA color palette (Contrast >= 4.5:1) */
   --blue: #0369d6;
@@ -27,6 +29,7 @@
   --lime-border: #b4ef62;
   --lime-dashed: #9dd65b;
   --forest-ink: #143805;
+  --forest-ink-subtle: #3d4f66;
   --pink: #db2366;
   --pink-hover: #c31856;
   --pink-light: #ffcae2;

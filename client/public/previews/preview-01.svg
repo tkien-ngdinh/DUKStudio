@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0369d6" />
+      <stop offset="100%" stop-color="#044fb5" />
+    </linearGradient>
+    <pattern id="grid1" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#grad1)" />
+  <rect width="800" height="600" fill="url(#grid1)" />
+  <circle cx="200" cy="180" r="120" fill="#ffffff" fill-opacity="0.08" />
+  <circle cx="650" cy="420" r="180" fill="#b9f656" fill-opacity="0.12" />
+  <polygon points="400,100 550,350 250,350" fill="#ffffff" fill-opacity="0.05" />
+  <rect x="150" y="100" width="500" height="400" rx="16" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity="0.3" stroke-dasharray="8 8" />
+  <g transform="translate(400, 300) rotate(-25)">
+    <text text-anchor="middle" dominant-baseline="central" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="72" fill="#ffffff" fill-opacity="0.35" letter-spacing="8">DUKStudio</text>
+    <text y="50" text-anchor="middle" dominant-baseline="central" font-family="system-ui, -apple-system, sans-serif" font-weight="600" font-size="20" fill="#ffffff" fill-opacity="0.35" letter-spacing="4">WATERMARKED PREVIEW #01</text>
+  </g>
+  <rect x="40" y="520" width="160" height="40" rx="8" fill="#000000" fill-opacity="0.3"/>
+  <text x="120" y="545" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="bold" fill="#ffffff">SAMPLE PHOTO 01</text>
+</svg>

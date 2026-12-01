@@ -253,7 +253,7 @@ export default function MyBookingsPage() {
                           Mã booking:{' '}
                           <Link
                             to={`/bookings/${encodeURIComponent(r.bookingId)}`}
-                            className="customer-booking-id-link"
+                            className="customer-booking-id-link reminder-card-link"
                             style={{ fontSize: '1rem' }}
                           >
                             {r.bookingId}

@@ -326,7 +326,10 @@ export default function CustomerGalleryPage() {
   if (loading) {
     return (
       <div className="page-main">
-        <LoadingState message="Đang tải thư viện ảnh và thông tin bàn giao..." />
+        <div className="page-heading">
+          <h1>Thư viện ảnh</h1>
+        </div>
+        <LoadingState label="Đang tải thư viện ảnh và thông tin bàn giao..." />
       </div>
     );
   }
@@ -334,6 +337,9 @@ export default function CustomerGalleryPage() {
   if (error) {
     return (
       <div className="page-main">
+        <div className="page-heading">
+          <h1>Thư viện ảnh</h1>
+        </div>
         <ErrorState message={error} onRetry={handleRetry} />
       </div>
     );
@@ -342,6 +348,9 @@ export default function CustomerGalleryPage() {
   if (!booking) {
     return (
       <div className="page-main">
+        <div className="page-heading">
+          <h1>Thư viện ảnh</h1>
+        </div>
         <EmptyState
           title="Không tìm thấy booking"
           description="Booking không tồn tại hoặc bạn không có quyền xem thư viện ảnh này."
@@ -359,15 +368,15 @@ export default function CustomerGalleryPage() {
     <div className="page-main">
       <div className="customer-bookings-container">
         {/* Navigation Breadcrumb */}
-        <div className="booking-detail-nav">
+        <nav className="booking-detail-nav" aria-label="Điều hướng">
           <Link to="/my-bookings" className="booking-back-link">
             &larr; Về Lịch chụp của tôi
           </Link>
-          <span style={{ color: 'var(--muted)' }}>/</span>
+          <span className="booking-detail-nav-separator" aria-hidden="true">/</span>
           <Link to={`/bookings/${encodeURIComponent(booking.id)}`} className="booking-back-link">
             Chi tiết booking {booking.id}
           </Link>
-        </div>
+        </nav>
 
         {/* Page Heading */}
         <div className="page-heading">
@@ -386,7 +395,7 @@ export default function CustomerGalleryPage() {
                 <h2 id="gallery-select-heading" style={{ margin: 0, color: 'var(--deep-blue)' }}>
                   Chọn ảnh chỉnh sửa ({booking.packageName || booking.serviceName})
                 </h2>
-                <p style={{ margin: 'var(--space-1) 0 0', color: 'var(--muted)', fontSize: '0.9375rem' }}>
+                <p style={{ margin: 'var(--space-1) 0 0', color: 'var(--forest-ink-subtle)', fontSize: '1rem' }}>
                   Gói chụp cho phép chọn tối đa <strong>{maxSelect}</strong> ảnh để nhiếp ảnh gia chỉnh sửa hoàn thiện.
                 </p>
               </div>
@@ -425,7 +434,7 @@ export default function CustomerGalleryPage() {
               />
             ) : (
               <>
-                <ul className="gallery-grid" aria-label="Danh sách ảnh xem trước">
+                <ul className="gallery-grid">
                   {previews.map((photo, idx) => {
                     const isSelected = selectedIds.includes(photo.id);
                     const checkboxId = `photo-check-${photo.id}`;
@@ -443,7 +452,9 @@ export default function CustomerGalleryPage() {
                             loading="lazy"
                             onError={(e) => {
                               e.currentTarget.onerror = null;
-                              e.currentTarget.src = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="%23f1f5f9"/><text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="20" fill="%2364748b">DUKStudio</text><text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="14" fill="%2394a3b8">Ảnh xem trước #${idx + 1}</text></svg>`;
+                              e.currentTarget.src = `data:image/svg+xml;utf8,${encodeURIComponent(
+                                `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f1f5f9"/><text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="20" fill="#64748b">DUKStudio</text><text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#94a3b8">Ảnh xem trước #${idx + 1}</text></svg>`
+                              )}`;
                             }}
                           />
                           <div className="gallery-watermark">DUKStudio</div>
@@ -461,7 +472,7 @@ export default function CustomerGalleryPage() {
                             <span className="gallery-photo-meta">
                               <span>Ảnh #{idx + 1} ({photo.id})</span>
                               {isSelected && (
-                                <span style={{ color: 'var(--blue)', fontSize: '0.8125rem' }}>
+                                <span style={{ color: 'var(--blue)', fontSize: '1rem' }}>
                                   ✓ Đã chọn
                                 </span>
                               )}
@@ -508,6 +519,17 @@ export default function CustomerGalleryPage() {
                         {selectionSaving ? 'Đang lưu lựa chọn...' : `Lưu lựa chọn (${selectedIds.length} ảnh)`}
                       </button>
                     </div>
+
+                    {selectionSuccess && (
+                      <div className="form-banner-success" role="alert" style={{ marginTop: 'var(--space-2)' }}>
+                        {selectionSuccess}
+                      </div>
+                    )}
+                    {selectionError && (
+                      <div className="form-banner-error" role="alert" style={{ marginTop: 'var(--space-2)' }}>
+                        {selectionError}
+                      </div>
+                    )}
                   </form>
                 )}
               </>
@@ -517,7 +539,7 @@ export default function CustomerGalleryPage() {
           {/* Section 2: 70% Remaining Payment Gate */}
           <section className="gallery-section-card" aria-labelledby="remaining-payment-heading">
             <h2 id="remaining-payment-heading">Thanh toán 70% còn lại</h2>
-            <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9375rem' }}>
+            <p style={{ margin: 0, color: 'var(--forest-ink-subtle)', fontSize: '1rem' }}>
               Số tiền còn lại cần thanh toán sau buổi chụp:{' '}
               <strong style={{ color: 'var(--deep-blue)', fontSize: '1.1rem' }}>
                 {formatMoney(booking.price?.remaining || 0)}
@@ -569,10 +591,10 @@ export default function CustomerGalleryPage() {
               <div>
                 {!canPayRemaining && (
                   <div style={{ margin: 'var(--space-2) 0' }}>
-                    <p style={{ color: '#b91c1c', fontSize: '0.9375rem', fontWeight: 600, margin: 'var(--space-1) 0' }}>
+                    <p style={{ color: '#b91c1c', fontSize: '1rem', fontWeight: 600, margin: 'var(--space-1) 0' }}>
                       Chưa đủ điều kiện thanh toán 70%. Bạn cần hoàn thành tất cả các điều kiện được đánh dấu [✗] ở trên:
                     </p>
-                    <ul style={{ margin: 'var(--space-1) 0', paddingLeft: 'var(--space-4)', color: '#b91c1c', fontSize: '0.875rem' }}>
+                    <ul style={{ margin: 'var(--space-1) 0', paddingLeft: 'var(--space-4)', color: '#b91c1c', fontSize: '1rem' }}>
                       {!hasDepositSettled && <li>1. Khoản cọc 30% chưa được thanh toán.</li>}
                       {!isPhotographyJobComplete && (
                         <li>
@@ -636,7 +658,7 @@ export default function CustomerGalleryPage() {
           {/* Section 3: Final Deliverables & "Nhận ảnh" */}
           <section className="gallery-section-card" aria-labelledby="receive-photos-heading">
             <h2 id="receive-photos-heading">Bàn giao &amp; Nhận ảnh hoàn thiện</h2>
-            <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9375rem' }}>
+            <p style={{ margin: 0, color: 'var(--forest-ink-subtle)', fontSize: '1rem' }}>
               Sau khi đã chọn ảnh, thanh toán 70% còn lại và studio đính kèm liên kết hoàn thiện, bạn có thể tải ảnh và xác nhận nhận sản phẩm.
             </p>
 
@@ -698,11 +720,11 @@ export default function CustomerGalleryPage() {
                     onClick={handleReceivePhotos}
                     disabled={!canReceivePhotos || receiving}
                   >
-                    {receiving ? 'Đang xác nhận nhận ảnh...' : 'Xác nhận nhận ảnh'}
+                    {receiving ? 'Đang xử lý...' : 'Nhận ảnh'}
                   </button>
                   {!canReceivePhotos && (
-                    <p style={{ color: 'var(--muted)', fontSize: '0.875rem', marginTop: 'var(--space-1)' }}>
-                      Nút &quot;Xác nhận nhận ảnh&quot; sẽ sẵn sàng khi bạn đã thanh toán 70% còn lại và studio đã đính kèm liên kết tải ảnh hoàn thiện.
+                    <p style={{ color: 'var(--forest-ink-subtle)', fontSize: '1rem', marginTop: 'var(--space-1)' }}>
+                      Nút &quot;Nhận ảnh&quot; sẽ sẵn sàng khi bạn đã thanh toán 70% còn lại và studio đã đính kèm liên kết tải ảnh hoàn thiện.
                     </p>
                   )}
                 </div>
