@@ -205,3 +205,6 @@ Content-Type: application/json
 - **2026-11-27**:
   - Aligned the GS-1024 photographer job example with the PA2 booking schedule: 2026-10-24 at 14:00-16:00.
   - Changed the shared makeup, photography and retouching task status vocabulary to `Chưa bắt đầu`, `Đang làm`, and `Hoàn thành`; staff may update only their own job. Job status changes do not change booking status.
+
+- **2026-12-01**:
+  - Fixed the mock to validate the required multipart `file` part and report its byte size. The existing 10 MB limit applies to file bytes, so a file at the limit is accepted even when multipart framing makes the request larger.

@@ -2,6 +2,20 @@ import { findUserByToken, getJobs, findJobById, updateJob, addJobPreview, nextPr
 
 const ALLOWED_STATUSES = ['Chưa bắt đầu', 'Đang làm', 'Hoàn thành'];
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10MB
+const PREVIEW_TYPES = new Set(['image/jpeg', 'image/png']);
+
+async function readPreviewFile(req) {
+  if (!Buffer.isBuffer(req.body)) return null;
+  try {
+    const response = new Response(req.body, {
+      headers: { 'Content-Type': req.headers['content-type'] }
+    });
+    const file = (await response.formData()).get('file');
+    return file && typeof file !== 'string' && file.name && file.size > 0 ? file : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Register staff job management routes (serving Step G8)
@@ -145,9 +159,18 @@ export function register(router) {
       });
     }
 
-    // Inspect content length for file size enforcement
-    const contentLength = parseInt(req.headers['content-length'] || '0', 10);
-    if (contentLength > MAX_UPLOAD_BYTES) {
+    const file = await readPreviewFile(req);
+    if (!file) {
+      return res.status(400).json({
+        error: {
+          code: 'BAD_REQUEST',
+          message: 'Invalid preview upload',
+          fields: { file: 'A PNG or JPEG file is required' }
+        }
+      });
+    }
+
+    if (file.size > MAX_UPLOAD_BYTES) {
       return res.status(400).json({
         error: {
           code: 'BAD_REQUEST',
@@ -159,14 +182,7 @@ export function register(router) {
       });
     }
 
-    // Inspect file type
-    const rawBody = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
-    if (
-      rawBody.includes('application/pdf') ||
-      rawBody.includes('.pdf') ||
-      rawBody.includes('%PDF') ||
-      req.headers['content-type']?.includes('application/pdf')
-    ) {
+    if (!PREVIEW_TYPES.has(file.type)) {
       return res.status(400).json({
         error: {
           code: 'BAD_REQUEST',
@@ -178,14 +194,13 @@ export function register(router) {
       });
     }
 
-    const matchName = rawBody.match(/filename="([^"]+)"/);
-    const filename = matchName ? matchName[1] : 'preview-01.png';
+    const filename = file.name;
     const preview = {
       id: nextPreviewId(),
       jobId: job.id,
       filename,
       url: `/uploads/${filename}`,
-      size: 204800,
+      size: file.size,
       uploadedAt: '2026-10-17T16:15:00Z'
     };
 

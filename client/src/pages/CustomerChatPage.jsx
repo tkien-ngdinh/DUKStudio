@@ -572,7 +572,10 @@ export default function CustomerChatPage() {
         <ErrorState
           title="Không thể tải danh sách hội thoại"
           message={convsError}
-          onRetry={() => loadConversations(true)}
+          onRetry={() => {
+            loadConversations(true);
+            if (catalogError) loadCatalog(true);
+          }}
         />
       ) : (
         <div className="chat-layout-wrapper">

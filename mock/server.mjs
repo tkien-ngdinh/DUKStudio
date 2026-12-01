@@ -171,16 +171,20 @@ const server = http.createServer(async (req, res) => {
   }
 
   // Parse request body
-  let bodyBuffer = '';
   try {
+    const chunks = [];
     for await (const chunk of req) {
-      bodyBuffer += chunk;
+      chunks.push(chunk);
     }
-    if (bodyBuffer.trim()) {
+    const body = Buffer.concat(chunks);
+    if (/^multipart\/form-data(?:\s*;|$)/i.test(req.headers['content-type'] || '')) {
+      req.body = body;
+    } else if (body.length) {
+      const bodyText = body.toString('utf8');
       try {
-        req.body = JSON.parse(bodyBuffer);
+        req.body = bodyText.trim() ? JSON.parse(bodyText) : {};
       } catch {
-        req.body = bodyBuffer;
+        req.body = bodyText;
       }
     } else {
       req.body = {};

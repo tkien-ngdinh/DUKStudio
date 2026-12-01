@@ -286,12 +286,14 @@ export default function SuperadminSettingsPage() {
           : 'Đã tạo tài khoản Admin thành công.'
       );
     } catch (err) {
-      if (err?.status === 400 && err?.fields && Object.keys(err.fields).length > 0) {
-        setAccountFieldErrors(err.fields);
+      const { name, email, password } = err?.fields ?? {};
+      if (err?.status === 400 && (name || email || password)) {
+        setAccountFieldErrors({ name, email, password });
+      } else {
+        setAccountFormError(
+          err?.message || 'Không thể tạo tài khoản Admin. Vui lòng kiểm tra lại thông tin.'
+        );
       }
-      setAccountFormError(
-        err?.message || 'Không thể tạo tài khoản Admin. Vui lòng kiểm tra lại thông tin.'
-      );
     } finally {
       setCreatingAccount(false);
     }
@@ -363,12 +365,14 @@ export default function SuperadminSettingsPage() {
         `Đã lưu cấu hình: mở cửa ${updated.openingHours}, nhắc lịch trước ${updated.reminderHoursBefore} giờ.`
       );
     } catch (err) {
-      if (err?.status === 400 && err?.fields && Object.keys(err.fields).length > 0) {
-        setSettingsFieldErrors(err.fields);
+      const { openingHours, reminderHoursBefore } = err?.fields ?? {};
+      if (err?.status === 400 && (openingHours || reminderHoursBefore)) {
+        setSettingsFieldErrors({ openingHours, reminderHoursBefore });
+      } else {
+        setSettingsFormError(
+          err?.message || 'Không thể lưu cấu hình hệ thống. Vui lòng kiểm tra lại thông tin.'
+        );
       }
-      setSettingsFormError(
-        err?.message || 'Không thể lưu cấu hình hệ thống. Vui lòng kiểm tra lại thông tin.'
-      );
     } finally {
       setSavingSettings(false);
     }

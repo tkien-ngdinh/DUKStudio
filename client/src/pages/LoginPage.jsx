@@ -2,14 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getHomePathForRole, useAuth } from '../context/AuthContext.jsx';
 
-const DEMO_ACCOUNTS = [
-  { role: 'customer', label: 'Linh (Customer)', email: 'linh@gradstudio.test', password: 'linh-demo' },
-  { role: 'admin', label: 'Admin Thảo', email: 'thao@gradstudio.test', password: 'thao-demo' },
-  { role: 'staff', label: 'Mai (Makeup Staff)', email: 'mai@gradstudio.test', password: 'mai-demo' },
-  { role: 'staff', label: 'Tuấn (Photographer)', email: 'tuan@gradstudio.test', password: 'tuan-demo' },
-  { role: 'superadmin', label: 'Superadmin', email: 'superadmin@gradstudio.test', password: 'superadmin-demo' }
-];
-
 export default function LoginPage() {
   const { user, isAuthenticated, authNotice, clearNotice, login, logout } = useAuth();
   const navigate = useNavigate();
@@ -42,6 +34,7 @@ export default function LoginPage() {
   const handleEmailChange = (e) => {
     const val = e.target.value;
     setEmail(val);
+    setFormError('');
     if (hasTriedSubmit) {
       setFieldErrors(validateInputs(val, password));
     }
@@ -50,6 +43,7 @@ export default function LoginPage() {
   const handlePasswordChange = (e) => {
     const val = e.target.value;
     setPassword(val);
+    setFormError('');
     if (hasTriedSubmit) {
       setFieldErrors(validateInputs(email, val));
     }
@@ -80,10 +74,12 @@ export default function LoginPage() {
           : getHomePathForRole(data?.user?.role);
       navigate(target, { replace: true });
     } catch (err) {
-      if (err?.status === 400 && err?.fields && Object.keys(err.fields).length > 0) {
-        setFieldErrors(err.fields);
+      const { email, password } = err?.fields ?? {};
+      if (err?.status === 400 && (email || password)) {
+        setFieldErrors({ email, password });
+      } else {
+        setFormError(err?.message || 'Đăng nhập thất bại. Vui lòng kiểm tra thông tin và thử lại.');
       }
-      setFormError(err?.message || 'Đăng nhập thất bại. Vui lòng kiểm tra thông tin và thử lại.');
     } finally {
       setSubmitting(false);
     }
@@ -199,17 +195,6 @@ export default function LoginPage() {
           </form>
         </div>
 
-        <aside className="demo-accounts-box" aria-labelledby="demo-accounts-heading">
-          <h2 id="demo-accounts-heading">Tài khoản thử nghiệm</h2>
-          <p>Nhập đúng email (hoặc tên ngắn) và mật khẩu tương ứng từ bảng tài khoản mẫu:</p>
-          <ul className="demo-accounts-list">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <li key={acc.email}>
-                <strong>{acc.label}</strong>: <code>{acc.email}</code> / <code>{acc.password}</code>
-              </li>
-            ))}
-          </ul>
-        </aside>
       </section>
     </div>
   );

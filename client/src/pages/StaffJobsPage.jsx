@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 const ALLOWED_JOB_STATUSES = ['Chưa bắt đầu', 'Đang làm', 'Hoàn thành'];
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10MB per docs/api/08-jobs.md
+const UPLOAD_SIZE_ERROR = 'Dung lượng tệp vượt quá giới hạn tối đa 10MB.';
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png']);
 const ALLOWED_EXTENSION_RE = /\.(jpe?g|png)$/i;
 
@@ -55,7 +56,7 @@ function validatePreviewFile(file) {
     return 'Định dạng không hợp lệ. Chỉ chấp nhận tệp ảnh JPEG hoặc PNG.';
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    return 'Dung lượng tệp vượt quá giới hạn tối đa 10MB.';
+    return UPLOAD_SIZE_ERROR;
   }
   return '';
 }
@@ -144,7 +145,7 @@ export default function StaffJobsPage() {
 
   const handleStatusSubmit = async (event, jobId) => {
     event.preventDefault();
-    if (updatingJobId === jobId) return;
+    if (updatingJobId !== null) return;
 
     const chosenStatus = draftStatuses[jobId] ?? '';
     setStatusBanners((prev) => ({ ...prev, [jobId]: '' }));
@@ -179,11 +180,12 @@ export default function StaffJobsPage() {
     } catch (err) {
       if (err?.status === 400 && err?.fields?.status) {
         setStatusErrors((prev) => ({ ...prev, [jobId]: err.fields.status }));
+      } else {
+        setStatusBanners((prev) => ({
+          ...prev,
+          [jobId]: err?.message || 'Không thể cập nhật trạng thái công việc. Vui lòng thử lại.'
+        }));
       }
-      setStatusBanners((prev) => ({
-        ...prev,
-        [jobId]: err?.message || 'Không thể cập nhật trạng thái công việc. Vui lòng thử lại.'
-      }));
     } finally {
       setUpdatingJobId(null);
     }
@@ -205,7 +207,7 @@ export default function StaffJobsPage() {
 
   const handlePreviewSubmit = async (event, jobId) => {
     event.preventDefault();
-    if (uploadingJobId === jobId) return;
+    if (uploadingJobId !== null) return;
 
     const file = selectedFiles[jobId] || null;
     setUploadBanners((prev) => ({ ...prev, [jobId]: '' }));
@@ -254,13 +256,14 @@ export default function StaffJobsPage() {
           : 'Đã tải lên ảnh xem trước thành công.'
       }));
     } catch (err) {
-      if (err?.status === 400 && err?.fields?.file) {
-        setFileErrors((prev) => ({ ...prev, [jobId]: err.fields.file }));
+      if (err?.status === 413 || (err?.status === 400 && err?.fields?.file)) {
+        setFileErrors((prev) => ({ ...prev, [jobId]: err.fields?.file || UPLOAD_SIZE_ERROR }));
+      } else {
+        setUploadBanners((prev) => ({
+          ...prev,
+          [jobId]: err?.message || 'Không thể tải ảnh xem trước. Vui lòng thử lại.'
+        }));
       }
-      setUploadBanners((prev) => ({
-        ...prev,
-        [jobId]: err?.message || 'Không thể tải ảnh xem trước. Vui lòng thử lại.'
-      }));
     } finally {
       setUploadingJobId(null);
     }
@@ -372,6 +375,7 @@ export default function StaffJobsPage() {
                         <select
                           id={statusSelectId}
                           name="status"
+                          disabled={isUpdating}
                           className="form-input"
                           value={draftStatuses[job.id] ?? job.status}
                           onChange={(e) => handleStatusChange(job.id, e.target.value)}
@@ -403,7 +407,7 @@ export default function StaffJobsPage() {
                         </p>
                       )}
 
-                      <button type="submit" className="blue-cta" disabled={isUpdating}>
+                      <button type="submit" className="blue-cta" disabled={updatingJobId !== null}>
                         {isUpdating ? 'Đang lưu trạng thái...' : 'Lưu trạng thái'}
                       </button>
                     </form>
@@ -425,6 +429,7 @@ export default function StaffJobsPage() {
                           id={fileInputId}
                           name="file"
                           type="file"
+                          disabled={isUploading}
                           accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                           className="form-input form-input--file"
                           onChange={(e) => handleFileChange(job.id, e)}
@@ -457,7 +462,7 @@ export default function StaffJobsPage() {
                         </p>
                       )}
 
-                      <button type="submit" className="pink-cta" disabled={isUploading}>
+                      <button type="submit" className="pink-cta" disabled={uploadingJobId !== null}>
                         {isUploading ? 'Đang tải ảnh lên...' : 'Tải ảnh xem trước'}
                       </button>
                     </form>

@@ -1633,6 +1633,15 @@
   height: auto;
 }
 
+.sample-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--surface-tint);
+}
+
 .sample-category-tag {
   position: absolute;
   top: var(--space-2);
@@ -2733,4 +2742,3 @@
   min-height: 44px;
   padding: var(--space-2) var(--space-3);
 }
-
