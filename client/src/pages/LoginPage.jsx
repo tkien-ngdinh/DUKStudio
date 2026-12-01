@@ -34,6 +34,7 @@ export default function LoginPage() {
   const handleEmailChange = (e) => {
     const val = e.target.value;
     setEmail(val);
+    setFormError('');
     if (hasTriedSubmit) {
       setFieldErrors(validateInputs(val, password));
     }
@@ -42,6 +43,7 @@ export default function LoginPage() {
   const handlePasswordChange = (e) => {
     const val = e.target.value;
     setPassword(val);
+    setFormError('');
     if (hasTriedSubmit) {
       setFieldErrors(validateInputs(email, val));
     }
