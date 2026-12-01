@@ -87,17 +87,33 @@ Rules for every protected route: a signed-out visitor is sent to `/login` and re
 
 ## 5. Product owner decisions
 
-Decisions agreed by the team (the PA#3 kickoff meeting, recorded in `brief.md`, which stays local) and where each one is written down in the repository:
+### Posts from the product owners that we rely on
+
+All come from one thread in the course Facebook group (#WAD2431), "GradStudio — questions for the product owners": <https://www.facebook.com/share/p/1ABTMQzi9t/>. The answers below were written by the product owner Nhật Vy under questions from other teams, so each applies to every team (brief, section 6). It is the only source we use besides the brief.
+
+| Decision from the post | What it decided | Where we use it |
+|---|---|---|
+| Paying the 70% | "After the shoot" is a job state, not the clock: the 70% button unlocks only when the photographer job of the booking is Hoàn thành and the customer has saved a photo selection; before that it is locked with the reason in words. | [docs/api/06-payments.md](docs/api/06-payments.md), `/gallery/:id` |
+| Photo selection | The customer picks from 1 to the package limit (30 for GS-1024); an empty list is a 400; the list can change until the 70% is paid and is locked after. | [docs/api/09-gallery.md](docs/api/09-gallery.md), `/gallery/:id` |
+| Customer declines a proposed time | The conversation stays Đang tư vấn, the Admin can propose again as often as needed, and Tạo booking stays disabled until the customer agrees. | [docs/api/03-chat.md](docs/api/03-chat.md), `/chat`, `/admin/conversations/:id` |
+| A new proposal | A new proposal replaces the old one: the old one can no longer be accepted or declined and the screen says it was replaced, so only one time waits for an answer. | [docs/api/03-chat.md](docs/api/03-chat.md) |
+| Cancelling a booking | Only the Admin cancels, from Chờ cọc 30% or Đã đặt lịch; the status is Đã hủy for Admin and customer; there is no refund state, the studio refunds outside the system. | [docs/api/05-bookings.md](docs/api/05-bookings.md), `/admin/bookings/:id` |
+| Rescheduling | The customer does not have to agree again; the server runs the clash check at the new time and rejects a clash with the reason; the status stays the same. | [docs/api/05-bookings.md](docs/api/05-bookings.md), [docs/api/04-schedule.md](docs/api/04-schedule.md) |
+| Opening hours | A time outside the opening hours set by the Superadmin is refused with the reason in words, like a clash; the customer's wished time is not blocked. | [docs/api/04-schedule.md](docs/api/04-schedule.md), `/superadmin/settings` |
+| Failed payment | The booking keeps its status, the customer sees a clear message and can try again; there is no limit on attempts. | [docs/api/06-payments.md](docs/api/06-payments.md), `/payment/test` |
+| Price | Price and deposit come from the package; extras (make-up, costume rental) add no price; the Admin cannot edit the price. | [docs/api/05-bookings.md](docs/api/05-bookings.md), [docs/api/02-catalog.md](docs/api/02-catalog.md) |
+| Clash check | Checked by person and room only, never by costume stock; the intervals are half open, so 14:00 can follow a slot that ends at 14:00. | [docs/api/04-schedule.md](docs/api/04-schedule.md) |
+| Reminders | A reminder is worked out from the earliest milestone of the booking, and the account shows its e-mail status; the same text can go by e-mail. | [docs/api/07-reminders.md](docs/api/07-reminders.md), `/my-bookings` |
+
+### Decisions our team made
 
 1. **One brand, two names.** The team and the repository are DUKStudio; the product shown on every page is GradStudio. See [AGENTS.md](AGENTS.md) (section 1).
-2. **One error shape for every status of 400 or more**, and a 400 lists each wrong field under `fields` so forms can show it next to the input. See [docs/api/README.md](docs/api/README.md) (error shape) and [docs/api/01-auth.md](docs/api/01-auth.md) (first 400 example).
+2. **One error shape for every status of 400 or more**, and a 400 lists each wrong field under `fields` so forms can show it next to the input. See [docs/api/README.md](docs/api/README.md).
 3. **Demo accounts and stable tokens** (`token-<account name>`, kept when the mock restarts), so the same five accounts work in the client and in `contract-check`. See section 3 above and [docs/api/01-auth.md](docs/api/01-auth.md).
-4. **Clash check explains itself in words** and offers a free slot: 09:00 clashes because Mai is busy 08:00–12:00, try 14:00. A clash is never shown by colour alone. See [docs/api/04-schedule.md](docs/api/04-schedule.md).
-5. **Tạo booking stays disabled until the customer agrees to the proposed time**, the screen says why, and `POST /api/bookings` returns 409 if it is sent anyway. See [docs/api/05-bookings.md](docs/api/05-bookings.md) and [docs/api/03-chat.md](docs/api/03-chat.md).
-6. **Test payment page with a Success and a Failure button**, labelled as a test payment, that follows the same redirect and result handling as a real gateway so PA#4 only changes the destination. A failed deposit leaves the booking at Chờ cọc 30%. See [docs/api/06-payments.md](docs/api/06-payments.md).
-7. **Up to 30 photos can be chosen for retouching**; the 70% balance is paid before Nhận ảnh works, and Nhận ảnh turns the booking into Hoàn thành. See [docs/api/09-gallery.md](docs/api/09-gallery.md).
-8. **Changing role means signing out and signing in again.** There is no role switch button, and the login screen has exactly one e-mail or user name field, one password field and one submit button. See [docs/api/01-auth.md](docs/api/01-auth.md).
-9. **Contract before code.** The client calls only endpoints written in `docs/api/`; a missing endpoint is added to the contract and committed first, and `docs/api/` and `mock/` are not edited to hide a client problem. See [AGENTS.md](AGENTS.md) (section 9).
+4. **Clash check explains itself in words** and offers a free slot: 09:00 clashes because Mai is busy 08:00–12:00, try 14:00. A clash is never shown by colour alone.
+5. **Test payment page with a Success and a Failure button**, labelled as a test payment, that follows the same redirect and result handling as a real gateway so PA#4 only changes the destination.
+6. **Changing role means signing out and signing in again.** There is no role switch button, and the login screen has exactly one e-mail or user name field, one password field and one submit button.
+7. **Contract before code.** The client calls only endpoints written in `docs/api/`; a missing endpoint is added to the contract and committed first, and `docs/api/` and `mock/` are not edited to hide a client problem. See [AGENTS.md](AGENTS.md) (section 9).
 
 ---
 
@@ -123,4 +139,5 @@ All G1–G11 screens and all 30 contract endpoints are implemented against the m
 - **Hand checks still open for the Admin screens:** hover and focus on the booking id link with a real pointer and Tab, and the full pass with the network off on the `vite preview` build as all five accounts.
 - **`makeup: null` in the `c-1003` proposal.** The contract says a string; the portrait package has no make-up session, so the seed keeps `null`.
 - **Customer chat shows the proposal date as `2026-10-17`** while the Admin chat shows `17/10/2026`.
+- **Product owner answers not built in the mock** (the contract does not describe them either): a payment that expires after 15 minutes and blocks cancelling or rescheduling while it is pending, and the reminder e-mail status "Gửi lỗi" (the mock reports only Đã gửi and Chờ gửi).
 - **No automated tests for the client.** Verification is the mock modes, the contract check and manual width checks.
