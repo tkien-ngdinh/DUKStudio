@@ -103,3 +103,5 @@ Key architectural and product decisions agreed upon with the team:
 ## 7. Not done
 
 All G1–G11 screens are implemented, including the Admin conversation and booking detail routes. Payment outcomes, email reminder status, and uploaded preview files use the PA#3 mock. The real payment gateway, email delivery, and preview storage are PA#4 work.
+
+The mock measures the entire multipart request against its 10 MB upload limit. A preview file exactly at the limit can be rejected because of multipart overhead.
