@@ -299,11 +299,12 @@ export default function HomePage() {
               <div className="samples-grid">
                 {catalog.samplePhotos.map((photo) => (
                   <article key={photo.id} className="sample-card">
-                    <div className="sample-graphic-box" aria-hidden="true">
+                    <div className="sample-graphic-box">
                       <svg
                         viewBox="0 0 160 120"
                         className="sample-svg-art"
                         fill="none"
+                        aria-hidden="true"
                         xmlns="http://www.w3.org/2000/svg"
                       >
                         <rect width="160" height="120" rx="8" fill="var(--light-blue)" />
@@ -324,6 +325,15 @@ export default function HomePage() {
                           opacity="0.2"
                         />
                       </svg>
+                      {photo.url && (
+                        <img
+                          key={photo.url}
+                          className="sample-image"
+                          src={photo.url}
+                          alt={photo.description || photo.title}
+                          onError={({ currentTarget }) => { currentTarget.hidden = true; }}
+                        />
+                      )}
                       <span className="sample-category-tag">{photo.category}</span>
                     </div>
                     <div className="sample-card-body">
