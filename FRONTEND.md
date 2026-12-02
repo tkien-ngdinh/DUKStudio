@@ -135,7 +135,6 @@ No UI kit, CSS framework, state library, form library or icon font. Styles are p
 All G1–G11 screens and all 30 contract endpoints are implemented against the mock. What is not done:
 
 - **Real services (PA#4 work).** The payment gateway, e-mail delivery of reminders and preview file storage are simulated by the mock. Mock data lives in memory and resets when the mock restarts, apart from the stable tokens.
-- **Rendered-HTML W3C check for the Admin screens** (`/admin/conversations`, `/admin/conversations/:id`) was not run after the `aria-label` fix; only a local DOM check was done.
 - **Hand checks still open for the Admin screens:** hover and focus on the booking id link with a real pointer and Tab, and the full pass with the network off on the `vite preview` build as all five accounts.
 - **`makeup: null` in the `c-1003` proposal.** The contract says a string; the portrait package has no make-up session, so the seed keeps `null`.
 - **Customer chat shows the proposal date as `2026-10-17`** while the Admin chat shows `17/10/2026`.
