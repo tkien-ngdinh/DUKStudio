@@ -19,6 +19,7 @@ project-links.txt
 SELF_ASSESSMENT_REPORT.md
 PROTOTYPE.md
 ORAL_DEFENSE*.md
+local-notes/
 docs/*.pdf
 docs/*.txt
 docs/contract-check-README.md
@@ -28,4 +29,9 @@ docs/contract-check.mjs
 node_modules/
 .env
 .env.local
+.env.*
+!.env.example
+server/.env
+marking.env
+uploads/
 
