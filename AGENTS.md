@@ -43,5 +43,6 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - NEVER use a language other than English in documentation, rules, code comments, commit messages or assistant responses; proper names and exact contract/UI literals remain unchanged.
 
 ## Completion and handover checks
+- From a clean server/ dependency state on Node 22, run npm ci --ignore-scripts and verify that the approved packages work without install hooks.
 
 
