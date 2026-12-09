@@ -22,7 +22,7 @@ The following numbers come from the PA4 preparation rows in the team's tracking 
 | 6 - Backend assistant rules (current numbering) | Update AGENTS.md with the PA4 stack, prohibitions, ownership and Git workflow |
 | 7 - Server scaffold (current numbering) | Node 22 package, configuration reader and application clock; previously numbered 6 |
 
-B1-B11 below identify sections of this brief; A1-A11 identify the matching AI-log entries. B4-B8 retain the original tracker number 6 used when the Node 22 scaffold was performed; that work is now tracker item 7. B9 returns to tracker item 3 for Diệp's repository-preparation review. B10-B11 concern the current tracker item 6, the AGENTS.md update and its review handoff. Historical prompts and results are not renumbered retrospectively.
+B1-B12 below identify sections of this brief; A1-A12 identify the matching AI-log entries. B4-B8 retain the original tracker number 6 used when the Node 22 scaffold was performed; that work is now tracker item 7. B9 returns to tracker item 3 for Diệp's repository-preparation review. B10-B12 concern the current tracker item 6, the AGENTS.md update, review handoff and corrections. Historical prompts and results are not renumbered retrospectively.
 
 References that identify the work:
 
@@ -56,6 +56,7 @@ The following requests cover project planning, execution and review in order.
 | B9 | Address PR #16's evidence-publication feedback | A9 | `9a9051e`, then `f7e31aa` |
 | B10 | Update PA4 assistant rules and commit each added line locally | A10 | `5a36111` cleanup, followed by 48 one-line commits ending at `084292f` |
 | B11 | Recheck and publish task 6 for Diệp's review; update progress | A11 | No new commit; publish the verified 49-commit branch at `084292f` |
+| B12 | Address Uyên's PR #18 review and publish the PA4 evidence | A12 | Ten one-line rules corrections; existing-evidence baseline `38a59e2`; separate current review entry |
 
 ### B1 - Read the requirements and prepare the plan
 
@@ -316,3 +317,26 @@ Remote verification: GitHub returned the expected head, base, open/non-draft sta
 Progress update: changed only E8, F8 and H8 in the PA4 tracking tab, Trang tính2. E8 uses the existing dropdown value Đang feedback, meaning implementation is verified and independent review is pending. F8 retains the AGENTS.md output and adds a clickable PR #18 link. H8 preserves the original guidance and appends the checked result, branch dependency and pending review. Readback confirmed the three values, neighboring cells, formatting and validation; the native sheet showed readable wrapping and the link at 100% zoom. Existing ownership, deadline, rubric columns and task 7 were preserved.
 
 State at the end of B11: PR #18 was published and awaiting Diệp's review. No approval or merge is claimed. The active PA4 evidence pair remains local and must be included when preparing the submission ZIP. Related AI-log entry: A11.
+
+### B12 - Address Uyên's review and publish the PA4 evidence
+
+Date: 2026-12-09 (ICT). Tool: Codex, Git, GitHub CLI and Python. Model: not recorded in the available session metadata.
+
+Prompt:
+
+```text
+Check whether Uyên has reviewed PR #18. If she has left feedback, address it,
+verify the corrections and reply on the pull request.
+```
+
+Authorization change: Uyên's requested root evidence conflicted with the earlier explicit local-only instruction. The assistant asked about that specific conflict while continuing the independent review work. Kiên then authorized publishing the actual PA4 brief and log. That approval superseded the old local-only policy. The existing English prompts, substantive execution requirements, model fields and actual evidence were retained; private paths, unrelated conversation and invented provenance were excluded.
+
+Review findings: Uyên, GitHub account nguyenthanhhauyen, requested changes on 9 December. She accepted the original 49-commit sequence, the backend never list, stack and workflow. The blocking issue was the rule that kept actual PA4 evidence local. She also requested a retarget to main after PR #16's merge and suggested six conventions: integer VND, one error handler, explicit HS256 JWT verification, upload magic-byte validation, rule-prefixed tests without skipped/exclusive/todo cases, and the start/seed/reminder command list.
+
+Implementation: changed the evidence rules to require root AI-LOG.md and brief.md, separate same-day log-entry commits and preservation of submitted history without backdating. Added all six suggested conventions. Each rules-file correction was checked and committed with exactly one added physical line; the three policy replacements and later strict test wording also remove one old line each. The ten rules commits are 3d97147, 8578289, 73fc763, 7b71512, 2e18cd4, e315ccd, 0cbd78a, 4dd2007, aebb770 and a36bf6b.
+
+Evidence publication: commit 38a59e2 publishes the eleven existing PA4 entries and this PA4 brief at the repository root. The submitted PA2/PA3 log bytes are preserved exactly; only the PA4 section is edited. The earlier eleven prompt blocks remain unchanged. The publication note identifies the real work dates and the first Git publication date; it does not claim that today's import supplies missing same-day commits for earlier work. This review correction is recorded separately on 9 December. Root and local PA4 working copies are synchronized.
+
+Verification and handoff: checked exact commit paths and one-line additions, contributor identity, document structure, explicit unknown-model fields, English prompts, task-code explanations and absence of personal paths. Confirmed that all 240,873 submitted historical log bytes are unchanged and that only AGENTS.md, AI-LOG.md and brief.md differ from main. Full whitespace checks and a merge-tree dry run against main passed; application files and tests are unchanged. PR #16 was merged at 12dc8e8, so PR #18 was retargeted to main without rebasing or rewriting the original commits. GitHub reported it mergeable without conflicts.
+
+A [detailed response to Uyên](https://github.com/tkien-ngdinh/DUKStudio/pull/18#issuecomment-7552462442) identifies the corrections, explicit agent attribution, publication-history limitation and checks. A formal re-review request was sent to nguyenthanhhauyen. Approval and merge remain pending. No sheet update or new application test result is claimed for this documentation-only correction. Related AI-log entry: A12.
