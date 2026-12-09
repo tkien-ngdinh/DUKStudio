@@ -12,6 +12,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - Enforce the GradStudio brief's rules R1-R9 and security checks S1-S5 on the server; use the official PA4 rubric and BACKEND.md for acceptance checks.
 
 ## Server stack and configuration
+- Use Node.js 22, CommonJS and Express 4 in server/; mount the API under /api and keep app construction separate from the listening entry point.
 
 
 
