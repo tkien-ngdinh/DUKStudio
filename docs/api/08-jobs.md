@@ -130,7 +130,7 @@ Content-Type: application/json
 
 ## 3. Upload Watermarked Preview Photos (POST /api/staff/jobs/:id/previews)
 
-Uploads watermarked, low-resolution preview images to a booking session for customer review and selection (G8/G9 flow). Maximum file size is **5 MB** (PA#4 S5). Permitted formats are **JPEG, PNG, and WebP**, verified by **magic bytes** (never by client filename or MIME header). Files are stored under a server-generated UUID filename (`crypto.randomUUID()` + extension from magic bytes) inside `UPLOAD_DIR` outside `server/src/`.
+Uploads watermarked, low-resolution preview images to a booking session for customer review and selection (G8/G9 flow). Maximum file size is **5 MiB (`5242880` bytes)** (PA#4 S5). Permitted formats are **JPEG, PNG, and WebP**, verified by **magic bytes** (never by client filename or MIME header). Files are stored under a server-generated UUID filename (`crypto.randomUUID()` + extension from magic bytes) inside `UPLOAD_DIR` outside `server/src/`.
 
 - **Endpoint**: `POST /api/staff/jobs/:id/previews`
 - **Permissions**: Staff role (`staff`), and only the staff member the job is assigned to (`403` otherwise).
@@ -138,9 +138,12 @@ Uploads watermarked, low-resolution preview images to a booking session for cust
 - **Required Header**: `Authorization: Bearer <token>`
 - **Content-Type**: `multipart/form-data`
 - **Form Fields**:
-  - `file` (binary, required): Image file (JPEG, PNG, or WebP, max 5 MB).
+  - `file` (binary, required): Image file (JPEG, PNG, or WebP, max `5242880` bytes).
+- **Frontend Handoff (Task 23 / T10)**: `StaffJobsPage.jsx` must update its client-side picker from 10 MiB / JPEG+PNG to **5 MiB (`5242880` bytes)** and **JPEG/PNG/WebP**.
 
-### Success Example (201 Created)
+### Success Example — Within / Exact Limit (201 Created)
+
+Accepts files up to and including `5242880` bytes (5 MiB exact).
 
 ```sh
 curl -i http://localhost:3001/api/staff/jobs/job-101/previews \
@@ -155,21 +158,21 @@ Content-Type: application/json
 {"success": true, "preview": {"id": "prev-01", "jobId": "job-101", "filename": "preview-01.png", "url": "/api/previews/prev-01", "size": 204800, "uploadedAt": "2026-10-17T16:15:00Z"}}
 ```
 
-### File Too Large Example (413 Payload Too Large or 400 Bad Request)
+### File Too Large Example — One Byte Over Limit (400 Bad Request)
 
-Returned when the uploaded file exceeds the 5 MB limit (e.g., 1 byte over 5 MB).
+Returned when the uploaded file exceeds `5242880` bytes (e.g., `5242881` bytes — one byte over 5 MiB). Consistently returns `400` in the standard `One Error Shape` and stores no file in `UPLOAD_DIR`.
 
 ```sh
 curl -i http://localhost:3001/api/staff/jobs/job-101/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
-  -F "file=@{{file:preview-large.png:6MB}};type=image/png"
+  -F "file=@{{file:preview-over.png:5242881B}};type=image/png"
 ```
 
 ```http
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "BAD_REQUEST", "message": "File exceeds maximum size limit of 5MB", "fields": {"file": "File size must not exceed 5MB"}}}
+{"error": {"code": "BAD_REQUEST", "message": "File exceeds maximum size limit of 5MB", "fields": {"file": "File size must not exceed 5MB (5242880 bytes)"}}}
 ```
 
 ### Invalid File Format Example (400 Bad Request)
@@ -197,12 +200,14 @@ Serves a stored watermarked preview image only to authorized users (PA#4 S5: nev
 
 - **Endpoint**: `GET /api/previews/:id`
 - **Permissions**: Booking owner (`customer`), assigned job staff (`staff`), or Studio Admin (`admin`). Unauthenticated requests return `401`; unauthorized users (e.g., `customer2`, `staff3`) return `403` or `404`.
-- **Required Header**: `Authorization: Bearer <token>`
+- **Required Header**: `Authorization: Bearer <token>` (Because `<img src>` does not send `Authorization`, `CustomerGalleryPage.jsx` in Task 23 / T10 must fetch preview URLs with the `Bearer` header and render object URLs.)
 - **Response Headers**:
   - `Content-Type`: Image MIME type derived from magic bytes (`image/jpeg`, `image/png`, or `image/webp`).
   - `X-Content-Type-Options: nosniff`
 
 ### Success Example (200 OK)
+
+The response body streams the raw binary image bytes (empty in the `http` block below so JSON contract-checkers do not parse binary data as JSON).
 
 ```http
 GET /api/previews/prev-01
@@ -215,7 +220,6 @@ HTTP/1.1 200 OK
 Content-Type: image/png
 X-Content-Type-Options: nosniff
 
-<binary image bytes>
 ```
 
 ---
@@ -238,7 +242,7 @@ X-Content-Type-Options: nosniff
 - **2026-12-01**:
   - Fixed the mock to validate the required multipart `file` part and report its byte size. The existing 10 MB limit applies to file bytes, so a file at the limit is accepted even when multipart framing makes the request larger.
 
-- **2026-12-09** (Team — PA#4 Contract Alignment):
-  - Updated `POST /api/staff/jobs/:id/previews` for PA#4 S5: 5 MB max file size (`413` or `400`), magic-byte validation for JPEG, PNG, and WebP (ignoring client filename/MIME), and server-generated UUID filenames in `UPLOAD_DIR` outside `server/src/`.
-  - Added `GET /api/previews/:id` for authenticated preview download (`Content-Type` from magic bytes + `X-Content-Type-Options: nosniff`), accessible only to the booking customer, assigned staff, or admin.
+- **2026-12-09**:
+  - Updated `POST /api/staff/jobs/:id/previews` for PA#4 S5: exact `5242880`-byte (5 MiB) max file size (`400` with `One Error Shape`, one-byte-over example), magic-byte validation for JPEG, PNG, and WebP (ignoring client filename/MIME), and server-generated UUID filenames in `UPLOAD_DIR` outside `server/src/`.
+  - Added `GET /api/previews/:id` for authenticated preview download (`Content-Type` from magic bytes + `X-Content-Type-Options: nosniff`), accessible only to the booking customer, assigned staff, or admin, with empty body in the `http` example for `contract-check` compatibility and T10 frontend handoff notes.
   - Note for fresh PA#4 seed: since PA#4 seed creates no initial bookings/jobs, running the `job-101` / `GS-1023` examples on a fresh seed starts with the prerequisite requests that create the conversation, proposal, booking, and deposit.

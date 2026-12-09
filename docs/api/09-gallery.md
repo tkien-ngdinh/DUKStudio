@@ -258,6 +258,6 @@ Content-Type: application/json
 
 The customer may replace the saved selection any number of times before the 70% payment succeeds, provided the selection count does not exceed the booking package's `maxSelect`. After successful payment, selection changes return `409 Conflict`. The 70% payment endpoint also requires the linked photographer job to be `Hoàn thành` and at least one saved selected photo. Selecting photos does not change booking status.
 
-- **2026-12-09** (Team — PA#4 Contract Alignment):
+- **2026-12-09**:
   - Updated preview `url` format from `/uploads/...` to the authenticated endpoint `/api/previews/:id` (S5).
   - Note for fresh PA#4 seed: since PA#4 seed creates no initial bookings or previews, running the `GS-1023` / `prev-01` examples on a fresh seed starts with the prerequisite requests that create the booking, deposit, and uploaded preview.

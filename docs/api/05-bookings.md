@@ -220,7 +220,7 @@ Content-Type: application/json
 
 The body is one of two shapes:
 
-- **Reschedule** `{date, time}`: `time` is the new shoot start. The server runs the same clash check as `POST /api/schedule/clash-check` (`04-schedule.md`) with the booking's own package, staff and room, ignoring the booking's own busy blocks. On a clash it answers `409 CONFLICT` with the clash explanation as `error.message`, and nothing changes. Otherwise `date`, `makeup` and `shoot` move, and so do the booking's staff jobs (`08-jobs.md`). Booking status is unchanged; reminder scheduling is recalculated from the earliest new appointment milestone. The system does not require new customer approval.
+- **Reschedule** `{date, time}`: `time` is the new shoot start. The server runs the same clash check as `POST /api/schedule/clash-check` (`04-schedule.md`) with the booking's own package, staff and room, ignoring the booking's own busy blocks. On a clash it answers `409 CONFLICT` with the clash explanation as `error.message`, and nothing changes. Otherwise `date`, `makeup` and `shoot` move, and so do the booking's staff jobs (`08-jobs.md`). Booking status is unchanged; reminder scheduling is recalculated from the earliest new appointment milestone. Under PO default Q4, the paid deposit amount is preserved with no additional deposit required, the customer does not need to re-confirm, and the studio notifies the customer in the linked conversation chat.
 - **Cancel** `{status: "Đã hủy", cancelReason}`: `cancelReason` is required. The booking keeps its other fields.
 
 - **Endpoint**: `PATCH /api/bookings/:id`
@@ -385,6 +385,6 @@ Content-Type: application/json
   - Updated the successful booking example to consume the accepted proposal from `c-linh-06` and use the next server-generated booking ID, GS-1024; `c-linh-05` is a separate older pending thread used for decline and re-proposal examples.
   - Kept cancellation and rescheduling examples in the contract-check execution order and aligned them with the seeded eligible booking state. Rescheduling updates all related staff jobs and recalculates the schedule reminder.
 
-- **2026-12-09** (Team — PA#4 Contract Alignment):
+- **2026-12-09**:
   - Recorded PO default Q4 for `PATCH /api/bookings/:id`: when Admin reschedules an already-booked appointment, the server runs R1 clash check at the new slot, keeps the paid deposit unchanged, and notifies the customer in chat (no additional deposit required).
   - Note for fresh PA#4 seed: PA#4 seed creates no initial bookings (`GS-1024` is the first booking created via `POST /api/bookings`); examples referencing `GS-1023`, `GS-1021`, or `GS-1020` start with the prerequisite requests that create and advance those bookings.

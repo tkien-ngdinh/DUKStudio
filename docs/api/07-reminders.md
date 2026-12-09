@@ -86,5 +86,5 @@ Content-Type: application/json
 - **2026-11-27**:
   - Specified that reminders for cancelled bookings are excluded, matching the mock and PO cancellation rule that cancelled bookings receive no schedule reminders.
 
-- **2026-12-09** (Team — PA#4 Contract Alignment):
+- **2026-12-09**:
   - Note for fresh PA#4 seed: since PA#4 seed creates no initial bookings or reminders, running `GET /api/reminders` examples on a fresh seed starts with the prerequisite requests that create a booking and complete its deposit payment (R4).

@@ -547,6 +547,7 @@ Customer accepts or declines the studio's proposed shoot schedule (Step G6).
 - **Required Header**: `Authorization: Bearer <token>`
 - **Request Body**:
   - `decision` (string, required): Customer decision, either `accept` or `decline`.
+  - `proposalId` (string, required in PA#4): Identifier of the specific proposal message/revision the customer saw and is responding to (e.g. `m-02`). If the admin has since sent a newer proposal or the proposal is no longer `pending`, the server returns `409 CONFLICT` so a stale click never agrees to an unseen replacement slot (R2/Q3).
 
 > [!NOTE]
 > **Sequential execution and separate scenarios**:
@@ -563,7 +564,7 @@ POST /api/conversations/c-linh-06/respond-proposal
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"decision": "accept"}
+{"decision": "accept", "proposalId": "m-02"}
 ```
 
 ```http
@@ -571,6 +572,25 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"status":"Đã chốt lịch","proposal":{"date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"agreed"},"message":{"id":"m-03","sender":"customer","senderName":"Linh","text":"D\u1ea1 em \u0111\u1ed3ng \u00fd l\u1ecbch 13:00 makeup v\u00e0 14:00 ch\u1ee5p \u1ea1!","timestamp":"2026-10-21T09:02:00Z"}}
+```
+
+### Stale Proposal Example (409 Conflict)
+
+Returned when the customer responds to an older proposal ID (`m-01`) after the admin has superseded it with a newer proposal (`m-02`) or after it was already answered.
+
+```http
+POST /api/conversations/c-linh-05/respond-proposal
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"decision": "accept", "proposalId": "m-01"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "This proposal is no longer the latest pending proposal"}}
 ```
 
 ### Decline Proposal Example (200 OK)
@@ -582,7 +602,7 @@ POST /api/conversations/c-linh-05/respond-proposal
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"decision": "decline"}
+{"decision": "decline", "proposalId": "m-02"}
 ```
 
 ```http
@@ -620,7 +640,7 @@ POST /api/conversations/c-linh-05/respond-proposal
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"decision": "accept"}
+{"decision": "accept", "proposalId": "m-04"}
 ```
 
 ```http
@@ -639,7 +659,7 @@ POST /api/conversations/c-linh-06/respond-proposal
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"decision": ""}
+{"decision": "", "proposalId": "m-02"}
 ```
 
 ```http
@@ -658,7 +678,7 @@ POST /api/conversations/c-linh-06/respond-proposal
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"decision": "invalid_choice"}
+{"decision": "invalid_choice", "proposalId": "m-02"}
 ```
 
 ```http
@@ -738,5 +758,6 @@ Content-Type: application/json
 
 - **2026-11-30** (Hạ Uyên): `mock/data/seed.json` — the `c-1003` proposal now uses `date`, `makeup`, `shoot`, `room`, `status` (`makeup` is `null` because the portrait package has no make-up) instead of `makeupStart`/`makeupEnd`/`shootStart`/`shootEnd`/`roomId`/`photographerId`. Reason: same as `c-linh-05` on 2026-11-28; the admin chat showed no room or shoot time because those names are not in this contract.
 
-- **2026-12-09** (Team — PA#4 Contract Alignment):
+- **2026-12-09**:
+  - Bound `POST /api/conversations/:id/respond-proposal` to `proposalId` (required) so a customer's "Đồng ý" / "Từ chối" click only applies to the exact proposal they viewed; stale or superseded proposals return `409 Conflict` (preserving R2/Q3).
   - Note for fresh PA#4 seed: PA#4 seed creates one conversation for `linh` (`Đang tư vấn`, no accepted proposal yet) and one for `customer2`; examples referencing additional seeded threads (`c-linh-01`, `c-linh-05`, `c-1003`) start with the prerequisite requests that create and advance those conversations.

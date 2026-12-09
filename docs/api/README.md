@@ -61,6 +61,10 @@ Every error response returned by the system (HTTP status $\ge 400$) **must** adh
 3. `fields` (object, optional):
    - **Mandatory for `400 Bad Request`**: An object mapping invalid field names directly to localized validation error messages, enabling the user interface to display error notices next to matching inputs.
    - For other status codes (`401`, `403`, `404`, `409`, `500`), `fields` may be omitted or empty `{}`.
+4. **Global Write Validation Rules (`POST` / `PUT` / `PATCH`)**:
+   - Malformed JSON payloads return `400 Bad Request` in this same error shape.
+   - Unknown or undocumented fields in request bodies are rejected (`400`) or stripped by schema validation and are **never** persisted.
+   - Missing or unknown resource identifiers (`:id` or referenced IDs) return `404 Not Found`.
 
 ---
 
@@ -81,7 +85,7 @@ Every error response returned by the system (HTTP status $\ge 400$) **must** adh
 
 ## 5. Master Endpoint Table
 
-This table enumerates all 30 endpoints across the 11 main-flow steps (G1–G11), mapped to 10 granular contract files in `docs/api/`.
+This table enumerates all 31 active PA#4 endpoints across the 11 main-flow steps (G1–G11), mapped to 10 granular contract files in `docs/api/`. (`POST /api/payments/test-result` was used only in the PA#3 mock stage and is retired in PA#4 in favor of `POST /api/payments/vnpay/return`.)
 
 | Method | Path | Roles | File Contract | Main Flow Step |
 |---|---|---|---|---|
@@ -102,8 +106,7 @@ This table enumerates all 30 endpoints across the 11 main-flow steps (G1–G11),
 | GET | /api/bookings/:id | Customer, Admin, Staff | `05-bookings.md` | G7, G10: Booking details |
 | PATCH | /api/bookings/:id | Admin | `05-bookings.md` | G10: Modify booking schedule (with clash check) or cancel |
 | POST | /api/bookings/:id/final-link | Admin | `05-bookings.md` | G10: Attach final downloadable photos link |
-| POST | /api/payments/deposit | Customer | `06-payments.md` | G7: Initiate 30% deposit payment |
-| POST | /api/payments/test-result | Customer | `06-payments.md` | G7: Handle test payment gateway outcome (Success/Fail) |
+| POST | /api/payments/deposit | Customer | `06-payments.md` | G7: Initiate 30% deposit payment (VNPay sandbox) |
 | POST | /api/payments/vnpay/return | Customer | `06-payments.md` | G7, G9: Verify VNPay sandbox return signature, amount, txn_ref & apply payment (idempotent) |
 | POST | /api/payments/remaining | Customer | `06-payments.md` | G9: Initiate 70% remaining balance payment |
 | GET | /api/reminders | Customer | `07-reminders.md` | G7: List upcoming reminders and notification status |

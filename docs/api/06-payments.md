@@ -6,7 +6,7 @@ Specification of payment processing endpoints for the DUKStudio platform, coveri
 
 ## 1. Initiate 30% Deposit Payment (POST /api/payments/deposit)
 
-Initiates the server-priced 30% deposit checkout for booking `GS-1024` (Step G7). The server calculates the amount from `booking.price.deposit`. Studio shoot slots are not reserved or held until the 30% deposit payment succeeds. The response provides transaction metadata and the relative client route `/payment/test` as the redirect destination for interactive payment sandbox simulation.
+Initiates the server-priced 30% deposit checkout for booking `GS-1024` (Step G7). The server calculates the amount from `booking.price.deposit`. Studio shoot slots are not reserved or held until the 30% deposit payment succeeds. The response provides transaction metadata and a signed VNPay sandbox `redirectUrl` (returning to `/thanh-toan/ket-qua`).
 
 - **Endpoint**: `POST /api/payments/deposit`
 - **Permissions**: Customer role (`customer` - booking owner).
@@ -32,7 +32,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"payment": {"transactionId": "tx-dep-1024-fail", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "percentage": 30, "status": "pending", "redirectUrl": "/payment/test"}}
+{"payment": {"transactionId": "tx-dep-1024-fail", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "percentage": 30, "status": "pending", "redirectUrl": "…"}}
 ```
 
 ### Combined Validation Error Example (400 Bad Request)
@@ -126,142 +126,13 @@ Content-Type: application/json
 
 ---
 
-## 2. Handle Test Payment Gateway Outcome (POST /api/payments/test-result)
+## 2. [PA#3 Mock Legacy — Retired in PA#4] Test Payment Gateway Outcome (POST /api/payments/test-result)
 
-Processes the simulated payment result dispatched by the interactive client sandbox at `/payment/test` (serving Steps G7 and G9). The `/payment/test` path is a relative client route where the customer interacts with simulated "Success" or "Failure" gateway controls, which then submit this API request. Terminal transactions cannot be transitioned to multiple opposing outcomes; retries require creating a separate transaction.
+> **PA#4 Scope Note**: `POST /api/payments/test-result` was used only by the PA#3 mock server (`/payment/test`). In PA#4, this endpoint is retired and replaced by signed VNPay sandbox verification at `POST /api/payments/vnpay/return` (Section 4) so a client cannot self-assert payment success (R8). The examples below are kept in non-executable `text` blocks for PA#3 reference only.
 
-- **Endpoint**: `POST /api/payments/test-result`
-- **Permissions**: Customer role (`customer` - transaction owner).
-- **Required Header**: `Authorization: Bearer <token>`
-- **Request Body**:
-  - `transactionId` (string, required): Existing pending transaction identifier.
-  - `result` (string, required): Gateway outcome result (`success` or `failure`).
-
-### Simulated Failure Outcome Example (200 OK)
-
-Customer simulates a failed transaction outcome for `tx-dep-1024-fail` in `/payment/test`. The transaction is marked `failed`. Booking remains in pending deposit status (`Chờ cọc 30%`), and shoot slot is not held.
-
-```http
+```text
 POST /api/payments/test-result
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"transactionId": "tx-dep-1024-fail", "result": "failure"}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{"payment": {"transactionId": "tx-dep-1024-fail", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "failed"}, "message": "Payment failed. Your booking status is unchanged; you can retry.", "retryable": true, "booking": {"id": "GS-1024", "status": "Chờ cọc 30%", "hasDeposit": false}}
-```
-
-### Retry Deposit Payment Initiation (200 OK)
-
-Following the failed transaction, Customer Linh retries the deposit payment. A new active transaction `tx-dep-1024` is created with status `pending`.
-
-```http
-POST /api/payments/deposit
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"bookingId": "GS-1024", "paymentMethod": "bank_transfer"}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{"payment": {"transactionId": "tx-dep-1024", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "percentage": 30, "status": "pending", "redirectUrl": "/payment/test"}}
-```
-
-### Simulated Success Outcome Example (200 OK)
-
-Customer simulates a successful deposit transaction on the new transaction `tx-dep-1024`. Booking status transitions to `Đã đặt lịch` with `hasDeposit: true`.
-
-```http
-POST /api/payments/test-result
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
 {"transactionId": "tx-dep-1024", "result": "success"}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{"payment": {"transactionId": "tx-dep-1024", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "paid", "paidAt": "2026-10-21T10:00:00Z"}, "booking": {"id": "GS-1024", "status": "Đã đặt lịch", "hasDeposit": true}}
-```
-
-### Combined Validation Error Example (400 Bad Request)
-
-Returned when both required fields (`transactionId` and `result`) are empty or missing.
-
-```http
-POST /api/payments/test-result
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"transactionId": "", "result": ""}
-```
-
-```http
-HTTP/1.1 400 Bad Request
-Content-Type: application/json
-
-{"error": {"code": "BAD_REQUEST", "message": "Invalid payment result payload", "fields": {"transactionId": "Transaction ID is required", "result": "Result must be 'success' or 'failure'"}}}
-```
-
-### Individual Field Validation — Missing Transaction ID (400 Bad Request)
-
-```http
-POST /api/payments/test-result
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"result": "success"}
-```
-
-```http
-HTTP/1.1 400 Bad Request
-Content-Type: application/json
-
-{"error": {"code": "BAD_REQUEST", "message": "Invalid payment result payload", "fields": {"transactionId": "Transaction ID is required"}}}
-```
-
-### Individual Field Validation — Invalid Result Value (400 Bad Request)
-
-```http
-POST /api/payments/test-result
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"transactionId": "tx-dep-1024", "result": "unknown_status"}
-```
-
-```http
-HTTP/1.1 400 Bad Request
-Content-Type: application/json
-
-{"error": {"code": "BAD_REQUEST", "message": "Invalid payment result payload", "fields": {"result": "Result must be 'success' or 'failure'"}}}
-```
-
-### Transaction Not Found Example (404 Not Found)
-
-```http
-POST /api/payments/test-result
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"transactionId": "tx-9999", "result": "success"}
-```
-
-```http
-HTTP/1.1 404 Not Found
-Content-Type: application/json
-
-{"error": {"code": "NOT_FOUND", "message": "Transaction tx-9999 not found"}}
 ```
 
 ---
@@ -374,70 +245,108 @@ Content-Type: application/json
 
 ### Successful Remaining Payment
 
-After the photographer job is complete and the customer has saved photo selections, the endpoint returns a pending transaction for `booking.price.remaining`. A successful test result marks the payment paid and leaves the booking status unchanged.
+After the photographer job is complete and the customer has saved photo selections, `POST /api/payments/remaining` returns a pending transaction for `booking.price.remaining` (70%) and a signed VNPay sandbox `redirectUrl` (returning to `/thanh-toan/ket-qua`):
+
+```json
+{
+  "payment": {
+    "transactionId": "tx-rem-1023",
+    "bookingId": "GS-1023",
+    "type": "remaining",
+    "amount": 1260000,
+    "percentage": 70,
+    "status": "pending",
+    "redirectUrl": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?..."
+  }
+}
+```
+
+When `POST /api/payments/vnpay/return` confirms this 70% payment, `paymentStatus` becomes `Đã thanh toán đủ`, photo selection is locked (`selectionLocked: true`, subsequent `POST /api/gallery/:id/select` returns `409` per R6), and `booking.status` remains `Đã đặt lịch` until the customer confirms receipt via `POST /api/gallery/:id/receive`.
 
 ---
 
 ## 4. Verify VNPay Sandbox Return (POST /api/payments/vnpay/return)
 
-Verifies the VNPay sandbox browser return parameters forwarded by the front end from `/thanh-toan/ket-qua` (PA#4 R4 & R8; replaces internet IPN callbacks). The server **never trusts `vnp_ResponseCode=00` or URL flags alone**: it verifies the `vnp_SecureHash` HMAC-SHA512 signature using `crypto.timingSafeEqual`, checks `vnp_TxnRef` against the `payments` table, and verifies `vnp_Amount` equals the server-computed booking amount × 100.
+Verifies the VNPay sandbox browser return parameters forwarded by the front end from `/thanh-toan/ket-qua` (PA#4 R4 & R8; replaces internet IPN callbacks). The server **never trusts `vnp_ResponseCode=00`, `vnp_TransactionStatus=00`, or URL flags alone**: it verifies the `vnp_SecureHash` HMAC-SHA512 signature over sorted `vnp_*` parameters (preserving all returned values as strings) using `crypto.timingSafeEqual`, looks up `vnp_TxnRef` in `payments`, and verifies `vnp_Amount` equals the server-computed booking amount × 100.
 
 - **Endpoint**: `POST /api/payments/vnpay/return`
 - **Permissions**: Customer role (`customer` — transaction/booking owner).
 - **Required Header**: `Authorization: Bearer <token>`
-- **Request Body**:
+- **Request Body** (all `vnp_*` values preserved as strings from VNPay query parameters):
   - `vnp_TxnRef` (string, required): Unique transaction reference created by `POST /api/payments/deposit` or `POST /api/payments/remaining`.
-  - `vnp_Amount` (string or integer, required): Payment amount in VNPay units (`amount * 100`).
-  - `vnp_ResponseCode` (string, required): VNPay response code (`"00"` for success, other codes for failed/cancelled).
-  - `vnp_SecureHash` (string, required): HMAC-SHA512 signature over sorted VNPay parameters.
-  - Other `vnp_*` parameters returned by VNPay sandbox (included in signature verification).
-- **Rules & PO Defaults (Q1, Q2, R4, R8)**:
-  - **Signature / Amount Tampering (R8)**: Missing or invalid `vnp_SecureHash`, or mismatched `vnp_Amount`, is rejected with `400` (`BAD_REQUEST`). Unknown `vnp_TxnRef` returns `404`.
-  - **Idempotency (R8)**: Duplicate submission of an already-processed `vnp_TxnRef` returns `200 OK` with `already_applied: true` and makes no changes to booking status, staff jobs, or reminders (never `500`).
-  - **Failed / Cancelled Payment (Q1)**: When `vnp_ResponseCode !== "00"`, the transaction is marked `failed`, booking remains `Chờ cọc 30%`, and the response includes `retryable: true` and the reason.
-  - **Deposit Success & Slot Recheck (R4, Q2)**: On valid `vnp_ResponseCode === "00"` for a deposit, the server runs R1 clash check inside a DB transaction. If the slot is free, booking transitions to `Đã đặt lịch`, staff jobs are assigned, and the appointment reminder is created (`reminderHoursBefore`, default 24h). If another booking claimed the slot in the meantime (Q2), the booking remains `Chờ cọc 30%` and the response explains the reason and suggests open slots.
+  - `vnp_Amount` (string, required): Payment amount in VNPay units (`String(amount * 100)`).
+  - `vnp_ResponseCode` (string, required): VNPay response code (`"00"` for success).
+  - `vnp_TransactionStatus` (string, required): VNPay transaction status (`"00"` for completed payment). Both `vnp_ResponseCode === "00"` and `vnp_TransactionStatus === "00"` are required for success.
+  - `vnp_SecureHash` (string, required): HMAC-SHA512 signature over sorted `vnp_*` parameters (excluding `vnp_SecureHash` / `vnp_SecureHashType`).
+  - Any additional `vnp_*` fields returned by VNPay sandbox (e.g. `vnp_TmnCode`, `vnp_BankCode`, `vnp_PayDate`, `vnp_TransactionNo`, `vnp_OrderInfo`) must be forwarded unchanged as strings so the HMAC-SHA512 digest matches.
+- **Rules & PO Defaults (Q1, Q2, R4, R6, R8)**:
+  - **Signature & Amount Validation (R8)**: Missing or invalid `vnp_SecureHash` returns `400` (`fields.vnp_SecureHash`). After signature verification passes, a mismatched `vnp_Amount` returns `400` (`fields.vnp_Amount`). Unknown `vnp_TxnRef` returns `404`.
+  - **Idempotency & Concurrency (R8, R4)**: Execution runs inside a database transaction with `UNIQUE(txn_ref)` protection so concurrent confirmations for the same slot can hold the slot at most once. Re-sending an already-processed `vnp_TxnRef` returns `200 OK` with `already_applied: true` and the stored outcome without duplicating side effects (including when the initial outcome was failed or Q2 `slot_conflict`).
+  - **Failed / Cancelled Payment (Q1)**: When signature is valid but `vnp_ResponseCode !== "00"` or `vnp_TransactionStatus !== "00"`, the transaction is marked `failed`, booking remains `Chờ cọc 30%` (`paymentStatus` unchanged), and `200 OK` returns `{already_applied: false, payment: {…, status: "failed"}, message: "…", retryable: true, booking: {id, status, paymentStatus}}`.
+  - **Deposit Success & Slot Recheck (R4, Q2)**: On valid `vnp_ResponseCode === "00"` and `vnp_TransactionStatus === "00"` for a deposit, the server runs R1 clash check inside the transaction:
+    - **Slot free**: Booking transitions to `Đã đặt lịch` (`paymentStatus: "Đã cọc 30%"`), staff jobs are assigned, and an appointment reminder is created at `reminderHoursBefore` (default **24 hours**) before the **earliest** appointment milestone (`makeup.start` if present, otherwise `shoot.start`).
+    - **Slot taken in the meantime (Q2)**: The transaction is recorded as `paid_unapplied`, booking remains `Chờ cọc 30%`, and `200 OK` returns `{already_applied: false, slot_conflict: true, payment: {…, status: "paid_unapplied"}, booking: {id, status: "Chờ cọc 30%", paymentStatus: "Chưa cọc"}, explanation: "…", suggestions: […]}`. While an unresolved `paid_unapplied` deposit exists on the booking, deposit checkout cannot be retried (`409`); Admin contacts the customer in chat (refund is out of scope).
+  - **Remaining 70% Success (R6)**: Marks transaction `paid`, sets `paymentStatus: "Đã thanh toán đủ"`, locks photo selection (`selectionLocked: true`), and keeps `booking.status: "Đã đặt lịch"` until `POST /api/gallery/:id/receive`.
 
-### Success Example (200 OK)
+### Illustrative Signed Walkthrough (Non-Executable — Requires `VNP_HASH_SECRET`)
+
+> Note: Because `vnp_SecureHash` depends on the secret `VNP_HASH_SECRET` (never committed to the repo), signed `200 OK` cases below are documented in non-executable `text` blocks for the sandbox walkthrough and integration tests.
+
+```text
+# 1) Deposit success (slot free)
+POST /api/payments/vnpay/return
+{"vnp_TxnRef": "tx-dep-1024", "vnp_Amount": "54000000", "vnp_ResponseCode": "00", "vnp_TransactionStatus": "00", "vnp_SecureHash": "<hmac-sha512>"}
+-> 200 OK
+{"already_applied": false, "payment": {"transactionId": "tx-dep-1024", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "paid"}, "booking": {"id": "GS-1024", "status": "Đã đặt lịch", "paymentStatus": "Đã cọc 30%"}}
+
+# 2) Idempotent replay of the same vnp_TxnRef (no duplicate job/reminder)
+POST /api/payments/vnpay/return
+{"vnp_TxnRef": "tx-dep-1024", "vnp_Amount": "54000000", "vnp_ResponseCode": "00", "vnp_TransactionStatus": "00", "vnp_SecureHash": "<hmac-sha512>"}
+-> 200 OK
+{"already_applied": true, "payment": {"transactionId": "tx-dep-1024", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "paid"}, "booking": {"id": "GS-1024", "status": "Đã đặt lịch", "paymentStatus": "Đã cọc 30%"}}
+
+# 3) Q2: Valid deposit payment, but slot taken in the meantime
+-> 200 OK
+{"already_applied": false, "slot_conflict": true, "payment": {"transactionId": "tx-dep-1024", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "paid_unapplied"}, "booking": {"id": "GS-1024", "status": "Chờ cọc 30%", "paymentStatus": "Chưa cọc"}, "explanation": "…", "suggestions": […]}
+
+# 4) Tampered amount after valid signature (rejected before state change)
+POST /api/payments/vnpay/return (signed with matching VNP_HASH_SECRET for vnp_Amount="100000")
+-> 400 Bad Request
+{"error": {"code": "BAD_REQUEST", "message": "Payment amount does not match booking", "fields": {"vnp_Amount": "Amount does not match expected booking amount"}}}
+```
+
+### Invalid or Missing Signature Example (400 Bad Request)
 
 ```http
 POST /api/payments/vnpay/return
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"vnp_TxnRef": "tx-dep-1024", "vnp_Amount": "54000000", "vnp_ResponseCode": "00", "vnp_SecureHash": "<valid-hmac-sha512>"}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{"already_applied": false, "payment": {"transactionId": "tx-dep-1024", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "paid"}, "booking": {"id": "GS-1024", "status": "Đã đặt lịch", "hasDeposit": true}}
-```
-
-### Idempotent Repeat Example (200 OK)
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{"already_applied": true, "payment": {"transactionId": "tx-dep-1024", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "paid"}, "booking": {"id": "GS-1024", "status": "Đã đặt lịch", "hasDeposit": true}}
-```
-
-### Tampered Signature or Amount Example (400 Bad Request)
-
-```http
-POST /api/payments/vnpay/return
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"vnp_TxnRef": "tx-dep-1024", "vnp_Amount": "100000", "vnp_ResponseCode": "00", "vnp_SecureHash": "invalid"}
+{"vnp_TxnRef": "tx-dep-1024", "vnp_Amount": "54000000", "vnp_ResponseCode": "00", "vnp_TransactionStatus": "00", "vnp_SecureHash": "invalid-signature"}
 ```
 
 ```http
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "BAD_REQUEST", "message": "Invalid VNPay signature or amount", "fields": {"vnp_SecureHash": "Signature verification failed"}}}
+{"error": {"code": "BAD_REQUEST", "message": "Invalid VNPay signature", "fields": {"vnp_SecureHash": "Signature verification failed"}}}
+```
+
+### Missing Required VNPay Fields Example (400 Bad Request)
+
+```http
+POST /api/payments/vnpay/return
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"vnp_TxnRef": ""}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "BAD_REQUEST", "message": "Invalid VNPay return payload", "fields": {"vnp_TxnRef": "Transaction reference is required", "vnp_Amount": "Amount is required", "vnp_ResponseCode": "Response code is required", "vnp_TransactionStatus": "Transaction status is required", "vnp_SecureHash": "Signature is required"}}}
 ```
 
 ---
@@ -456,7 +365,7 @@ Content-Type: application/json
   - Added the PO's remaining-payment prerequisites: the photographer job must be `Hoàn thành` and at least one photo selection must be saved; the mock enforces both and leaves booking status unchanged after successful payment.
   - Updated the runnable deposit-payment examples to use seeded booking GS-1024 and retry IDs `tx-dep-1024-fail` / `tx-dep-1024`.
 
-- **2026-12-09** (Team — PA#4 Contract Alignment):
-  - Added `POST /api/payments/vnpay/return` for PA#4 R4 & R8 (VNPay sandbox HMAC-SHA512 signature verification, amount & `txn_ref` matching, DB-level idempotent `already_applied: true`, Q1 failed/cancelled behavior, and Q2 slot-taken-in-meantime behavior).
-  - Clarified that in PA#4, `POST /api/payments/deposit` and `POST /api/payments/remaining` return a signed VNPay sandbox `redirectUrl` (returning to `/thanh-toan/ket-qua`), replacing the PA#3 `/payment/test` mock route.
+- **2026-12-09**:
+  - Retired `POST /api/payments/test-result` to PA#3 mock history (non-executable) and updated `POST /api/payments/deposit` / `POST /api/payments/remaining` to return signed VNPay sandbox `redirectUrl` values (returning to `/thanh-toan/ket-qua`).
+  - Added `POST /api/payments/vnpay/return` requiring both `vnp_ResponseCode === "00"` and `vnp_TransactionStatus === "00"`, string preservation for HMAC-SHA512, separate signature vs. amount validation, DB-transaction idempotency (`already_applied: true`), Q1/Q2/R4 (24h before earliest milestone) and R6 (70% locks selection) response shapes.
   - Note for fresh PA#4 seed: since PA#4 seed creates no initial bookings, running examples on `GS-1024` or `GS-1023` on a fresh seed starts with the prerequisite requests that create the conversation, proposal, and booking.
