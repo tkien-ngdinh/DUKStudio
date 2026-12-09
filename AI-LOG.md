@@ -1982,3 +1982,208 @@ This file merges the PA#3 AI-LOG entries of the three team members (Nguyễn Đ�
 
 
 ## PA#4
+
+Contributor: Nguyễn Đình Trung Kiên (24120195). Work dates: 2026-12-08 and 2026-12-09 (Asia/Saigon).
+
+Work identifiers: PA4 tracker items 1-3 cover Git identity, team kickoff and repository preparation. Current item 6 covers AGENTS.md; current item 7 covers the server scaffold, which was numbered 6 when A4-A8 were performed. A1-A11 are log-entry identifiers; B1-B11 are the matching request sections in brief.md. S2 is the rubric's missing-secret security check; R1-R9 and S1-S5 identify its business-rule and security checks.
+
+Publication record: the PA4 entries below were maintained locally before their first repository publication on 2026-12-09, authorized after review of PR #18. Their dates identify the actual work, not earlier Git publication. Wording was edited for clarity before this first publication; no earlier entry commits were fabricated or backdated. Each entry records the state at that stage; later entries describe subsequent authorizations and outcomes. Earlier submitted PA2/PA3 text is preserved unchanged.
+
+### A1 - 2026-12-08 - Verify Git identity and preserve the submitted PA3 source
+
+Tool: Codex.
+Model: not recorded in the available session metadata.
+
+Asked for: Read the GradStudio requirements and existing project, plan the initial PA4 preparation, verify Git identity and identify the actual submitted PA3 source. Relevant execution requests are B1 and B2 in `brief.md`.
+
+Kept: The existing API contracts and React/mock architecture; Kiên's configured Git identity; original source history; the requirement to preserve PA3 before removing the old prototype. The team kickoff was deferred as instructed.
+
+Changed: Inspected Kiên's repository-local `user.name` and `user.email` and compared them with his history. The confirmed PA3 submission recorded `ddb8f98ca93904cc73cd6654f887d575dd406474`, seven commits ahead of the starting checkout. Recovered those original commit objects, checked their connectivity and created the annotated `pa3` tag. The preparation branch is `codex/pa4-preparation`, a published branch available in the repository and PR #16.
+
+Rejected: Selecting the latest available local commit without checking the submitted archive; manufacturing equivalent replacement commits; rewriting shared authors; treating historical commits as proof of other members' current machine configuration. An initial archive byte comparison was corrected to distinguish CRLF/LF differences from real content changes.
+
+Checks: The included tracked archive files matched the original submitted source after line-ending normalization. The published `pa3` tag peels to `ddb8f98`. Kiên's local identity matched his existing history and the two later preparation commits. At that check, Diệp and Uyên's own configuration outputs and team-chat evidence had not been verified by this session.
+
+Evidence: Published [PA3 tag](https://github.com/tkien-ngdinh/DUKStudio/tree/pa3), original commit `ddb8f98`, and the baseline explanation in [PR #16](https://github.com/tkien-ngdinh/DUKStudio/pull/16). Recovering the baseline did not create new source commits.
+
+### A2 - 2026-12-08 - Audit history and prepare the repository for backend work
+
+Tool: Codex; Git, the mock contract checker, browser automation and the official Nu HTML Checker.
+Model: not recorded in the available session metadata.
+
+Asked for: Inspect history for secrets, protect environment/upload files, verify required project-document paths and remove the obsolete static prototype safely. Initially prepare without committing; Kiên later authorized the assistant to make the separate commits and publish them. Relevant execution request: B2 in `brief.md`.
+
+Kept: Relative API paths, existing client/mock/contracts and the original reference screenshots. Preserved the active React entry point and stylesheet. Kept `AI-LOG.md` and `brief.md` local for the submission ZIP.
+
+Changed: Added ignore rules for local notes, `.env` variants, `server/.env`, `marking.env` and uploads, with an exception for `.env.example`. Committed only those rules in `7b64c9d370a901776c774788d8391afc17fe66cf`. In a separate later commit, `f22e4a5d14d90b1eddf79c11f098cd919b992bd6`, removed only root `index.html`, `booking.html`, `studio.html` and `style.css`. Verified that client imports do not depend on those root files. Published both commits and `pa3`; verified remote targets and a clean working tree. Codex executed these Git operations under the configured Kiên identity with his authorization; no manual teammate execution is claimed.
+
+Changed after checking: Removed an unnecessary planning restriction that required publishing the tag before reversible local deletion; the verified local tag and checked backups already preserved the baseline. The first new commit still contained only `.gitignore`. Credential-pattern matches in validation messages and `task-...` branch names were reviewed and classified correctly instead of being reported as real keys. When the hosted HTML validator was unavailable, used the official local checker after verifying the publisher's SHA-256.
+
+Rejected: Changes to client code, mock behavior, contracts or application tests to make checks pass; deleting similarly named React files; treating every occurrence of “password” as an exposed credential; force pushes and shared-history reconstruction. No application test was skipped or weakened.
+
+Checks: Inspected 30 readable refs, 151 reachable commits, 428 file versions and commit messages before the two cleanup commits. No historical `.env` file or real service credential was identified. Reviewed matches comprised 163 demo/negative-test occurrences, 53 exact validation messages and two invalid-input examples. This was a pattern-based scan; an unavailable object behind an original archive checkpoint reference remained outside its coverage. Ten ignore/path assertions passed. After deletion, the build passed; all 17 generated production files matched at verification. A fresh normal mock passed 117/117 contract examples and 30/30 endpoints. Representative browser checks passed for the catalog at 360/768/1280 pixels, staff sign-in/direct navigation/refresh, slow loading, error, in-place Retry and empty state; no page errors or outside requests were recorded. The rendered catalog and staff pages passed Nu HTML Checker 26.11.28 with no messages. These checks do not constitute a new exhaustive frontend or backend audit.
+
+Evidence: [Ignore-rule commit](https://github.com/tkien-ngdinh/DUKStudio/commit/7b64c9d370a901776c774788d8391afc17fe66cf), [prototype-removal commit](https://github.com/tkien-ngdinh/DUKStudio/commit/f22e4a5d14d90b1eddf79c11f098cd919b992bd6), and [PR #16](https://github.com/tkien-ngdinh/DUKStudio/pull/16). The two cleanup commits do not change `client/`, `mock/`, `docs/api/` or `AGENTS.md`; the brief includes commands to verify that boundary and rerun the contract checker.
+
+### A3 - 2026-12-08 - Publish the review handoff and update team progress
+
+Tool: Codex; GitHub CLI, the Google Sheets connector and browser inspection.
+Model: not recorded in the available session metadata.
+
+Asked for: Create a detailed PR for Diệp to review repository preparation, update the team's progress sheet, and keep the active brief/log local for inclusion in the submission ZIP. Relevant execution request: B3 in `brief.md`.
+
+Kept: The two separate cleanup commits, unchanged `main`, original sheet descriptions/owners/deadlines and existing dropdown values. Identity verification stays open until the other members supply their own evidence. The kickoff meeting remains deferred.
+
+Changed: Opened [PR #16](https://github.com/tkien-ngdinh/DUKStudio/pull/16) from `codex/pa4-preparation` to `main`. Wrote a detailed description separating the two new preparation commits from the existing final PA3 documentation commit, which explains why the full PR contains three commits and 19 files. Added requirement coverage, scan limits, verification results, reproduction commands and an independent reviewer checklist. Updated only the identity and repository-preparation status/output notes in the team sheet: identity verification in progress, repository preparation awaiting feedback, with the PR link.
+
+Changed after feedback: Initially created a draft with Diệp assigned, which did not provide the requested immediate review handoff. Converted it to ready for review, sent a formal request to `bicdiep` (Diệp's GitHub account), and corrected the description.
+
+Rejected: Calling an assignee a formal requested reviewer before the request existed; claiming teammate approval, completed team-wide identity verification or a merge; rewriting unrelated sheet rows or adding unsupported dropdown choices. No approval or merge is claimed.
+
+Checks: Verified the open PR's base/head branches, three commits, 19 files, detailed body and formal reviewer request. Re-read the five edited sheet cells and checked that validation, formatting, deadlines and the kickoff row were unchanged; inspected the native sheet at 100% zoom for readable wrapping. No source code changed during the review/tracker updates, so application checks were not rerun unnecessarily.
+
+Evidence: Public PR #16 and the [team progress sheet](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778). The progress sheet is a coordination record; the work and verification are described here and in `brief.md` without requiring private diagnostic files. At this handoff, both evidence documents were kept local for the submission ZIP; later entries record the changed publication policy.
+
+### A4 - 2026-12-08 - Prepare the PA4 server scaffold and run the red S2 test
+
+Tool: Codex, Git, npm and Node's built-in test runner.
+Model: not recorded in the available session metadata.
+
+Asked for: Implement the task 6 scaffold, verify it on Node 22, run S2 until the missing-secret case fails for the intended reason, and provide the diffs for Kiên to commit before adding the guard. See B4 in `brief.md`.
+
+Kept: The team's CommonJS and Express 4 choices, the seven listed dependencies and the boundary between the configuration scaffold and the later server entry point. The PA3 frontend, mock and API contract are unchanged.
+
+Changed: Added the package manifest and lockfile, the single environment reader, the application clock and a child-process S2 test with a positive control. The clock interprets the course timestamp without an offset as Vietnam time. Used the published Windows Node 22 package through npm with scripts disabled for the runtime verification.
+
+Rejected: Recording a Node 24 result as Node 22 verification or adding the secret guard before Kiên can commit the failing test. The negative assertion remains intact.
+
+Checks: On Windows with Node 22.23.5 and npm 11.19.0, `npm ci --ignore-scripts` installed 103 packages from a clean directory. All seven direct dependencies loaded and the lockfile contained no install-script flags. The clock returned 07:00 UTC for the course's 14:00 Vietnam-time fixture under three host time zones. Explicit-offset and live-clock checks passed, and five malformed values were rejected. In `node --test server/test/s2-env.test.js`, the positive control passed. The negative case failed because the child process exited with status 0 when the test required status 1. The suite reported one pass, one fail and exit status 1.
+
+Evidence: `server/package.json`, `server/package-lock.json`, `server/src/config/` and `server/test/s2-env.test.js`. Both patches applied and reproduced their files in an empty directory. The branch contains the working-tree changes at the preparation tip `f22e4a5`. Kiên's scaffold and test commits are pending. The secret guard and server-entry-point check are pending.
+
+### A5 - 2026-12-08 - Commit the scaffold and red test, then verify the S2 guard
+
+Tool: Codex, Git and Node's built-in test runner.
+Model: not recorded in the available session metadata.
+
+Asked for: Make and verify the first two local commits, add the guard, rerun the same test on Node 22 and hand back the guard diff for Kiên's commit. See B5 in `brief.md`.
+
+Kept: The test from A4 byte-for-byte and the original two-diff scope. Only `server/src/config/env.js` was changed after the S2 test commit.
+
+Changed: Codex made the authorized scaffold commit `0330fb4` and test-only commit `f9392c7`, in that order. The unstaged implementation now halts at configuration load with a clear message if `JWT_SECRET` is absent or blank and passes the supplied value through for sign-in code.
+
+Rejected: No test edits or fallback secret. An extra probe launched with an empty OS environment hit a Windows Node startup assertion. The corrected probe retained the OS environment and controlled only the relevant application variables. The committed S2 test was unchanged.
+
+Checks: Verified each commit's parent and file list. On Node 22.23.5, `node --test server/test/s2-env.test.js` on a copy of `f9392c7` reported one pass, one failure and process exit 1. The negative case failed because the configuration loaded with status 0 without a secret. The same test with the guard reported two passes, zero failures and exit 0. Extra probes confirmed the same diagnostic and child exit 1 for absent, empty and whitespace-only secrets, and confirmed that the supplied value and application clock still work. The guard patch applies cleanly to the committed baseline.
+
+Evidence: `0330fb4` and `f9392c7` are local on `codex/pa4-task-06`. The guard is unstaged and awaits Kiên's commit. No push or server-start check is claimed.
+
+### A6 - 2026-12-08 - Commit the guard and verify the server scaffold
+
+Tool: Codex, Git, npm and Node's built-in test runner.
+Model: not recorded in the available session metadata.
+
+Asked for: Commit the guard, rerun S2 on Node 22 from that commit, confirm task 6 and leave the branch local. See B6 in `brief.md`.
+
+Kept: The test-only commit `f9392c7` as the direct parent. The S2 test file has the same Git blob in both commits.
+
+Changed: Codex made the authorized local commit `34d5206` under Kiên's configured identity. It changes only `server/src/config/env.js`.
+
+Rejected: No additional changes were needed for the committed test to pass.
+
+Checks: On Node 22.23.5, `node --test server/test/s2-env.test.js` in a clean export of `34d5206` passed two tests with zero failures and zero skips. `npm ci --ignore-scripts` used cached packages in the clean export, installed 103 packages and all seven direct dependencies loaded. The working tree is clean.
+
+Evidence: Task 6 is complete on the local branch `codex/pa4-task-06`. No push was performed. The later server startup check belongs with the server entry point.
+
+### A7 - 2026-12-08 - Recheck the server scaffold and publish its draft PR
+
+Tool: Codex, Git, GitHub CLI, Google Sheets connector and Chrome.
+Model: not recorded in the available session metadata.
+
+Asked for: Recheck task 6, open a pull request with a detailed description if needed, and update the team task sheet. See B7 in `brief.md`.
+
+Kept: All three verified task 6 commits, including the red S2 test commit before the guard. The team tracker retains its existing task definition, owner, deadline, rubric columns and dropdown rules.
+
+Changed: Published only `codex/pa4-task-06` at `34d5206` and opened draft PR #17 against `codex/pa4-preparation`. The draft records the configuration behavior, the red and green runs, reproduction commands and the later server entry point. Updated the tracker status, output and notes in E8, F8 and H8 to show verified implementation and pending review.
+
+Rejected: Expanding the review into the PA3 preparation changes. With PR #16 still open, the preparation branch is the base for a task 6 diff of five files. Codex used the authenticated GitHub CLI for the authorized publication.
+
+Checks: Re-ran S2 on Node 22.23.5 with two passes and zero failures. Verified the remote head, the three commits, the five paths and the saved PR description. Re-read E8, F8 and H8 after the update, checked the neighboring rows for changes and confirmed the status and PR link rendered in Google Sheets.
+
+Evidence: [Draft PR #17](https://github.com/tkien-ngdinh/DUKStudio/pull/17) and [PA4 tracker, task 6](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E8:H8). Review and integration remain pending.
+
+### A8 - 2026-12-08 - Mark the server-scaffold PR ready and request review
+
+Tool: Codex, GitHub CLI and Google Sheets connector.
+Model: not recorded in the available session metadata.
+
+Asked for: Mark PR #17 ready for review, request Bích Diệp and leave the PR unmerged. See B8 in `brief.md`.
+
+Kept: The verified task 6 head `34d5206`, the preparation branch as the base and the tracker status `Đang feedback` (awaiting review).
+
+Changed: Marked PR #17 ready, sent the formal review request to `bicdiep` and corrected the draft references in the PR description and tracker cells F8 and H8.
+
+Rejected: Treating assignment or draft status as a formal ready-for-review request; the verified handoff required both ready state and the requested reviewer.
+
+Checks: GitHub readback confirms the PR is open with `bicdiep` requested, the published head remains `34d5206` and the PR has no merge. The Sheets connector verified the PR link and review note.
+
+Evidence: [PR #17](https://github.com/tkien-ngdinh/DUKStudio/pull/17) and [PA4 tracker, task 6](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E8:H8).
+
+### A9 - 2026-12-09 - Address the repository-preparation review
+
+Tool: Codex, Git, GitHub CLI and Python.
+Model: not recorded in the available session metadata.
+
+Asked for: Check Diệp's review of PR #16, correct the feedback for PA4 tracker item 3 (repository preparation), verify the changes and request another review. Publish the complete submitted PA3 AI-use log, preserve the existing `pa3` tag and keep actual PA4 evidence local. Kiên approved the plan and explicitly excluded the tracking-sheet update. See B9 in `brief.md`.
+
+Kept: The existing source tag at `ddb8f98`, all submitted historical log bytes, the first eight PA4 work entries and the eight corresponding brief sections. The active backend checkout stayed on its existing branch at `34d5206`; PR #17 was not rewritten. Application source, contracts, mock, dependencies and tests are unchanged by these corrections.
+
+Changed: Diệp's changes-requested review exposed that the three evidence-document ignore rules blocked the team's required future additions and that the submitted AI-log baseline was missing from Git. Codex removed those rules in `9a9051eea5a66744981e94b61687800711db7473`, then added the complete submitted PA3 log plus only an empty `## PA#4` heading in its child `f7e31aafc46b042251d52a3e028b147235a21225`. Codex executed both authorized commits and the normal branch push under Kiên's configured identity. The local PA4 pair now contains only PA4 content, preserving the later backend work as well as repository preparation. The root log is the published historical baseline; no root brief or outdated PA3 self-assessment report was added. Updated the detailed PR description, posted the correction response and formally requested `bicdiep` again.
+
+Changed after checking: The supplied archive now records `1b1edcf`, a direct child of the accepted tag target `ddb8f98`, and differs from the archive fingerprint recorded during the original preparation. Its extracted log and ZIP entry match. The plan made this discrepancy explicit; Kiên approved importing the supplied log without retargeting `pa3` or importing the later source changes.
+
+Rejected: Publishing actual PA4 entries, committing the old self-assessment report, inventing a new root brief, modifying the accepted tag, rebasing unrelated backend work or marking the review approved. The latest `main` was already an ancestor, so no rebase or force push was needed. The tracking sheet was left unchanged as instructed.
+
+Checks: The 240,873-byte submitted log matched its ZIP entry, with SHA-256 `8264222fb762d7bdc4f96bbcf62d059761bfb19c5e90f135a900b097ad809bbe`. The committed blob is exactly that historical prefix plus the empty PA4 heading, 240,883 bytes with SHA-256 `23816657501ad39c5368cba770cdad9b9563ef14f38b4414c7517dbcdf85bbae`. A pattern scan found no private-key, provider-token, credential-bearing database URL or sensitive-assignment matches in the added log; this bounded scan is not proof that every possible credential is absent. Verified the two commits' exact path lists and order, 13 ignore assertions, unchanged source tag and backend checkout, clean tracked working trees, and preservation of all eight prior PA4 entries and brief sections. GitHub readback confirmed the pushed head, five commits and 20 files relative to `main`, ready-for-review state and renewed `bicdiep` request. Earlier application checks were not rerun for this documentation-only change.
+
+Evidence: [Ignore correction](https://github.com/tkien-ngdinh/DUKStudio/commit/9a9051eea5a66744981e94b61687800711db7473), [submitted log baseline](https://github.com/tkien-ngdinh/DUKStudio/commit/f7e31aafc46b042251d52a3e028b147235a21225), and [review response](https://github.com/tkien-ngdinh/DUKStudio/pull/16#issuecomment-7539208471). PR #16 remains open, with the prior changes-requested decision awaiting Diệp's new review. No approval or merge is claimed. The local PA4 evidence pair must be included in the PA4 submission ZIP; no packaging completion is claimed.
+
+### A10 - 2026-12-09 - Update the backend assistant rules with incremental local commits
+
+Tool: Codex, Git, the Google Sheets connector and Python.
+Model: not recorded in the available session metadata.
+
+Asked for: Read current PA4 tracker task 6, the AGENTS.md update, and the supplied commit-workflow explanation; propose the additions before editing. After approving the plan, Kiên explicitly authorized Codex to commit each added line separately and prohibited pushing. The earlier server-scaffold work is now tracker task 7; its original entries retain their historical numbering. See B10 in brief.md.
+
+Kept: The GradStudio identity, three team members, protection of original reference materials, existing API surface and relative /api requests. Preserved the approved server stack and the distinction between the published submitted PA3 log and actual PA4 evidence kept local. The current backend checkout remains at 34d5206; the preparation branch, existing remote-tracking refs and pa3 tag are unchanged.
+
+Changed: Replaced the PA3 frontend-focused rules with PA4 backend scope, Node 22/CommonJS/Express 4/PostgreSQL 17 choices, seven approved libraries, centralized environment reads and application clock. Added the full backend never list, AGENTS.md ownership, commit/branch conventions, contributor identity, cross-review order, contract-first and red-test-first history, test-diff inspection and backend completion checks. Agent commits remain prohibited by default, with an explicit task-specific exception required; Kiên granted that exception here. Updated the local brief's identifier map to explain that the rules task is now 6 and the scaffold is now 7 without rewriting historical prompts.
+
+Execution: Codex created kien/pa4-agents-rules from f7e31aafc46b042251d52a3e028b147235a21225. First made the deletion-only cleanup 5a361119db776fddc5a2ed47933d42cd831b83bb, then introduced and committed each of 48 new lines before writing the next. The final local commit is 084292faf8641e25e5b1cd7eed7c30560eafc048. All 49 commits use Kiên's verified configured identity; they are authorized agent-executed commits, not claimed manual student execution. No push was performed.
+
+Changed after checking: The pre-commit patch check caught an extra blank line in the proposed deletion-only cleanup. Corrected it before any commit, then verified that the cleanup added zero lines. Empty section placeholders existed during incremental construction; the finished document passed the full whitespace check without that temporary allowance. No application test was edited or weakened.
+
+Rejected: A single rewrite commit, creating artificial per-line history after completing the file, leaving frontend-only completion rules as backend acceptance criteria, and a blanket ban that would incorrectly treat required evidence documents as secrets. No shared history, application source, contract, seed, package or test was changed. No push, PR, merge or sheet edit was authorized or performed for this task.
+
+Checks: Audited every commit's parent, exact AGENTS.md-only path list, added lines and author/committer fields. The first commit adds zero lines; all 48 later commits add exactly one physical nonblank line each. The completed file matches the intended contents, covers 17 requirement groups, omits the obsolete frontend-only sections and passes git diff --check. Both checked working trees are clean; the backend checkout and published historical log are unchanged. All pre-existing branches, tags and remote-tracking refs retain their recorded targets; the new local branch has no upstream. The local evidence pair remains ignored. These are documentation/history checks; no installation, database, application or real-server acceptance result is newly claimed.
+
+Evidence: AGENTS.md on the local branch kien/pa4-agents-rules; cleanup 5a36111 and final commit 084292f. The sequence is inspectable with git log --reverse --format='%h %s' f7e31aa..kien/pa4-agents-rules and git log --reverse --numstat f7e31aa..kien/pa4-agents-rules -- AGENTS.md. The active PA4 brief and log must be included when the submission ZIP is prepared. Publication and independent review remain pending.
+
+### A11 - 2026-12-09 - Recheck and publish the backend rules for Diệp's review
+
+Tool: Codex, Git, GitHub CLI, the Google Sheets connector, browser inspection and Python.
+Model: not recorded in the available session metadata.
+
+Asked for: Recheck current PA4 tracker task 6, the AGENTS.md backend rules update; if satisfactory, push and create a ready-for-review PR for Diệp with a very detailed description, then update team progress. This request authorized publishing the previously local branch and superseded the earlier no-push instruction for this work. It did not authorize a merge. See B11 in brief.md.
+
+Kept: The verified 49-commit sequence at 084292f, all rules-file content, Kiên's verified configured identity and the task numbering explained in A10. Preserved the current backend checkout, existing preparation branch, published historical AI log and pa3 tag. Actual PA4 evidence remains local rather than being added to the PR.
+
+Changed: Reran the rules/history and existing-evidence checks without finding a document correction to make. Published kien/pa4-agents-rules at 084292faf8641e25e5b1cd7eed7c30560eafc048 and opened ready-for-review PR #18, with bicdiep formally requested. Used codex/pa4-preparation as the base while PR #16 remains open, so the new PR contains only AGENTS.md and the 49 rules commits. Wrote a detailed description covering the task's requirements, stack and configuration, prohibitions, real test-first history, explicit Git authorization, verification limits, publication policy, reproduction commands and reviewer checklist. No new implementation commit was needed.
+
+Progress: Updated only E8, F8 and H8 in Trang tính2 of the team's PA4 sheet. Set the existing Đang feedback status, meaning awaiting independent review, added the PR link and appended a dated verification note while retaining the original guidance. Preserved the task definition, owner, deadline, rubric information and neighboring tasks. No completed-review status is claimed.
+
+Rejected: A draft PR, treating an assignee as a formal review request, mixing repository preparation or the server scaffold into this focused review, publishing the local PA4 records, or marking the task approved before Diệp reviews it. No source, contract, seed, dependency or test changes were needed, and application checks were not rerun solely for documentation publication.
+
+Checks: Rechecked the 49 exact parent-ordered commits and author/committer identities: cleanup adds zero lines; each of the 48 following commits adds exactly one physical nonblank line. AGENTS.md is the only changed tracked file, all 17 requirement groups are covered and the full git diff --check passes. GitHub readback confirms PR #18 is open and not a draft, has the expected head/base, 49 commits, one changed file and bicdiep requested. The published description matches the prepared text; the remote rules file matches SHA-256 858348b6544db5b7f20ab48ae3547a1a393cd6251a8d5b7107be58d660194681. Verified the upstream head and unchanged unrelated branches, tag, backend checkout and historical log. Sheet readback confirmed the three intended cells, unchanged neighboring data, original formatting and dropdown validation. Native Google Sheets inspection at 100% zoom showed the review status, clickable PR link and readable note. The previous ten PA4 log entries and prompt sections were preserved.
+
+Evidence: [PR #18](https://github.com/tkien-ngdinh/DUKStudio/pull/18) and [PA4 tracker, current task 6](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E8:H8). The PR description contains the independent reproduction commands and review checklist. Publication is complete; Diệp's review and integration remain pending. No approval, merge or final ZIP packaging is claimed.
