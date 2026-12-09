@@ -42,6 +42,6 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - NEVER add dependencies without explicit team approval; keep the existing approved package choices unless a change is authorized.
 - NEVER use a language other than English in documentation, rules, code comments, commit messages or assistant responses; proper names and exact contract/UI literals remain unchanged.
 
-
+## Completion and handover checks
 
 
