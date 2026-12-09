@@ -8,6 +8,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - Team: Nguyễn Đình Trung Kiên (24120195), Nguyễn Thanh Hạ Uyên (24120243), Dương Thị Bích Diệp (24120247).
 
 ## Scope and sources of truth
+- Implement the endpoints in docs/api/README.md and the detailed docs/api/ contracts; preserve the existing client API surface and relative /api requests.
 
 
 
