@@ -340,3 +340,15 @@ Evidence publication: commit 38a59e2 publishes the eleven existing PA4 entries a
 Verification and handoff: checked exact commit paths and one-line additions, contributor identity, document structure, explicit unknown-model fields, English prompts, task-code explanations and absence of personal paths. Confirmed that all 240,873 submitted historical log bytes are unchanged and that only AGENTS.md, AI-LOG.md and brief.md differ from main. Full whitespace checks and a merge-tree dry run against main passed; application files and tests are unchanged. PR #16 was merged at 12dc8e8, so PR #18 was retargeted to main without rebasing or rewriting the original commits. GitHub reported it mergeable without conflicts.
 
 A [detailed response to Uyên](https://github.com/tkien-ngdinh/DUKStudio/pull/18#issuecomment-7552462442) identifies the corrections, explicit agent attribution, publication-history limitation and checks. A formal re-review request was sent to nguyenthanhhauyen. Approval and merge remain pending. No sheet update or new application test result is claimed for this documentation-only correction. Related AI-log entry: A12.
+
+### B13 - Implement and verify the task 8 PostgreSQL seed
+
+Date: 2026-12-09 (ICT). Tool: Codex, Git, Node.js and PostgreSQL. Model: not recorded in the available session metadata.
+
+Prompt (English translation):
+
+~~~text
+Implement task 8 now. Write the schema, pool and seed, then run the seed twice to verify it. Tell me if PostgreSQL requires manual configuration.
+~~~
+
+Scope: PA4 tracker task 8. Use the database and demo data required by the tracker. Verify the reset on a disposable PostgreSQL 17 database. Related log entry: A13.
