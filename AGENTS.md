@@ -39,6 +39,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - NEVER call a payment gateway outside its sandbox; use only the sandbox hosts documented in BACKEND.md.
 - NEVER let an agent run git commit automatically: prepare the diff for the contributor unless the requester explicitly authorizes commits for the current work; push and merge require their own authorization.
 - NEVER change the database schema outside server/db/schema.sql; seed scripts must use that canonical schema.
+- NEVER add dependencies without explicit team approval; keep the existing approved package choices unless a change is authorized.
 
 
 
