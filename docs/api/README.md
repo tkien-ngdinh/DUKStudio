@@ -25,12 +25,14 @@ Authorization: Bearer {{token:<account_name>}}
 ```
 Where `<account_name>` corresponds to the identifier defined in the **Demo Accounts** table:
 - `linh`: Customer — `linh@gradstudio.test`
+- `customer2`: Customer — `customer2@gradstudio.test` (PA#4 ownership/S4 test account)
 - `thao`: Studio Admin — `thao@gradstudio.test`
 - `mai`: Makeup Staff — `mai@gradstudio.test`
 - `tuan`: Photographer Staff — `tuan@gradstudio.test`
+- `staff3`: Staff — `staff3@gradstudio.test` (PA#4 unassigned staff/S4/S5 test account)
 - `superadmin`: Superadmin — `superadmin@gradstudio.test`
 
-Tokens are granted via the sign-in endpoint `POST /api/auth/login`. During the Mock API stage (PA#3), tokens maintain the stable format `token-<account_name>` to ensure valid sessions persist across server restarts and testing modes.
+Tokens are granted via the sign-in endpoint `POST /api/auth/login`. During the Mock API stage (PA#3), tokens maintained the format `token-<account_name>`; in PA#4 (Express back end), `POST /api/auth/login` issues a signed `HS256` JWT (8-hour expiry), while `{{token:<account_name>}}` remains the contract-check placeholder.
 
 Every endpoint except `POST /api/auth/login` and the public `GET /api/catalog` requires this header. A request with a missing, malformed or unknown token answers `401 Unauthorized`; a valid token whose role is not listed in the endpoint's **Roles** column answers `403 Forbidden`. Each resource file may omit these two examples when the answer is exactly this rule.
 
@@ -102,11 +104,13 @@ This table enumerates all 30 endpoints across the 11 main-flow steps (G1–G11),
 | POST | /api/bookings/:id/final-link | Admin | `05-bookings.md` | G10: Attach final downloadable photos link |
 | POST | /api/payments/deposit | Customer | `06-payments.md` | G7: Initiate 30% deposit payment |
 | POST | /api/payments/test-result | Customer | `06-payments.md` | G7: Handle test payment gateway outcome (Success/Fail) |
+| POST | /api/payments/vnpay/return | Customer | `06-payments.md` | G7, G9: Verify VNPay sandbox return signature, amount, txn_ref & apply payment (idempotent) |
 | POST | /api/payments/remaining | Customer | `06-payments.md` | G9: Initiate 70% remaining balance payment |
 | GET | /api/reminders | Customer | `07-reminders.md` | G7: List upcoming reminders and notification status |
 | GET | /api/staff/jobs | Staff | `08-jobs.md` | G8: Assigned staff tasks and shoot sessions |
 | PATCH | /api/staff/jobs/:id | Staff | `08-jobs.md` | G8: Update staff job status |
 | POST | /api/staff/jobs/:id/previews | Staff | `08-jobs.md` | G8: Upload watermarked preview photos |
+| GET | /api/previews/:id | Customer, Admin, Staff | `08-jobs.md` | G8, G9: Authenticated preview image download (`Content-Type` from magic bytes, `nosniff`) |
 | POST | /api/gallery/:id/select | Customer | `09-gallery.md` | G9: Customer submits up to 30 selected photos for retouch |
 | POST | /api/gallery/:id/receive | Customer | `09-gallery.md` | G9: Customer presses Nhận ảnh -> booking becomes Hoàn thành |
 | GET | /api/admin/accounts | Superadmin | `10-admin.md` | G11: List administrator accounts |
@@ -131,3 +135,10 @@ This table enumerates all 30 endpoints across the 11 main-flow steps (G1–G11),
 
 - **2026-11-27**:
   - Standardized the master change-history heading to `## Changes`, matching the endpoint contract files.
+
+- **2026-12-09**:
+  - Recorded the team's 4 default decisions for open brief scenarios (applied for PA#4 unless a class-wide PO ruling differs):
+    1. **Q1 (Failed/cancelled deposit payment)**: Booking remains `Chờ cọc 30%`, UI displays the reason and a "Thử lại" button; no booking data is modified.
+    2. **Q2 (Deposit succeeds but slot was taken in the meantime)**: Booking remains `Chờ cọc 30%`, API/UI reports the reason and suggests open slots; Admin contacts the customer in chat (refund is out of scope).
+    3. **Q3 (Customer schedule agreement)**: Customer agrees/declines via the "Đồng ý" / "Từ chối" buttons attached to the Admin's latest proposed slot in the conversation (`POST /api/conversations/:id/respond-proposal`).
+    4. **Q4 (Admin reschedules an already-booked appointment)**: Admin reschedules via R1 clash check at the new time, keeps the paid deposit amount unchanged, and notifies the customer in chat; no additional deposit is required.
