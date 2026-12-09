@@ -32,6 +32,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 ## Never list
 - NEVER commit .env files, real credentials or marking.env; .env.example must contain placeholders only.
 - NEVER call cors() without restrictive options or allow every origin; prefer the Vite proxy, or explicitly allow the origin configured by CORS_ORIGIN.
+- NEVER interpolate or concatenate request data into SQL; use query parameters and allowlists for dynamic sort or filter identifiers.
 
 
 
