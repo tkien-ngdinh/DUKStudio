@@ -2209,7 +2209,7 @@ Evidence: [Reply to Uyên](https://github.com/tkien-ngdinh/DUKStudio/pull/18#iss
 
 ### A13 - 2026-12-09 - Implement and verify the task 8 PostgreSQL seed
 
-Tool: Codex, Git, Node.js and PostgreSQL. Model: not recorded in the available session metadata.
+Tool: Codex, Git, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
 
 Asked for: Write the schema, connection pool and seed for PA4 tracker task 8. Run the seed twice and report any manual PostgreSQL dependency. See B13 in brief.md.
 
