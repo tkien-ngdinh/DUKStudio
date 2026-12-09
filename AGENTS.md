@@ -25,6 +25,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - Follow the cross-review cycle Kiên -> Diệp -> Uyên -> Kiên; a review request is not an approval or permission to merge.
 - When a contract change is necessary, update the relevant docs/api/ file and its ## Changes entry in a separate reviewed commit before implementation.
 - For each rule: write its test, demonstrate the intended failure, commit that test, then implement and rerun the same test unchanged.
+- Keep at least one focused commit per resource or rule with a descriptive English message; examples are test(R3): ..., feat(R3): ..., docs(api): ... and log: ....
 
 
 
