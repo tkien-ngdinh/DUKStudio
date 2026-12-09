@@ -37,6 +37,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - NEVER interpolate or concatenate request data into SQL; use query parameters and allowlists for dynamic sort or filter identifiers.
 - NEVER use jwt.decode to authenticate; verify tokens with jwt.verify and algorithms: ['HS256'] before trusting identity or role claims.
 - NEVER edit, skip or weaken an established test merely to make it pass; stop and report a genuine test discrepancy separately.
+- Name each rule test with its rule ID prefix, such as R3 or S2; never commit .skip, .only or todo tests as completed coverage.
 - NEVER modify the API contract or seed merely to make a check pass; stop, report the discrepancy and obtain an independently reviewed correction.
 - NEVER add a package with an installation script; the backend must install and work with npm ci --ignore-scripts.
 - NEVER call a payment gateway outside its sandbox; use only the sandbox hosts documented in BACKEND.md.
