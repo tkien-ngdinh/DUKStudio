@@ -7,7 +7,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - AGENTS.md owner: Nguyễn Đình Trung Kiên (24120195); coordinate edits with the owner before changing this file.
 - Team: Nguyễn Đình Trung Kiên (24120195), Nguyễn Thanh Hạ Uyên (24120243), Dương Thị Bích Diệp (24120247).
 
-
+## Scope and sources of truth
 
 
 
