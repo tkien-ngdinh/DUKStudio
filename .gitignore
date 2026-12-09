@@ -11,12 +11,9 @@ Thumbs.db
 # Local tool caches
 .impeccable/
 
-# Internal documentation and course notes (Do NOT push to GitHub)
-brief.md
-AI-LOG.md
+# Local planning documents and course notes
 PLAN*.md
 project-links.txt
-SELF_ASSESSMENT_REPORT.md
 PROTOTYPE.md
 ORAL_DEFENSE*.md
 local-notes/
