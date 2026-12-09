@@ -40,6 +40,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - NEVER modify the API contract or seed merely to make a check pass; stop, report the discrepancy and obtain an independently reviewed correction.
 - NEVER add a package with an installation script; the backend must install and work with npm ci --ignore-scripts.
 - NEVER call a payment gateway outside its sandbox; use only the sandbox hosts documented in BACKEND.md.
+- NEVER trust upload names or client-declared MIME types as content validation; check magic bytes, enforce the size limit and store files under server-generated names inside UPLOAD_DIR.
 - NEVER let an agent run git commit automatically: prepare the diff for the contributor unless the requester explicitly authorizes commits for the current work; push and merge require their own authorization.
 - NEVER change the database schema outside server/db/schema.sql; seed scripts must use that canonical schema.
 - NEVER add dependencies without explicit team approval; keep the existing approved package choices unless a change is authorized.
