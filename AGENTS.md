@@ -15,6 +15,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - Use Node.js 22, CommonJS and Express 4 in server/; mount the API under /api and keep app construction separate from the listening entry point.
 - Use local PostgreSQL 17 through DATABASE_URL only; do not use a cloud database or commit a database file.
 - Approved server libraries: express, pg, jsonwebtoken, bcryptjs, zod, multer and nodemailer; commit package.json and package-lock.json.
+- Only server/src/config/env.js reads process.env; fail clearly when JWT_SECRET is absent or blank, with no hardcoded fallback.
 
 
 
