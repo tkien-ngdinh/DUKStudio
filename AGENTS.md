@@ -30,6 +30,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - Add each new nonblank AGENTS.md line in a separate commit, checking and committing that line before introducing the next; keep removal of obsolete rules separate.
 
 ## Never list
+- NEVER commit .env files, real credentials or marking.env; .env.example must contain placeholders only.
 
 
 
