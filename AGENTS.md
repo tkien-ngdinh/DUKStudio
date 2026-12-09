@@ -21,6 +21,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 ## Ownership and Git workflow
 - Respect the task sheet's file owners; coordinate shared-file edits and keep each resource or rule independently reviewable.
 - Verify git config user.name and user.email before committing; use the actual contributor's identity and describe authorized agent execution honestly.
+- Use team branches kien/..., diep/... and uyen/... for new work; do not rename existing branches or rewrite shared history to impose this convention.
 
 
 
