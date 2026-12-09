@@ -52,3 +52,4 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - Treat these commands as acceptance requirements, not proof they already passed; if prerequisites are missing, report the check as pending rather than complete.
 
 ## Evidence and private working records
+- Preserve the published root AI-LOG.md as the complete submitted PA3 baseline followed by an empty ## PA#4 heading; do not rewrite historical entries or retarget pa3 without explicit authorization.
