@@ -34,6 +34,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - NEVER call cors() without restrictive options or allow every origin; prefer the Vite proxy, or explicitly allow the origin configured by CORS_ORIGIN.
 - NEVER interpolate or concatenate request data into SQL; use query parameters and allowlists for dynamic sort or filter identifiers.
 - NEVER edit, skip or weaken an established test merely to make it pass; stop and report a genuine test discrepancy separately.
+- NEVER modify the API contract or seed merely to make a check pass; stop, report the discrepancy and obtain an independently reviewed correction.
 
 
 
