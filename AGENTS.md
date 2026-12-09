@@ -17,6 +17,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - Approved server libraries: express, pg, jsonwebtoken, bcryptjs, zod, multer and nodemailer; commit package.json and package-lock.json.
 - Store and calculate money as integer VND; do not use floating-point currency amounts.
 - Only server/src/config/env.js reads process.env; fail clearly when JWT_SECRET is absent or blank, with no hardcoded fallback.
+- Use one application error handler and the docs/api/ error shape; validate request fields and never expose a stack trace in a response.
 - Use server/src/config/clock.js for application time from APP_NOW; interpret an offset-free story timestamp as Vietnam time (UTC+07:00).
 
 ## Ownership and Git workflow
