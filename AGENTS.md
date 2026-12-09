@@ -11,7 +11,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - Implement the endpoints in docs/api/README.md and the detailed docs/api/ contracts; preserve the existing client API surface and relative /api requests.
 - Enforce the GradStudio brief's rules R1-R9 and security checks S1-S5 on the server; use the official PA4 rubric and BACKEND.md for acceptance checks.
 
-
+## Server stack and configuration
 
 
 
