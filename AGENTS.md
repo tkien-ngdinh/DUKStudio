@@ -45,5 +45,6 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 ## Completion and handover checks
 - From a clean server/ dependency state on Node 22, run npm ci --ignore-scripts and verify that the approved packages work without install hooks.
 - Run npm test in server/ against the test DATABASE_URL with the documented offline setup; tests create their own state and must not depend on previous test runs.
+- Run npm run seed on an empty database and again on the seeded database; confirm both runs produce the same intended starting state.
 
 
