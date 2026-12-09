@@ -250,3 +250,6 @@ Content-Type: application/json
 - **2026-11-28** (Hạ Uyên, before the G4/G5/G10 admin screens):
   - A clash check with `clash: false` now also returns `slot`, which holds the requested make-up and shoot windows with staff and room. Before, a free answer had only the `explanation` sentence. The catalog has no make-up or shoot lengths, so the admin screen could not build the `makeup` / `shoot` times that `POST /api/conversations/:id/propose-time` needs. "No Clash" example updated.
   - New optional body field `ignoreBookingId`. It leaves the booking being rescheduled out of the busy blocks, so the G10 reschedule form can check a new time before it sends `PATCH /api/bookings/:id` without the booking clashing with itself. PATCH already ran its check this way. An unknown id answers `400`. Added the "Reschedule Check" example (GS-1023 moved to 15:00 on 2026-10-17).
+
+- **2026-12-09** (Team — PA#4 Contract Alignment):
+  - Note for fresh PA#4 seed: PA#4 seed includes Mai's busy block (`08:00–12:00` on `2026-10-24`), studio opening hours, staff, and rooms, with no pre-seeded bookings; examples referencing `GS-1017`, `GS-1018`, or `GS-1023` (e.g. `ignoreBookingId`) start with the prerequisite requests creating and confirming those bookings.

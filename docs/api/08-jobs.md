@@ -130,7 +130,7 @@ Content-Type: application/json
 
 ## 3. Upload Watermarked Preview Photos (POST /api/staff/jobs/:id/previews)
 
-Uploads watermarked, low-resolution preview images to a booking session for customer review and selection (G8/G9 flow). Maximum file size is 10MB. Permitted MIME types are `image/jpeg` and `image/png`.
+Uploads watermarked, low-resolution preview images to a booking session for customer review and selection (G8/G9 flow). Maximum file size is **5 MB** (PA#4 S5). Permitted formats are **JPEG, PNG, and WebP**, verified by **magic bytes** (never by client filename or MIME header). Files are stored under a server-generated UUID filename (`crypto.randomUUID()` + extension from magic bytes) inside `UPLOAD_DIR` outside `server/src/`.
 
 - **Endpoint**: `POST /api/staff/jobs/:id/previews`
 - **Permissions**: Staff role (`staff`), and only the staff member the job is assigned to (`403` otherwise).
@@ -138,7 +138,7 @@ Uploads watermarked, low-resolution preview images to a booking session for cust
 - **Required Header**: `Authorization: Bearer <token>`
 - **Content-Type**: `multipart/form-data`
 - **Form Fields**:
-  - `file` (binary, required): Image file (PNG or JPEG, max 10MB).
+  - `file` (binary, required): Image file (JPEG, PNG, or WebP, max 5 MB).
 
 ### Success Example (201 Created)
 
@@ -152,29 +152,29 @@ curl -i http://localhost:3001/api/staff/jobs/job-101/previews \
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"success": true, "preview": {"id": "prev-01", "jobId": "job-101", "filename": "preview-01.png", "url": "/uploads/preview-01.png", "size": 204800, "uploadedAt": "2026-10-17T16:15:00Z"}}
+{"success": true, "preview": {"id": "prev-01", "jobId": "job-101", "filename": "preview-01.png", "url": "/api/previews/prev-01", "size": 204800, "uploadedAt": "2026-10-17T16:15:00Z"}}
 ```
 
-### File Too Large Example (400 Bad Request)
+### File Too Large Example (413 Payload Too Large or 400 Bad Request)
 
-Returned when the uploaded file exceeds the 10MB limit.
+Returned when the uploaded file exceeds the 5 MB limit (e.g., 1 byte over 5 MB).
 
 ```sh
 curl -i http://localhost:3001/api/staff/jobs/job-101/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
-  -F "file=@{{file:preview-large.png:15MB}};type=image/png"
+  -F "file=@{{file:preview-large.png:6MB}};type=image/png"
 ```
 
 ```http
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "BAD_REQUEST", "message": "File exceeds maximum size limit of 10MB", "fields": {"file": "File size must not exceed 10MB"}}}
+{"error": {"code": "BAD_REQUEST", "message": "File exceeds maximum size limit of 5MB", "fields": {"file": "File size must not exceed 5MB"}}}
 ```
 
 ### Invalid File Format Example (400 Bad Request)
 
-Returned when a non-image file (e.g. PDF document) is uploaded.
+Returned when a non-image file or spoofed MIME/extension (e.g., an HTML file named `photo.jpg` sent as `image/jpeg`) fails magic-byte validation. The file is rejected and not saved to `UPLOAD_DIR`.
 
 ```sh
 curl -i http://localhost:3001/api/staff/jobs/job-101/previews \
@@ -186,7 +186,36 @@ curl -i http://localhost:3001/api/staff/jobs/job-101/previews \
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "BAD_REQUEST", "message": "Invalid file format", "fields": {"file": "Only JPEG and PNG image files are permitted"}}}
+{"error": {"code": "BAD_REQUEST", "message": "Invalid file format", "fields": {"file": "Only JPEG, PNG, and WebP image files are permitted"}}}
+```
+
+---
+
+## 4. Download Preview Photo (GET /api/previews/:id)
+
+Serves a stored watermarked preview image only to authorized users (PA#4 S5: never served as static HTML).
+
+- **Endpoint**: `GET /api/previews/:id`
+- **Permissions**: Booking owner (`customer`), assigned job staff (`staff`), or Studio Admin (`admin`). Unauthenticated requests return `401`; unauthorized users (e.g., `customer2`, `staff3`) return `403` or `404`.
+- **Required Header**: `Authorization: Bearer <token>`
+- **Response Headers**:
+  - `Content-Type`: Image MIME type derived from magic bytes (`image/jpeg`, `image/png`, or `image/webp`).
+  - `X-Content-Type-Options: nosniff`
+
+### Success Example (200 OK)
+
+```http
+GET /api/previews/prev-01
+Authorization: Bearer {{token:linh}}
+
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: image/png
+X-Content-Type-Options: nosniff
+
+<binary image bytes>
 ```
 
 ---
@@ -208,3 +237,8 @@ Content-Type: application/json
 
 - **2026-12-01**:
   - Fixed the mock to validate the required multipart `file` part and report its byte size. The existing 10 MB limit applies to file bytes, so a file at the limit is accepted even when multipart framing makes the request larger.
+
+- **2026-12-09** (Team — PA#4 Contract Alignment):
+  - Updated `POST /api/staff/jobs/:id/previews` for PA#4 S5: 5 MB max file size (`413` or `400`), magic-byte validation for JPEG, PNG, and WebP (ignoring client filename/MIME), and server-generated UUID filenames in `UPLOAD_DIR` outside `server/src/`.
+  - Added `GET /api/previews/:id` for authenticated preview download (`Content-Type` from magic bytes + `X-Content-Type-Options: nosniff`), accessible only to the booking customer, assigned staff, or admin.
+  - Note for fresh PA#4 seed: since PA#4 seed creates no initial bookings/jobs, running the `job-101` / `GS-1023` examples on a fresh seed starts with the prerequisite requests that create the conversation, proposal, booking, and deposit.

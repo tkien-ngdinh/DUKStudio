@@ -384,3 +384,7 @@ Content-Type: application/json
 - **2026-11-27**:
   - Updated the successful booking example to consume the accepted proposal from `c-linh-06` and use the next server-generated booking ID, GS-1024; `c-linh-05` is a separate older pending thread used for decline and re-proposal examples.
   - Kept cancellation and rescheduling examples in the contract-check execution order and aligned them with the seeded eligible booking state. Rescheduling updates all related staff jobs and recalculates the schedule reminder.
+
+- **2026-12-09** (Team — PA#4 Contract Alignment):
+  - Recorded PO default Q4 for `PATCH /api/bookings/:id`: when Admin reschedules an already-booked appointment, the server runs R1 clash check at the new slot, keeps the paid deposit unchanged, and notifies the customer in chat (no additional deposit required).
+  - Note for fresh PA#4 seed: PA#4 seed creates no initial bookings (`GS-1024` is the first booking created via `POST /api/bookings`); examples referencing `GS-1023`, `GS-1021`, or `GS-1020` start with the prerequisite requests that create and advance those bookings.

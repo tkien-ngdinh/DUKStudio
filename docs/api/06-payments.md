@@ -378,6 +378,70 @@ After the photographer job is complete and the customer has saved photo selectio
 
 ---
 
+## 4. Verify VNPay Sandbox Return (POST /api/payments/vnpay/return)
+
+Verifies the VNPay sandbox browser return parameters forwarded by the front end from `/thanh-toan/ket-qua` (PA#4 R4 & R8; replaces internet IPN callbacks). The server **never trusts `vnp_ResponseCode=00` or URL flags alone**: it verifies the `vnp_SecureHash` HMAC-SHA512 signature using `crypto.timingSafeEqual`, checks `vnp_TxnRef` against the `payments` table, and verifies `vnp_Amount` equals the server-computed booking amount × 100.
+
+- **Endpoint**: `POST /api/payments/vnpay/return`
+- **Permissions**: Customer role (`customer` — transaction/booking owner).
+- **Required Header**: `Authorization: Bearer <token>`
+- **Request Body**:
+  - `vnp_TxnRef` (string, required): Unique transaction reference created by `POST /api/payments/deposit` or `POST /api/payments/remaining`.
+  - `vnp_Amount` (string or integer, required): Payment amount in VNPay units (`amount * 100`).
+  - `vnp_ResponseCode` (string, required): VNPay response code (`"00"` for success, other codes for failed/cancelled).
+  - `vnp_SecureHash` (string, required): HMAC-SHA512 signature over sorted VNPay parameters.
+  - Other `vnp_*` parameters returned by VNPay sandbox (included in signature verification).
+- **Rules & PO Defaults (Q1, Q2, R4, R8)**:
+  - **Signature / Amount Tampering (R8)**: Missing or invalid `vnp_SecureHash`, or mismatched `vnp_Amount`, is rejected with `400` (`BAD_REQUEST`). Unknown `vnp_TxnRef` returns `404`.
+  - **Idempotency (R8)**: Duplicate submission of an already-processed `vnp_TxnRef` returns `200 OK` with `already_applied: true` and makes no changes to booking status, staff jobs, or reminders (never `500`).
+  - **Failed / Cancelled Payment (Q1)**: When `vnp_ResponseCode !== "00"`, the transaction is marked `failed`, booking remains `Chờ cọc 30%`, and the response includes `retryable: true` and the reason.
+  - **Deposit Success & Slot Recheck (R4, Q2)**: On valid `vnp_ResponseCode === "00"` for a deposit, the server runs R1 clash check inside a DB transaction. If the slot is free, booking transitions to `Đã đặt lịch`, staff jobs are assigned, and the appointment reminder is created (`reminderHoursBefore`, default 24h). If another booking claimed the slot in the meantime (Q2), the booking remains `Chờ cọc 30%` and the response explains the reason and suggests open slots.
+
+### Success Example (200 OK)
+
+```http
+POST /api/payments/vnpay/return
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"vnp_TxnRef": "tx-dep-1024", "vnp_Amount": "54000000", "vnp_ResponseCode": "00", "vnp_SecureHash": "<valid-hmac-sha512>"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"already_applied": false, "payment": {"transactionId": "tx-dep-1024", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "paid"}, "booking": {"id": "GS-1024", "status": "Đã đặt lịch", "hasDeposit": true}}
+```
+
+### Idempotent Repeat Example (200 OK)
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"already_applied": true, "payment": {"transactionId": "tx-dep-1024", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "paid"}, "booking": {"id": "GS-1024", "status": "Đã đặt lịch", "hasDeposit": true}}
+```
+
+### Tampered Signature or Amount Example (400 Bad Request)
+
+```http
+POST /api/payments/vnpay/return
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"vnp_TxnRef": "tx-dep-1024", "vnp_Amount": "100000", "vnp_ResponseCode": "00", "vnp_SecureHash": "invalid"}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "BAD_REQUEST", "message": "Invalid VNPay signature or amount", "fields": {"vnp_SecureHash": "Signature verification failed"}}}
+```
+
+---
+
 ## Changes
 
 - **2026-11-26** (Bích Diệp):
@@ -391,3 +455,8 @@ After the photographer job is complete and the customer has saved photo selectio
 - **2026-11-27**:
   - Added the PO's remaining-payment prerequisites: the photographer job must be `Hoàn thành` and at least one photo selection must be saved; the mock enforces both and leaves booking status unchanged after successful payment.
   - Updated the runnable deposit-payment examples to use seeded booking GS-1024 and retry IDs `tx-dep-1024-fail` / `tx-dep-1024`.
+
+- **2026-12-09** (Team — PA#4 Contract Alignment):
+  - Added `POST /api/payments/vnpay/return` for PA#4 R4 & R8 (VNPay sandbox HMAC-SHA512 signature verification, amount & `txn_ref` matching, DB-level idempotent `already_applied: true`, Q1 failed/cancelled behavior, and Q2 slot-taken-in-meantime behavior).
+  - Clarified that in PA#4, `POST /api/payments/deposit` and `POST /api/payments/remaining` return a signed VNPay sandbox `redirectUrl` (returning to `/thanh-toan/ket-qua`), replacing the PA#3 `/payment/test` mock route.
+  - Note for fresh PA#4 seed: since PA#4 seed creates no initial bookings, running examples on `GS-1024` or `GS-1023` on a fresh seed starts with the prerequisite requests that create the conversation, proposal, and booking.

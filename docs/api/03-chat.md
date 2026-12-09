@@ -737,3 +737,6 @@ Content-Type: application/json
 - **2026-11-30** (Hạ Uyên): `mock/data/seed.json` — renamed the message time field `sentAt` to `timestamp` in `c-1002`, `c-1003` and `c-1004` (4 messages). Reason: this contract defines only `timestamp`; the mock reads only `timestamp`, so an admin reply on `c-1002` failed with `500 Invalid time value`.
 
 - **2026-11-30** (Hạ Uyên): `mock/data/seed.json` — the `c-1003` proposal now uses `date`, `makeup`, `shoot`, `room`, `status` (`makeup` is `null` because the portrait package has no make-up) instead of `makeupStart`/`makeupEnd`/`shootStart`/`shootEnd`/`roomId`/`photographerId`. Reason: same as `c-linh-05` on 2026-11-28; the admin chat showed no room or shoot time because those names are not in this contract.
+
+- **2026-12-09** (Team — PA#4 Contract Alignment):
+  - Note for fresh PA#4 seed: PA#4 seed creates one conversation for `linh` (`Đang tư vấn`, no accepted proposal yet) and one for `customer2`; examples referencing additional seeded threads (`c-linh-01`, `c-linh-05`, `c-1003`) start with the prerequisite requests that create and advance those conversations.
