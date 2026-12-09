@@ -51,4 +51,4 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - Inspect git diff -- server/test after agent work and the staged paths before every commit; reject unrelated changes and any unauthorized test weakening.
 - Treat these commands as acceptance requirements, not proof they already passed; if prerequisites are missing, report the check as pending rather than complete.
 
-
+## Evidence and private working records
