@@ -49,5 +49,6 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - Run node tools/contract-check.mjs --base http://localhost:3001 against a freshly seeded real server; investigate every failure against docs/api/.
 - Run the applicable BACKEND.md checks, including rule failures and security checks, and record the commands, environment, outcomes and remaining gaps.
 - Inspect git diff -- server/test after agent work and the staged paths before every commit; reject unrelated changes and any unauthorized test weakening.
+- Treat these commands as acceptance requirements, not proof they already passed; if prerequisites are missing, report the check as pending rather than complete.
 
 
