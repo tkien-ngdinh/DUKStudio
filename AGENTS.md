@@ -53,3 +53,4 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 
 ## Evidence and private working records
 - Preserve the published root AI-LOG.md as the complete submitted PA3 baseline followed by an empty ## PA#4 heading; do not rewrite historical entries or retarget pa3 without explicit authorization.
+- Keep the active PA4 AI-LOG.md and brief.md in ignored local-notes/ for the submission ZIP until instructed otherwise; preserve their existing entries and record substantive execution with tool, model, checks and commit evidence.
