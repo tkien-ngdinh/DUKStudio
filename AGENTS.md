@@ -26,6 +26,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - When a contract change is necessary, update the relevant docs/api/ file and its ## Changes entry in a separate reviewed commit before implementation.
 - For each rule: write its test, demonstrate the intended failure, commit that test, then implement and rerun the same test unchanged.
 - Keep at least one focused commit per resource or rule with a descriptive English message; examples are test(R3): ..., feat(R3): ..., docs(api): ... and log: ....
+- Before each new implementation request to the agent, checkpoint the existing work so the next response has its own inspectable diff; never reconstruct that sequence afterward.
 
 
 
