@@ -23,6 +23,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - Verify git config user.name and user.email before committing; use the actual contributor's identity and describe authorized agent execution honestly.
 - Use team branches kien/..., diep/... and uyen/... for new work; do not rename existing branches or rewrite shared history to impose this convention.
 - Follow the cross-review cycle Kiên -> Diệp -> Uyên -> Kiên; a review request is not an approval or permission to merge.
+- When a contract change is necessary, update the relevant docs/api/ file and its ## Changes entry in a separate reviewed commit before implementation.
 
 
 
