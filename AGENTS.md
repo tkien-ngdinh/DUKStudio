@@ -19,6 +19,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - Use server/src/config/clock.js for application time from APP_NOW; interpret an offset-free story timestamp as Vietnam time (UTC+07:00).
 
 ## Ownership and Git workflow
+- Respect the task sheet's file owners; coordinate shared-file edits and keep each resource or rule independently reviewable.
 
 
 
