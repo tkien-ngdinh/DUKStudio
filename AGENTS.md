@@ -16,6 +16,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - Use local PostgreSQL 17 through DATABASE_URL only; do not use a cloud database or commit a database file.
 - Approved server libraries: express, pg, jsonwebtoken, bcryptjs, zod, multer and nodemailer; commit package.json and package-lock.json.
 - Only server/src/config/env.js reads process.env; fail clearly when JWT_SECRET is absent or blank, with no hardcoded fallback.
+- Use server/src/config/clock.js for application time from APP_NOW; interpret an offset-free story timestamp as Vietnam time (UTC+07:00).
 
 
 
