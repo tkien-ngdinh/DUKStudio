@@ -29,7 +29,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - Before each new implementation request to the agent, checkpoint the existing work so the next response has its own inspectable diff; never reconstruct that sequence afterward.
 - Add each new nonblank AGENTS.md line in a separate commit, checking and committing that line before introducing the next; keep removal of obsolete rules separate.
 
-
+## Never list
 
 
 
