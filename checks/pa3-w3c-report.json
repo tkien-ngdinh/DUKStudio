@@ -1,0 +1,90 @@
+{
+  "checkedAt": "2026-12-01T10:56:23.690Z",
+  "checker": "https://validator.w3.org/nu/",
+  "routes": {
+    "/": {
+      "role": "visitor",
+      "errorCount": 0,
+      "warningCount": 0,
+      "screenshot": "checks/pa3-w3c-home.png",
+      "errors": []
+    },
+    "/login": {
+      "role": "visitor",
+      "errorCount": 0,
+      "warningCount": 0,
+      "screenshot": "checks/pa3-w3c-login.png",
+      "errors": []
+    },
+    "/chat": {
+      "role": "customer (linh)",
+      "errorCount": 0,
+      "warningCount": 0,
+      "screenshot": "checks/pa3-w3c-chat.png",
+      "errors": []
+    },
+    "/my-bookings": {
+      "role": "customer (linh)",
+      "errorCount": 0,
+      "warningCount": 0,
+      "screenshot": "checks/pa3-w3c-my-bookings.png",
+      "errors": []
+    },
+    "/bookings/GS-1023": {
+      "role": "customer (linh)",
+      "errorCount": 0,
+      "warningCount": 0,
+      "screenshot": "checks/pa3-w3c-bookings-GS-1023.png",
+      "errors": []
+    },
+    "/gallery/GS-1023": {
+      "role": "customer (linh)",
+      "errorCount": 0,
+      "warningCount": 0,
+      "screenshot": "checks/pa3-w3c-gallery-GS-1023.png",
+      "errors": []
+    },
+    "/admin/conversations": {
+      "role": "admin (thao)",
+      "errorCount": 0,
+      "warningCount": 0,
+      "screenshot": "checks/pa3-w3c-admin-conversations.png",
+      "errors": []
+    },
+    "/admin/conversations/c-1003": {
+      "role": "admin (thao)",
+      "errorCount": 0,
+      "warningCount": 0,
+      "screenshot": "checks/pa3-w3c-admin-conversations-c-1003.png",
+      "errors": []
+    },
+    "/admin/bookings": {
+      "role": "admin (thao)",
+      "errorCount": 0,
+      "warningCount": 0,
+      "screenshot": "checks/pa3-w3c-admin-bookings.png",
+      "errors": []
+    },
+    "/admin/bookings/GS-1023": {
+      "role": "admin (thao)",
+      "errorCount": 0,
+      "warningCount": 0,
+      "screenshot": "checks/pa3-w3c-admin-bookings-GS-1023.png",
+      "errors": []
+    },
+    "/staff/jobs": {
+      "role": "staff (tuan)",
+      "errorCount": 0,
+      "warningCount": 0,
+      "screenshot": "checks/pa3-w3c-staff-jobs.png",
+      "errors": []
+    },
+    "/superadmin/settings": {
+      "role": "superadmin",
+      "errorCount": 0,
+      "warningCount": 0,
+      "screenshot": "checks/pa3-w3c-superadmin-settings.png",
+      "errors": []
+    }
+  }
+}
