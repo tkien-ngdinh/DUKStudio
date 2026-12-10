@@ -141,21 +141,21 @@ Uploads watermarked, low-resolution preview images to a booking session for cust
   - `file` (binary, required): Image file (JPEG, PNG, or WebP, max `5242880` bytes).
 - **Frontend Handoff (Task 23 / T10)**: `StaffJobsPage.jsx` must update its client-side picker from 10 MiB / JPEG+PNG to **5 MiB (`5242880` bytes)** and **JPEG/PNG/WebP**.
 
-### Success Example — Within / Exact Limit (201 Created)
+### Success Example — Exact Limit (201 Created)
 
 Accepts files up to and including `5242880` bytes (5 MiB exact).
 
 ```sh
 curl -i http://localhost:3001/api/staff/jobs/job-101/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
-  -F "file=@{{file:preview-01.png:200KB}};type=image/png"
+  -F "file=@{{file:preview-01.png:5242880B}};type=image/png"
 ```
 
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"success": true, "preview": {"id": "prev-01", "jobId": "job-101", "filename": "preview-01.png", "url": "/api/previews/prev-01", "size": 204800, "uploadedAt": "2026-10-17T16:15:00Z"}}
+{"success": true, "preview": {"id": "prev-01", "jobId": "job-101", "filename": "preview-01.png", "url": "/api/previews/prev-01", "size": 5242880, "uploadedAt": "2026-10-17T16:15:00Z"}}
 ```
 
 ### File Too Large Example — One Byte Over Limit (400 Bad Request)
@@ -243,6 +243,6 @@ X-Content-Type-Options: nosniff
   - Fixed the mock to validate the required multipart `file` part and report its byte size. The existing 10 MB limit applies to file bytes, so a file at the limit is accepted even when multipart framing makes the request larger.
 
 - **2026-12-09**:
-  - Updated `POST /api/staff/jobs/:id/previews` for PA#4 S5: exact `5242880`-byte (5 MiB) max file size (`400` with `One Error Shape`, one-byte-over example), magic-byte validation for JPEG, PNG, and WebP (ignoring client filename/MIME), and server-generated UUID filenames in `UPLOAD_DIR` outside `server/src/`.
+  - Updated `POST /api/staff/jobs/:id/previews` for PA#4 S5: exact `5242880`-byte (5 MiB) limit with both exact-limit (`5242880B` -> `201`) and one-byte-over (`5242881B` -> `400` in `One Error Shape`) examples, magic-byte validation for JPEG, PNG, and WebP (ignoring client filename/MIME), and server-generated UUID filenames in `UPLOAD_DIR` outside `server/src/`.
   - Added `GET /api/previews/:id` for authenticated preview download (`Content-Type` from magic bytes + `X-Content-Type-Options: nosniff`), accessible only to the booking customer, assigned staff, or admin, with empty body in the `http` example for `contract-check` compatibility and T10 frontend handoff notes.
   - Note for fresh PA#4 seed: since PA#4 seed creates no initial bookings/jobs, running the `job-101` / `GS-1023` examples on a fresh seed starts with the prerequisite requests that create the conversation, proposal, booking, and deposit.

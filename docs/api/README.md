@@ -63,8 +63,9 @@ Every error response returned by the system (HTTP status $\ge 400$) **must** adh
    - For other status codes (`401`, `403`, `404`, `409`, `500`), `fields` may be omitted or empty `{}`.
 4. **Global Write Validation Rules (`POST` / `PUT` / `PATCH`)**:
    - Malformed JSON payloads return `400 Bad Request` in this same error shape.
+   - Missing required body fields or invalid field values return `400 Bad Request` with `fields`.
    - Unknown or undocumented fields in request bodies are rejected (`400`) or stripped by schema validation and are **never** persisted.
-   - Missing or unknown resource identifiers (`:id` or referenced IDs) return `404 Not Found`.
+   - Unknown path `:id` parameters (and unknown target resource IDs in booking/payment actions) return `404 Not Found`, unless an endpoint contract explicitly specifies `400` (such as `ignoreBookingId` in `04-schedule.md`).
 
 ---
 

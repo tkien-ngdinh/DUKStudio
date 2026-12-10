@@ -108,7 +108,7 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"conversation":{"id":"c-linh-01","customerId":"u-linh","customerName":"Nguyễn Thị Thúy Linh","status":"Đã chốt lịch","lastMessageAt":"2026-10-20T17:24:00Z","bookingId":"GS-1023","messages":[{"id":"m-01","sender":"customer","senderName":"Linh","text":"Gói tốt nghiệp có makeup còn lịch 17/10 lúc 13:00 không?","timestamp":"2026-10-12T01:00:00Z"},{"id":"m-02","sender":"admin","senderName":"DUKStudio","text":"Dạ, studio kiểm tra lịch ngày 17/10 và sẽ xác nhận với em ngay nhé.","timestamp":"2026-10-12T01:05:00Z"},{"id":"m-03","sender":"admin","senderName":"DUKStudio","text":"Studio đề xuất makeup 13:00–14:00 và chụp 14:00–16:00 ngày 17/10 tại Phòng B nhé!","timestamp":"2026-10-12T01:10:00Z","proposal":{"date":"2026-10-17","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"agreed"}},{"id":"m-04","sender":"customer","senderName":"Linh","text":"Dạ em đồng ý lịch 13:00 makeup và 14:00 chụp ngày 17/10 ạ!","timestamp":"2026-10-12T01:15:00Z"},{"id":"m-05","sender":"customer","senderName":"Linh","text":"Dạ em hỏi studio khi nào sẽ gửi ảnh xem trước để em chọn ạ?","timestamp":"2026-10-20T17:24:00Z"}]}}
+{"conversation":{"id":"c-linh-01","customerId":"u-linh","customerName":"Nguyễn Thị Thúy Linh","status":"Đã chốt lịch","lastMessageAt":"2026-10-20T17:24:00Z","bookingId":"GS-1023","messages":[{"id":"m-01","sender":"customer","senderName":"Linh","text":"Gói tốt nghiệp có makeup còn lịch 17/10 lúc 13:00 không?","timestamp":"2026-10-12T01:00:00Z"},{"id":"m-02","sender":"admin","senderName":"DUKStudio","text":"Dạ, studio kiểm tra lịch ngày 17/10 và sẽ xác nhận với em ngay nhé.","timestamp":"2026-10-12T01:05:00Z"},{"id":"m-03","sender":"admin","senderName":"DUKStudio","text":"Studio đề xuất makeup 13:00–14:00 và chụp 14:00–16:00 ngày 17/10 tại Phòng B nhé!","timestamp":"2026-10-12T01:10:00Z","proposal":{"id":"prop-1023","date":"2026-10-17","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"agreed"}},{"id":"m-04","sender":"customer","senderName":"Linh","text":"Dạ em đồng ý lịch 13:00 makeup và 14:00 chụp ngày 17/10 ạ!","timestamp":"2026-10-12T01:15:00Z"},{"id":"m-05","sender":"customer","senderName":"Linh","text":"Dạ em hỏi studio khi nào sẽ gửi ảnh xem trước để em chọn ạ?","timestamp":"2026-10-20T17:24:00Z"}]}}
 ```
 
 ### Success Example — Admin Access (200 OK)
@@ -125,7 +125,7 @@ Authorization: Bearer {{token:thao}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"conversation":{"id":"c-linh-01","customerId":"u-linh","customerName":"Nguyễn Thị Thúy Linh","status":"Đã chốt lịch","lastMessageAt":"2026-10-20T17:24:00Z","bookingId":"GS-1023","messages":[{"id":"m-01","sender":"customer","senderName":"Linh","text":"Gói tốt nghiệp có makeup còn lịch 17/10 lúc 13:00 không?","timestamp":"2026-10-12T01:00:00Z"},{"id":"m-02","sender":"admin","senderName":"DUKStudio","text":"Dạ, studio kiểm tra lịch ngày 17/10 và sẽ xác nhận với em ngay nhé.","timestamp":"2026-10-12T01:05:00Z"},{"id":"m-03","sender":"admin","senderName":"DUKStudio","text":"Studio đề xuất makeup 13:00–14:00 và chụp 14:00–16:00 ngày 17/10 tại Phòng B nhé!","timestamp":"2026-10-12T01:10:00Z","proposal":{"date":"2026-10-17","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"agreed"}},{"id":"m-04","sender":"customer","senderName":"Linh","text":"Dạ em đồng ý lịch 13:00 makeup và 14:00 chụp ngày 17/10 ạ!","timestamp":"2026-10-12T01:15:00Z"},{"id":"m-05","sender":"customer","senderName":"Linh","text":"Dạ em hỏi studio khi nào sẽ gửi ảnh xem trước để em chọn ạ?","timestamp":"2026-10-20T17:24:00Z"}]}}
+{"conversation":{"id":"c-linh-01","customerId":"u-linh","customerName":"Nguyễn Thị Thúy Linh","status":"Đã chốt lịch","lastMessageAt":"2026-10-20T17:24:00Z","bookingId":"GS-1023","messages":[{"id":"m-01","sender":"customer","senderName":"Linh","text":"Gói tốt nghiệp có makeup còn lịch 17/10 lúc 13:00 không?","timestamp":"2026-10-12T01:00:00Z"},{"id":"m-02","sender":"admin","senderName":"DUKStudio","text":"Dạ, studio kiểm tra lịch ngày 17/10 và sẽ xác nhận với em ngay nhé.","timestamp":"2026-10-12T01:05:00Z"},{"id":"m-03","sender":"admin","senderName":"DUKStudio","text":"Studio đề xuất makeup 13:00–14:00 và chụp 14:00–16:00 ngày 17/10 tại Phòng B nhé!","timestamp":"2026-10-12T01:10:00Z","proposal":{"id":"prop-1023","date":"2026-10-17","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"agreed"}},{"id":"m-04","sender":"customer","senderName":"Linh","text":"Dạ em đồng ý lịch 13:00 makeup và 14:00 chụp ngày 17/10 ạ!","timestamp":"2026-10-12T01:15:00Z"},{"id":"m-05","sender":"customer","senderName":"Linh","text":"Dạ em hỏi studio khi nào sẽ gửi ảnh xem trước để em chọn ạ?","timestamp":"2026-10-20T17:24:00Z"}]}}
 ```
 
 ### Conversation Not Found Example (404 Not Found)
@@ -408,7 +408,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"proposal": {"date": "2026-10-24", "makeup": "13:00 - 14:00", "shoot": "14:00 - 16:00", "room": "Phòng B", "status": "pending"}, "message": {"id": "m-02", "sender": "admin", "senderName": "DUKStudio", "text": "Studio đề xuất điều chỉnh lịch chụp: makeup 13:00–14:00 (Mai) và chụp 14:00–16:00 (Tuấn, Phòng B) ngày 24/10 nhé!", "timestamp": "2026-10-21T09:01:00Z", "proposal": {"date": "2026-10-24", "makeup": "13:00 - 14:00", "shoot": "14:00 - 16:00", "room": "Phòng B", "status": "pending"}}}
+{"proposal": {"id": "prop-02", "date": "2026-10-24", "makeup": "13:00 - 14:00", "shoot": "14:00 - 16:00", "room": "Phòng B", "status": "pending"}, "message": {"id": "m-02", "sender": "admin", "senderName": "DUKStudio", "text": "Studio đề xuất điều chỉnh lịch chụp: makeup 13:00–14:00 (Mai) và chụp 14:00–16:00 (Tuấn, Phòng B) ngày 24/10 nhé!", "timestamp": "2026-10-21T09:01:00Z", "proposal": {"id": "prop-02", "date": "2026-10-24", "makeup": "13:00 - 14:00", "shoot": "14:00 - 16:00", "room": "Phòng B", "status": "pending"}}}
 ```
 
 ### Combined Validation Error Example (400 Bad Request)
@@ -547,7 +547,8 @@ Customer accepts or declines the studio's proposed shoot schedule (Step G6).
 - **Required Header**: `Authorization: Bearer <token>`
 - **Request Body**:
   - `decision` (string, required): Customer decision, either `accept` or `decline`.
-  - `proposalId` (string, required in PA#4): Identifier of the specific proposal message/revision the customer saw and is responding to (e.g. `m-02`). If the admin has since sent a newer proposal or the proposal is no longer `pending`, the server returns `409 CONFLICT` so a stale click never agrees to an unseen replacement slot (R2/Q3).
+  - `proposalId` (string, required in PA#4): The `proposal.id` exposed on the proposal object returned by `POST /api/conversations/:id/propose-time` and inside `message.proposal.id` in `GET /api/conversations/:id` (matching `proposals.id` in the database). If the admin has since sent a newer proposal (marking the earlier proposal `replaced`) or that proposal is no longer `pending`, the server returns `409 CONFLICT` so a stale click never agrees to an unseen replacement slot (R2/Q3).
+- **Frontend Handoff (Task 23 / T10)**: `CustomerChatPage.jsx` currently sends `{ decision }` only and must be updated to pass `proposalId: message.proposal.id` from the proposal message the customer clicked.
 
 > [!NOTE]
 > **Sequential execution and separate scenarios**:
@@ -564,26 +565,56 @@ POST /api/conversations/c-linh-06/respond-proposal
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"decision": "accept", "proposalId": "m-02"}
+{"decision": "accept", "proposalId": "prop-02"}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"status":"Đã chốt lịch","proposal":{"date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"agreed"},"message":{"id":"m-03","sender":"customer","senderName":"Linh","text":"D\u1ea1 em \u0111\u1ed3ng \u00fd l\u1ecbch 13:00 makeup v\u00e0 14:00 ch\u1ee5p \u1ea1!","timestamp":"2026-10-21T09:02:00Z"}}
+{"status":"Đã chốt lịch","proposal":{"id":"prop-02","date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"agreed"},"message":{"id":"m-03","sender":"customer","senderName":"Linh","text":"D\u1ea1 em \u0111\u1ed3ng \u00fd l\u1ecbch 13:00 makeup v\u00e0 14:00 ch\u1ee5p \u1ea1!","timestamp":"2026-10-21T09:02:00Z"}}
 ```
 
-### Stale Proposal Example (409 Conflict)
+### Stale Proposal Sequence Example (409 Conflict, then 200 OK on Latest)
 
-Returned when the customer responds to an older proposal ID (`m-01`) after the admin has superseded it with a newer proposal (`m-02`) or after it was already answered.
+Admin posts a first proposal (`prop-01`), then supersedes it with a newer proposal (`prop-02`). Clicking the older proposal (`prop-01`) is refused with `409 Conflict`, while responding to the latest proposal (`prop-02`) succeeds (`200 OK`).
+
+```http
+POST /api/conversations/c-linh-05/propose-time
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-25", "makeup": "14:00 - 15:00", "shoot": "15:00 - 17:00", "room": "Phòng B", "text": "Studio đề xuất 25/10 15:00."}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"proposal": {"id": "prop-01", "date": "2026-10-25", "makeup": "14:00 - 15:00", "shoot": "15:00 - 17:00", "room": "Phòng B", "status": "pending"}, "message": {"id": "…", "sender": "admin", "senderName": "DUKStudio", "text": "Studio đề xuất 25/10 15:00.", "timestamp": "…", "proposal": {"id": "prop-01", "date": "2026-10-25", "makeup": "14:00 - 15:00", "shoot": "15:00 - 17:00", "room": "Phòng B", "status": "pending"}}}
+```
+
+```http
+POST /api/conversations/c-linh-05/propose-time
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-25", "makeup": "15:00 - 16:00", "shoot": "16:00 - 18:00", "room": "Phòng B", "text": "Studio cập nhật đề xuất 25/10 16:00."}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"proposal": {"id": "prop-02", "date": "2026-10-25", "makeup": "15:00 - 16:00", "shoot": "16:00 - 18:00", "room": "Phòng B", "status": "pending"}, "message": {"id": "…", "sender": "admin", "senderName": "DUKStudio", "text": "Studio cập nhật đề xuất 25/10 16:00.", "timestamp": "…", "proposal": {"id": "prop-02", "date": "2026-10-25", "makeup": "15:00 - 16:00", "shoot": "16:00 - 18:00", "room": "Phòng B", "status": "pending"}}}
+```
 
 ```http
 POST /api/conversations/c-linh-05/respond-proposal
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"decision": "accept", "proposalId": "m-01"}
+{"decision": "accept", "proposalId": "prop-01"}
 ```
 
 ```http
@@ -591,6 +622,21 @@ HTTP/1.1 409 Conflict
 Content-Type: application/json
 
 {"error": {"code": "CONFLICT", "message": "This proposal is no longer the latest pending proposal"}}
+```
+
+```http
+POST /api/conversations/c-linh-05/respond-proposal
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"decision": "accept", "proposalId": "prop-02"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"status": "Đã chốt lịch", "proposal": {"id": "prop-02", "date": "2026-10-25", "makeup": "15:00 - 16:00", "shoot": "16:00 - 18:00", "room": "Phòng B", "status": "agreed"}, "message": {"id": "…", "sender": "customer", "senderName": "Linh", "text": "…", "timestamp": "…"}}
 ```
 
 ### Decline Proposal Example (200 OK)
@@ -602,14 +648,14 @@ POST /api/conversations/c-linh-05/respond-proposal
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"decision": "decline", "proposalId": "m-02"}
+{"decision": "decline", "proposalId": "prop-02"}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"status": "Đang tư vấn", "proposal": {"date": "2026-10-25", "makeup": "14:00 - 15:00", "shoot": "15:00 - 17:00", "room": "Phòng B", "status": "declined"}, "message": {"id": "m-03", "sender": "customer", "senderName": "Linh", "text": "D\u1ea1 khung gi\u1edd n\u00e0y em b\u1eadn m\u1ea5t r\u1ed3i, studio c\u00f2n gi\u1edd n\u00e0o kh\u00e1c kh\u00f4ng \u1ea1?", "timestamp": "2026-10-20T10:30:00Z"}}
+{"status": "Đang tư vấn", "proposal": {"id": "prop-02", "date": "2026-10-25", "makeup": "14:00 - 15:00", "shoot": "15:00 - 17:00", "room": "Phòng B", "status": "declined"}, "message": {"id": "m-03", "sender": "customer", "senderName": "Linh", "text": "D\u1ea1 khung gi\u1edd n\u00e0y em b\u1eadn m\u1ea5t r\u1ed3i, studio c\u00f2n gi\u1edd n\u00e0o kh\u00e1c kh\u00f4ng \u1ea1?", "timestamp": "2026-10-20T10:30:00Z"}}
 ```
 
 ### Studio Proposes Alternative Slot (200 OK)
@@ -628,7 +674,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"proposal": {"date": "2026-10-26", "makeup": "13:00 - 14:00", "shoot": "14:00 - 16:00", "room": "Phòng B", "status": "pending"}, "message": {"id": "m-04", "sender": "admin", "senderName": "DUKStudio", "text": "Studio proposes another slot on 26/10: makeup 13:00-14:00 and shoot 14:00-16:00 in Phòng B.", "timestamp": "2026-10-20T10:31:00Z", "proposal": {"date": "2026-10-26", "makeup": "13:00 - 14:00", "shoot": "14:00 - 16:00", "room": "Phòng B", "status": "pending"}}}
+{"proposal": {"id": "prop-03", "date": "2026-10-26", "makeup": "13:00 - 14:00", "shoot": "14:00 - 16:00", "room": "Phòng B", "status": "pending"}, "message": {"id": "m-04", "sender": "admin", "senderName": "DUKStudio", "text": "Studio proposes another slot on 26/10: makeup 13:00-14:00 and shoot 14:00-16:00 in Phòng B.", "timestamp": "2026-10-20T10:31:00Z", "proposal": {"id": "prop-03", "date": "2026-10-26", "makeup": "13:00 - 14:00", "shoot": "14:00 - 16:00", "room": "Phòng B", "status": "pending"}}}
 ```
 
 ### Accept Revised Proposal Example (200 OK)
@@ -640,14 +686,33 @@ POST /api/conversations/c-linh-05/respond-proposal
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"decision": "accept", "proposalId": "m-04"}
+{"decision": "accept", "proposalId": "prop-03"}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"status":"Đã chốt lịch","proposal":{"date":"2026-10-26","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"agreed"},"message":{"id":"m-05","sender":"customer","senderName":"Linh","text":"D\u1ea1 em \u0111\u1ed3ng \u00fd l\u1ecbch 13:00 makeup v\u00e0 14:00 ch\u1ee5p \u1ea1!","timestamp":"2026-10-20T10:32:00Z"}}
+{"status":"Đã chốt lịch","proposal":{"id":"prop-03","date":"2026-10-26","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"agreed"},"message":{"id":"m-05","sender":"customer","senderName":"Linh","text":"D\u1ea1 em \u0111\u1ed3ng \u00fd l\u1ecbch 13:00 makeup v\u00e0 14:00 ch\u1ee5p \u1ea1!","timestamp":"2026-10-20T10:32:00Z"}}
+```
+
+### Validation Error Example — Missing Proposal ID (400 Bad Request)
+
+Returned when `proposalId` is omitted or empty.
+
+```http
+POST /api/conversations/c-linh-06/respond-proposal
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"decision": "accept"}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "BAD_REQUEST", "message": "Invalid proposal response", "fields": {"proposalId": "Proposal ID is required"}}}
 ```
 
 ### Validation Error Example — Missing Decision (400 Bad Request)
@@ -659,7 +724,7 @@ POST /api/conversations/c-linh-06/respond-proposal
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"decision": "", "proposalId": "m-02"}
+{"decision": "", "proposalId": "prop-02"}
 ```
 
 ```http
@@ -678,7 +743,7 @@ POST /api/conversations/c-linh-06/respond-proposal
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"decision": "invalid_choice", "proposalId": "m-02"}
+{"decision": "invalid_choice", "proposalId": "prop-02"}
 ```
 
 ```http
@@ -759,5 +824,5 @@ Content-Type: application/json
 - **2026-11-30** (Hạ Uyên): `mock/data/seed.json` — the `c-1003` proposal now uses `date`, `makeup`, `shoot`, `room`, `status` (`makeup` is `null` because the portrait package has no make-up) instead of `makeupStart`/`makeupEnd`/`shootStart`/`shootEnd`/`roomId`/`photographerId`. Reason: same as `c-linh-05` on 2026-11-28; the admin chat showed no room or shoot time because those names are not in this contract.
 
 - **2026-12-09**:
-  - Bound `POST /api/conversations/:id/respond-proposal` to `proposalId` (required) so a customer's "Đồng ý" / "Từ chối" click only applies to the exact proposal they viewed; stale or superseded proposals return `409 Conflict` (preserving R2/Q3).
+  - Exposed `proposal.id` on proposal objects returned by `POST /api/conversations/:id/propose-time`, `GET /api/conversations/:id` (`message.proposal`), and `POST /api/conversations/:id/respond-proposal` (aligned with `proposals.id`), and bound `respond-proposal` to required `proposalId` (`400` when missing, `409` when stale/replaced), with Task 23 handoff for `CustomerChatPage.jsx`.
   - Note for fresh PA#4 seed: PA#4 seed creates one conversation for `linh` (`Đang tư vấn`, no accepted proposal yet) and one for `customer2`; examples referencing additional seeded threads (`c-linh-01`, `c-linh-05`, `c-1003`) start with the prerequisite requests that create and advance those conversations.

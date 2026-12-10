@@ -49,14 +49,14 @@ For packages priced per person, the inquiry includes `participantCount`; the ser
 
 ### Proposal Not Accepted Example (409 Conflict)
 
-c-1003 (Đỗ Minh Châu) has a proposal for 31/10 10:00 that is still `pending`.
+On a fresh PA#4 seed, `c-linh-06` is in `Đang tư vấn` and has no accepted proposal yet.
 
 ```http
 POST /api/bookings
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"conversationId":"c-1003"}
+{"conversationId":"c-linh-06"}
 ```
 
 ```http
@@ -66,9 +66,43 @@ Content-Type: application/json
 {"error":{"code":"CONFLICT","message":"The customer has not accepted the proposed time yet"}}
 ```
 
+### Prerequisite Setup on Fresh PA#4 Seed (Propose & Accept on `c-linh-06`)
+
+Admin proposes 24/10 (makeup 13:00–14:00, shoot 14:00–16:00) on `c-linh-06`, and Linh accepts that proposal before `POST /api/bookings` creates `GS-1024`.
+
+```http
+POST /api/conversations/c-linh-06/propose-time
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","text":"Studio đề xuất makeup 13:00–14:00 và chụp 14:00–16:00 ngày 24/10 tại Phòng B."}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"proposal":{"id":"prop-01","date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"pending"},"message":{"id":"…","sender":"admin","senderName":"DUKStudio","text":"…","timestamp":"…","proposal":{"id":"prop-01","date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"pending"}}}
+```
+
+```http
+POST /api/conversations/c-linh-06/respond-proposal
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"decision":"accept","proposalId":"prop-01"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"status":"Đã chốt lịch","proposal":{"id":"…","date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"agreed"},"message":{"id":"…","sender":"customer","senderName":"Linh","text":"…","timestamp":"…"}}
+```
+
 ### Success Example (201 Created)
 
-`03-chat.md` leaves c-linh-06 with Linh's accepted proposal for 24/10 (makeup 13:00–14:00, shoot 14:00–16:00).
+Now `c-linh-06` has Linh's accepted proposal for 24/10 (makeup 13:00–14:00, shoot 14:00–16:00), and `POST /api/bookings` creates `GS-1024`.
 
 ```http
 POST /api/bookings
@@ -386,5 +420,5 @@ Content-Type: application/json
   - Kept cancellation and rescheduling examples in the contract-check execution order and aligned them with the seeded eligible booking state. Rescheduling updates all related staff jobs and recalculates the schedule reminder.
 
 - **2026-12-09**:
-  - Recorded PO default Q4 for `PATCH /api/bookings/:id`: when Admin reschedules an already-booked appointment, the server runs R1 clash check at the new slot, keeps the paid deposit unchanged, and notifies the customer in chat (no additional deposit required).
-  - Note for fresh PA#4 seed: PA#4 seed creates no initial bookings (`GS-1024` is the first booking created via `POST /api/bookings`); examples referencing `GS-1023`, `GS-1021`, or `GS-1020` start with the prerequisite requests that create and advance those bookings.
+  - Recorded PO default Q4 in the normative `PATCH /api/bookings/:id` specification: when Admin reschedules an already-booked appointment, the server runs R1 clash check at the new slot, keeps the paid deposit unchanged, and notifies the customer in chat (no additional deposit required).
+  - Added fresh PA#4 seed prerequisite setup requests (`propose-time` + `respond-proposal` on `c-linh-06`) before `POST /api/bookings` so `GS-1024` is created from a clean PA#4 seed; examples referencing `GS-1023`, `GS-1021`, or `GS-1020` start with the prerequisite requests that create and advance those bookings.
