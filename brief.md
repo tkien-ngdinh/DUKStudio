@@ -341,7 +341,7 @@ Verification and handoff: checked exact commit paths and one-line additions, con
 
 A [detailed response to Uyên](https://github.com/tkien-ngdinh/DUKStudio/pull/18#issuecomment-7552462442) identifies the corrections, explicit agent attribution, publication-history limitation and checks. A formal re-review request was sent to nguyenthanhhauyen. Approval and merge remain pending. No sheet update or new application test result is claimed for this documentation-only correction. Related AI-log entry: A12.
 
-### B13 - Implement and verify the task 8 PostgreSQL seed
+### B13-task8 - Implement and verify the task 8 PostgreSQL seed
 
 Date: 2026-12-09 (ICT). Tool: Codex, Git, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
 
@@ -351,4 +351,16 @@ Prompt (English translation):
 Implement task 8 now. Write the schema, pool and seed, then run the seed twice to verify it. Tell me if PostgreSQL requires manual configuration.
 ~~~
 
-Scope: PA4 tracker task 8. Use the database and demo data required by the tracker. Verify the reset on a disposable PostgreSQL 17 database. Related log entry: A13.
+Scope: PA4 tracker task 8. Use the database and demo data required by the tracker. Verify the reset on a disposable PostgreSQL 17 database. Related log entry: A13-task8.
+
+### B16-PR21 - Verify Uyên's task 8 review and fix confirmed issues
+
+Date: 2026-12-10 (ICT). Tool: Codex, Git, GitHub, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
+
+Prompt (English translation):
+
+~~~text
+Uyên reviewed PR #21. Verify the review and fix the points that make sense.
+~~~
+
+Scope: Verify the findings at the reviewed head and implement the database changes supported by the written PA4 contracts. Keep the pending team decisions separate. Related log entry: A16-PR21.
