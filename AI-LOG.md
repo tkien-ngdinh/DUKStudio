@@ -2206,3 +2206,35 @@ Rejected: Treating a reviewer comment alone as permission to override Kiên's ea
 Checks: Verified each correction's exact added/deleted line counts and AGENTS.md-only scope, all six suggested conventions, explicit root/same-day evidence policy and the original contributor identity. Compared all 240,873 bytes of the submitted PA2/PA3 log with the new committed prefix; they are identical. The prior eleven prompt blocks are unchanged. Full whitespace checks pass; only AGENTS.md, AI-LOG.md and brief.md differ from main, with no application, contract, seed, dependency or test changes. A merge-tree dry run against main completed without conflicts. The first correction push was verified at 38a59e2; PR #18 was retargeted to main after confirming #16 merged at 12dc8e8. GitHub readback showed open, non-draft and mergeable state and the renewed nguyenthanhhauyen review request. Root/local evidence mirrors and private-file ignore rules were checked. No application test was rerun for this documentation-only change.
 
 Evidence: [Reply to Uyên](https://github.com/tkien-ngdinh/DUKStudio/pull/18#issuecomment-7552462442), [PR #18](https://github.com/tkien-ngdinh/DUKStudio/pull/18), the ten rules commits listed above and baseline 38a59e2. The original 49 authorized agent commits remain inspectable; A10 identifies their execution honestly. Independent approval and integration remain pending. No sheet change, final ZIP packaging or PR merge is claimed.
+
+### A13-task8 - 2026-12-09 - Implement and verify the task 8 PostgreSQL seed
+
+Tool: Codex, Git, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
+
+Asked for: Write the schema, connection pool and seed for PA4 tracker task 8. Run the seed twice and report any manual PostgreSQL dependency. See B13-task8 in brief.md.
+
+Kept: The approved dependencies, PA4 configuration module, S2 test and published API contracts. Reused the PA3 catalogue records as an explicit PA4 fixture without carrying over the mock bookings.
+
+Changed: Added the canonical schema, DATABASE_URL pool, catalogue fixture and transactional seed on kien/pa4-task-08 based on main at 7497254. Seeded seven demo accounts with bcrypt hashes, two conversations, studio settings and Mai’s October 24 busy slot. The seed starts with no bookings and resets the booking identity so the first booking gets GS-1024.
+
+Rejected: The first attempt to launch the portable server through pg_ctl failed because Windows rejected restricted-token creation. Started the verified PostgreSQL executable directly on loopback with a disposable SCRAM-authenticated database. No system service or project dependency was needed.
+
+Checks: Installed the locked dependencies offline with lifecycle scripts disabled. Ran npm run seed twice on Node 22.23.5 and PostgreSQL 17.12. Verified the database was empty initially. Between runs, inserted a GS-1024 test booking and changed the reminder interval to 48 hours. The second run removed the booking, reset the identity and restored the 24-hour setting. Compared all 22 tables excluding the fresh bcrypt salts, then verified all seven demo passwords against their stored hashes on both runs. Both existing S2 test cases passed. The real-server contract check awaits the Express entry point in task 9.
+
+Evidence: Code commit 5bba85edec7ae782653fe4ec305aac3c839946be on kien/pa4-task-08. The five staged backend files passed the patch check and both S2 cases passed again before commit. Codex created the code and evidence commits under Kiên's explicit authorization.
+
+### A16-PR21 - 2026-12-10 - Address verified database findings on PR #21
+
+Tool: Codex, Git, GitHub, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
+
+Asked for: Verify Uyên's review of PR #21 and fix the findings that are supported by the PA4 contracts. See B16-PR21 in brief.md.
+
+Kept: The transactional reset, seven demo accounts, zero seeded bookings, and the existing application tests. Matched the review against PR #19 at 4accac5.
+
+Changed: Added participant counts, catalogue review dates, and selection notes and submission time. Added one booking per conversation, one applied payment per booking and kind, the documented payment and job statuses, job update time and booking completion time. Made task 8's A13/B13 identifiers distinct from the ones in PR #22.
+
+Rejected: Choosing a new reminder policy or changing the staff resource ID based on the legacy mock examples. PR #19 still needs a team decision on those two discrepancies. Both evidence PRs append to the same files, so a textual merge conflict may still need resolution.
+
+Checks: Ran seven PostgreSQL probes on reviewed head 767b36f and reproduced each failure. Ran the same probes against the correction on Node 22.23.5 and PostgreSQL 17.12 and all passed. Seeded a fresh database twice, checking the 23-table logical state, seven bcrypt passwords, zero bookings and the reset sequence. The first inserted test booking was GS-1024. The second seed removed it and restored the reminder setting to 24 hours. Both existing S2 tests passed. The Express contract check remains pending until the routes exist.
+
+Evidence: [Uyên's review](https://github.com/tkien-ngdinh/DUKStudio/pull/21#pullrequestreview-6274790465). Code commit dda45889353a3fdbd7fb83585381253e26cbe682 contains the verified correction. Codex created the code and evidence commits under Kiên's explicit authorization.

@@ -1,0 +1,225 @@
+{
+  "rooms": [
+    {
+      "id": "room-a",
+      "name": "Phòng A"
+    },
+    {
+      "id": "room-b",
+      "name": "Phòng B"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-tot-nghiep",
+      "name": "Chụp tốt nghiệp",
+      "description": "Ảnh tốt nghiệp cá nhân hoặc nhóm, có trang điểm và phòng chụp riêng."
+    },
+    {
+      "id": "svc-ky-yeu",
+      "name": "Chụp kỷ yếu",
+      "description": "Chụp tập thể lớp, concept theo yêu cầu của lớp."
+    },
+    {
+      "id": "svc-chan-dung",
+      "name": "Chân dung / Profile CV",
+      "description": "Ảnh chân dung cho hồ sơ xin việc và mạng nghề nghiệp."
+    }
+  ],
+  "packages": [
+    {
+      "id": "pkg-tn-co-ban",
+      "service_id": "svc-tot-nghiep",
+      "default_room_id": "room-a",
+      "name": "Gói Tốt nghiệp Cơ bản",
+      "price_vnd": 1200000,
+      "price_unit": "buổi",
+      "includes": [
+        "Chụp 60 phút",
+        "Phòng A",
+        "Không trang điểm"
+      ],
+      "makeup_minutes": 0,
+      "shoot_minutes": 60,
+      "max_select": 15
+    },
+    {
+      "id": "pkg-tn-premium",
+      "service_id": "svc-tot-nghiep",
+      "default_room_id": "room-b",
+      "name": "Gói Tốt nghiệp Premium",
+      "price_vnd": 1800000,
+      "price_unit": "buổi",
+      "includes": [
+        "Trang điểm 60 phút ngay trước giờ chụp",
+        "Chụp 120 phút",
+        "Phòng B"
+      ],
+      "makeup_minutes": 60,
+      "shoot_minutes": 120,
+      "max_select": 30
+    },
+    {
+      "id": "pkg-tn-nhom",
+      "service_id": "svc-tot-nghiep",
+      "default_room_id": "room-a",
+      "name": "Gói Tốt nghiệp Nhóm (tối đa 5 người)",
+      "price_vnd": 4500000,
+      "price_unit": "buổi",
+      "includes": [
+        "Trang điểm theo nhóm 60 phút ngay trước giờ chụp",
+        "Chụp 180 phút",
+        "Phòng A"
+      ],
+      "makeup_minutes": 60,
+      "shoot_minutes": 180,
+      "max_select": 30
+    },
+    {
+      "id": "pkg-ky-yeu",
+      "service_id": "svc-ky-yeu",
+      "default_room_id": null,
+      "name": "Gói Kỷ yếu Lớp",
+      "price_vnd": 350000,
+      "price_unit": "người",
+      "includes": [
+        "Chụp 180 phút tại trường",
+        "Cọc 30%, còn lại 70% của tổng"
+      ],
+      "makeup_minutes": 0,
+      "shoot_minutes": 180,
+      "max_select": 30
+    },
+    {
+      "id": "pkg-chan-dung",
+      "service_id": "svc-chan-dung",
+      "default_room_id": "room-a",
+      "name": "Gói Chân dung Profile",
+      "price_vnd": 690000,
+      "price_unit": "buổi",
+      "includes": [
+        "Chụp 60 phút",
+        "Phòng A"
+      ],
+      "makeup_minutes": 0,
+      "shoot_minutes": 60,
+      "max_select": 10
+    }
+  ],
+  "extras": [
+    {
+      "id": "ex-makeup",
+      "name": "Trang điểm"
+    },
+    {
+      "id": "ex-hair",
+      "name": "Làm tóc"
+    },
+    {
+      "id": "ex-gown",
+      "name": "Thuê lễ phục cử nhân"
+    },
+    {
+      "id": "ex-flowers",
+      "name": "Hoa bó tốt nghiệp"
+    }
+  ],
+  "packageExtras": [
+    {
+      "package_id": "pkg-tn-premium",
+      "extra_id": "ex-makeup"
+    },
+    {
+      "package_id": "pkg-tn-nhom",
+      "extra_id": "ex-makeup"
+    }
+  ],
+  "accessories": [
+    {
+      "id": "acc-cu-nhan",
+      "name": "Bộ lễ phục cử nhân",
+      "price_vnd": 50000,
+      "unit": "bộ",
+      "description": "Áo cử nhân, mũ và nơ tốt nghiệp chuẩn các trường"
+    },
+    {
+      "id": "acc-hoa-cam-tay",
+      "name": "Bó hoa tốt nghiệp tươi",
+      "price_vnd": 150000,
+      "unit": "bó",
+      "description": "Hoa hướng dương hoặc hoa hồng kèm băng rôn chúc mừng"
+    },
+    {
+      "id": "acc-bang-ten",
+      "name": "Bằng tốt nghiệp mô hình",
+      "price_vnd": 30000,
+      "unit": "cuốn",
+      "description": "Bằng da đỏ cao cấp khắc chữ mạ vàng phục vụ chụp ảnh"
+    }
+  ],
+  "samplePhotos": [
+    {
+      "id": "sp-01",
+      "service_id": "svc-ky-yeu",
+      "title": "Kỷ yếu thanh xuân 12A3",
+      "url": "/assets/samples/ky-yeu-12a3.jpg",
+      "description": "Chụp ngoại cảnh sân trường và lớp học"
+    },
+    {
+      "id": "sp-02",
+      "service_id": "svc-tot-nghiep",
+      "title": "Tốt nghiệp cử nhân DUKStudio",
+      "url": "/assets/samples/tot-nghiep-premium.jpg",
+      "description": "Concept cá nhân tại Phòng B studio"
+    },
+    {
+      "id": "sp-03",
+      "service_id": "svc-chan-dung",
+      "title": "Chân dung Profile CV chuyên nghiệp",
+      "url": "/assets/samples/profile-cv.jpg",
+      "description": "Tone màu xám tối giản cho hồ sơ LinkedIn"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "rv-01",
+      "package_id": "pkg-tn-premium",
+      "author": "Huỳnh Thu Hà",
+      "stars": 5,
+      "body": "Studio báo lịch rõ ràng, chọn ảnh dễ, nhận ảnh đúng hẹn.",
+      "review_date": "2026-10-25"
+    },
+    {
+      "id": "rv-02",
+      "package_id": "pkg-tn-nhom",
+      "author": "Phan Ngọc Anh",
+      "stars": 5,
+      "body": "Nhóm 4 người trang điểm nhanh, chụp rất vui.",
+      "review_date": "2026-10-25"
+    },
+    {
+      "id": "rv-03",
+      "package_id": "pkg-chan-dung",
+      "author": "Lương Đức Thịnh",
+      "stars": 4,
+      "body": "Ảnh CV chuyên nghiệp, chỉ phải chờ ảnh hơi lâu.",
+      "review_date": "2026-10-25"
+    },
+    {
+      "id": "rev-01",
+      "package_id": "pkg-tn-premium",
+      "author": "Nguyễn Thị Thúy Linh",
+      "stars": 5,
+      "body": "Studio làm việc chuyên nghiệp, thợ makeup Mai trang điểm rất tự nhiên và anh Tuấn chụp ảnh hướng dẫn tạo dáng nhiệt tình!",
+      "review_date": "2026-10-25"
+    },
+    {
+      "id": "rev-02",
+      "package_id": "pkg-ky-yeu",
+      "author": "Trần Hoàng Nam",
+      "stars": 5,
+      "body": "Bộ ảnh lớp mình ai cũng khen, màu ảnh trong trẻo, giao file nhanh đúng hẹn.",
+      "review_date": "2026-10-25"
+    }
+  ]
+}
