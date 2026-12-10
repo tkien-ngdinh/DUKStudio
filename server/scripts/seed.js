@@ -43,9 +43,9 @@ const catalogInserts = [
   [catalog.samplePhotos, `INSERT INTO sample_photos (id, service_id, title, url, description)
     SELECT id, service_id, title, url, description FROM jsonb_to_recordset($1::jsonb)
     AS fixture(id text, service_id text, title text, url text, description text)`],
-  [catalog.reviews, `INSERT INTO catalog_reviews (id, package_id, author, stars, body)
-    SELECT id, package_id, author, stars, body FROM jsonb_to_recordset($1::jsonb)
-    AS fixture(id text, package_id text, author text, stars integer, body text)`],
+  [catalog.reviews, `INSERT INTO catalog_reviews (id, package_id, author, stars, body, review_date)
+    SELECT id, package_id, author, stars, body, review_date FROM jsonb_to_recordset($1::jsonb)
+    AS fixture(id text, package_id text, author text, stars integer, body text, review_date date)`],
 ];
 
 async function seedDatabase(pool) {

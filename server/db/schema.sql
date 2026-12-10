@@ -1,6 +1,6 @@
 -- The seed applies this reset in a transaction against the configured database.
 DROP TABLE IF EXISTS
-  reminders, selected_photos, previews, staff_jobs, payments, bookings,
+  reminders, selected_photos, photo_selections, previews, staff_jobs, payments, bookings,
   messages, proposals, conversation_extras, conversations, staff_busy_slots,
   studio_settings, catalog_reviews, sample_photos, accessories, package_extras,
   extras, packages, services, rooms, staff, users;
@@ -76,7 +76,8 @@ CREATE TABLE catalog_reviews (
   package_id text NOT NULL REFERENCES packages (id),
   author text NOT NULL,
   stars integer NOT NULL CHECK (stars BETWEEN 1 AND 5),
-  body text NOT NULL
+  body text NOT NULL,
+  review_date date NOT NULL
 );
 
 CREATE TABLE studio_settings (
@@ -103,6 +104,7 @@ CREATE TABLE conversations (
   package_id text NOT NULL REFERENCES packages (id),
   preferred_date date NOT NULL,
   preferred_time time,
+  participant_count integer CHECK (participant_count > 0),
   notes text,
   status text NOT NULL DEFAULT 'Chưa trả lời'
     CHECK (status IN ('Chưa trả lời', 'Đang tư vấn', 'Đã chốt lịch', 'Hoàn thành')),
@@ -146,7 +148,7 @@ CREATE TABLE messages (
 CREATE TABLE bookings (
   id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   code text GENERATED ALWAYS AS ('GS-' || (1023 + id)::text) STORED UNIQUE,
-  conversation_id text NOT NULL REFERENCES conversations (id),
+  conversation_id text NOT NULL UNIQUE REFERENCES conversations (id),
   proposal_id text NOT NULL REFERENCES proposals (id),
   customer_id text NOT NULL REFERENCES users (id),
   package_id text NOT NULL REFERENCES packages (id),
@@ -166,6 +168,7 @@ CREATE TABLE bookings (
   max_select integer NOT NULL CHECK (max_select BETWEEN 1 AND 30),
   final_link text,
   cancel_reason text,
+  completed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CHECK (shoot_start < shoot_end),
   CHECK ((makeup_start IS NULL AND makeup_end IS NULL) OR
@@ -178,17 +181,23 @@ CREATE TABLE payments (
   booking_id integer NOT NULL REFERENCES bookings (id),
   kind text NOT NULL CHECK (kind IN ('deposit', 'remaining')),
   amount_vnd integer NOT NULL CHECK (amount_vnd > 0),
-  status text NOT NULL DEFAULT 'pending',
+  status text NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending', 'failed', 'paid', 'paid_unapplied')),
   created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
   processed_at timestamptz
 );
+
+CREATE UNIQUE INDEX payments_one_paid_per_kind
+  ON payments (booking_id, kind) WHERE status = 'paid';
 
 CREATE TABLE staff_jobs (
   id text PRIMARY KEY,
   booking_id integer NOT NULL REFERENCES bookings (id),
   staff_id text NOT NULL REFERENCES staff (user_id),
   kind text NOT NULL CHECK (kind IN ('makeup', 'photographer')),
-  status text NOT NULL,
+  status text NOT NULL DEFAULT 'Chưa bắt đầu'
+    CHECK (status IN ('Chưa bắt đầu', 'Đang làm', 'Hoàn thành')),
+  updated_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE (booking_id, kind)
 );
 
@@ -201,8 +210,14 @@ CREATE TABLE previews (
   uploaded_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE photo_selections (
+  booking_id integer PRIMARY KEY REFERENCES bookings (id),
+  notes text,
+  submitted_at timestamptz NOT NULL
+);
+
 CREATE TABLE selected_photos (
-  booking_id integer REFERENCES bookings (id),
+  booking_id integer REFERENCES photo_selections (booking_id) ON DELETE CASCADE,
   preview_id text REFERENCES previews (id),
   PRIMARY KEY (booking_id, preview_id)
 );

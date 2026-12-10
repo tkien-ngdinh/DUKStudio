@@ -186,35 +186,40 @@
       "package_id": "pkg-tn-premium",
       "author": "Huỳnh Thu Hà",
       "stars": 5,
-      "body": "Studio báo lịch rõ ràng, chọn ảnh dễ, nhận ảnh đúng hẹn."
+      "body": "Studio báo lịch rõ ràng, chọn ảnh dễ, nhận ảnh đúng hẹn.",
+      "review_date": "2026-10-25"
     },
     {
       "id": "rv-02",
       "package_id": "pkg-tn-nhom",
       "author": "Phan Ngọc Anh",
       "stars": 5,
-      "body": "Nhóm 4 người trang điểm nhanh, chụp rất vui."
+      "body": "Nhóm 4 người trang điểm nhanh, chụp rất vui.",
+      "review_date": "2026-10-25"
     },
     {
       "id": "rv-03",
       "package_id": "pkg-chan-dung",
       "author": "Lương Đức Thịnh",
       "stars": 4,
-      "body": "Ảnh CV chuyên nghiệp, chỉ phải chờ ảnh hơi lâu."
+      "body": "Ảnh CV chuyên nghiệp, chỉ phải chờ ảnh hơi lâu.",
+      "review_date": "2026-10-25"
     },
     {
       "id": "rev-01",
       "package_id": "pkg-tn-premium",
       "author": "Nguyễn Thị Thúy Linh",
       "stars": 5,
-      "body": "Studio làm việc chuyên nghiệp, thợ makeup Mai trang điểm rất tự nhiên và anh Tuấn chụp ảnh hướng dẫn tạo dáng nhiệt tình!"
+      "body": "Studio làm việc chuyên nghiệp, thợ makeup Mai trang điểm rất tự nhiên và anh Tuấn chụp ảnh hướng dẫn tạo dáng nhiệt tình!",
+      "review_date": "2026-10-25"
     },
     {
       "id": "rev-02",
       "package_id": "pkg-ky-yeu",
       "author": "Trần Hoàng Nam",
       "stars": 5,
-      "body": "Bộ ảnh lớp mình ai cũng khen, màu ảnh trong trẻo, giao file nhanh đúng hẹn."
+      "body": "Bộ ảnh lớp mình ai cũng khen, màu ảnh trong trẻo, giao file nhanh đúng hẹn.",
+      "review_date": "2026-10-25"
     }
   ]
 }
