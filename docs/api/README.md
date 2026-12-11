@@ -143,6 +143,9 @@ This table enumerates all 31 active PA#4 endpoints across the 11 main-flow steps
 - **2026-12-09**:
   - Recorded the team's 4 default decisions for open brief scenarios (applied for PA#4 unless a class-wide PO ruling differs):
     1. **Q1 (Failed/cancelled deposit payment)**: Booking remains `Chờ cọc 30%`, UI displays the reason and a "Thử lại" button; no booking data is modified.
-    2. **Q2 (Deposit succeeds but slot was taken in the meantime)**: Booking remains `Chờ cọc 30%`, API/UI reports the reason and suggests open slots; Admin contacts the customer in chat (refund is out of scope).
+    2. **Q2 (Deposit succeeds but slot was taken in the meantime)**: Booking remains `Chờ cọc 30%`, API/UI reports the reason and suggests open slots; Admin contacts the customer in chat (refund is out of scope). A failed recovery reschedule preserves the original booking and `paid_unapplied` payment. A successful recovery reserves the new slot, applies that payment, creates jobs/reminder once, and sends the agreed chat notification. A replay after recovery reports the resolved paid/current booking state without repeating side effects.
     3. **Q3 (Customer schedule agreement)**: Customer agrees/declines via the "Đồng ý" / "Từ chối" buttons attached to the Admin's latest proposed slot in the conversation (`POST /api/conversations/:id/respond-proposal`).
     4. **Q4 (Admin reschedules an already-booked appointment)**: Admin reschedules via R1 clash check at the new time, keeps the paid deposit amount unchanged, and notifies the customer in chat; no additional deposit is required.
+
+- **2026-12-10**:
+  - Clarified the Q2 recovery transition and post-recovery VNPay replay response consistently in `05-bookings.md` and `06-payments.md`: failed reschedules preserve the original state; successful reschedules apply the existing deposit and create downstream work/reminder/notification once.

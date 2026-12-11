@@ -69,7 +69,7 @@ Initiates the server-priced 30% deposit checkout for booking `GS-1024` (Step G7)
 
 ### Success Example — Initial Deposit Attempt (200 OK)
 
-Customer Linh initiates an initial 30% deposit checkout. Amount is computed from the package price on the server (30%). for booking `GS-1024`. A pending transaction `tx-dep-1024-fail` is created for subsequent simulation.
+Customer Linh initiates an initial 30% deposit checkout. The amount is computed from the package price on the server (30%) for `GS-1024`; the pending transaction is `tx-dep-1024`.
 
 ```http
 POST /api/payments/deposit
@@ -83,7 +83,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"payment": {"transactionId": "tx-dep-1024-fail", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "percentage": 30, "status": "pending", "redirectUrl": "…"}}
+{"payment": {"transactionId": "tx-dep-1024", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "percentage": 30, "status": "pending", "redirectUrl": "…"}}
 ```
 
 ### Combined Validation Error Example (400 Bad Request)
@@ -190,14 +190,14 @@ POST /api/payments/test-result
 
 ## 3. Initiate 70% Remaining Balance Payment (POST /api/payments/remaining)
 
-Initiates checkout for the remaining 70% balance (1,260,000 VND on `GS-1023`) after the shoot and successful deposit (Step G9). The server permits this payment only after the photographer job is `Hoàn thành` and the customer has saved a non-empty selection of preview photos. The amount is the server-calculated 70% remainder. Before these conditions are met, the endpoint returns `409 Conflict`; the client must keep the payment action disabled and explain both unmet conditions.
+Initiates checkout for the remaining 70% balance (1,260,000 VND on `GS-1024`) after the shoot and successful deposit (Step G9). The server permits this payment only after the photographer job is `Hoàn thành` and the customer has saved a non-empty selection of preview photos. The amount is the server-calculated 70% remainder. Preconditions are checked in order: deposit, photographer job completion, then photo selection. Before all conditions are met, the endpoint returns `409 Conflict`; the client must keep the payment action disabled and explain the first unmet condition.
 
 - **Endpoint**: `POST /api/payments/remaining`
 - **Permissions**: Customer role (`customer` - booking owner).
 - **Required Header**: `Authorization: Bearer <token>`
 - **Status Code**: `200 OK` when all prerequisites are met; otherwise `409 Conflict`.
 - **Request Body**:
-  - `bookingId` (string, required): Target booking identifier (e.g. `GS-1023`).
+  - `bookingId` (string, required): Target booking identifier (e.g. `GS-1024`).
   - `paymentMethod` (string, required): Payment method (`bank_transfer`, `vnpay`, `momo`).
 
 ### Prerequisite Rules & Lifecycle
@@ -209,21 +209,21 @@ Initiates checkout for the remaining 70% balance (1,260,000 VND on `GS-1023`) af
 
 ### Preconditions Not Met Example (409 Conflict)
 
-For seeded booking `GS-1023`, the photographer job is complete but no photo selection has been saved. The server rejects payment; after selection, the endpoint can create a transaction for the server-calculated remainder.
+On the fresh-seed setup, `GS-1024` exists but its deposit is unpaid. The first unmet prerequisite is the deposit; the endpoint returns this runnable refusal without relying on a seeded job or photo selection.
 
 ```http
 POST /api/payments/remaining
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"bookingId": "GS-1023", "paymentMethod": "bank_transfer"}
+{"bookingId": "GS-1024", "paymentMethod": "bank_transfer"}
 ```
 
 ```http
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "CONFLICT", "message": "Paying the remaining balance requires the photography job to be complete and photo selections to be saved"}}
+{"error": {"code": "CONFLICT", "message": "The 30% deposit must be paid before the remaining balance"}}
 ```
 
 ### Combined Validation Error Example (400 Bad Request)
@@ -267,7 +267,7 @@ POST /api/payments/remaining
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"bookingId": "GS-1023"}
+{"bookingId": "GS-1024"}
 ```
 
 ```http
@@ -294,15 +294,15 @@ Content-Type: application/json
 {"error": {"code": "NOT_FOUND", "message": "Booking GS-9999 not found"}}
 ```
 
-### Successful Remaining Payment
+### Successful Remaining Payment Walkthrough (Non-Executable — Requires Paid Deposit and Photo Selection)
 
-After the photographer job is complete and the customer has saved photo selections, `POST /api/payments/remaining` returns a pending transaction for `booking.price.remaining` (70%) and a signed VNPay sandbox `redirectUrl` (returning to `/thanh-toan/ket-qua`):
+After a signed deposit success has created `GS-1024`'s jobs, the photographer job is complete, and the customer has saved photo selections, `POST /api/payments/remaining` returns a pending transaction for `booking.price.remaining` (70%) and a signed VNPay sandbox `redirectUrl` (returning to `/thanh-toan/ket-qua`). This state-dependent success is a walkthrough, not a fresh-seed contract-check request:
 
 ```json
 {
   "payment": {
-    "transactionId": "tx-rem-1023",
-    "bookingId": "GS-1023",
+    "transactionId": "tx-rem-1024",
+    "bookingId": "GS-1024",
     "type": "remaining",
     "amount": 1260000,
     "percentage": 70,
@@ -333,14 +333,14 @@ Verifies the VNPay sandbox browser return parameters forwarded by the front end 
 - **Rules & PO Defaults (Q1, Q2, R4, R6, R8)**:
   - **Signature & Amount Validation (R8)**: Missing or invalid `vnp_SecureHash` returns `400` (`fields.vnp_SecureHash`). After signature verification passes, a mismatched `vnp_Amount` returns `400` (`fields.vnp_Amount`). Unknown `vnp_TxnRef` returns `404`.
   - **Same-Reference Idempotency vs. Competing Slot Concurrency (R8, R4)**:
-    - *Same `vnp_TxnRef` replay*: Protected by `UNIQUE(txn_ref)` inside a DB transaction. Re-sending an already-processed `vnp_TxnRef` returns `200 OK` with `already_applied: true` and the stored outcome without duplicating side effects (including when the initial outcome was `failed` or Q2 `slot_conflict`).
+    - *Same `vnp_TxnRef` replay*: Protected by `UNIQUE(txn_ref)` inside a DB transaction. Re-sending an already-processed `vnp_TxnRef` returns `200 OK` with `already_applied: true` and does not duplicate side effects. A replay of an unresolved Q2 `paid_unapplied` result reports that unresolved state. After `PATCH /api/bookings/:id` successfully recovers it, a replay reports the resolved `paid` payment and the booking's current state/date instead of the obsolete slot-conflict outcome.
     - *Competing attempts with distinct `vnp_TxnRef`s or reschedules*: Two different bookings (e.g. `GS-1024` with `tx-dep-1024` and `GS-1025` with `tx-dep-1025`) or a competing `PATCH /api/bookings/:id` reschedule targeting overlapping staff/room/date resources MUST serialize the R1 clash check and slot write (using a `SERIALIZABLE` transaction or resource-level lock on staff/room/date) so at most one booking can hold the slot.
   - **Failed / Cancelled Payment (Q1 — Payment-Type Specific)**: When signature is valid but `vnp_ResponseCode !== "00"` or `vnp_TransactionStatus !== "00"`, the transaction is marked `failed`, `retryable: true`, and the booking preserves its exact prior state:
     - *Failed deposit*: booking remains `Chờ cọc 30%` (`paymentStatus: "Chưa cọc"`).
     - *Failed 70% remaining balance*: booking remains at its existing status (`Đã đặt lịch`, `paymentStatus: "Đã cọc 30%"`), and saved `selectedPhotoIds` are preserved.
   - **Deposit Success & Slot Recheck (R4, Q2)**: On valid `vnp_ResponseCode === "00"` and `vnp_TransactionStatus === "00"` for a deposit, the server runs R1 clash check inside the serialized transaction:
     - **Slot free**: Booking transitions to `Đã đặt lịch` (`paymentStatus: "Đã cọc 30%"`), staff jobs are assigned, and an appointment reminder is created at `reminderHoursBefore` (default **24 hours**) before the **earliest** appointment milestone (`makeup.start` if present, otherwise `shoot.start`).
-    - **Slot taken in the meantime (Q2)**: The transaction is recorded as `paid_unapplied`, booking remains `Chờ cọc 30%` (`paymentStatus: "Chưa cọc"`), and `200 OK` returns `{already_applied: false, slot_conflict: true, payment: {…, status: "paid_unapplied"}, booking: {id, status: "Chờ cọc 30%", paymentStatus: "Chưa cọc"}, explanation: "…", suggestions: [{time, text, makeup, shoot}, …]}` (using the same `suggestions` item shape as `04-schedule.md`). While an unresolved `paid_unapplied` deposit exists on the booking, new deposit checkout is blocked (`409`); Admin follows up in chat and resolves it by rescheduling the booking to an open slot via `PATCH /api/bookings/:id`, which applies the existing `paid_unapplied` deposit (`paid`, `Đã đặt lịch`) without charging again (refund is out of scope).
+    - **Slot taken in the meantime (Q2)**: The transaction is recorded as `paid_unapplied`, booking remains `Chờ cọc 30%` (`paymentStatus: "Chưa cọc"`), and `200 OK` returns `{already_applied: false, slot_conflict: true, payment: {…, status: "paid_unapplied"}, booking: {id, status: "Chờ cọc 30%", paymentStatus: "Chưa cọc"}, explanation: "…", suggestions: [{time, text, makeup, shoot}, …]}` (using the same `suggestions` item shape as `04-schedule.md`). While an unresolved `paid_unapplied` deposit exists on the booking, new deposit checkout is blocked (`409`). A conflicting `PATCH /api/bookings/:id` returns `409` and preserves the original schedule and `paid_unapplied` payment without jobs, reminders, or chat notification. A successful reschedule atomically reserves the new slot, applies the existing payment, changes the booking to `Đã đặt lịch` / `Đã cọc 30%`, creates jobs and the reminder exactly once, and sends the agreed chat notification (refund is out of scope).
   - **Remaining 70% Success (R6)**: Marks transaction `paid`, sets `paymentStatus: "Đã thanh toán đủ"`, locks photo selection (`selectionLocked: true`, subsequent `POST /api/gallery/:id/select` returns `409`), and keeps `booking.status: "Đã đặt lịch"` until `POST /api/gallery/:id/receive`.
 
 ### Illustrative Signed Walkthrough (Non-Executable — Requires `VNP_HASH_SECRET`)
@@ -361,18 +361,54 @@ POST /api/payments/vnpay/return
 {"already_applied": true, "payment": {"transactionId": "tx-dep-1024", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "paid"}, "booking": {"id": "GS-1024", "status": "Đã đặt lịch", "paymentStatus": "Đã cọc 30%"}}
 
 # 3) Competing bookings with distinct txn_refs sharing one slot (serialized R1 + Q2)
+# The setup in this file creates GS-1024. Create GS-1025 in this same scenario:
+POST /api/conversations
+Authorization: Bearer {{token:linh}}
+{"packageId":"pkg-tn-premium","preferredDate":"2026-10-24","preferredTime":"14:00","extras":["ex-makeup"],"message":"Em muốn đặt gói tốt nghiệp ngày 24/10."}
+-> 201 Created, new conversation c-linh-07
+POST /api/conversations/c-linh-07/propose-time
+{"date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","text":"Đề xuất cùng khung giờ để kiểm tra tranh chấp."}
+-> 200 OK, proposal prop-02 pending
+POST /api/conversations/c-linh-07/respond-proposal
+Authorization: Bearer {{token:linh}}
+{"decision":"accept","proposalId":"prop-02"}
+-> 200 OK
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+{"conversationId":"c-linh-07"}
+-> 201 Created, booking GS-1025
+POST /api/payments/deposit
+{"bookingId":"GS-1025","paymentMethod":"vnpay"}
+-> 200 OK, transaction tx-dep-1025
 # Booking GS-1024 (tx-dep-1024) and Booking GS-1025 (tx-dep-1025) target the same Mai 13:00 / Tuấn Phòng B 14:00 slot.
 # Serialized transaction ensures GS-1024 wins ("paid", "Đã đặt lịch"); GS-1025 sees the slot taken and gets Q2:
 -> 200 OK (for GS-1025 / tx-dep-1025)
 {"already_applied": false, "slot_conflict": true, "payment": {"transactionId": "tx-dep-1025", "bookingId": "GS-1025", "type": "deposit", "amount": 540000, "status": "paid_unapplied"}, "booking": {"id": "GS-1025", "status": "Chờ cọc 30%", "paymentStatus": "Chưa cọc"}, "explanation": "14:00 bị trùng vì Mai/Tuấn đã có booking Đã đặt lịch.", "suggestions": [{"time": "16:00", "text": "…", "makeup": {"start": "15:00", "end": "16:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "16:00", "end": "18:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}}]}
 
-# 4) Failed 70% remaining balance (preserves Đã đặt lịch, Đã cọc 30%, and selectedPhotoIds)
+# 4) A second reschedule clash preserves the original GS-1025 booking and payment state
+PATCH /api/bookings/GS-1025
+{"date": "2026-10-24", "time": "09:00"}
+-> 409 Conflict
+{"error": {"code": "CONFLICT", "message": "09:00 bị trùng vì Mai bận 08:00–12:00, mà gói Premium cần trang điểm 08:00–09:00."}}
+# GS-1025 remains at its original date/time with payment status paid_unapplied.
+
+# 5) Successful Q2 recovery to a free slot, then replay the original signed result
+PATCH /api/bookings/GS-1025
+{"date": "2026-10-25", "time": "14:00"}
+-> 200 OK
+{"booking": {"id": "GS-1025", "date": "2026-10-25", "status": "Đã đặt lịch", "paymentStatus": "Đã cọc 30%"}}
+# Create GS-1025's jobs and reminder once; notify its customer once.
+POST /api/payments/vnpay/return (same signed tx-dep-1025)
+-> 200 OK
+{"already_applied": true, "payment": {"transactionId": "tx-dep-1025", "bookingId": "GS-1025", "type": "deposit", "amount": 540000, "status": "paid"}, "booking": {"id": "GS-1025", "date": "2026-10-25", "status": "Đã đặt lịch", "paymentStatus": "Đã cọc 30%"}}
+
+# 6) Failed 70% remaining balance (preserves Đã đặt lịch, Đã cọc 30%, and selectedPhotoIds)
 POST /api/payments/vnpay/return
 {"vnp_TxnRef": "tx-rem-1024-fail", "vnp_Amount": "126000000", "vnp_ResponseCode": "24", "vnp_TransactionStatus": "02", "vnp_SecureHash": "<hmac-sha512>"}
 -> 200 OK
 {"already_applied": false, "payment": {"transactionId": "tx-rem-1024-fail", "bookingId": "GS-1024", "type": "remaining", "amount": 1260000, "status": "failed"}, "message": "Payment cancelled or failed; you can retry.", "retryable": true, "booking": {"id": "GS-1024", "status": "Đã đặt lịch", "paymentStatus": "Đã cọc 30%"}}
 
-# 5) Successful 70% remaining balance (R6 locks selection)
+# 7) Successful 70% remaining balance (R6 locks selection)
 POST /api/payments/vnpay/return
 {"vnp_TxnRef": "tx-rem-1024", "vnp_Amount": "126000000", "vnp_ResponseCode": "00", "vnp_TransactionStatus": "00", "vnp_SecureHash": "<hmac-sha512>"}
 -> 200 OK
@@ -438,3 +474,7 @@ Content-Type: application/json
   - Retired `POST /api/payments/test-result` to PA#3 mock history (non-executable) and updated `POST /api/payments/deposit` / `POST /api/payments/remaining` to return signed VNPay sandbox `redirectUrl` values (returning to `/thanh-toan/ket-qua`).
   - Added Section 0 fresh-seed prerequisite setup (`propose-time` → `respond-proposal` → `POST /api/bookings` creating `GS-1024`) so `06-payments.md` runs standalone on a fresh PA#4 seed.
   - Added `POST /api/payments/vnpay/return` requiring both `vnp_ResponseCode === "00"` and `vnp_TransactionStatus === "00"`, string preservation for HMAC-SHA512, separate signature vs. amount validation, `UNIQUE(txn_ref)` replay idempotency vs. serialized resource-level concurrency for competing `txn_ref`s/reschedules, payment-type-specific Q1 failures (preserving `Đã đặt lịch` & selections on 70% failure), Q2 `paid_unapplied` + `suggestions` + reschedule resolution, R4 (24h before earliest milestone), and R6 (70% locks selection).
+
+- **2026-12-10**:
+  - Aligned the runnable remaining-payment refusal with fresh `GS-1024` (unpaid deposit) and moved the success state to a signed-deposit/photo-selection walkthrough.
+  - Specified Q2 replay semantics after recovery and added the failed-reschedule, successful-recovery and replay sequence; the second booking is created from this file's own fresh-seed setup.
