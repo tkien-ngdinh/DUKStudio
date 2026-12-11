@@ -731,7 +731,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"proposal":{"id":"prop-06","date":"2026-10-28","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"pending"}}
+{"proposal":{"id":"prop-06","date":"2026-10-28","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"pending"},"message":{"id":"…","sender":"admin","senderName":"DUKStudio","text":"Đề xuất để kiểm tra payload.","timestamp":"…","proposal":{"id":"prop-06","date":"2026-10-28","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"pending"}}}
 ```
 
 ### Validation Error Example — Missing Proposal ID (400 Bad Request)
@@ -868,3 +868,6 @@ Content-Type: application/json
 - **2026-12-10**:
   - Updated conversation list/detail/inquiry examples to match the actual PA#4 seed (`c-linh-06`, `c-customer2-01`) and made the inquiry reuse Linh's existing unbooked thread.
   - Reworked proposal examples around the fresh pending-state sequence: distinct `prop-01` through `prop-06`, stale refusal followed by acceptance of the current proposal, then a separate pending proposal for decline and a distinct alternative for acceptance. Validation examples use their own pending target. No example relies on `c-linh-05` or accepts/declines the same proposal twice.
+
+- **2026-12-11**:
+  - Completed the `prop-06` setup response with the standard `message` object returned by `propose-time`, keeping the pending proposal state used by the following validation requests.
