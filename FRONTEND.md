@@ -56,6 +56,7 @@ Demo accounts table parsed by automated verification suites (`contract-check`):
 | mai | staff | mai@gradstudio.test | mai-demo | Makeup artist (busy 08:00–12:00 on Oct 24) |
 | tuan | staff | tuan@gradstudio.test | tuan-demo | Photographer (assigned to GS-1024 / GS-1023) |
 | superadmin | superadmin | superadmin@gradstudio.test | superadmin-demo | Superadmin (opening hours & reminder settings) |
+| customer2 | customer | customer2@gradstudio.test | customer2-demo | PA#4 backend ownership checks only; not a PA#3 mock account |
 
 ---
 
@@ -109,7 +110,7 @@ All come from one thread in the course Facebook group (#WAD2431), "GradStudio �
 
 1. **One brand, two names.** The team and the repository are DUKStudio; the product shown on every page is GradStudio. See [AGENTS.md](AGENTS.md) (section 1).
 2. **One error shape for every status of 400 or more**, and a 400 lists each wrong field under `fields` so forms can show it next to the input. See [docs/api/README.md](docs/api/README.md).
-3. **Demo accounts and stable tokens** (`token-<account name>`, kept when the mock restarts), so the same five accounts work in the client and in `contract-check`. See section 3 above and [docs/api/01-auth.md](docs/api/01-auth.md).
+3. **Demo accounts and stable tokens** (`token-<account name>`, kept when the mock restarts) are used by the PA#3 client with the original five accounts. PA#4 also seeds `customer2` for backend ownership checks; its credentials are listed in section 3 so `contract-check` can resolve `{{token:customer2}}` against the PA#4 server. See [docs/api/01-auth.md](docs/api/01-auth.md).
 4. **Clash check explains itself in words** and offers a free slot: 09:00 clashes because Mai is busy 08:00–12:00, try 14:00. A clash is never shown by colour alone.
 5. **Test payment page with a Success and a Failure button**, labelled as a test payment, that follows the same redirect and result handling as a real gateway so PA#4 only changes the destination.
 6. **Changing role means signing out and signing in again.** There is no role switch button, and the login screen has exactly one e-mail or user name field, one password field and one submit button.
