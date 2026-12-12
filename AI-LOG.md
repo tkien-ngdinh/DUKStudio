@@ -2334,3 +2334,21 @@ Commit before prompt: `d8c2ace` (`docs(api): fix fresh-seed contract examples`).
 Commit after prompt: `5455ee8` (`docs: add PA#4 customer2 checker account`) and `1f1a744` (`docs(api): complete prop-06 response example`).
 
 Evidence: Kiên's follow-up review on [PR #19](https://github.com/tkien-ngdinh/DUKStudio/pull/19), the PA#4 rubric, commits `5455ee8` and `1f1a744`, and the targeted validation output. Existing entries outside A18-PR19 and B18-PR19 were preserved.
+
+### A19 - 2026-12-12 - Independently review the VNPay payment lifecycle revisions
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub connector, GitHub CLI, Node.js and web research.
+Model: gpt-6.2-sol (recorded chat model).
+
+Asked for: Review Diệp's latest payment policy update, follow its revisions and verify that the rule for crediting one payment is ready for integration. See B19 in brief.md.
+
+Kept: The booking statuses, gateway-matched deadlines, provider payment time for expiry checks, and Admin visibility for captures that require reconciliation.
+
+Changed: At `cd66bf2`, raised three issues: a delayed result could compete with an already-confirmed retry, a signed unfinished or already-debited result could unlock another checkout, and the fixed `APP_NOW` scheduling clock could make live gateway deadlines incorrect. The draft also rejected a valid signed return that omitted the provider payment time. At `649d6ca`, accepted the separate payment clock and the unresolved-result reconciliation path. Kept one blocker open because the earliest-provider-time rule could choose a different capture after the stage was settled. Asked for a nullable provider `receivedAt` and a separate server observation time. At `29e7605`, verified that the first eligible timely capture committed under the booking and payment-type lock stays applied, later captures are recorded as `captured_extra`, and Admin receives nullable `receivedAt` and UTC `observedAt`.
+
+Rejected: Treating every signed response outside the success combination as verified terminal failure, and ranking later callbacks by an earlier provider timestamp after one capture commits. The B-first trace showed that only B was known at its first return, while the earlier wording would later choose A.
+
+Checks: Compared fields and status codes with the official VNPay documentation. The earlier PO link was inaccessible through the web research tool, so the payment review used Diệp's summary at that stage. Static runs parsed 121 pairs and covered all 31 endpoints. The final revision preserved those runnable examples and endpoint rows. Parsed all 44 payment text-block JSON objects and verified four walkthroughs, covering both callback orders for deposit and remaining payment. GitHub reported `CLEAN` and `MERGEABLE` at the reviewed head with no pending checks or required approvals. Live Express and VNPay checks remained pending under Task 25.
+
+Evidence: [VNPay field specification](https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html), [VNPay return codes](https://sandbox.vnpayment.vn/apis/docs/bang-ma-loi/), [initial lifecycle findings](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7636536026), [capture-order follow-up](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7647485600) and [verified resolution](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7647731718).

@@ -71,6 +71,7 @@ The request index follows the start of each work item. Related review rounds are
 | B16-PR21 | Address verified database review findings | A16-PR21 | `dda4588` |
 | B17-PR19 | Address the remaining API contract findings | A17-PR19 | `d8c2ace` |
 | B18-PR19 | Resolve the follow-up checker findings | A18-PR19 | `5455ee8` and `1f1a744` |
+| B19 | Review the VNPay payment lifecycle and check merge readiness | A19 | GitHub comments on PR #19 |
 
 ### B1 - Read the requirements and prepare the plan
 
@@ -474,3 +475,22 @@ Review outcome: Kiên reviewed `1f1a744` and confirmed both findings are resolve
 Not run / pending: Fresh-seed execution against the PA#4 Express API, including the VNPay walkthrough, remains pending.
 
 Git evidence: The demo-account change is in `5455ee8`; the `prop-06` response correction is in `1f1a744`. The reviewed HEAD is `1f1a744`. Related AI-log entry: A18-PR19.
+
+### B19 - Independently review the VNPay payment lifecycle revisions
+
+Date: 2026-12-12 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: gpt-6.2-sol (recorded chat model).
+
+Prompt:
+
+~~~text
+Continue the review of Diệp's payment-contract updates on PR #19. Check the proposed checkout expiry, retries, booking and Admin reconciliation fields, and the use of a signed VNPay payment timestamp. Re-review the follow-up changes against the findings. Confirm whether the blocker on which transaction counts is resolved, and whether the reviewed head can merge into main.
+~~~
+
+Checking instructions: Compare the revised contract with the VNPay specification and the class-wide payment clarification as documented in the PR. Trace competing captures with different transaction references, both callback orders for deposit and remaining payment, unresolved gateway outcomes and the boundary between the checkout clock and the scheduling story clock. Keep the readiness decision pinned to the reviewed head. The direct product-owner source check is recorded in B21.
+
+Related AI-log entry: A19.
+
+Commit evidence: Reviewed `cd66bf2`, `649d6ca` and `29e7605`. Diệp authored the contract changes. The review produced GitHub comments and a merge-readiness check.
