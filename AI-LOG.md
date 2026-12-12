@@ -2225,6 +2225,24 @@ Checks: Installed the locked dependencies offline with lifecycle scripts disable
 
 Evidence: Code commit 5bba85edec7ae782653fe4ec305aac3c839946be on kien/pa4-task-08. The five staged backend files passed the patch check and both S2 cases passed again before commit. Codex created the code and evidence commits under Kiên's explicit authorization.
 
+### A14 - 2026-12-09 to 2026-12-11 - Review Diệp's PA4 API contract and verify the fixes
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub connector, GitHub CLI, Google Sheets connector and Node.js.
+Model: gpt-6.2-sol (recorded chat model).
+
+Asked for: Use the project context and PA4 tracker to identify Diệp's work, review the PR in detail, post findings, and re-review each revision. See B14 in brief.md.
+
+Kept: The PA3 mock as a baseline, the PA4 API error shape and fresh-seed requirements, the original five demo accounts, and explicit customer acceptance of the proposal shown in chat.
+
+Changed: Identified Task 11 and the contract portion of Task 4. The initial review found that the PA3 payment simulator was still in the active contract, payment failure and lost-slot outcomes needed clearer rules, and several examples depended on old seed state. It also flagged stale proposal acceptance and the authenticated preview handoff. Later reviews followed the removal of the simulator, clarified payment and proposal rules, and verified that booking reads, accept and decline examples, and Q2 deposit recovery fit the PA4 seed and endpoint contracts. At `d8c2ace`, the checker still stopped before three `customer2` ownership requests and rejected a standard proposal response because the `prop-06` example omitted `message`. The `1f1a744` review confirmed both corrections and cleared that version of the contract. Each review was posted on the PR and read back.
+
+Rejected: The unsigned PA3 simulator as a PA4 payment path, examples that depend on a prior file or old booking, and counting checker syntax or mock execution as acceptance against Express. The first connector comment attempt lacked permission. The signed-in GitHub CLI was used to publish the reviews.
+
+Checks: On December 9, the PA3 baseline passed 117/117 examples. The PR documents on the same mock passed 116/121. Two failures came from example formatting and three reflected PA4 changes beyond the mock. On December 10, the checker parsed 114 examples across 31 endpoints and the mock passed 108/114. Isolated bookings and payments passed 11/16 and 9/13 respectively on that mock. On December 11, the next revision passed 100/123 in the full mock run, 27/39 in the chat file and 9/16 in the payment file. The later static run parsed 120 pairs and covered all 31 endpoints. On `1f1a744`, the checker resolved all three ownership headers using a stubbed login response, and the proposal comparator found no remaining shape mismatch. These checks leave live authentication, fresh-seed Express execution and VNPay execution pending under Task 25.
+
+Evidence: [Initial review at 3b33300](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7552859708), [December 10 follow-up](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7576394726), [fresh-seed and Q2 findings](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7608602282), [checker findings](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7620529826) and [resolution at 1f1a744](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7622194860). The reviewed API and seed changes remain attributed to their authors.
+
 ### A16-PR21 - 2026-12-10 - Address verified database findings on PR #21
 
 Tool: Codex, Git, GitHub, Node.js and PostgreSQL. Model: GPT-6.2 Sol.

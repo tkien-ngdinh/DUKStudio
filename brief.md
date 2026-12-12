@@ -66,6 +66,7 @@ The request index follows the start of each work item. Related review rounds are
 | B11 | Recheck and publish task 6 for Diệp's review; update progress | A11 | No new commit; publish the verified 49-commit branch at `084292f` |
 | B12 | Address Uyên's PR #18 review and publish the PA4 evidence | A12 | Ten one-line rules corrections; existing-evidence baseline `38a59e2`; separate current review entry |
 | B13-task8 | Build and verify the repeatable PostgreSQL seed | A13-task8 | `5bba85e` |
+| B14 | Review Diệp's API contract and verify corrections | A14 | GitHub comments on PR #19 |
 | B16-PR21 | Address verified database review findings | A16-PR21 | `dda4588` |
 | B17-PR19 | Address the remaining API contract findings | A17-PR19 | `d8c2ace` |
 | B18-PR19 | Resolve the follow-up checker findings | A18-PR19 | `5455ee8` and `1f1a744` |
@@ -363,6 +364,27 @@ Implement task 8 now. Write the schema, pool and seed, then run the seed twice t
 ~~~
 
 Scope: PA4 tracker task 8. Use the database and demo data required by the tracker. Verify the reset on a disposable PostgreSQL 17 database. Related log entry: A13-task8.
+
+### B14 - Review Diệp's PA4 API contract and verify the fixes
+
+Date: 2026-12-09 to 2026-12-11 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: gpt-6.2-sol (recorded chat model).
+
+Prompt:
+
+~~~text
+Read the project context links and course materials in docs/. Use the completed PA1 and PA2 work and the PA3 frontend and mock as background, and check the requirements from PA3 through the remaining milestones.
+
+Find Diệp's latest pull request, identify the corresponding PA4 tasks from the team tracker, and review the changes in detail against the contract and rubric. Post a detailed review on her pull request when finished. When Diệp updates the PR, review her actual revisions against the earlier findings and report what is resolved, what still blocks approval, and whether the contract is ready for integration.
+~~~
+
+Scope: PR #19 covers Task 11 and the API-contract portion of Task 4. Check the active endpoints, signed payment results, isolation from fresh seed state, proposal decisions, protected preview delivery and the behavior of the course checker. Use the exact reviewed commit for each follow-up and verify each posted comment. Fresh-seed execution against the implemented PA4 routes belongs to Task 25. [PA4 tracker](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=B6:I13) · [PR #19](https://github.com/tkien-ngdinh/DUKStudio/pull/19)
+
+Related AI-log entry: A14.
+
+Commit evidence: The successive reviewed heads were `3b33300`, `e25c9d6`, `4accac5`, `d8c2ace` and `1f1a744`. These are PR revisions prepared by Diệp. The review itself created GitHub comments.
 
 ### B16-PR21 - Verify Uyên's task 8 review and fix confirmed issues
 
