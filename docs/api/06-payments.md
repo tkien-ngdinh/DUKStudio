@@ -90,13 +90,14 @@ For each VNPay checkout, the server creates `vnp_CreateDate` and `vnp_ExpireDate
 
 ### One Applied Payment per Booking and Payment Type
 
-Multiple signed returns may arrive in any order. The server must serialize confirmation and re-check booking/payment state inside the same database transaction:
+Multiple signed returns may arrive in any order. After verifying signature, amount, terminal success and that the provider payment time is within that transaction's own deadline, the server must serialize confirmation per booking/payment type and re-check booking/payment state inside the same database transaction:
 
-- The first valid capture for an unapplied deposit or remaining balance wins according to verified provider timing: earliest valid `vnp_PayDate`, then `vnp_TxnRef` ascending when timestamps tie.
-- A deposit capture can apply only if no deposit is already `paid` or `paid_unapplied` and no other deposit capture has won confirmation.
-- A remaining capture can apply only if no remaining balance is already `paid` and no other remaining capture has won confirmation.
-- An additional valid capture is durable and visible to Admin reconciliation as `captured_extra`; it does not increase credited money, change `paymentStatus`, create jobs/reminder again, lock an already locked selection, or repeat chat notification.
-- A valid capture that loses to an already-settled or held stage is an additional capture even if it arrived after the replacement checkout was created. Callback arrival order never determines the result.
+- The first eligible, timely capture that commits while holding the booking/payment-type lock is applied. The committed capture is final; a later callback cannot replace it, even if its `vnp_PayDate` is earlier.
+- `vnp_PayDate` determines whether that specific attempt was paid before its own `expiresAt`; it does not rank competing attempts.
+- A deposit capture can apply only if no deposit is already `paid` or `paid_unapplied` and no other deposit capture has committed.
+- A remaining capture can apply only if no remaining balance is already `paid` and no other remaining capture has committed.
+- Every later verified, timely capture for an already-settled or held stage is durable and visible to Admin reconciliation as `captured_extra`; it does not increase credited money, change `paymentStatus`, create jobs/reminder again, lock an already locked selection, or repeat chat notification.
+- An unresolved `reconciliation_pending` outcome that may represent a debit blocks a new checkout for that booking/payment type until provider lookup resolves it. Once resolved as a timely success, it competes for the lock under the same first-commit rule; it cannot displace a capture already committed.
 - `activePayment` is hidden immediately when the deposit or remaining stage is settled or held. This includes `paid`, `paid_unapplied`, `reconciliation_pending` that indicates a debit may be real, and final `paid`/`selectionLocked` remaining-payment state. A replacement row that remains `pending` is not an active resumable checkout once the stage is settled or held.
 
 ### Success Example — Initial Deposit Attempt (200 OK)
@@ -493,29 +494,51 @@ POST /api/payments/vnpay/return (signed with matching VNP_HASH_SECRET for vnp_Am
 -> 400 Bad Request
 {"error": {"code": "BAD_REQUEST", "message": "Payment amount does not match booking", "fields": {"vnp_Amount": "Amount does not match expected booking amount"}}}
 
-# 10) Two timely deposit captures, whichever callback arrives first
-# A expires at 14:15 and was paid at 14:14. B starts after A expires and was paid at 14:16.
-# Both A and B are timely under their own deadlines. B's callback is irrelevant to the winner.
-POST /api/payments/vnpay/return
+# 10) Two timely deposit captures: A callback commits first
+# A expires at 14:15 and was paid at 14:14. B is created after A expires,
+# expires at 14:31, and is paid at 14:16. Both are timely under their own deadlines.
+POST /api/payments/vnpay/return (A callback arrives first)
 {"vnp_TxnRef":"tx-dep-A","vnp_Amount":"54000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_PayDate":"20261023141400","vnp_SecureHash":"<hmac-sha512-A>"}
 -> 200 OK
 {"already_applied":false,"payment":{"transactionId":"tx-dep-A","bookingId":"GS-1024","type":"deposit","amount":540000,"status":"paid"},"booking":{"id":"GS-1024","status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%"}}
-POST /api/payments/vnpay/return
+POST /api/payments/vnpay/return (B callback arrives second)
 {"vnp_TxnRef":"tx-dep-B","vnp_Amount":"54000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_PayDate":"20261023141600","vnp_SecureHash":"<hmac-sha512-B>"}
 -> 200 OK
 {"already_applied":false,"payment":{"transactionId":"tx-dep-B","bookingId":"GS-1024","type":"deposit","amount":540000,"status":"captured_extra"},"booking":{"id":"GS-1024","status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%"}}
-# Reversing callback order produces the same winner and the same single credit. B must not create jobs/reminder twice.
 
-# 11) Remaining 70% replacement captures, winner is serialized independently of callback order
-POST /api/payments/vnpay/return
-{"vnp_TxnRef":"tx-rem-A","vnp_Amount":"126000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_PayDate":"20261024180500","vnp_SecureHash":"<hmac-sha512-A>"}
+# Alternative branch: reset to a fresh seed and recreate GS-1024; B commits first.
+POST /api/payments/vnpay/return (B callback arrives first)
+{"vnp_TxnRef":"tx-dep-B","vnp_Amount":"54000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_PayDate":"20261023141600","vnp_SecureHash":"<hmac-sha512-B>"}
+-> 200 OK
+{"already_applied":false,"payment":{"transactionId":"tx-dep-B","bookingId":"GS-1024","type":"deposit","amount":540000,"status":"paid"},"booking":{"id":"GS-1024","status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%"}}
+POST /api/payments/vnpay/return (A callback arrives second)
+{"vnp_TxnRef":"tx-dep-A","vnp_Amount":"54000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_PayDate":"20261023141400","vnp_SecureHash":"<hmac-sha512-A>"}
+-> 200 OK
+{"already_applied":false,"payment":{"transactionId":"tx-dep-A","bookingId":"GS-1024","type":"deposit","amount":540000,"status":"captured_extra"},"booking":{"id":"GS-1024","status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%"}}
+# The committed capture stays final even though A's provider time is earlier. The slot, credited deposit and downstream jobs/reminder remain applied once.
+
+# 11) Remaining 70% replacement captures: A callback commits first
+# A expires at 18:15 and was paid at 18:14. B is created after A expires,
+# expires at 18:31, and is paid at 18:16. Both are timely under their own deadlines.
+POST /api/payments/vnpay/return (A callback arrives first)
+{"vnp_TxnRef":"tx-rem-A","vnp_Amount":"126000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_PayDate":"20261024181400","vnp_SecureHash":"<hmac-sha512-A>"}
 -> 200 OK
 {"already_applied":false,"payment":{"transactionId":"tx-rem-A","bookingId":"GS-1024","type":"remaining","amount":1260000,"status":"paid"},"booking":{"id":"GS-1024","paymentStatus":"Đã thanh toán đủ","selectionLocked":true}}
-POST /api/payments/vnpay/return
-{"vnp_TxnRef":"tx-rem-B","vnp_Amount":"126000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_PayDate":"20261024180600","vnp_SecureHash":"<hmac-sha512-B>"}
+POST /api/payments/vnpay/return (B callback arrives second)
+{"vnp_TxnRef":"tx-rem-B","vnp_Amount":"126000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_PayDate":"20261024181600","vnp_SecureHash":"<hmac-sha512-B>"}
 -> 200 OK
 {"already_applied":false,"payment":{"transactionId":"tx-rem-B","bookingId":"GS-1024","type":"remaining","amount":1260000,"status":"captured_extra"},"booking":{"id":"GS-1024","paymentStatus":"Đã thanh toán đủ","selectionLocked":true}}
-# Admin reconciliationPayments includes tx-rem-B; it does not change credited 70% or unlock selection.
+
+# Alternative branch: reset to a fresh seed and recreate the paid, photo-selected GS-1024; B commits first.
+POST /api/payments/vnpay/return (B callback arrives first)
+{"vnp_TxnRef":"tx-rem-B","vnp_Amount":"126000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_PayDate":"20261024181600","vnp_SecureHash":"<hmac-sha512-B>"}
+-> 200 OK
+{"already_applied":false,"payment":{"transactionId":"tx-rem-B","bookingId":"GS-1024","type":"remaining","amount":1260000,"status":"paid"},"booking":{"id":"GS-1024","paymentStatus":"Đã thanh toán đủ","selectionLocked":true}}
+POST /api/payments/vnpay/return (A callback arrives second)
+{"vnp_TxnRef":"tx-rem-A","vnp_Amount":"126000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_PayDate":"20261024181400","vnp_SecureHash":"<hmac-sha512-A>"}
+-> 200 OK
+{"already_applied":false,"payment":{"transactionId":"tx-rem-A","bookingId":"GS-1024","type":"remaining","amount":1260000,"status":"captured_extra"},"booking":{"id":"GS-1024","paymentStatus":"Đã thanh toán đủ","selectionLocked":true}}
+# The committed capture stays final even though A's provider time is earlier. Credited 70% and selection lock remain applied once.
 
 # 12) Suspicious or unfinished capture and success result missing vnp_PayDate
 POST /api/payments/vnpay/return
@@ -594,5 +617,6 @@ Content-Type: application/json
 
 - **2026-12-12**:
   - Added independent payment and scheduling clocks.
-  - Added serialized one-applied-payment rules for both callback orders and both deposit/remaining payment types.
+  - Made the first eligible, timely capture to commit under the booking/payment-type lock final; later captures cannot replace it, regardless of earlier provider payment time. Added both callback orders for deposit and remaining payment.
   - Added `reconciliation_pending`, `captured_extra`, suspicious/unfinished VNPay outcomes, and missing `vnp_PayDate` reconciliation paths.
+  - Clarified provider `receivedAt` versus server `observedAt` timestamps in Admin reconciliation responses.
