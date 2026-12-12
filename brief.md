@@ -1,6 +1,6 @@
-# PA4 brief - Repository preparation, server configuration and assistant rules
+# PA4 brief - Repository preparation, backend foundation and API contract review
 
-Date: 2026-12-08; updated 2026-12-09 (ICT, Asia/Saigon). Assistant: Codex. Model: not recorded in the available session metadata. Requester: Nguyễn Đình Trung Kiên, 24120195.
+Date: 2026-12-08; updated 2026-12-12 (ICT, Asia/Saigon). Assistant: Codex. Model: not recorded in the available session metadata. Requester: Nguyễn Đình Trung Kiên, 24120195.
 
 ## Project and scope
 
@@ -12,17 +12,26 @@ The inputs were the official GradStudio brief and PA3-PA6 rubrics, the existing 
 
 ### Work identifiers
 
-The following numbers come from the PA4 preparation rows in the team's tracking sheet. They are coordination item numbers, not API or feature identifiers.
+The following numbers identify tasks in the team's PA4 tracking sheet. Brief request IDs use B and AI-log IDs use A.
 
 | Tracker item | Meaning and expected outcome |
 | --- | --- |
 | 1 - Git identity verification | Each member checks their own Git name/email and shares authentic author evidence with the team |
 | 2 - Team kickoff | Agree on ownership, commit conventions and cross-review; deferred during this session |
 | 3 - Repository preparation | Preserve submitted PA3, inspect history for secrets, update ignore rules and remove the obsolete prototype in separate commits |
+| 4 - Team defaults and product-owner check | Record Q1-Q4 in the API contract and BACKEND.md section 9. Check the class-wide decisions and update the contract when applicable |
 | 6 - Backend assistant rules (current numbering) | Update AGENTS.md with the PA4 stack, prohibitions, ownership and Git workflow |
 | 7 - Server scaffold (current numbering) | Node 22 package, configuration reader and application clock; previously numbered 6 |
+| 8 - Database and seed | Define the PostgreSQL schema, connection pool and repeatable seed |
+| 9 - Express and authentication foundation | Build the app, shared validation and error handling, and authentication infrastructure |
+| 10 - Server setup and test helpers | Document environment variables and provide test setup and commands |
+| 11 - PA4 API contract | Align endpoint documentation and examples with the PA4 rubric and review the contract before integration |
+| 12 - JWT behavior and tests | Write and commit the failing HTTP tests, then implement and verify signed sessions and role enforcement |
+| 21 - Payment rules | Implement and test signed gateway returns and payment application for R4 and R8, including the remaining balance with its prerequisites |
+| 23 - Client integration | Connect the existing client to the real PA4 API, including proposal IDs, payment return and authenticated previews |
+| 25 - Fresh-seed contract verification | Run each API document against a freshly seeded Express server, exercise validation cases and record the actual results |
 
-B1-B12 below identify sections of this brief; A1-A12 identify the matching AI-log entries. B4-B8 retain the original tracker number 6 used when the Node 22 scaffold was performed; that work is now tracker item 7. B9 returns to tracker item 3 for Diệp's repository-preparation review. B10-B12 concern the current tracker item 6, the AGENTS.md update, review handoff and corrections. Historical prompts and results are not renumbered retrospectively.
+The request index below maps all brief sections to their AI-log entries. B4-B8 retain the original tracker number 6 used when the Node 22 scaffold was performed; that work is now tracker item 7. B9 returns to tracker item 3 for Diệp's repository-preparation review. B10-B12 concern the current tracker item 6, the AGENTS.md update, review handoff and corrections. Historical prompts and results are not renumbered retrospectively.
 
 References that identify the work:
 
@@ -41,7 +50,7 @@ The earlier local-only instructions below are historical scope decisions. The cu
 
 ## Implementation requests
 
-The following requests cover project planning, execution and review in order.
+The request index follows the start of each work item. Related review rounds are grouped under their original objective.
 
 | Request | Work | AI-log entry | Resulting source commits |
 | --- | --- | --- | --- |
@@ -57,6 +66,16 @@ The following requests cover project planning, execution and review in order.
 | B10 | Update PA4 assistant rules and commit each added line locally | A10 | `5a36111` cleanup, followed by 48 one-line commits ending at `084292f` |
 | B11 | Recheck and publish task 6 for Diệp's review; update progress | A11 | No new commit; publish the verified 49-commit branch at `084292f` |
 | B12 | Address Uyên's PR #18 review and publish the PA4 evidence | A12 | Ten one-line rules corrections; existing-evidence baseline `38a59e2`; separate current review entry |
+| B13-task8 | Build and verify the repeatable PostgreSQL seed | A13-task8 | `5bba85e` |
+| B14 | Review Diệp's API contract and verify corrections | A14 | GitHub comments on PR #19 |
+| B15 | Prepare the Express foundation for Tasks 9 and 10 | A15 | Local changes at this stage |
+| B16-PR21 | Address verified database review findings | A16-PR21 | `dda4588` |
+| B17-PR19 | Address the remaining API contract findings | A17-PR19 | `d8c2ace` |
+| B18-PR19 | Resolve the follow-up checker findings | A18-PR19 | `5455ee8` and `1f1a744` |
+| B19 | Review the VNPay payment lifecycle and check merge readiness | A19 | GitHub comments on PR #19 |
+| B20 | Merge the API contract and close Task 11 | A20 | `cb40bb1` and Task 11 tracker status |
+| B21 | Verify the team defaults and product-owner confirmation for Task 4 | A21 | Status verification |
+| B22 | Complete the Express foundation, test helpers and JWT behavior for Tasks 9, 10 and 12 | A22 | `be3da18`, `8ad03fb`, `1aa8907`, `c67b72f`, `6c850da`, `5f12cfb`, `f7176a4` |
 
 ### B1 - Read the requirements and prepare the plan
 
@@ -169,7 +188,6 @@ At the initial handoff, PR #16 was open for review with a formal request sent to
 The initial sheet update recorded identity verification as in progress and repository preparation as awaiting feedback, with the PR link. Existing task descriptions, deadlines, dropdown rules and the deferred kickoff item were preserved at that handoff. These are historical update results, not a claim about later teammate edits. No sheet update was performed for B9.
 
 At the initial handoff, the cumulative AI log and this request record were kept local for submission. B9 then published the submitted PA3 log with an empty PA4 heading, keeping actual PA4 entries local. The Publication and chronology section records the later authorization to publish those PA4 entries. Earlier submitted log content was not rewritten.
-
 
 ### B4 - Prepare the PA4 server scaffold and failing S2 test
 
@@ -353,6 +371,43 @@ Implement task 8 now. Write the schema, pool and seed, then run the seed twice t
 
 Scope: PA4 tracker task 8. Use the database and demo data required by the tracker. Verify the reset on a disposable PostgreSQL 17 database. Related log entry: A13-task8.
 
+### B14 - Review Diệp's PA4 API contract and verify the fixes
+
+Date: 2026-12-09 to 2026-12-11 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: gpt-6.2-sol (recorded chat model).
+
+Prompt:
+
+~~~text
+Read the project context links and course materials in docs/. Use the completed PA1 and PA2 work and the PA3 frontend and mock as background, and check the requirements from PA3 through the remaining milestones.
+
+Find Diệp's latest pull request, identify the corresponding PA4 tasks from the team tracker, and review the changes in detail against the contract and rubric. Post a detailed review on her pull request when finished. When Diệp updates the PR, review her actual revisions against the earlier findings and report what is resolved, what still blocks approval, and whether the contract is ready for integration.
+~~~
+
+Scope: PR #19 covers Task 11 and the API-contract portion of Task 4. Check the active endpoints, signed payment results, isolation from fresh seed state, proposal decisions, protected preview delivery and the behavior of the course checker. Use the exact reviewed commit for each follow-up and verify each posted comment. Fresh-seed execution against the implemented PA4 routes belongs to Task 25. [PA4 tracker](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=B6:I13) · [PR #19](https://github.com/tkien-ngdinh/DUKStudio/pull/19)
+
+Related AI-log entry: A14.
+
+Commit evidence: The successive reviewed heads were `3b33300`, `e25c9d6`, `4accac5`, `d8c2ace` and `1f1a744`. These are PR revisions prepared by Diệp. The review itself created GitHub comments.
+
+### B15 - Build the Express foundation for Tasks 9 and 10
+
+Date: 2026-12-10 (Asia/Saigon).
+
+Tool: Codex. Model: GPT-6.2 Sol.
+
+Prompt:
+
+~~~text
+Implement the parts of tasks 9 and 10 that can start now: the Express scaffold, error handler, validation, .env.example, and npm test. Verify that work. Leave auth and the dependent helpers until PRs #19 and #21 are integrated.
+~~~
+
+Related AI-log entry: A15.
+
+Commit evidence: The foundation changes were uncommitted on kien/pa4-task-09-10 at that stage.
+
 ### B16-PR21 - Verify Uyên's task 8 review and fix confirmed issues
 
 Date: 2026-12-10 (ICT). Tool: Codex, Git, GitHub, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
@@ -424,3 +479,79 @@ Review outcome: Kiên reviewed `1f1a744` and confirmed both findings are resolve
 Not run / pending: Fresh-seed execution against the PA#4 Express API, including the VNPay walkthrough, remains pending.
 
 Git evidence: The demo-account change is in `5455ee8`; the `prop-06` response correction is in `1f1a744`. The reviewed HEAD is `1f1a744`. Related AI-log entry: A18-PR19.
+
+### B19 - Independently review the VNPay payment lifecycle revisions
+
+Date: 2026-12-12 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: gpt-6.2-sol (recorded chat model).
+
+Prompt:
+
+~~~text
+Continue the review of Diệp's payment-contract updates on PR #19. Check the proposed checkout expiry, retries, booking and Admin reconciliation fields, and the use of a signed VNPay payment timestamp. Re-review the follow-up changes against the findings. Confirm whether the blocker on which transaction counts is resolved, and whether the reviewed head can merge into main.
+~~~
+
+Checking instructions: Compare the revised contract with the VNPay specification and the class-wide payment clarification as documented in the PR. Trace competing captures with different transaction references, both callback orders for deposit and remaining payment, unresolved gateway outcomes and the boundary between the checkout clock and the scheduling story clock. Keep the readiness decision pinned to the reviewed head. The direct product-owner source check is recorded in B21.
+
+Related AI-log entry: A19.
+
+Commit evidence: Reviewed `cd66bf2`, `649d6ca` and `29e7605`. Diệp authored the contract changes. The review produced GitHub comments and a merge-readiness check.
+
+### B20 - Merge the reviewed API contract and close Task 11
+
+Date: 2026-12-12 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: gpt-6.2-sol (recorded chat model).
+
+Prompt:
+
+~~~text
+Merge Diệp's reviewed PR #19 into main. After the merge is confirmed, mark Task 11 complete on the PA4 tracker.
+~~~
+
+Execution decision: The requester authorized this merge and the Task 11 tracker edit. Verify the head is `29e7605`, keep the PR's commit history, and update the Task 11 status cell after verifying the merge. Read the tracker back and verify that the selected dropdown value is `Hoàn thành` (Complete). [Task 11 status cell](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E13)
+
+Related AI-log entry: A20.
+
+Commit evidence: GitHub recorded the merge into `main` as `cb40bb113b93f9c33a054d45de82e3c0d0682b44`.
+
+### B21 - Check the team defaults and product-owner confirmation for Task 4
+
+Date: 2026-12-12 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: gpt-6.2-sol (recorded chat model).
+
+Prompt:
+
+~~~text
+Check whether Diệp's Task 4 is complete. Verify the team decisions in BACKEND.md section 9 and verify the product-owner decision and its confirmation. Update the tracker only if the required work is complete.
+~~~
+
+Checking instructions: Read `BACKEND.md` on `main` if present, compare the merged API defaults and class-wide clarification with the original product-owner reply, and confirm what Diệp recorded in PR #19. Use the existing Task 4 tracker row to determine whether the status can change. [Task 4 status cell](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E6)
+
+Related AI-log entry: A21.
+
+Commit evidence: PR #19 contains the API contract changes in merge commit `cb40bb1`. This check produced an evidence-based status report.
+
+### B22 - Complete the Express, test harness and JWT work for Tasks 9, 10 and 12
+
+Date: 2026-12-12 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: not recorded.
+
+Prompt:
+
+~~~text
+Complete PA4 Task 9 (Express and authentication), Task 10 (server setup and test helpers), and Task 12 (test-first JWT behavior) together on the existing task branch. Preserve the earlier AI log and brief changes committed on that branch, and record this work in both files. Make focused local commits as the work progresses. Verify the failing JWT tests and commit them before implementing the behavior. Rerun the same tests unchanged. Follow the agreed plan thoroughly and stop for any step that requires me to act.
+~~~
+
+Execution requirements: Checkpoint the existing scaffold and integrate the reviewed PostgreSQL seed and PA4 API contract. Keep the Express app separate from the listener, preserve relative `/api` requests, use one error shape, and validate request data. Provide loopback HTTP and database helpers. Issue eight-hour HS256 tokens from the environment secret and derive authorization from verified claims. Preserve the committed tests, contract and seed during implementation.
+
+Checking instructions: Use Node 22 and a disposable PostgreSQL 17 database. Verify `npm ci --ignore-scripts`, offline `npm test`, two seed runs, `npm start`, strict `01-auth.md` examples and the existing client session flow. For local test reproduction, set `DATABASE_URL` to a disposable database and set `JWT_SECRET` before running `npm test` from `server/`. The helper applies the canonical reset. The grader-style `server/.env` file and explicitly exported variables both work.
+
+Handoff: Protect teammate routes with `requireAuth` followed by `requireRole('admin')` or the roles listed in the contract. Read the authenticated identity and role from `req.auth.userId` and `req.auth.role`. Ownership checks still belong in the individual resources. The existing browser stores its signed session in `localStorage` to survive reload and clears it on sign-out or an authentication `401`. Diệp's independent review and the task branch's integration are pending. See A22 for the observed results and remaining milestone checks.

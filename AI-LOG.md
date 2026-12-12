@@ -1983,11 +1983,13 @@ This file merges the PA#3 AI-LOG entries of the three team members (Nguyễn Đ�
 
 ## PA#4
 
-Contributor: Nguyễn Đình Trung Kiên (24120195). Work dates: 2026-12-08 and 2026-12-09 (Asia/Saigon).
+Contributor: Nguyễn Đình Trung Kiên (24120195). Work dates: 2026-12-08 to 2026-12-12 (Asia/Saigon). Individual entries identify their contributors where recorded.
 
-Work identifiers: PA4 tracker items 1-3 cover Git identity, team kickoff and repository preparation. Current item 6 covers AGENTS.md; current item 7 covers the server scaffold, which was numbered 6 when A4-A8 were performed. A1-A12 are log-entry identifiers; B1-B12 are the matching request sections in brief.md. S2 is the rubric's missing-secret security check; R1-R9 and S1-S5 identify its business-rule and security checks.
+Work identifiers: PA4 tracker items 1-3 cover Git identity, team kickoff and repository preparation. Current item 6 covers AGENTS.md; current item 7 covers the server scaffold, which was numbered 6 when A4-A8 were performed. The letter A identifies AI-log entries. The letter B identifies the request sections in brief.md. See the brief for the PA4 tracker tasks covered by later entries. S2 is the rubric's missing-secret security check; R1-R9 and S1-S5 identify its business-rule and security checks.
 
-Publication record: the PA4 entries below were maintained locally before their first repository publication on 2026-12-09, authorized after review of PR #18. Their dates identify the actual work, not earlier Git publication. Wording was edited for clarity before this first publication; no earlier entry commits were fabricated or backdated. Each entry records the state at that stage; later entries describe subsequent authorizations and outcomes. Earlier submitted PA2/PA3 text is preserved unchanged.
+Publication record: entries A1-A12 were maintained locally before their first repository publication on 2026-12-09, authorized after review of PR #18. Their dates identify the actual work, not earlier Git publication. Wording was edited for clarity before this first publication; no earlier entry commits were fabricated or backdated. Each entry records the state at that stage; later entries describe subsequent authorizations and outcomes. Earlier submitted PA2/PA3 text is preserved unchanged.
+
+The PR #19 review entries group follow-up work by objective. Their dates reflect when the work occurred. The evidence from earlier reviews was paired with the corresponding requests after the merge. Published entries retain their identifiers.
 
 ### A1 - 2026-12-08 - Verify Git identity and preserve the submitted PA3 source
 
@@ -2223,6 +2225,40 @@ Checks: Installed the locked dependencies offline with lifecycle scripts disable
 
 Evidence: Code commit 5bba85edec7ae782653fe4ec305aac3c839946be on kien/pa4-task-08. The five staged backend files passed the patch check and both S2 cases passed again before commit. Codex created the code and evidence commits under Kiên's explicit authorization.
 
+### A14 - 2026-12-09 to 2026-12-11 - Review Diệp's PA4 API contract and verify the fixes
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub connector, GitHub CLI, Google Sheets connector and Node.js.
+Model: gpt-6.2-sol (recorded chat model).
+
+Asked for: Use the project context and PA4 tracker to identify Diệp's work, review the PR in detail, post findings, and re-review each revision. See B14 in brief.md.
+
+Kept: The PA3 mock as a baseline, the PA4 API error shape and fresh-seed requirements, the original five demo accounts, and explicit customer acceptance of the proposal shown in chat.
+
+Changed: Identified Task 11 and the contract portion of Task 4. The initial review found that the PA3 payment simulator was still in the active contract, payment failure and lost-slot outcomes needed clearer rules, and several examples depended on old seed state. It also flagged stale proposal acceptance and the authenticated preview handoff. Later reviews followed the removal of the simulator, clarified payment and proposal rules, and verified that booking reads, accept and decline examples, and Q2 deposit recovery fit the PA4 seed and endpoint contracts. At `d8c2ace`, the checker still stopped before three `customer2` ownership requests and rejected a standard proposal response because the `prop-06` example omitted `message`. The `1f1a744` review confirmed both corrections and cleared that version of the contract. Each review was posted on the PR and read back.
+
+Rejected: The unsigned PA3 simulator as a PA4 payment path, examples that depend on a prior file or old booking, and counting checker syntax or mock execution as acceptance against Express. The first connector comment attempt lacked permission. The signed-in GitHub CLI was used to publish the reviews.
+
+Checks: On December 9, the PA3 baseline passed 117/117 examples. The PR documents on the same mock passed 116/121. Two failures came from example formatting and three reflected PA4 changes beyond the mock. On December 10, the checker parsed 114 examples across 31 endpoints and the mock passed 108/114. Isolated bookings and payments passed 11/16 and 9/13 respectively on that mock. On December 11, the next revision passed 100/123 in the full mock run, 27/39 in the chat file and 9/16 in the payment file. The later static run parsed 120 pairs and covered all 31 endpoints. On `1f1a744`, the checker resolved all three ownership headers using a stubbed login response, and the proposal comparator found no remaining shape mismatch. These checks leave live authentication, fresh-seed Express execution and VNPay execution pending under Task 25.
+
+Evidence: [Initial review at 3b33300](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7552859708), [December 10 follow-up](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7576394726), [fresh-seed and Q2 findings](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7608602282), [checker findings](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7620529826) and [resolution at 1f1a744](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7622194860). The reviewed API and seed changes remain attributed to their authors.
+
+### A15 - 2026-12-10 - Build the Express foundation for tasks 9 and 10
+
+Tool: Codex, Git, Node.js and npm. Model: GPT-6.2 Sol.
+
+Asked for: Build the Express scaffold, shared error handler, validation, environment template and test command. Verify them while auth and the dependent helpers await PRs #19 and #21. See B15 in brief.md.
+
+Kept: The existing API error shape, centralized environment reader, dependency lockfile, and S2 tests. The production router exposes only the shared infrastructure at this stage.
+
+Changed: Added separate app construction and localhost startup, reusable Zod validation for bodies, parameters and queries, and one JSON error handler. Added a placeholder-only server/.env.example and the start and serial test scripts.
+
+Rejected: The tracker command with the positional test/ directory failed on Node 22.23.5 with MODULE_NOT_FOUND. Used the quoted test/**/*.test.js glob to run the existing tests serially without changing their source.
+
+Checks: Ran a clean offline npm ci --ignore-scripts and npm test on Node 22.23.5. Both S2 tests passed. Loopback HTTP probes covered parsing and validation, 400/403/404/413/500 responses, and no permissive CORS header. Verified the actual entry point listens on localhost and npm start exits with status 1 for a blank JWT_SECRET. Checked the example environment keys and the blank placeholders. Real-server contract verification awaits the contract routes.
+
+Evidence: Changes are uncommitted on kien/pa4-task-09-10 based on main at 7497254.
+
 ### A16-PR21 - 2026-12-10 - Address verified database findings on PR #21
 
 Tool: Codex, Git, GitHub, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
@@ -2298,3 +2334,77 @@ Commit before prompt: `d8c2ace` (`docs(api): fix fresh-seed contract examples`).
 Commit after prompt: `5455ee8` (`docs: add PA#4 customer2 checker account`) and `1f1a744` (`docs(api): complete prop-06 response example`).
 
 Evidence: Kiên's follow-up review on [PR #19](https://github.com/tkien-ngdinh/DUKStudio/pull/19), the PA#4 rubric, commits `5455ee8` and `1f1a744`, and the targeted validation output. Existing entries outside A18-PR19 and B18-PR19 were preserved.
+
+### A19 - 2026-12-12 - Independently review the VNPay payment lifecycle revisions
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub connector, GitHub CLI, Node.js and web research.
+Model: gpt-6.2-sol (recorded chat model).
+
+Asked for: Review Diệp's latest payment policy update, follow its revisions and verify that the rule for crediting one payment is ready for integration. See B19 in brief.md.
+
+Kept: The booking statuses, gateway-matched deadlines, provider payment time for expiry checks, and Admin visibility for captures that require reconciliation.
+
+Changed: At `cd66bf2`, raised three issues: a delayed result could compete with an already-confirmed retry, a signed unfinished or already-debited result could unlock another checkout, and the fixed `APP_NOW` scheduling clock could make live gateway deadlines incorrect. The draft also rejected a valid signed return that omitted the provider payment time. At `649d6ca`, accepted the separate payment clock and the unresolved-result reconciliation path. Kept one blocker open because the earliest-provider-time rule could choose a different capture after the stage was settled. Asked for a nullable provider `receivedAt` and a separate server observation time. At `29e7605`, verified that the first eligible timely capture committed under the booking and payment-type lock stays applied, later captures are recorded as `captured_extra`, and Admin receives nullable `receivedAt` and UTC `observedAt`.
+
+Rejected: Treating every signed response outside the success combination as verified terminal failure, and ranking later callbacks by an earlier provider timestamp after one capture commits. The B-first trace showed that only B was known at its first return, while the earlier wording would later choose A.
+
+Checks: Compared fields and status codes with the official VNPay documentation. The earlier PO link was inaccessible through the web research tool, so the payment review used Diệp's summary at that stage. Static runs parsed 121 pairs and covered all 31 endpoints. The final revision preserved those runnable examples and endpoint rows. Parsed all 44 payment text-block JSON objects and verified four walkthroughs, covering both callback orders for deposit and remaining payment. GitHub reported `CLEAN` and `MERGEABLE` at the reviewed head with no pending checks or required approvals. Live Express and VNPay checks remained pending under Task 25.
+
+Evidence: [VNPay field specification](https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html), [VNPay return codes](https://sandbox.vnpayment.vn/apis/docs/bang-ma-loi/), [initial lifecycle findings](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7636536026), [capture-order follow-up](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7647485600) and [verified resolution](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7647731718).
+
+### A20 - 2026-12-12 - Merge the reviewed API contract and close Task 11
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, GitHub connector, GitHub CLI, Google Sheets connector and browser.
+Model: gpt-6.2-sol (recorded chat model).
+
+Asked for: Merge the reviewed PR into main and mark Task 11 complete after verifying integration. See B20 in brief.md.
+
+Kept: The reviewed PR commit history, the existing dropdown validation and the neighboring tracker cells.
+
+Changed: Merged the pinned PR head `29e760532492ba5038618efa271fc51b3d5e8b9c` into `main` using a merge commit. Changed the status of Diệp's Task 11 in `Trang tính2!E13` from `Đang feedback` (In review) to `Hoàn thành` (Complete) after GitHub confirmed integration.
+
+Rejected: The tracker update before the merge was verified. The GitHub integration returned HTTP 403 for its merge call. The signed-in CLI completed the authorized merge.
+
+Checks: GitHub returned merge commit `cb40bb113b93f9c33a054d45de82e3c0d0682b44` and the merged PR status. Read back E13 and confirmed its saved value and validation. The surrounding cells matched the pre-write values, and the tracker displayed the completion chip at 100% zoom.
+
+Evidence: [Merged PR #19](https://github.com/tkien-ngdinh/DUKStudio/pull/19), [merge commit](https://github.com/tkien-ngdinh/DUKStudio/commit/cb40bb113b93f9c33a054d45de82e3c0d0682b44) and [Task 11 status](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E13). Fresh-seed runtime verification remains a Task 25 deliverable.
+
+### A21 - 2026-12-12 - Check the team defaults and product-owner confirmation for Task 4
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, GitHub connector, Google Sheets connector, web research and browser.
+Model: gpt-6.2-sol (recorded chat model).
+
+Asked for: Check BACKEND.md section 9 and the product-owner confirmation, then update Task 4 only if both requirements are met. See B21 in brief.md.
+
+Kept: Diệp's four team defaults in the API contract, the separately identified class-wide clarification, and the tracker status pending the required document section.
+
+Changed: Confirmed that Diệp reviewed the repository-preparation PR and recorded all four defaults in the API contract. Read the original product-owner reply in the course group and compared it with her December 11 confirmation. It confirms a matching gateway deadline and one unexpired checkout with retry following a verified failure, a paid-but-unapplied deposit with contact and no second deposit, and Admin visibility for late payments handled through refunds outside the system. The merged contract reflects those decisions. `BACKEND.md` was absent from `main` and the local checkout, leaving section 9 outstanding and Task 4 at `Đang feedback` (In review).
+
+Rejected: Marking Task 4 complete based only on the merged API contract. The web research tool could not open the primary reply. The browser exposed the reply after the public login prompt was dismissed.
+
+Checks: Reviewed the tracker criteria and live status in E6, the merged API README, Diệp's December 11 PR comment, and the text of the linked product-owner reply. The GitHub file lookup for `BACKEND.md` on `main` returned 404 and the local file search found no copy to inspect.
+
+Evidence: [Repository-preparation review](https://github.com/tkien-ngdinh/DUKStudio/pull/16), [merged team defaults](https://github.com/tkien-ngdinh/DUKStudio/blob/main/docs/api/README.md#changes), [Diệp's confirmation](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7625182649), [product-owner reply](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28996119823420147&reply_comment_id=28996873053344824) and [Task 4 status](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E6). The remaining deliverable is `BACKEND.md` section 9.
+
+### A22 - 2026-12-12 - Complete the Express foundation, test helpers and JWT behavior
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, Node.js, npm, PostgreSQL, the course contract checker and the in-app browser.
+Model: not recorded.
+
+Asked for: Complete PA4 tracker Task 9 (Express and authentication), Task 10 (server setup and test helpers), and Task 12 (test-first JWT behavior) in one local implementation session. Keep the earlier branch evidence and commit the work in focused steps under the requester's authorized Git identity. See B22 in `brief.md`.
+
+Kept: Preserved the task branch's six existing evidence commits and the bytes of both evidence documents while integrating `main`. The reviewed API contract, schema, seed, client and dependency lockfile match the integrated baseline. The existing S2 test stayed unchanged. The established Vite proxy continues to forward relative requests to Express.
+
+Changed: Mounted the auth routes with a fail-closed scaffold and committed the HTTP and database helpers before adding the JWT tests. The implementation uses a parameterized PostgreSQL account lookup, bcrypt, an eight-hour HS256 JWT, and verified sign-in and role claims. It returns the documented profile and logout responses. The test command supports `server/.env` for the grader and retains the Node 22-compatible serial glob. The environment example identifies the disposable test database requirement.
+
+Rejected: Replacing the committed assertions to make them pass or treating a missing endpoint as an auth test result. The first offline install attempt found a missing cached tarball, so Codex verified a fresh install against the package registry with install scripts disabled. A one-line PowerShell probe misread the blank-secret check by comparing output line by line. A child-process check confirmed that the real server entry point exited with status 1 and a clear message for both absent and blank secrets.
+
+Checks: `npm ci --ignore-scripts` installed 103 locked packages from a clean dependency state on Node 22.23.5. The first `npm test` against PostgreSQL 17.12 returned seven failing JWT tests and two passing S2 tests. On mounted routes, valid tokens or correct credentials reached the fail-closed response, and the role case returned `401` before the `403` role check was implemented. On the final source the same seven JWT tests and two S2 tests passed with the grader-style `.env` setup and with process environment variables. `git diff -- server/test` and the comparison with the red commit confirmed the JWT test file was unchanged. Two `npm run seed` runs reproduced the logical data across all 23 tables and restored the changed reminder setting to 24 hours. Both seed states had seven working bcrypt credentials, zero bookings and the initial booking identity.
+
+Checks on the running application: `npm start` answered on localhost within 30 seconds. `node tools/contract-check.mjs --base http://localhost:3001 --only 01-auth.md --strict-values` passed 6/6. Direct HTTP checks passed for all seven demo usernames and profiles, validation of bodies, paths and queries, malformed JSON, the error shape for unknown routes, and a sanitized `500`. The existing Vite preview signed in as Linh, retained the session on reload and returned to sign-in on logout. After Express restarted with a different test JWT secret, reloading the browser redirected the old session to sign-in with the session-expiry message. The booking page's data requests remain outside this foundation's scope.
+
+Evidence: `be3da18` checkpointed the earlier Express work, `8ad03fb` integrated the reviewed `main` at `cb40bb1`, `1aa8907` mounted the fail-closed auth routes, and `c67b72f` added the test helpers. `6c850da` contains only the failing JWT tests, `5f12cfb` implements auth, and `f7176a4` supports the grader's environment-file setup. Codex executed these local commits under Kiên's verified author identity with explicit authorization. Independent review, publication, merge into `main`, tracker updates and the full cross-resource contract and G1–G11 runs remain pending.
