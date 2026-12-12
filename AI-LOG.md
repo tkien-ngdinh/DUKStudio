@@ -1983,11 +1983,13 @@ This file merges the PA#3 AI-LOG entries of the three team members (Nguyễn Đ�
 
 ## PA#4
 
-Contributor: Nguyễn Đình Trung Kiên (24120195). Work dates: 2026-12-08 and 2026-12-09 (Asia/Saigon).
+Contributor: Nguyễn Đình Trung Kiên (24120195). Work dates: 2026-12-08 to 2026-12-12 (Asia/Saigon). Individual entries identify their contributors where recorded.
 
-Work identifiers: PA4 tracker items 1-3 cover Git identity, team kickoff and repository preparation. Current item 6 covers AGENTS.md; current item 7 covers the server scaffold, which was numbered 6 when A4-A8 were performed. A1-A12 are log-entry identifiers; B1-B12 are the matching request sections in brief.md. S2 is the rubric's missing-secret security check; R1-R9 and S1-S5 identify its business-rule and security checks.
+Work identifiers: PA4 tracker items 1-3 cover Git identity, team kickoff and repository preparation. Current item 6 covers AGENTS.md; current item 7 covers the server scaffold, which was numbered 6 when A4-A8 were performed. The letter A identifies AI-log entries. The letter B identifies the request sections in brief.md. See the brief for the PA4 tracker tasks covered by later entries. S2 is the rubric's missing-secret security check; R1-R9 and S1-S5 identify its business-rule and security checks.
 
-Publication record: the PA4 entries below were maintained locally before their first repository publication on 2026-12-09, authorized after review of PR #18. Their dates identify the actual work, not earlier Git publication. Wording was edited for clarity before this first publication; no earlier entry commits were fabricated or backdated. Each entry records the state at that stage; later entries describe subsequent authorizations and outcomes. Earlier submitted PA2/PA3 text is preserved unchanged.
+Publication record: entries A1-A12 were maintained locally before their first repository publication on 2026-12-09, authorized after review of PR #18. Their dates identify the actual work, not earlier Git publication. Wording was edited for clarity before this first publication; no earlier entry commits were fabricated or backdated. Each entry records the state at that stage; later entries describe subsequent authorizations and outcomes. Earlier submitted PA2/PA3 text is preserved unchanged.
+
+The PR #19 review entries group follow-up work by objective. Their dates reflect when the work occurred. The evidence from earlier reviews was paired with the corresponding requests after the merge. Published entries retain their identifiers.
 
 ### A1 - 2026-12-08 - Verify Git identity and preserve the submitted PA3 source
 
@@ -2206,3 +2208,95 @@ Rejected: Treating a reviewer comment alone as permission to override Kiên's ea
 Checks: Verified each correction's exact added/deleted line counts and AGENTS.md-only scope, all six suggested conventions, explicit root/same-day evidence policy and the original contributor identity. Compared all 240,873 bytes of the submitted PA2/PA3 log with the new committed prefix; they are identical. The prior eleven prompt blocks are unchanged. Full whitespace checks pass; only AGENTS.md, AI-LOG.md and brief.md differ from main, with no application, contract, seed, dependency or test changes. A merge-tree dry run against main completed without conflicts. The first correction push was verified at 38a59e2; PR #18 was retargeted to main after confirming #16 merged at 12dc8e8. GitHub readback showed open, non-draft and mergeable state and the renewed nguyenthanhhauyen review request. Root/local evidence mirrors and private-file ignore rules were checked. No application test was rerun for this documentation-only change.
 
 Evidence: [Reply to Uyên](https://github.com/tkien-ngdinh/DUKStudio/pull/18#issuecomment-7552462442), [PR #18](https://github.com/tkien-ngdinh/DUKStudio/pull/18), the ten rules commits listed above and baseline 38a59e2. The original 49 authorized agent commits remain inspectable; A10 identifies their execution honestly. Independent approval and integration remain pending. No sheet change, final ZIP packaging or PR merge is claimed.
+
+### A13-task8 - 2026-12-09 - Implement and verify the task 8 PostgreSQL seed
+
+Tool: Codex, Git, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
+
+Asked for: Write the schema, connection pool and seed for PA4 tracker task 8. Run the seed twice and report any manual PostgreSQL dependency. See B13-task8 in brief.md.
+
+Kept: The approved dependencies, PA4 configuration module, S2 test and published API contracts. Reused the PA3 catalogue records as an explicit PA4 fixture without carrying over the mock bookings.
+
+Changed: Added the canonical schema, DATABASE_URL pool, catalogue fixture and transactional seed on kien/pa4-task-08 based on main at 7497254. Seeded seven demo accounts with bcrypt hashes, two conversations, studio settings and Mai’s October 24 busy slot. The seed starts with no bookings and resets the booking identity so the first booking gets GS-1024.
+
+Rejected: The first attempt to launch the portable server through pg_ctl failed because Windows rejected restricted-token creation. Started the verified PostgreSQL executable directly on loopback with a disposable SCRAM-authenticated database. No system service or project dependency was needed.
+
+Checks: Installed the locked dependencies offline with lifecycle scripts disabled. Ran npm run seed twice on Node 22.23.5 and PostgreSQL 17.12. Verified the database was empty initially. Between runs, inserted a GS-1024 test booking and changed the reminder interval to 48 hours. The second run removed the booking, reset the identity and restored the 24-hour setting. Compared all 22 tables excluding the fresh bcrypt salts, then verified all seven demo passwords against their stored hashes on both runs. Both existing S2 test cases passed. The real-server contract check awaits the Express entry point in task 9.
+
+Evidence: Code commit 5bba85edec7ae782653fe4ec305aac3c839946be on kien/pa4-task-08. The five staged backend files passed the patch check and both S2 cases passed again before commit. Codex created the code and evidence commits under Kiên's explicit authorization.
+
+### A16-PR21 - 2026-12-10 - Address verified database findings on PR #21
+
+Tool: Codex, Git, GitHub, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
+
+Asked for: Verify Uyên's review of PR #21 and fix the findings that are supported by the PA4 contracts. See B16-PR21 in brief.md.
+
+Kept: The transactional reset, seven demo accounts, zero seeded bookings, and the existing application tests. Matched the review against PR #19 at 4accac5.
+
+Changed: Added participant counts, catalogue review dates, and selection notes and submission time. Added one booking per conversation, one applied payment per booking and kind, the documented payment and job statuses, job update time and booking completion time. Made task 8's A13/B13 identifiers distinct from the ones in PR #22.
+
+Rejected: Choosing a new reminder policy or changing the staff resource ID based on the legacy mock examples. PR #19 still needs a team decision on those two discrepancies. Both evidence PRs append to the same files, so a textual merge conflict may still need resolution.
+
+Checks: Ran seven PostgreSQL probes on reviewed head 767b36f and reproduced each failure. Ran the same probes against the correction on Node 22.23.5 and PostgreSQL 17.12 and all passed. Seeded a fresh database twice, checking the 23-table logical state, seven bcrypt passwords, zero bookings and the reset sequence. The first inserted test booking was GS-1024. The second seed removed it and restored the reminder setting to 24 hours. Both existing S2 tests passed. The Express contract check remains pending until the routes exist.
+
+Evidence: [Uyên's review](https://github.com/tkien-ngdinh/DUKStudio/pull/21#pullrequestreview-6274790465). Code commit dda45889353a3fdbd7fb83585381253e26cbe682 contains the verified correction. Codex created the code and evidence commits under Kiên's explicit authorization.
+
+### A17-PR19 - 2026-12-11 - Address the remaining API contract review findings
+
+Date and time (ICT): 2026-12-11, 18:40
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Copilot SDK in VS Code
+Model: Standard
+
+Asked for: Fix Kiên's three remaining review findings in the API contracts without diverging from the PA#4 rubric or AGENTS.md; ask if clarification is needed. The review was against commit 4accac5 on PR #19. See B17-PR19 in brief.md.
+
+Review findings: The examples included stale PA#3 state not present in the merged PA#4 seed; the chat sequence reused a proposal after it had already been decided; and the Q2 recovery semantics were inconsistent between booking rescheduling and VNPay replay.
+
+Confirmed decisions: The requester confirmed that a VNPay replay after successful recovery returns `already_applied: true` with the resolved payment and current booking state. The ownership refusal uses `customer2` against Linh's locally created `GS-1024` booking.
+
+Kept: The PA#4 seed, API implementation, rubric requirements and pre-existing staged changes outside `docs/api/`. No server code, database schema, seed data, tests or dependencies were changed.
+
+Changed: Updated `docs/api/03-chat.md` through `docs/api/09-gallery.md` and `docs/api/README.md`. Replaced stale PA#3 fixtures with actual fresh-seed reads or same-file setup, and labeled signed-gateway-dependent successes as walkthroughs while retaining runnable refusal examples. Used distinct proposal IDs, refused the stale proposal, then decided the latest pending proposal; decline uses a separate pending proposal. Aligned Q2 across booking and payment contracts: a failed recovery preserves the original booking and `paid_unapplied` payment; successful recovery reserves the new slot, applies the payment, creates jobs and a reminder once, and sends the agreed chat notification; a replay reports the resolved state. Kept the upload walkthrough at exactly 5 MiB and aligned its filename example with server-generated UUID storage.
+
+Rejected: Changing the PA#4 seed or rubric to make examples pass; treating unsigned gateway successes as runnable; implementing backend behavior before the contract review; committing or pushing on the requester's behalf; claiming a live Express result or independent approval.
+
+Assistant got wrong: The first ad hoc coverage scan used an over-escaped Markdown-fence regex and reported zero examples. This was a scan-script error, not a contract result; the regex was corrected and the coverage scan rerun successfully.
+
+Checks: `git diff --check` and `git diff --cached --check` passed. A static scan found 120 runnable request/response pairs with no pairing errors and coverage for all 31 endpoints in the master table. The contract checker's loose-JSON parser accepted all 120 response bodies. `node --check tools/contract-check.mjs` and `node tools/contract-check.mjs --help` passed. The live contract checker was not run because the current server package has no API start script or route implementation.
+
+Commit before prompt: `4accac5` (`docs(api): add fresh-seed setups, proposal.id, and VNPay concurrency rules`).
+Commit after prompt: `d8c2ace` (`docs(api): fix fresh-seed contract examples`), created by the requester on 2026-12-11.
+
+Evidence: Kiên's [PR #19 review](https://github.com/tkien-ngdinh/DUKStudio/pull/19); the working-tree changes in `docs/api/03-chat.md` through `docs/api/09-gallery.md`, `docs/api/README.md`, `AI-LOG.md` and `brief.md`; the static coverage and parsing checks above. No PR update, push, independent review, approval or merge is claimed. Backend execution remains pending.
+
+### A18-PR19 - 2026-12-11 - Resolve the follow-up checker findings
+
+Date and time (ICT): 2026-12-11; request received at 19:43, exact edit start time not recorded.
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Copilot SDK in VS Code
+Model: Standard
+
+Asked for: Reassess Kiên's two follow-up findings against the PA#4 rubric and `AGENTS.md`, then make the valid, narrowly scoped corrections. See B18-PR19 in `brief.md`.
+
+Review findings: The checker could not resolve `{{token:customer2}}` from either demo-account table, so the three ownership examples stopped before HTTP. The successful `prop-06` setup response omitted `message`, contrary to the response shape of the same endpoint.
+
+Rubric and decisions: Read the PA#4 Express backend rubric. Page 2 lists `customer2` as a required demo customer and S4 explicitly uses that account for ownership checks. The requester confirmed Kiên's approval to add the PA#4 entry to `FRONTEND.md` while preserving the original five PA#3 rows. Marked the new account as PA#4 backend-only and clarified that distinction in the existing account explanation.
+
+Kept: The existing PA#3 accounts, PA#4 seed, API semantics, server implementation, tests and dependencies. No server implementation or seed change was made.
+
+Changed: Added the existing seeded `customer2` email and demo password to the checker-readable demo-account table in `FRONTEND.md`; completed the `prop-06` setup response with the standard `message` object and updated the `## Changes` entry in `docs/api/03-chat.md`.
+
+Rejected: Changing the seed, relaxing ownership checks, changing API behavior, or editing other files to bypass the checker. The rubric already requires the `customer2` account; only its runner-readable documentation was missing.
+
+Assistant got wrong: Initial focused validation attempts failed because PowerShell changed a Unicode ellipsis in the test expression and a later heading matcher did not account for punctuation. The checks were corrected to use a Unicode escape and an ASCII-only heading boundary, then passed.
+
+Checks: `git diff --check -- FRONTEND.md docs/api/03-chat.md` passed. A Node.js check using the contract checker's Demo accounts table parser resolved `customer2` to the seeded credentials and confirmed the PA#4-only label. A second check parsed the `prop-06` response and recursively compared its JSON shape with the standard `propose-time` success; the shapes matched and the proposal remained pending. A broader whitespace check surfaced existing trailing whitespace in prior `AI-LOG.md` and `brief.md` lines; these were preserved.
+
+Review outcome: Kiên reviewed commit `1f1a744` and confirmed both findings are resolved, with no remaining documentation blockers. The checker parsed 120 request/response pairs, covered all 31 endpoints and resolved every account reference.
+
+Not run / pending: Fresh-seed execution against the PA#4 Express API, including the VNPay walkthrough, remains pending.
+
+Commit before prompt: `d8c2ace` (`docs(api): fix fresh-seed contract examples`).
+Commit after prompt: `5455ee8` (`docs: add PA#4 customer2 checker account`) and `1f1a744` (`docs(api): complete prop-06 response example`).
+
+Evidence: Kiên's follow-up review on [PR #19](https://github.com/tkien-ngdinh/DUKStudio/pull/19), the PA#4 rubric, commits `5455ee8` and `1f1a744`, and the targeted validation output. Existing entries outside A18-PR19 and B18-PR19 were preserved.
