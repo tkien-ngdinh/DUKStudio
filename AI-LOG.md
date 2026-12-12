@@ -2243,6 +2243,22 @@ Checks: On December 9, the PA3 baseline passed 117/117 examples. The PR document
 
 Evidence: [Initial review at 3b33300](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7552859708), [December 10 follow-up](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7576394726), [fresh-seed and Q2 findings](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7608602282), [checker findings](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7620529826) and [resolution at 1f1a744](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7622194860). The reviewed API and seed changes remain attributed to their authors.
 
+### A15 - 2026-12-10 - Build the Express foundation for tasks 9 and 10
+
+Tool: Codex, Git, Node.js and npm. Model: GPT-6.2 Sol.
+
+Asked for: Build the Express scaffold, shared error handler, validation, environment template and test command. Verify them while auth and the dependent helpers await PRs #19 and #21. See B15 in brief.md.
+
+Kept: The existing API error shape, centralized environment reader, dependency lockfile, and S2 tests. The production router exposes only the shared infrastructure at this stage.
+
+Changed: Added separate app construction and localhost startup, reusable Zod validation for bodies, parameters and queries, and one JSON error handler. Added a placeholder-only server/.env.example and the start and serial test scripts.
+
+Rejected: The tracker command with the positional test/ directory failed on Node 22.23.5 with MODULE_NOT_FOUND. Used the quoted test/**/*.test.js glob to run the existing tests serially without changing their source.
+
+Checks: Ran a clean offline npm ci --ignore-scripts and npm test on Node 22.23.5. Both S2 tests passed. Loopback HTTP probes covered parsing and validation, 400/403/404/413/500 responses, and no permissive CORS header. Verified the actual entry point listens on localhost and npm start exits with status 1 for a blank JWT_SECRET. Checked the example environment keys and the blank placeholders. Real-server contract verification awaits the contract routes.
+
+Evidence: Changes are uncommitted on kien/pa4-task-09-10 based on main at 7497254.
+
 ### A16-PR21 - 2026-12-10 - Address verified database findings on PR #21
 
 Tool: Codex, Git, GitHub, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
