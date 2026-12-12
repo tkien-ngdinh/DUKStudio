@@ -2,7 +2,7 @@
 
 const { ApiError } = require('./error');
 
-function validate(schema, source = 'body') {
+function validate(schema, source = 'body', message = 'Invalid request payload.') {
   return (req, _res, next) => {
     const result = schema.safeParse(req[source]);
     if (result.success) {
@@ -14,7 +14,7 @@ function validate(schema, source = 'body') {
       path.join('.') || source,
       message,
     ]));
-    return next(new ApiError(400, 'Invalid request payload.', fields));
+    return next(new ApiError(400, message, fields));
   };
 }
 
