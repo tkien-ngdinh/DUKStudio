@@ -2352,3 +2352,21 @@ Rejected: Treating every signed response outside the success combination as veri
 Checks: Compared fields and status codes with the official VNPay documentation. The earlier PO link was inaccessible through the web research tool, so the payment review used Diệp's summary at that stage. Static runs parsed 121 pairs and covered all 31 endpoints. The final revision preserved those runnable examples and endpoint rows. Parsed all 44 payment text-block JSON objects and verified four walkthroughs, covering both callback orders for deposit and remaining payment. GitHub reported `CLEAN` and `MERGEABLE` at the reviewed head with no pending checks or required approvals. Live Express and VNPay checks remained pending under Task 25.
 
 Evidence: [VNPay field specification](https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html), [VNPay return codes](https://sandbox.vnpayment.vn/apis/docs/bang-ma-loi/), [initial lifecycle findings](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7636536026), [capture-order follow-up](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7647485600) and [verified resolution](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7647731718).
+
+### A20 - 2026-12-12 - Merge the reviewed API contract and close Task 11
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, GitHub connector, GitHub CLI, Google Sheets connector and browser.
+Model: gpt-6.2-sol (recorded chat model).
+
+Asked for: Merge the reviewed PR into main and mark Task 11 complete after verifying integration. See B20 in brief.md.
+
+Kept: The reviewed PR commit history, the existing dropdown validation and the neighboring tracker cells.
+
+Changed: Merged the pinned PR head `29e760532492ba5038618efa271fc51b3d5e8b9c` into `main` using a merge commit. Changed the status of Diệp's Task 11 in `Trang tính2!E13` from `Đang feedback` (In review) to `Hoàn thành` (Complete) after GitHub confirmed integration.
+
+Rejected: The tracker update before the merge was verified. The GitHub integration returned HTTP 403 for its merge call. The signed-in CLI completed the authorized merge.
+
+Checks: GitHub returned merge commit `cb40bb113b93f9c33a054d45de82e3c0d0682b44` and the merged PR status. Read back E13 and confirmed its saved value and validation. The surrounding cells matched the pre-write values, and the tracker displayed the completion chip at 100% zoom.
+
+Evidence: [Merged PR #19](https://github.com/tkien-ngdinh/DUKStudio/pull/19), [merge commit](https://github.com/tkien-ngdinh/DUKStudio/commit/cb40bb113b93f9c33a054d45de82e3c0d0682b44) and [Task 11 status](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E13). Fresh-seed runtime verification remains a Task 25 deliverable.

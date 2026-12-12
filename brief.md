@@ -72,6 +72,7 @@ The request index follows the start of each work item. Related review rounds are
 | B17-PR19 | Address the remaining API contract findings | A17-PR19 | `d8c2ace` |
 | B18-PR19 | Resolve the follow-up checker findings | A18-PR19 | `5455ee8` and `1f1a744` |
 | B19 | Review the VNPay payment lifecycle and check merge readiness | A19 | GitHub comments on PR #19 |
+| B20 | Merge the API contract and close Task 11 | A20 | `cb40bb1` and Task 11 tracker status |
 
 ### B1 - Read the requirements and prepare the plan
 
@@ -494,3 +495,22 @@ Checking instructions: Compare the revised contract with the VNPay specification
 Related AI-log entry: A19.
 
 Commit evidence: Reviewed `cd66bf2`, `649d6ca` and `29e7605`. Diệp authored the contract changes. The review produced GitHub comments and a merge-readiness check.
+
+### B20 - Merge the reviewed API contract and close Task 11
+
+Date: 2026-12-12 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: gpt-6.2-sol (recorded chat model).
+
+Prompt:
+
+~~~text
+Merge Diệp's reviewed PR #19 into main. After the merge is confirmed, mark Task 11 complete on the PA4 tracker.
+~~~
+
+Execution decision: The requester authorized this merge and the Task 11 tracker edit. Verify the head is `29e7605`, keep the PR's commit history, and update the Task 11 status cell after verifying the merge. Read the tracker back and verify that the selected dropdown value is `Hoàn thành` (Complete). [Task 11 status cell](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E13)
+
+Related AI-log entry: A20.
+
+Commit evidence: GitHub recorded the merge into `main` as `cb40bb113b93f9c33a054d45de82e3c0d0682b44`.
