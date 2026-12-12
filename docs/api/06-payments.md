@@ -71,13 +71,33 @@ Initiates the server-priced 30% deposit checkout for booking `GS-1024` (Step G7)
 
 The same rules apply to deposit and remaining-balance attempts, keyed by booking and payment type:
 
-1. A transaction is active only while its status is `pending` and the current time is before its `expiresAt`. The expiry returned by the API must be the same instant configured with the selected payment gateway; do not assume every gateway has a 15-minute window.
+1. A transaction is active only while its status is `pending` and the payment clock is before its `expiresAt`. The expiry returned by the API must be the same instant configured with the selected payment gateway; do not assume every gateway has a 15-minute window.
 2. A successful initiation response includes `payment.expiresAt` as an ISO 8601 timestamp with an explicit UTC offset. The booking owner's `GET /api/bookings` and `GET /api/bookings/:id` responses include the corresponding `activePayment` with the original `redirectUrl`, so the UI can continue it.
 3. If an active transaction already exists for the same booking and payment type, another initiation request returns `409 CONFLICT`, even if the request selects a different payment method. It creates no transaction. Enforce this check and transaction creation atomically per booking/payment type so concurrent requests from multiple tabs cannot create two active checkouts. The standard error response's message identifies the existing payment type and exact expiry; the UI continues the existing transaction rather than starting another.
 4. A gateway-verified cancellation or failure changes that transaction to `failed` immediately and permits a new attempt. Closing a tab, losing connectivity, or not receiving a browser return does not constitute a failure.
 5. At or after `expiresAt`, the transaction no longer blocks a new attempt. It may be marked `expired` when the server next handles it; expiry without a verified gateway result is not recorded as a gateway failure. A later verified success is handled as a late payment below.
 
-The payment transaction statuses are `pending`, `failed`, `expired`, `paid`, `paid_unapplied` (deposit only), and `received_late`. A verified result for a previously processed `vnp_TxnRef` remains idempotent and must not create duplicate payment or booking side effects.
+The payment transaction statuses are `pending`, `failed`, `expired`, `paid`, `paid_unapplied` (deposit only), `received_late`, `reconciliation_pending`, and `captured_extra`. A verified result for a previously processed `vnp_TxnRef` remains idempotent and must not duplicate payment or booking side effects.
+
+### Payment and Scheduling Clocks
+
+The project has two independent clock bases:
+
+- **Scheduling clock**: Uses `APP_NOW` / `server/src/config/clock.js` for the seeded scheduling story and tests that depend on the fixed story date.
+- **Payment clock**: Uses advancing real time in GMT+7 for live sandbox checkout creation and for evaluating active VNPay deadlines. Tests may supply a controlled payment clock; they must not make the scheduling clock control VNPay deadlines.
+
+For each VNPay checkout, the server creates `vnp_CreateDate` and `vnp_ExpireDate` from the payment clock, and the local `expiresAt` must equal the exact `vnp_ExpireDate` instant. `vnp_PayDate` is parsed as GMT+7 and compared with `expiresAt`. Live gateway URLs must never use a fixed story timestamp only from `APP_NOW`.
+
+### One Applied Payment per Booking and Payment Type
+
+Multiple signed returns may arrive in any order. The server must serialize confirmation and re-check booking/payment state inside the same database transaction:
+
+- The first valid capture for an unapplied deposit or remaining balance wins according to verified provider timing: earliest valid `vnp_PayDate`, then `vnp_TxnRef` ascending when timestamps tie.
+- A deposit capture can apply only if no deposit is already `paid` or `paid_unapplied` and no other deposit capture has won confirmation.
+- A remaining capture can apply only if no remaining balance is already `paid` and no other remaining capture has won confirmation.
+- An additional valid capture is durable and visible to Admin reconciliation as `captured_extra`; it does not increase credited money, change `paymentStatus`, create jobs/reminder again, lock an already locked selection, or repeat chat notification.
+- A valid capture that loses to an already-settled or held stage is an additional capture even if it arrived after the replacement checkout was created. Callback arrival order never determines the result.
+- `activePayment` is hidden immediately when the deposit or remaining stage is settled or held. This includes `paid`, `paid_unapplied`, `reconciliation_pending` that indicates a debit may be real, and final `paid`/`selectionLocked` remaining-payment state. A replacement row that remains `pending` is not an active resumable checkout once the stage is settled or held.
 
 ### Success Example — Initial Deposit Attempt (200 OK)
 
@@ -367,16 +387,17 @@ Verifies the VNPay sandbox browser return parameters forwarded by the front end 
   - `vnp_ResponseCode` (string, required): VNPay response code (`"00"` for success).
   - `vnp_TransactionStatus` (string, required): VNPay transaction status (`"00"` for completed payment). Both `vnp_ResponseCode === "00"` and `vnp_TransactionStatus === "00"` are required for success.
   - `vnp_SecureHash` (string, required): HMAC-SHA512 signature over sorted `vnp_*` parameters (excluding `vnp_SecureHash` / `vnp_SecureHashType`).
-  - `vnp_PayDate` (string, `YYYYMMDDHHmmss`): Required for a successful gateway result; the signed VNPay transaction time, interpreted as Vietnam time (UTC+07:00), used to compare payment time with `expiresAt`. It is not required for a verified failure/cancellation.
+  - `vnp_PayDate` (string, optional, `YYYYMMDDHHmmss`): Signed VNPay transaction time, interpreted as Vietnam time (UTC+07:00), used to compare a verified capture with `expiresAt`. VNPay may omit this field, so its absence starts reconciliation instead of changing booking state.
   - Any additional `vnp_*` fields returned by VNPay sandbox (e.g. `vnp_TmnCode`, `vnp_BankCode`, `vnp_TransactionNo`, `vnp_OrderInfo`) must be forwarded unchanged as strings so the HMAC-SHA512 digest matches.
 - **Rules & PO Defaults (Q1, Q2, R4, R6, R8)**:
-  - **Signature, Amount & Timestamp Validation (R8)**: Missing or invalid `vnp_SecureHash` returns `400` (`fields.vnp_SecureHash`). After signature verification passes, a mismatched `vnp_Amount` returns `400` (`fields.vnp_Amount`). A successful result with missing or malformed `vnp_PayDate` returns `400` (`fields.vnp_PayDate`) without changing payment or booking state. Unknown `vnp_TxnRef` returns `404`.
+  - **Signature, Amount & Timestamp Validation (R8)**: Missing or invalid `vnp_SecureHash` returns `400` (`fields.vnp_SecureHash`). After signature verification passes, a mismatched `vnp_Amount` returns `400` (`fields.vnp_Amount`). Unknown `vnp_TxnRef` returns `404`. A successful result with missing or malformed `vnp_PayDate` does not return `400` for the missing transaction result; it records `reconciliation_pending` and starts provider lookup.
   - **Same-Reference Idempotency vs. Competing Slot Concurrency (R8, R4)**:
     - *Same `vnp_TxnRef` replay*: Protected by `UNIQUE(txn_ref)` inside a DB transaction. Re-sending an already-processed `vnp_TxnRef` returns `200 OK` with `already_applied: true` and does not duplicate side effects. A replay of an unresolved Q2 `paid_unapplied` result reports that unresolved state. After `PATCH /api/bookings/:id` successfully recovers it, a replay reports the resolved `paid` payment and the booking's current state/date instead of the obsolete slot-conflict outcome.
     - *Competing attempts with distinct `vnp_TxnRef`s or reschedules*: Two different bookings (e.g. `GS-1024` with `tx-dep-1024` and `GS-1025` with `tx-dep-1025`) or a competing `PATCH /api/bookings/:id` reschedule targeting overlapping staff/room/date resources MUST serialize the R1 clash check and slot write (using a `SERIALIZABLE` transaction or resource-level lock on staff/room/date) so at most one booking can hold the slot.
-  - **Failed / Cancelled Payment (Q1 — Payment-Type Specific)**: When signature is valid but `vnp_ResponseCode !== "00"` or `vnp_TransactionStatus !== "00"`, the transaction is marked `failed`, `retryable: true`, and the booking preserves its exact prior state. The customer may initiate a new attempt immediately:
+  - **Failed / Cancelled Payment (Q1 — Payment-Type Specific)**: Only a verified terminal outcome unlocks retry. Terminal cancellation/failure examples include `vnp_ResponseCode=24` and a verified lookup that establishes no debit. On such an outcome, the transaction is marked `failed`, `retryable: true`, and the booking preserves its exact prior state. The customer may initiate a new attempt immediately:
     - *Failed deposit*: booking remains `Chờ cọc 30%` (`paymentStatus: "Chưa cọc"`).
     - *Failed 70% remaining balance*: booking remains at its existing status (`Đã đặt lịch`, `paymentStatus: "Đã cọc 30%"`), and saved `selectedPhotoIds` are preserved.
+  - **Suspicious or Unresolved VNPay Outcome**: `vnp_ResponseCode=07`, a nonterminal `vnp_TransactionStatus` (such as `01`), or a success result whose provider lookup is still unresolved must not be marked terminal failure or immediately retryable. Preserve the booking, do not credit the deposit or remaining 70%, and record `reconciliation_pending` with the verified provider fields. Admin sees the record in `reconciliationPayments` under the booking detail. The server must not allow another checkout until provider outcome and timing are known. If lookup confirms no debit or a terminal cancellation, mark `failed` and allow retry. If lookup confirms a debit and valid `vnp_PayDate`, process it by the deadline rules below. If lookup confirms a debit but timing remains unavailable, keep `reconciliation_pending`; never infer success from the browser URL alone.
   - **Late Successful Payment (PO clarification, 2026-12-08)**: After signature and amount verification, compare the signed `vnp_PayDate` with that transaction's `expiresAt`. If `vnp_PayDate` is later than the deadline, record the transaction as `received_late` and return `200 OK`; do not apply it to the booking or count it toward either the 30% deposit or 70% balance. The booking's status, `paymentStatus`, jobs, reminder, and photo selections remain unchanged. The customer may make a new attempt if its normal prerequisites are met. Include the amount and provider transaction time in the Admin's `GET /api/bookings/:id` `latePayments` field; the Admin UI displays `Đã nhận sau hạn: {amount}đ — hoàn tiền ngoài hệ thống`. A separate payment-monitoring screen is not required. A verified payment timestamp at or before `expiresAt` is timely even if the browser return reaches the server later.
   - **Deposit Success & Slot Recheck (R4, Q2)**: On a timely, valid `vnp_ResponseCode === "00"` and `vnp_TransactionStatus === "00"` for a deposit, the server runs R1 clash check inside the serialized transaction:
     - **Slot free**: Booking transitions to `Đã đặt lịch` (`paymentStatus: "Đã cọc 30%"`), staff jobs are assigned, and an appointment reminder is created at `reminderHoursBefore` (default **24 hours**) before the **earliest** appointment milestone (`makeup.start` if present, otherwise `shoot.start`).
@@ -471,6 +492,41 @@ Authorization: Bearer {{token:thao}}
 POST /api/payments/vnpay/return (signed with matching VNP_HASH_SECRET for vnp_Amount="100000")
 -> 400 Bad Request
 {"error": {"code": "BAD_REQUEST", "message": "Payment amount does not match booking", "fields": {"vnp_Amount": "Amount does not match expected booking amount"}}}
+
+# 10) Two timely deposit captures, whichever callback arrives first
+# A expires at 14:15 and was paid at 14:14. B starts after A expires and was paid at 14:16.
+# Both A and B are timely under their own deadlines. B's callback is irrelevant to the winner.
+POST /api/payments/vnpay/return
+{"vnp_TxnRef":"tx-dep-A","vnp_Amount":"54000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_PayDate":"20261023141400","vnp_SecureHash":"<hmac-sha512-A>"}
+-> 200 OK
+{"already_applied":false,"payment":{"transactionId":"tx-dep-A","bookingId":"GS-1024","type":"deposit","amount":540000,"status":"paid"},"booking":{"id":"GS-1024","status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%"}}
+POST /api/payments/vnpay/return
+{"vnp_TxnRef":"tx-dep-B","vnp_Amount":"54000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_PayDate":"20261023141600","vnp_SecureHash":"<hmac-sha512-B>"}
+-> 200 OK
+{"already_applied":false,"payment":{"transactionId":"tx-dep-B","bookingId":"GS-1024","type":"deposit","amount":540000,"status":"captured_extra"},"booking":{"id":"GS-1024","status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%"}}
+# Reversing callback order produces the same winner and the same single credit. B must not create jobs/reminder twice.
+
+# 11) Remaining 70% replacement captures, winner is serialized independently of callback order
+POST /api/payments/vnpay/return
+{"vnp_TxnRef":"tx-rem-A","vnp_Amount":"126000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_PayDate":"20261024180500","vnp_SecureHash":"<hmac-sha512-A>"}
+-> 200 OK
+{"already_applied":false,"payment":{"transactionId":"tx-rem-A","bookingId":"GS-1024","type":"remaining","amount":1260000,"status":"paid"},"booking":{"id":"GS-1024","paymentStatus":"Đã thanh toán đủ","selectionLocked":true}}
+POST /api/payments/vnpay/return
+{"vnp_TxnRef":"tx-rem-B","vnp_Amount":"126000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_PayDate":"20261024180600","vnp_SecureHash":"<hmac-sha512-B>"}
+-> 200 OK
+{"already_applied":false,"payment":{"transactionId":"tx-rem-B","bookingId":"GS-1024","type":"remaining","amount":1260000,"status":"captured_extra"},"booking":{"id":"GS-1024","paymentStatus":"Đã thanh toán đủ","selectionLocked":true}}
+# Admin reconciliationPayments includes tx-rem-B; it does not change credited 70% or unlock selection.
+
+# 12) Suspicious or unfinished capture and success result missing vnp_PayDate
+POST /api/payments/vnpay/return
+{"vnp_TxnRef":"tx-dep-07","vnp_Amount":"54000000","vnp_ResponseCode":"07","vnp_TransactionStatus":"01","vnp_SecureHash":"<hmac-sha512>"}
+-> 200 OK
+{"already_applied":false,"payment":{"transactionId":"tx-dep-07","bookingId":"GS-1024","type":"deposit","amount":540000,"status":"reconciliation_pending"},"retryable":false,"booking":{"id":"GS-1024","status":"Chờ cọc 30%","paymentStatus":"Chưa cọc"}}
+POST /api/payments/vnpay/return
+{"vnp_TxnRef":"tx-dep-no-date","vnp_Amount":"54000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_SecureHash":"<hmac-sha512>"}
+-> 200 OK
+{"already_applied":false,"payment":{"transactionId":"tx-dep-no-date","bookingId":"GS-1024","type":"deposit","amount":540000,"status":"reconciliation_pending"},"retryable":false,"booking":{"id":"GS-1024","status":"Chờ cọc 30%","paymentStatus":"Chưa cọc"}}
+# Neither case credits the deposit or permits retry. Provider lookup determines failed, timely paid, late, or extra-capture.
 ```
 
 ### Invalid or Missing Signature Example (400 Bad Request)
@@ -535,3 +591,8 @@ Content-Type: application/json
 - **2026-12-11**:
   - Added one-active-transaction rules for deposit and balance checkouts, gateway-matched `expiresAt`, retry behavior for verified failures, and explicit handling of browser closure/network loss.
   - Added signed `vnp_PayDate` deadline comparison, `received_late` reconciliation behavior, Admin booking-detail fields, and customer-visible Q2 paid-but-unapplied deposit details without changing booking status values or adding endpoints.
+
+- **2026-12-12**:
+  - Added independent payment and scheduling clocks.
+  - Added serialized one-applied-payment rules for both callback orders and both deposit/remaining payment types.
+  - Added `reconciliation_pending`, `captured_extra`, suspicious/unfinished VNPay outcomes, and missing `vnp_PayDate` reconciliation paths.

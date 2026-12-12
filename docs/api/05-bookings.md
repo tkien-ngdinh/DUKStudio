@@ -37,9 +37,10 @@ The following fields are conditional and do not change the existing booking `sta
 
 | Field | Visibility and meaning |
 |---|---|
-| `activePayment` | Returned to the booking's customer in list and detail responses only while a deposit or remaining-payment transaction is `pending` and `now < expiresAt`. Shape: `{transactionId, type, amount, paymentMethod, expiresAt, redirectUrl}`. The customer can use its existing `redirectUrl` to continue checkout; it is omitted once the transaction fails, expires, or is processed. Admins and staff do not receive this field. |
+| `activePayment` | Returned to the booking's customer in list and detail responses only while a deposit or remaining-payment transaction is `pending`, the stage is still unsettled, and the payment clock is before `expiresAt`. Shape: `{transactionId, type, amount, paymentMethod, expiresAt, redirectUrl}`. The customer can use its existing `redirectUrl` to continue checkout; it is omitted once the transaction fails, expires, or is processed. Admins and staff do not receive this field. |
 | `unappliedDeposit` | Returned to the booking's customer and Admin while a verified deposit is `paid_unapplied` because its slot was taken. Shape: `{transactionId, amount, receivedAt}`. It is not included in `price`, `paymentStatus` remains `Chưa cọc`, and the customer must not be offered another deposit checkout while this field is present. |
 | `latePayments` | Returned only in the Admin's `GET /api/bookings/:id` detail response when a verified payment was received after its gateway deadline. Each item has `{transactionId, type, amount, receivedAt, status: "received_late"}`. The Admin UI displays `Đã nhận sau hạn: {amount}đ — hoàn tiền ngoài hệ thống`. The Admin booking list may omit this field. |
+| `reconciliationPayments` | Returned only in the Admin's `GET /api/bookings/:id` detail response for `captured_extra` or `reconciliation_pending` outcomes. Each item has `{transactionId, type, amount, receivedAt, status}`; it does not change `price`, `paymentStatus`, slot, jobs or reminders. |
 
 For an unresolved `unappliedDeposit`, the customer-facing booking still shows `Chờ cọc 30%` and the message `Đã nhận cọc {amount}đ nhưng lịch vừa bị trùng, studio sẽ liên hệ đổi giờ`. Hide the deposit-payment action until Admin recovery succeeds. A successful recovery removes `unappliedDeposit` and applies the deposit; a conflicting reschedule preserves it.
 
@@ -494,3 +495,6 @@ Content-Type: application/json
 
 - **2026-12-11**:
   - Added conditional booking response fields for resuming an unexpired payment, displaying a Q2 deposit that is paid but unapplied, and showing late-received payments in Admin booking details. The existing booking status and payment-status values remain unchanged.
+
+- **2026-12-12**:
+  - Added Admin-only reconciliation records for unresolved captures and additional valid captures. Hid `activePayment` once a deposit or remaining stage is settled or held, independently of any replacement checkout row that remains pending.

@@ -126,7 +126,7 @@ This table enumerates all 31 active PA#4 endpoints across the 11 main-flow steps
 
 These PO rulings apply to the PA#4 payment flow:
 
-1. **One active checkout per booking and payment type**: While a deposit or remaining-payment transaction is `pending` and unexpired, the customer continues that transaction instead of creating another. A new initiation request returns `409` with the exact expiry, even if it selects a different gateway. A gateway-verified failure/cancellation permits an immediate retry; closing a tab or losing connectivity does not mark a transaction failed. The system expiry must match the selected gateway's deadline; there is no universal 15-minute duration.
+1. **One active checkout and one applied payment per booking and payment type**: While a deposit or remaining-payment transaction is `pending` and unexpired, the customer continues that transaction instead of creating another. A new initiation request returns `409` with the exact expiry. After expiry, a replacement may be created, but confirmation serializes and permits only one applied capture. Additional valid captures are recorded for reconciliation, without increasing credit or repeating downstream work. Gateway-verified terminal failure/cancellation permits retry; closure or lost connectivity does not. Suspicious, unfinished or missing-timing outcomes remain unresolved and are not retried until provider lookup confirms the final state. The system expiry must match the selected gateway's deadline; there is no universal 15-minute duration.
 2. **Deposit received but slot taken (existing Q2)**: Keep the booking at `Chờ cọc 30%`, show the received amount and that the studio will contact the customer to arrange a new time, and hide deposit checkout while the payment is `paid_unapplied`. Admin recovery and refund handling follow the existing Q2 rules in `05-bookings.md` and `06-payments.md`.
 3. **Successful payment after expiry**: Record it for reconciliation as `received_late`, but do not count it toward the 30% deposit or 70% balance and do not apply it to the booking. The Admin booking detail must show the amount and `hoàn tiền ngoài hệ thống`; showing it in the booking list is optional. A separate payment-monitoring screen is not required.
 
@@ -160,3 +160,6 @@ These PO rulings apply to the PA#4 payment flow:
 
 - **2026-12-11**:
   - Recorded the class-wide PO rulings from 2026-12-08 in section 6 and the detailed booking/payment contracts: one unexpired pending transaction per booking/payment type, gateway-matched expiry and retry behavior, explicit customer messaging when a paid deposit cannot be applied because the slot was taken, and Admin-only booking-detail visibility for payments received after expiry. Late payments are recorded for reconciliation but never counted toward the booking's deposit or remaining balance.
+
+- **2026-12-12**:
+  - Added confirmation serialization and one-applied-payment rules for deposit and remaining balance, independent payment/scheduling clocks, unresolved provider outcomes, and Admin reconciliation records.
