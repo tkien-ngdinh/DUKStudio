@@ -14,6 +14,8 @@ Retrieves all shoot and service assignments allocated to the authenticated staff
 
 ### Success Example (200 OK)
 
+The fresh PA#4 seed has no bookings or jobs, so the initial staff list is empty.
+
 ```http
 GET /api/staff/jobs
 Authorization: Bearer {{token:tuan}}
@@ -24,7 +26,30 @@ Authorization: Bearer {{token:tuan}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"jobs":[{"id":"job-101","bookingId":"GS-1023","role":"photographer","service":"Gói Tốt nghiệp Premium","customerName":"Linh","date":"2026-10-17","time":"14:00 - 16:00","location":"Phòng B","status":"Hoàn thành","previewsCount":40},{"id":"job-104","bookingId":"GS-1018","role":"photographer","service":"Gói Chân dung Profile","customerName":"Lương Đức Thịnh","date":"2026-10-24","time":"16:30 - 17:30","location":"Phòng A","status":"Chưa bắt đầu","previewsCount":0},{"id":"job-107","bookingId":"GS-1021","role":"photographer","service":"Gói Tốt nghiệp Premium","customerName":"Lê Bảo Nhi","date":"2026-10-14","time":"14:00 - 16:00","location":"Phòng B","status":"Hoàn thành","previewsCount":40},{"id":"job-109","bookingId":"GS-1024","role":"photographer","service":"Gói Tốt nghiệp Premium","customerName":"Linh","date":"2026-10-24","time":"14:00 - 16:00","location":"Phòng B","status":"Chưa bắt đầu","previewsCount":0}]}
+{"jobs":[]}
+```
+
+### Prerequisite for Job-State Walkthroughs (Non-Executable — Requires Signed Deposit Success)
+
+The PA#4 seed creates no job rows. The requests below create `GS-1024` from the seeded Linh conversation, initiate its deposit, and then apply a valid signed VNPay success. Only then are the photographer and makeup jobs available. For these examples, the first photographer job is `job-101` (Tuấn, `GS-1024`) and the makeup job is `job-102` (Mai, `GS-1024`). The signed payment cannot be executed by the fresh-seed contract checker; the subsequent job-state examples are walkthrough steps.
+
+```text
+POST /api/conversations/c-linh-06/propose-time
+{"date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B"}
+-> 200 OK, proposal prop-01
+POST /api/conversations/c-linh-06/respond-proposal
+{"decision":"accept","proposalId":"prop-01"}
+-> 200 OK
+POST /api/bookings
+{"conversationId":"c-linh-06"}
+-> 201 Created, booking GS-1024
+POST /api/payments/deposit
+{"bookingId":"GS-1024","paymentMethod":"vnpay"}
+-> 200 OK, transaction tx-dep-1024
+POST /api/payments/vnpay/return
+{"vnp_TxnRef":"tx-dep-1024","vnp_Amount":"54000000","vnp_ResponseCode":"00","vnp_TransactionStatus":"00","vnp_SecureHash":"<valid-sandbox-signature>"}
+-> 200 OK
+{"payment":{"transactionId":"tx-dep-1024","bookingId":"GS-1024","type":"deposit","amount":540000,"status":"paid"},"booking":{"id":"GS-1024","status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%"}}
 ```
 
 ### Access Denied Example (403 Forbidden)
@@ -56,9 +81,9 @@ Updates the operational progress state of a specific assigned task (`Chưa bắt
 - **Request Body**:
   - `status` (string, required): New status (`Chưa bắt đầu`, `Đang làm`, `Hoàn thành`).
 
-### Success Example (200 OK)
+### Success Walkthrough (200 OK)
 
-```http
+```text
 PATCH /api/staff/jobs/job-101
 Authorization: Bearer {{token:tuan}}
 Content-Type: application/json
@@ -66,16 +91,16 @@ Content-Type: application/json
 {"status": "Đang làm"}
 ```
 
-```http
+```text
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"job": {"id": "job-101", "bookingId": "GS-1023", "status": "Đang làm", "updatedAt": "2026-10-17T14:05:00Z"}}
+{"job": {"id": "job-101", "bookingId": "GS-1024", "status": "Đang làm", "updatedAt": "2026-10-24T14:05:00Z"}}
 ```
 
-### Invalid Status Example (400 Bad Request)
+### Invalid Status Walkthrough (400 Bad Request)
 
-```http
+```text
 PATCH /api/staff/jobs/job-101
 Authorization: Bearer {{token:tuan}}
 Content-Type: application/json
@@ -83,7 +108,7 @@ Content-Type: application/json
 {"status": "invalid_status"}
 ```
 
-```http
+```text
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
@@ -107,11 +132,11 @@ Content-Type: application/json
 {"error": {"code": "NOT_FOUND", "message": "Job job-999 not found"}}
 ```
 
-### Job of Another Staff Member Example (403 Forbidden)
+### Job of Another Staff Member Walkthrough (403 Forbidden)
 
 Returned when a staff member updates a job assigned to someone else (photographer Tuấn changing make-up artist Mai's job).
 
-```http
+```text
 PATCH /api/staff/jobs/job-102
 Authorization: Bearer {{token:tuan}}
 Content-Type: application/json
@@ -119,7 +144,7 @@ Content-Type: application/json
 {"status": "Hoàn thành"}
 ```
 
-```http
+```text
 HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
@@ -130,7 +155,7 @@ Content-Type: application/json
 
 ## 3. Upload Watermarked Preview Photos (POST /api/staff/jobs/:id/previews)
 
-Uploads watermarked, low-resolution preview images to a booking session for customer review and selection (G8/G9 flow). Maximum file size is 10MB. Permitted MIME types are `image/jpeg` and `image/png`.
+Uploads watermarked, low-resolution preview images to a booking session for customer review and selection (G8/G9 flow). Maximum file size is **5 MiB (`5242880` bytes)** (PA#4 S5). Permitted formats are **JPEG, PNG, and WebP**, verified by **magic bytes** (never by client filename or MIME header). Files are stored under a server-generated UUID filename (`crypto.randomUUID()` + extension from magic bytes) inside `UPLOAD_DIR` outside `server/src/`.
 
 - **Endpoint**: `POST /api/staff/jobs/:id/previews`
 - **Permissions**: Staff role (`staff`), and only the staff member the job is assigned to (`403` otherwise).
@@ -138,55 +163,120 @@ Uploads watermarked, low-resolution preview images to a booking session for cust
 - **Required Header**: `Authorization: Bearer <token>`
 - **Content-Type**: `multipart/form-data`
 - **Form Fields**:
-  - `file` (binary, required): Image file (PNG or JPEG, max 10MB).
+  - `file` (binary, required): Image file (JPEG, PNG, or WebP, max `5242880` bytes).
+- **Frontend Handoff (Task 23 / T10)**: `StaffJobsPage.jsx` must update its client-side picker from 10 MiB / JPEG+PNG to **5 MiB (`5242880` bytes)** and **JPEG/PNG/WebP**.
 
-### Success Example (201 Created)
+### Success Walkthrough — Exact Limit (201 Created)
 
-```sh
+Accepts files up to and including `5242880` bytes (5 MiB exact).
+
+```text
 curl -i http://localhost:3001/api/staff/jobs/job-101/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
-  -F "file=@{{file:preview-01.png:200KB}};type=image/png"
+  -F "file=@{{file:preview-01.png:5242880B}};type=image/png"
 ```
 
-```http
+```text
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"success": true, "preview": {"id": "prev-01", "jobId": "job-101", "filename": "preview-01.png", "url": "/uploads/preview-01.png", "size": 204800, "uploadedAt": "2026-10-17T16:15:00Z"}}
+{"success": true, "preview": {"id": "prev-01", "jobId": "job-101", "filename": "d48d1d54-80ab-4e3a-98ad-3dcb07996e8b.png", "url": "/api/previews/prev-01", "size": 5242880, "uploadedAt": "2026-10-24T16:15:00Z"}}
 ```
 
-### File Too Large Example (400 Bad Request)
+### File Too Large Walkthrough — One Byte Over Limit (400 Bad Request)
 
-Returned when the uploaded file exceeds the 10MB limit.
+Returned when the uploaded file exceeds `5242880` bytes (e.g., `5242881` bytes — one byte over 5 MiB). Consistently returns `400` in the standard `One Error Shape` and stores no file in `UPLOAD_DIR`.
 
-```sh
+```text
 curl -i http://localhost:3001/api/staff/jobs/job-101/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
-  -F "file=@{{file:preview-large.png:15MB}};type=image/png"
+  -F "file=@{{file:preview-over.png:5242881B}};type=image/png"
 ```
 
-```http
+```text
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "BAD_REQUEST", "message": "File exceeds maximum size limit of 10MB", "fields": {"file": "File size must not exceed 10MB"}}}
+{"error": {"code": "BAD_REQUEST", "message": "File exceeds maximum size limit of 5MB", "fields": {"file": "File size must not exceed 5MB (5242880 bytes)"}}}
 ```
 
-### Invalid File Format Example (400 Bad Request)
+### Invalid File Format Walkthrough (400 Bad Request)
 
-Returned when a non-image file (e.g. PDF document) is uploaded.
+Returned when a non-image file or spoofed MIME/extension (e.g., an HTML file named `photo.jpg` sent as `image/jpeg`) fails magic-byte validation. The file is rejected and not saved to `UPLOAD_DIR`.
 
-```sh
+```text
 curl -i http://localhost:3001/api/staff/jobs/job-101/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
   -F "file=@{{file:document.pdf:100KB}};type=application/pdf"
 ```
 
-```http
+```text
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "BAD_REQUEST", "message": "Invalid file format", "fields": {"file": "Only JPEG and PNG image files are permitted"}}}
+{"error": {"code": "BAD_REQUEST", "message": "Invalid file format", "fields": {"file": "Only JPEG, PNG, and WebP image files are permitted"}}}
+```
+
+### Job Not Found Example (404 Not Found)
+
+This refusal is runnable on a fresh seed; the nonexistent job is rejected before upload state is needed.
+
+```sh
+curl -i http://localhost:3001/api/staff/jobs/job-999/previews \
+  -H "Authorization: Bearer {{token:tuan}}" \
+  -F "file=@{{file:preview-01.png:2048B}};type=image/png"
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error":{"code":"NOT_FOUND","message":"Job job-999 not found"}}
+```
+
+---
+
+## 4. Download Preview Photo (GET /api/previews/:id)
+
+Serves a stored watermarked preview image only to authorized users (PA#4 S5: never served as static HTML).
+
+- **Endpoint**: `GET /api/previews/:id`
+- **Permissions**: Booking owner (`customer`), assigned job staff (`staff`), or Studio Admin (`admin`). Unauthenticated requests return `401`; unauthorized users (e.g., `customer2`, `staff3`) return `403` or `404`.
+- **Required Header**: `Authorization: Bearer <token>` (Because `<img src>` does not send `Authorization`, `CustomerGalleryPage.jsx` in Task 23 / T10 must fetch preview URLs with the `Bearer` header and render object URLs.)
+- **Response Headers**:
+  - `Content-Type`: Image MIME type derived from magic bytes (`image/jpeg`, `image/png`, or `image/webp`).
+  - `X-Content-Type-Options: nosniff`
+
+### Preview Download Walkthrough (200 OK)
+
+The response body streams the raw binary image bytes (empty in the `http` block below so JSON contract-checkers do not parse binary data as JSON).
+
+```text
+GET /api/previews/prev-01
+Authorization: Bearer {{token:linh}}
+
+```
+
+```text
+HTTP/1.1 200 OK
+Content-Type: image/png
+X-Content-Type-Options: nosniff
+
+```
+
+### Preview Not Found Example (404 Not Found)
+
+```http
+GET /api/previews/prev-missing
+Authorization: Bearer {{token:linh}}
+
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error":{"code":"NOT_FOUND","message":"Preview prev-missing not found"}}
 ```
 
 ---
@@ -208,3 +298,11 @@ Content-Type: application/json
 
 - **2026-12-01**:
   - Fixed the mock to validate the required multipart `file` part and report its byte size. The existing 10 MB limit applies to file bytes, so a file at the limit is accepted even when multipart framing makes the request larger.
+
+- **2026-12-09**:
+  - Updated `POST /api/staff/jobs/:id/previews` for PA#4 S5: exact `5242880`-byte (5 MiB) limit with both exact-limit (`5242880B` -> `201`) and one-byte-over (`5242881B` -> `400` in `One Error Shape`) examples, magic-byte validation for JPEG, PNG, and WebP (ignoring client filename/MIME), and server-generated UUID filenames in `UPLOAD_DIR` outside `server/src/`.
+  - Added `GET /api/previews/:id` for authenticated preview download (`Content-Type` from magic bytes + `X-Content-Type-Options: nosniff`), accessible only to the booking customer, assigned staff, or admin, with empty body in the `http` example for `contract-check` compatibility and T10 frontend handoff notes.
+  - Note for fresh PA#4 seed: since PA#4 seed creates no initial bookings/jobs, running the `job-101` / `GS-1023` examples on a fresh seed starts with the prerequisite requests that create the conversation, proposal, booking, and deposit.
+
+- **2026-12-10**:
+  - Updated the fresh-seed `GET /api/staff/jobs` response to `{"jobs":[]}` and moved job updates, upload limits/formats, and preview download to a clearly labeled walkthrough requiring the same-file booking setup and signed deposit success.

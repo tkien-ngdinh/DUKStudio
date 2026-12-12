@@ -23,7 +23,7 @@ Retrieves the staff members, studio rooms, opening hours and every busy block of
 
 ### Success Example (200 OK)
 
-The 2026-10-24 schedule before GS-1024 exists: Mai does group make-up for GS-1017 08:00–12:00 and takes lunch 12:00–13:00; Khoa shoots GS-1017 in Phòng A 09:30–12:30; Tuấn shoots GS-1018 in Phòng A 16:30–17:30; Phòng B is free all day.
+The fresh PA#4 seed has no bookings or lunch block. It contains Mai's non-booking busy block from 08:00–12:00; all rooms and other staff are free on 2026-10-24.
 
 ```http
 GET /api/schedule?date=2026-10-24
@@ -35,7 +35,7 @@ Authorization: Bearer {{token:thao}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"date": "2026-10-24", "openingHours": {"start": "08:00", "end": "19:00"}, "staff": [{"id": "u-mai", "name": "Mai", "role": "makeup"}, {"id": "u-tuan", "name": "Tuấn", "role": "photographer"}, {"id": "st-khoa", "name": "Khoa", "role": "photographer"}], "rooms": [{"id": "room-a", "name": "Phòng A"}, {"id": "room-b", "name": "Phòng B"}], "busy": [{"resourceId": "u-mai", "resourceName": "Mai", "start": "08:00", "end": "12:00", "reason": "Trang điểm nhóm 4 người", "bookingId": "GS-1017"}, {"resourceId": "u-mai", "resourceName": "Mai", "start": "12:00", "end": "13:00", "reason": "Nghỉ trưa", "bookingId": null}, {"resourceId": "st-khoa", "resourceName": "Khoa", "start": "09:30", "end": "12:30", "reason": "Chụp nhóm", "bookingId": "GS-1017"}, {"resourceId": "room-a", "resourceName": "Phòng A", "start": "09:30", "end": "12:30", "reason": "Chụp nhóm", "bookingId": "GS-1017"}, {"resourceId": "u-tuan", "resourceName": "Tuấn", "start": "16:30", "end": "17:30", "reason": "Chụp chân dung", "bookingId": "GS-1018"}, {"resourceId": "room-a", "resourceName": "Phòng A", "start": "16:30", "end": "17:30", "reason": "Chụp chân dung", "bookingId": "GS-1018"}]}
+{"date": "2026-10-24", "openingHours": {"start": "08:00", "end": "19:00"}, "staff": [{"id": "u-mai", "name": "Mai", "role": "makeup"}, {"id": "u-tuan", "name": "Tuấn", "role": "photographer"}, {"id": "st-khoa", "name": "Khoa", "role": "photographer"}], "rooms": [{"id": "room-a", "name": "Phòng A"}, {"id": "room-b", "name": "Phòng B"}], "busy": [{"resourceId": "u-mai", "resourceName": "Mai", "start": "08:00", "end": "12:00", "reason": "Trang điểm nhóm 4 người", "bookingId": null}]}
 ```
 
 ### Missing Date Example (400 Bad Request)
@@ -87,7 +87,7 @@ Checks whether the make-up artist, photographer and room are all free for a requ
 
 ### Clash Example (200 OK)
 
-A 09:00 Premium shoot needs make-up 08:00–09:00, but Mai is busy 08:00–12:00. With Mai, Tuấn and Phòng B, 14:00 is the only free start: 10:00–13:00 put make-up inside Mai's busy block or lunch, 15:00–17:00 overlap Tuấn's 16:30 job, 18:00 ends after closing, and 08:00 needs make-up before opening.
+A 09:00 Premium shoot needs make-up 08:00–09:00, which overlaps the seeded Mai busy block. With no other bookings on the fresh seed, 13:00 through 17:00 are free starts; 14:00 is one example.
 
 ```http
 POST /api/schedule/clash-check
@@ -101,7 +101,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"clash": true, "explanation": "09:00 bị trùng vì Mai bận 08:00–12:00 (trang điểm GS-1017), mà gói Premium cần trang điểm 08:00–09:00.", "conflicts": [{"resourceId": "u-mai", "resourceName": "Mai", "start": "08:00", "end": "12:00", "reason": "Trang điểm nhóm 4 người", "bookingId": "GS-1017"}], "suggestions": [{"time": "14:00", "text": "14:00: trang điểm 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B.", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}}]}
+{"clash": true, "explanation": "09:00 bị trùng vì Mai bận 08:00–12:00, mà gói Premium cần trang điểm 08:00–09:00.", "conflicts": [{"resourceId": "u-mai", "resourceName": "Mai", "start": "08:00", "end": "12:00", "reason": "Trang điểm nhóm 4 người", "bookingId": null}], "suggestions": [{"time": "13:00", "text": "13:00: trang điểm 12:00–13:00 với Mai, chụp 13:00–15:00 với Tuấn tại Phòng B.", "makeup": {"start": "12:00", "end": "13:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "13:00", "end": "15:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}}, {"time": "14:00", "text": "14:00: trang điểm 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B.", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}}, {"time": "15:00", "text": "15:00: trang điểm 14:00–15:00 với Mai, chụp 15:00–17:00 với Tuấn tại Phòng B.", "makeup": {"start": "14:00", "end": "15:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "15:00", "end": "17:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}}, {"time": "16:00", "text": "16:00: trang điểm 15:00–16:00 với Mai, chụp 16:00–18:00 với Tuấn tại Phòng B.", "makeup": {"start": "15:00", "end": "16:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "16:00", "end": "18:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}}, {"time": "17:00", "text": "17:00: trang điểm 16:00–17:00 với Mai, chụp 17:00–19:00 với Tuấn tại Phòng B.", "makeup": {"start": "16:00", "end": "17:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "17:00", "end": "19:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}}]}
 ```
 
 ### No Clash Example (200 OK)
@@ -123,17 +123,36 @@ Content-Type: application/json
 
 ### Reschedule Check Example (200 OK)
 
-GS-1023 (Linh) has make-up 13:00–14:00 and a shoot 14:00–16:00 with Tuấn in Phòng B on 2026-10-17. Moving it one hour later overlaps its own shoot, so without `ignoreBookingId` 15:00 clashes with GS-1023 itself. With `ignoreBookingId` the check skips GS-1023's blocks, and 15:00 is free.
+This stateful example uses `GS-1024`. It becomes a blocking booking only after the signed deposit succeeds. Moving the 14:00 shoot one hour later would overlap its own 14:00–16:00 block; `ignoreBookingId` excludes that booking, so the new slot is free.
 
-```http
+The prerequisite calls and gateway-only step are listed in this file so the walkthrough does not rely on PA#3 state:
+
+```text
+POST /api/conversations/c-linh-06/propose-time
+{"date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B"}
+-> 200 OK, proposal prop-01
+POST /api/conversations/c-linh-06/respond-proposal
+{"decision":"accept","proposalId":"prop-01"}
+-> 200 OK
+POST /api/bookings
+{"conversationId":"c-linh-06"}
+-> 201 Created, booking GS-1024
+POST /api/payments/deposit
+{"bookingId":"GS-1024","paymentMethod":"vnpay"}
+-> 200 OK, transaction tx-dep-1024
+POST /api/payments/vnpay/return (signed for tx-dep-1024)
+-> 200 OK, booking GS-1024 becomes Đã đặt lịch
+```
+
+The signed VNPay result is non-executable in the fresh-seed contract checker.
+
+```text
 POST /api/schedule/clash-check
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"date": "2026-10-17", "time": "15:00", "packageId": "pkg-tn-premium", "makeupArtistId": "u-mai", "photographerId": "u-tuan", "roomId": "room-b", "ignoreBookingId": "GS-1023"}
-```
+{"date": "2026-10-24", "time": "15:00", "packageId": "pkg-tn-premium", "makeupArtistId": "u-mai", "photographerId": "u-tuan", "roomId": "room-b", "ignoreBookingId": "GS-1024"}
 
-```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
@@ -178,7 +197,7 @@ Content-Type: application/json
 
 ### Group Package Clash Example (200 OK)
 
-A 12:30 Nhóm shoot needs group make-up 11:30–12:30, which overlaps Mai's GS-1017 make-up and her lunch break. Khoa and Phòng A are free from 12:30, so Mai is the only reason. No other start that day fits a 60-min make-up and a 180-min shoot in Phòng A (Mai is busy until 13:00, Phòng A again from 16:30), so there is no suggestion and the explanation says so.
+A 12:30 Nhóm shoot needs group make-up 11:30–12:30, which overlaps Mai's seeded 08:00–12:00 busy block. With no other busy resources on the fresh seed, 13:00–16:00 are available alternatives.
 
 ```http
 POST /api/schedule/clash-check
@@ -192,7 +211,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"clash": true, "explanation": "12:30 bị trùng vì Mai bận 08:00–12:00 (trang điểm GS-1017), mà gói Nhóm cần trang điểm 11:30–12:30. Ngoài ra, Mai cũng bận 12:00–13:00 (nghỉ trưa). Ngày 24/10 không còn giờ trống cho gói Nhóm với những người và phòng này.", "conflicts": [{"resourceId": "u-mai", "resourceName": "Mai", "start": "08:00", "end": "12:00", "reason": "Trang điểm nhóm 4 người", "bookingId": "GS-1017"}, {"resourceId": "u-mai", "resourceName": "Mai", "start": "12:00", "end": "13:00", "reason": "Nghỉ trưa", "bookingId": null}], "suggestions": []}
+{"clash": true, "explanation": "12:30 bị trùng vì Mai bận 08:00–12:00, mà gói Nhóm cần trang điểm 11:30–12:30. Các giờ bắt đầu 13:00–16:00 còn trống trong ngày.", "conflicts": [{"resourceId": "u-mai", "resourceName": "Mai", "start": "08:00", "end": "12:00", "reason": "Trang điểm nhóm 4 người", "bookingId": null}], "suggestions": [{"time": "13:00", "text": "13:00: trang điểm 12:00–13:00 với Mai, chụp 13:00–16:00 với Khoa tại Phòng A.", "makeup": {"start": "12:00", "end": "13:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "13:00", "end": "16:00", "staffId": "st-khoa", "staffName": "Khoa", "roomId": "room-a", "roomName": "Phòng A"}}, {"time": "14:00", "text": "14:00: trang điểm 13:00–14:00 với Mai, chụp 14:00–17:00 với Khoa tại Phòng A.", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "17:00", "staffId": "st-khoa", "staffName": "Khoa", "roomId": "room-a", "roomName": "Phòng A"}}, {"time": "15:00", "text": "15:00: trang điểm 14:00–15:00 với Mai, chụp 15:00–18:00 với Khoa tại Phòng A.", "makeup": {"start": "14:00", "end": "15:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "15:00", "end": "18:00", "staffId": "st-khoa", "staffName": "Khoa", "roomId": "room-a", "roomName": "Phòng A"}}, {"time": "16:00", "text": "16:00: trang điểm 15:00–16:00 với Mai, chụp 16:00–19:00 với Khoa tại Phòng A.", "makeup": {"start": "15:00", "end": "16:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "16:00", "end": "19:00", "staffId": "st-khoa", "staffName": "Khoa", "roomId": "room-a", "roomName": "Phòng A"}}]}
 ```
 
 ### Access Denied Example (403 Forbidden)
@@ -250,3 +269,11 @@ Content-Type: application/json
 - **2026-11-28** (Hạ Uyên, before the G4/G5/G10 admin screens):
   - A clash check with `clash: false` now also returns `slot`, which holds the requested make-up and shoot windows with staff and room. Before, a free answer had only the `explanation` sentence. The catalog has no make-up or shoot lengths, so the admin screen could not build the `makeup` / `shoot` times that `POST /api/conversations/:id/propose-time` needs. "No Clash" example updated.
   - New optional body field `ignoreBookingId`. It leaves the booking being rescheduled out of the busy blocks, so the G10 reschedule form can check a new time before it sends `PATCH /api/bookings/:id` without the booking clashing with itself. PATCH already ran its check this way. An unknown id answers `400`. Added the "Reschedule Check" example (GS-1023 moved to 15:00 on 2026-10-17).
+
+- **2026-12-09**:
+  - Clarified R1 blocking rule for PA#4: only `Đã đặt lịch` bookings and seeded busy blocks (such as Mai's `08:00–12:00` on `2026-10-24`) block staff and rooms; `Chờ cọc 30%` bookings never block.
+  - Note for fresh PA#4 seed: PA#4 seed includes Mai's busy block (`08:00–12:00` on `2026-10-24`), studio opening hours, staff, and rooms, with no pre-seeded bookings; examples referencing `GS-1017`, `GS-1018`, or `GS-1023` (e.g. `ignoreBookingId`) start with the prerequisite requests creating and confirming those bookings.
+
+- **2026-12-10**:
+  - Replaced the PA#3 schedule snapshot with the actual fresh-seed busy block (`bookingId: null`), corrected the clash suggestions to include all available starts, and updated the group-package result.
+  - Reworked self-exclusion to use the locally set-up `GS-1024`; its blocking state is explicitly gated on a non-executable signed-deposit walkthrough.
