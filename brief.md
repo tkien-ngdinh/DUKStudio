@@ -26,6 +26,7 @@ The following numbers identify tasks in the team's PA4 tracking sheet. Brief req
 | 9 - Express and authentication foundation | Build the app, shared validation and error handling, and authentication infrastructure |
 | 10 - Server setup and test helpers | Document environment variables and provide test setup and commands |
 | 11 - PA4 API contract | Align endpoint documentation and examples with the PA4 rubric and review the contract before integration |
+| 12 - JWT behavior and tests | Write and commit the failing HTTP tests, then implement and verify signed sessions and role enforcement |
 | 21 - Payment rules | Implement and test signed gateway returns and payment application for R4 and R8, including the remaining balance with its prerequisites |
 | 23 - Client integration | Connect the existing client to the real PA4 API, including proposal IDs, payment return and authenticated previews |
 | 25 - Fresh-seed contract verification | Run each API document against a freshly seeded Express server, exercise validation cases and record the actual results |
@@ -74,6 +75,7 @@ The request index follows the start of each work item. Related review rounds are
 | B19 | Review the VNPay payment lifecycle and check merge readiness | A19 | GitHub comments on PR #19 |
 | B20 | Merge the API contract and close Task 11 | A20 | `cb40bb1` and Task 11 tracker status |
 | B21 | Verify the team defaults and product-owner confirmation for Task 4 | A21 | Status verification |
+| B22 | Complete the Express foundation, test helpers and JWT behavior for Tasks 9, 10 and 12 | A22 | `be3da18`, `8ad03fb`, `1aa8907`, `c67b72f`, `6c850da`, `5f12cfb`, `f7176a4` |
 
 ### B1 - Read the requirements and prepare the plan
 
@@ -534,3 +536,22 @@ Checking instructions: Read `BACKEND.md` on `main` if present, compare the merge
 Related AI-log entry: A21.
 
 Commit evidence: PR #19 contains the API contract changes in merge commit `cb40bb1`. This check produced an evidence-based status report.
+
+### B22 - Complete the Express, test harness and JWT work for Tasks 9, 10 and 12
+
+Date: 2026-12-12 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: not recorded.
+
+Prompt:
+
+~~~text
+Complete PA4 Task 9 (Express and authentication), Task 10 (server setup and test helpers), and Task 12 (test-first JWT behavior) together on the existing task branch. Preserve the earlier AI log and brief changes committed on that branch, and record this work in both files. Make focused local commits as the work progresses. Verify the failing JWT tests and commit them before implementing the behavior. Rerun the same tests unchanged. Follow the agreed plan thoroughly and stop for any step that requires me to act.
+~~~
+
+Execution requirements: Checkpoint the existing scaffold and integrate the reviewed PostgreSQL seed and PA4 API contract. Keep the Express app separate from the listener, preserve relative `/api` requests, use one error shape, and validate request data. Provide loopback HTTP and database helpers. Issue eight-hour HS256 tokens from the environment secret and derive authorization from verified claims. Preserve the committed tests, contract and seed during implementation.
+
+Checking instructions: Use Node 22 and a disposable PostgreSQL 17 database. Verify `npm ci --ignore-scripts`, offline `npm test`, two seed runs, `npm start`, strict `01-auth.md` examples and the existing client session flow. For local test reproduction, set `DATABASE_URL` to a disposable database and set `JWT_SECRET` before running `npm test` from `server/`. The helper applies the canonical reset. The grader-style `server/.env` file and explicitly exported variables both work.
+
+Handoff: Protect teammate routes with `requireAuth` followed by `requireRole('admin')` or the roles listed in the contract. Read the authenticated identity and role from `req.auth.userId` and `req.auth.role`. Ownership checks still belong in the individual resources. The existing browser stores its signed session in `localStorage` to survive reload and clears it on sign-out or an authentication `401`. Diệp's independent review and the task branch's integration are pending. See A22 for the observed results and remaining milestone checks.
