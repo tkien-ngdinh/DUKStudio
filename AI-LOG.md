@@ -2238,3 +2238,63 @@ Rejected: Choosing a new reminder policy or changing the staff resource ID based
 Checks: Ran seven PostgreSQL probes on reviewed head 767b36f and reproduced each failure. Ran the same probes against the correction on Node 22.23.5 and PostgreSQL 17.12 and all passed. Seeded a fresh database twice, checking the 23-table logical state, seven bcrypt passwords, zero bookings and the reset sequence. The first inserted test booking was GS-1024. The second seed removed it and restored the reminder setting to 24 hours. Both existing S2 tests passed. The Express contract check remains pending until the routes exist.
 
 Evidence: [Uyên's review](https://github.com/tkien-ngdinh/DUKStudio/pull/21#pullrequestreview-6274790465). Code commit dda45889353a3fdbd7fb83585381253e26cbe682 contains the verified correction. Codex created the code and evidence commits under Kiên's explicit authorization.
+
+### A17-PR19 - 2026-12-11 - Address the remaining API contract review findings
+
+Date and time (ICT): 2026-12-11, 18:40
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Copilot SDK in VS Code
+Model: Standard
+
+Asked for: Fix Kiên's three remaining review findings in the API contracts without diverging from the PA#4 rubric or AGENTS.md; ask if clarification is needed. The review was against commit 4accac5 on PR #19. See B17-PR19 in brief.md.
+
+Review findings: The examples included stale PA#3 state not present in the merged PA#4 seed; the chat sequence reused a proposal after it had already been decided; and the Q2 recovery semantics were inconsistent between booking rescheduling and VNPay replay.
+
+Confirmed decisions: The requester confirmed that a VNPay replay after successful recovery returns `already_applied: true` with the resolved payment and current booking state. The ownership refusal uses `customer2` against Linh's locally created `GS-1024` booking.
+
+Kept: The PA#4 seed, API implementation, rubric requirements and pre-existing staged changes outside `docs/api/`. No server code, database schema, seed data, tests or dependencies were changed.
+
+Changed: Updated `docs/api/03-chat.md` through `docs/api/09-gallery.md` and `docs/api/README.md`. Replaced stale PA#3 fixtures with actual fresh-seed reads or same-file setup, and labeled signed-gateway-dependent successes as walkthroughs while retaining runnable refusal examples. Used distinct proposal IDs, refused the stale proposal, then decided the latest pending proposal; decline uses a separate pending proposal. Aligned Q2 across booking and payment contracts: a failed recovery preserves the original booking and `paid_unapplied` payment; successful recovery reserves the new slot, applies the payment, creates jobs and a reminder once, and sends the agreed chat notification; a replay reports the resolved state. Kept the upload walkthrough at exactly 5 MiB and aligned its filename example with server-generated UUID storage.
+
+Rejected: Changing the PA#4 seed or rubric to make examples pass; treating unsigned gateway successes as runnable; implementing backend behavior before the contract review; committing or pushing on the requester's behalf; claiming a live Express result or independent approval.
+
+Assistant got wrong: The first ad hoc coverage scan used an over-escaped Markdown-fence regex and reported zero examples. This was a scan-script error, not a contract result; the regex was corrected and the coverage scan rerun successfully.
+
+Checks: `git diff --check` and `git diff --cached --check` passed. A static scan found 120 runnable request/response pairs with no pairing errors and coverage for all 31 endpoints in the master table. The contract checker's loose-JSON parser accepted all 120 response bodies. `node --check tools/contract-check.mjs` and `node tools/contract-check.mjs --help` passed. The live contract checker was not run because the current server package has no API start script or route implementation.
+
+Commit before prompt: `4accac5` (`docs(api): add fresh-seed setups, proposal.id, and VNPay concurrency rules`).
+Commit after prompt: `d8c2ace` (`docs(api): fix fresh-seed contract examples`), created by the requester on 2026-12-11.
+
+Evidence: Kiên's [PR #19 review](https://github.com/tkien-ngdinh/DUKStudio/pull/19); the working-tree changes in `docs/api/03-chat.md` through `docs/api/09-gallery.md`, `docs/api/README.md`, `AI-LOG.md` and `brief.md`; the static coverage and parsing checks above. No PR update, push, independent review, approval or merge is claimed. Backend execution remains pending.
+
+### A18-PR19 - 2026-12-11 - Resolve the follow-up checker findings
+
+Date and time (ICT): 2026-12-11; request received at 19:43, exact edit start time not recorded.
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Copilot SDK in VS Code
+Model: Standard
+
+Asked for: Reassess Kiên's two follow-up findings against the PA#4 rubric and `AGENTS.md`, then make the valid, narrowly scoped corrections. See B18-PR19 in `brief.md`.
+
+Review findings: The checker could not resolve `{{token:customer2}}` from either demo-account table, so the three ownership examples stopped before HTTP. The successful `prop-06` setup response omitted `message`, contrary to the response shape of the same endpoint.
+
+Rubric and decisions: Read the PA#4 Express backend rubric. Page 2 lists `customer2` as a required demo customer and S4 explicitly uses that account for ownership checks. The requester confirmed Kiên's approval to add the PA#4 entry to `FRONTEND.md` while preserving the original five PA#3 rows. Marked the new account as PA#4 backend-only and clarified that distinction in the existing account explanation.
+
+Kept: The existing PA#3 accounts, PA#4 seed, API semantics, server implementation, tests and dependencies. No server implementation or seed change was made.
+
+Changed: Added the existing seeded `customer2` email and demo password to the checker-readable demo-account table in `FRONTEND.md`; completed the `prop-06` setup response with the standard `message` object and updated the `## Changes` entry in `docs/api/03-chat.md`.
+
+Rejected: Changing the seed, relaxing ownership checks, changing API behavior, or editing other files to bypass the checker. The rubric already requires the `customer2` account; only its runner-readable documentation was missing.
+
+Assistant got wrong: Initial focused validation attempts failed because PowerShell changed a Unicode ellipsis in the test expression and a later heading matcher did not account for punctuation. The checks were corrected to use a Unicode escape and an ASCII-only heading boundary, then passed.
+
+Checks: `git diff --check -- FRONTEND.md docs/api/03-chat.md` passed. A Node.js check using the contract checker's Demo accounts table parser resolved `customer2` to the seeded credentials and confirmed the PA#4-only label. A second check parsed the `prop-06` response and recursively compared its JSON shape with the standard `propose-time` success; the shapes matched and the proposal remained pending. A broader whitespace check surfaced existing trailing whitespace in prior `AI-LOG.md` and `brief.md` lines; these were preserved.
+
+Review outcome: Kiên reviewed commit `1f1a744` and confirmed both findings are resolved, with no remaining documentation blockers. The checker parsed 120 request/response pairs, covered all 31 endpoints and resolved every account reference.
+
+Not run / pending: Fresh-seed execution against the PA#4 Express API, including the VNPay walkthrough, remains pending.
+
+Commit before prompt: `d8c2ace` (`docs(api): fix fresh-seed contract examples`).
+Commit after prompt: `5455ee8` (`docs: add PA#4 customer2 checker account`) and `1f1a744` (`docs(api): complete prop-06 response example`).
+
+Evidence: Kiên's follow-up review on [PR #19](https://github.com/tkien-ngdinh/DUKStudio/pull/19), the PA#4 rubric, commits `5455ee8` and `1f1a744`, and the targeted validation output. Existing entries outside A18-PR19 and B18-PR19 were preserved.
