@@ -73,6 +73,7 @@ The request index follows the start of each work item. Related review rounds are
 | B18-PR19 | Resolve the follow-up checker findings | A18-PR19 | `5455ee8` and `1f1a744` |
 | B19 | Review the VNPay payment lifecycle and check merge readiness | A19 | GitHub comments on PR #19 |
 | B20 | Merge the API contract and close Task 11 | A20 | `cb40bb1` and Task 11 tracker status |
+| B21 | Verify the team defaults and product-owner confirmation for Task 4 | A21 | Status verification |
 
 ### B1 - Read the requirements and prepare the plan
 
@@ -514,3 +515,22 @@ Execution decision: The requester authorized this merge and the Task 11 tracker 
 Related AI-log entry: A20.
 
 Commit evidence: GitHub recorded the merge into `main` as `cb40bb113b93f9c33a054d45de82e3c0d0682b44`.
+
+### B21 - Check the team defaults and product-owner confirmation for Task 4
+
+Date: 2026-12-12 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: gpt-6.2-sol (recorded chat model).
+
+Prompt:
+
+~~~text
+Check whether Diệp's Task 4 is complete. Verify the team decisions in BACKEND.md section 9 and verify the product-owner decision and its confirmation. Update the tracker only if the required work is complete.
+~~~
+
+Checking instructions: Read `BACKEND.md` on `main` if present, compare the merged API defaults and class-wide clarification with the original product-owner reply, and confirm what Diệp recorded in PR #19. Use the existing Task 4 tracker row to determine whether the status can change. [Task 4 status cell](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E6)
+
+Related AI-log entry: A21.
+
+Commit evidence: PR #19 contains the API contract changes in merge commit `cb40bb1`. This check produced an evidence-based status report.

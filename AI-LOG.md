@@ -2370,3 +2370,21 @@ Rejected: The tracker update before the merge was verified. The GitHub integrati
 Checks: GitHub returned merge commit `cb40bb113b93f9c33a054d45de82e3c0d0682b44` and the merged PR status. Read back E13 and confirmed its saved value and validation. The surrounding cells matched the pre-write values, and the tracker displayed the completion chip at 100% zoom.
 
 Evidence: [Merged PR #19](https://github.com/tkien-ngdinh/DUKStudio/pull/19), [merge commit](https://github.com/tkien-ngdinh/DUKStudio/commit/cb40bb113b93f9c33a054d45de82e3c0d0682b44) and [Task 11 status](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E13). Fresh-seed runtime verification remains a Task 25 deliverable.
+
+### A21 - 2026-12-12 - Check the team defaults and product-owner confirmation for Task 4
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, GitHub connector, Google Sheets connector, web research and browser.
+Model: gpt-6.2-sol (recorded chat model).
+
+Asked for: Check BACKEND.md section 9 and the product-owner confirmation, then update Task 4 only if both requirements are met. See B21 in brief.md.
+
+Kept: Diệp's four team defaults in the API contract, the separately identified class-wide clarification, and the tracker status pending the required document section.
+
+Changed: Confirmed that Diệp reviewed the repository-preparation PR and recorded all four defaults in the API contract. Read the original product-owner reply in the course group and compared it with her December 11 confirmation. It confirms a matching gateway deadline and one unexpired checkout with retry following a verified failure, a paid-but-unapplied deposit with contact and no second deposit, and Admin visibility for late payments handled through refunds outside the system. The merged contract reflects those decisions. `BACKEND.md` was absent from `main` and the local checkout, leaving section 9 outstanding and Task 4 at `Đang feedback` (In review).
+
+Rejected: Marking Task 4 complete based only on the merged API contract. The web research tool could not open the primary reply. The browser exposed the reply after the public login prompt was dismissed.
+
+Checks: Reviewed the tracker criteria and live status in E6, the merged API README, Diệp's December 11 PR comment, and the text of the linked product-owner reply. The GitHub file lookup for `BACKEND.md` on `main` returned 404 and the local file search found no copy to inspect.
+
+Evidence: [Repository-preparation review](https://github.com/tkien-ngdinh/DUKStudio/pull/16), [merged team defaults](https://github.com/tkien-ngdinh/DUKStudio/blob/main/docs/api/README.md#changes), [Diệp's confirmation](https://github.com/tkien-ngdinh/DUKStudio/pull/19#issuecomment-7625182649), [product-owner reply](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28996119823420147&reply_comment_id=28996873053344824) and [Task 4 status](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E6). The remaining deliverable is `BACKEND.md` section 9.
