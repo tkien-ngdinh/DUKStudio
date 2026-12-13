@@ -619,3 +619,66 @@ Results:
 - VNPay sandbox: the requester reports that a test transaction with the sandbox NCB test card completed in the browser. This was done on the requester's own machine and was not independently observed by the assistant. The TmnCode, HashSecret, card details and transaction identifiers are deliberately not recorded here.
 
 Still open: the test-card notes and the sandbox host must be copied into the Payments section of BACKEND.md, which is tracker item 27 and does not exist on main yet. The VNPay signature check against real parameters belongs to the later payment tasks (items 19 and 21). No application test was run for this step.
+
+### B15-task19 - Task 19: VNPay and mail services, test first
+
+Date: 2026-12-13 (ICT). Tool: Claude Code. Model: Claude Sonnet 5.5 (claude-sonnet-5-5). Requester: Nguyễn Thanh Hạ Uyên, 24120243. Tracker item: 19 (services/vnpay.js, services/mail.js, scripts/reminders.js skeleton; routes are not mounted until Gate G2).
+
+Prompt 1 (tests only):
+
+```text
+Read AGENTS.md, docs/api/06-payments.md (especially section 4 and the
+payment clock rules), docs/api/07-reminders.md, server/src/config/env.js,
+server/db/schema.sql (payments, reminders) and server/test/helpers.
+Do not edit docs/api, server/db, seed, or any existing test. Do not add
+packages. Do not run git commit.
+
+Task 19, step 1 - TESTS ONLY. Write server/test/vnpay.test.js and
+server/test/mail.test.js. Do not create server/src/services/* yet.
+
+vnpay.test.js (names start with R8):
+- "R8 buildPaymentUrl signs sorted params with HMAC-SHA512"
+- "R8 buildPaymentUrl sends amount x 100 as an integer string"
+- "R8 buildPaymentUrl uses a unique txn_ref per call"
+- "R8 buildPaymentUrl takes create and expire dates from the injected
+  payment clock in UTC+07:00, not APP_NOW"
+- "R8 verifyReturn accepts a correctly signed return" (success pair)
+- "R8 verifyReturn rejects a tampered vnp_Amount"
+- "R8 verifyReturn rejects a missing vnp_SecureHash"
+- "R8 verifyReturn rejects a wrong-length hash without throwing"
+- "R8 verifyReturn does not treat vnp_ResponseCode=00 as success when the
+  signature is invalid"
+- "R8 verifyReturn ignores vnp_SecureHash and vnp_SecureHashType when signing"
+
+mail.test.js (names start with R9): sendMail uses the SMTP settings passed
+in, uses an injected transport, and the message contains booking code,
+time and place.
+
+Rules: services must accept config and clock as parameters (no direct
+process.env read). Each failing case needs a paired success case. No
+.skip/.only/todo. Then run only these test files and show that they fail
+because the service module/function is missing or returns the wrong value,
+not because of syntax errors. Stop after that.
+```
+
+Prompt 2 (code, after the tests were committed):
+
+```text
+Task 19, step 2. The tests in server/test/vnpay.test.js and mail.test.js are
+committed. Do NOT modify them. Implement server/src/services/vnpay.js and
+mail.js and a skeleton server/scripts/reminders.js (parse args, no sending
+logic yet, exit 0). Use only built-in crypto and the approved nodemailer.
+Use crypto.timingSafeEqual after a length check. No process.env outside
+config/env.js, no hardcoded secrets or sandbox hosts (the base URL is a
+parameter). Do not mount any route. Run the same tests unchanged and report
+the output. If a test seems wrong, stop and report it instead of editing.
+Do not run git commit.
+```
+
+Execution requirements: Work on branch uyen/task-19-vnpay-mail. Write the tests first, show that they fail for the right reason, and stop so the requester can commit. Only then write the code and rerun the same tests unchanged. The services take configuration and the clock as parameters, so server/src/config/env.js is not changed.
+
+Checking instructions: Run `npm ci --ignore-scripts` in server/ on Node 22, then the two test files with `node --test`. Run `git diff -- server/test` after the code step and confirm it is empty. Search the new files for `process.env`, and the tests for `.skip`, `.only` and `todo`.
+
+Results: The test step ended red with "Cannot find module" for both services and no syntax error. The requester committed the tests as `0bf692b` (R8) and `19204ea` (R9), and later committed the code as `eeb2613` (R8) and `1fe2647` (R9). The code step made all 13 tests pass with the tests unchanged. The signature check covers only the HMAC; the amount, `txn_ref` and response-code checks belong to the payment route in task 21.
+
+Handoff: Both services are pure functions of their parameters, so the route must pass the VNPay settings, the payment clock and the SMTP settings. The default payment window is 15 minutes when `expiresInMinutes` is omitted; the route must pass the configured gateway deadline so `expiresAt` matches the contract. `npm run reminders` is not wired in package.json and stays pending. See A15-task19 for the observed results.
