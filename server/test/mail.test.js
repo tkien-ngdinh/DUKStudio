@@ -69,3 +69,67 @@ test('R9 sendReminderEmail rejects when the transport fails', async () => {
     /smtp down/u,
   );
 });
+
+test('R9 sendReminderEmail uses a secure connection only on port 465', async () => {
+  for (const [port, secure] of [[1025, false], [587, false], [465, true]]) {
+    const { calls, createTransport } = fakeTransport();
+
+    await mail.sendReminderEmail({ config: { ...config, port }, createTransport, to: 'linh@example.test', booking });
+
+    assert.equal(calls.factory[0].port, port);
+    assert.equal(calls.factory[0].secure, secure, `port ${port}`);
+  }
+});
+
+test('R9 sendReminderEmail rejects invalid SMTP settings before building a transport', async () => {
+  const valid = fakeTransport();
+  await mail.sendReminderEmail({ config, createTransport: valid.createTransport, to: 'linh@example.test', booking });
+  assert.equal(valid.calls.sent.length, 1);
+
+  const badSettings = [
+    { host: '' }, { host: undefined }, { host: '   ' },
+    { port: 0 }, { port: 70000 }, { port: 1.5 }, { port: 'abc' }, { port: undefined },
+    { from: '' }, { from: undefined },
+  ];
+  for (const bad of badSettings) {
+    const { calls, createTransport } = fakeTransport();
+
+    await assert.rejects(
+      mail.sendReminderEmail({ config: { ...config, ...bad }, createTransport, to: 'linh@example.test', booking }),
+      TypeError,
+      JSON.stringify(bad),
+    );
+    assert.equal(calls.factory.length, 0);
+    assert.equal(calls.sent.length, 0);
+  }
+});
+
+test('R9 sendReminderEmail never sends undefined values', async () => {
+  const bad = [
+    { to: undefined }, { to: '' }, { to: '   ' },
+    { booking: undefined },
+    ...['code', 'date', 'time', 'place'].flatMap((key) => [
+      { booking: { ...booking, [key]: undefined } },
+      { booking: { ...booking, [key]: '' } },
+    ]),
+  ];
+
+  for (const override of bad) {
+    const { calls, createTransport } = fakeTransport();
+
+    await assert.rejects(
+      mail.sendReminderEmail({ config, createTransport, to: 'linh@example.test', booking, ...override }),
+      TypeError,
+      JSON.stringify(override),
+    );
+    assert.equal(calls.sent.length, 0);
+  }
+});
+
+test('R9 reminders skeleton accepts argv and exits with code 0', (t) => {
+  t.mock.method(console, 'log', () => {});
+  const { main } = require('../scripts/reminders');
+
+  assert.equal(main([]), 0);
+  assert.equal(main(['--dry-run']), 0);
+});
