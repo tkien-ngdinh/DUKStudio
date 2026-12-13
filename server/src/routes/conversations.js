@@ -44,6 +44,13 @@ function isValidTime(value) {
   return hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59;
 }
 
+function normalizeOptionalString(value) {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  return trimmed.length === 0 ? null : trimmed;
+}
+
 const createConversationSchema = z.object({
   packageId: z.string({ error: 'Package ID is required' }).trim().min(1, 'Package ID is required'),
   preferredDate: z
@@ -79,16 +86,27 @@ const proposeTimeSchema = z.object({
     .min(1, 'Shoot date is required')
     .refine(isValidCalendarDate, 'Shoot date must be YYYY-MM-DD'),
   makeup: z
-    .string({ error: 'Makeup timeslot is required' })
-    .trim()
-    .min(1, 'Makeup timeslot is required')
-    .refine((val) => parseTimeRange(val) !== null, 'Makeup timeslot must be HH:MM - HH:MM'),
+    .union([z.string(), z.null()])
+    .optional()
+    .transform(normalizeOptionalString)
+    .refine((val) => val === null || parseTimeRange(val) !== null, 'Makeup timeslot must be HH:MM - HH:MM'),
   shoot: z
     .string({ error: 'Shoot timeslot is required' })
     .trim()
     .min(1, 'Shoot timeslot is required')
     .refine((val) => parseTimeRange(val) !== null, 'Shoot timeslot must be HH:MM - HH:MM'),
-  room: z.string({ error: 'Studio room is required' }).trim().min(1, 'Studio room is required'),
+  room: z
+    .union([z.string(), z.null()])
+    .optional()
+    .transform(normalizeOptionalString),
+  photographerId: z
+    .union([z.string(), z.null()])
+    .optional()
+    .transform(normalizeOptionalString),
+  makeupStaffId: z
+    .union([z.string(), z.null()])
+    .optional()
+    .transform(normalizeOptionalString),
   text: z.string().trim().optional(),
 });
 
@@ -127,7 +145,7 @@ async function nextProposalId(client, conversationId) {
 }
 
 function formatProposal(row) {
-  return {
+  const formatted = {
     id: row.id,
     date: row.shoot_date,
     makeup: row.makeup_start && row.makeup_end ? `${row.makeup_start} - ${row.makeup_end}` : null,
@@ -135,6 +153,9 @@ function formatProposal(row) {
     room: row.room_name ?? null,
     status: row.status,
   };
+  if (row.photographer_id) formatted.photographerId = row.photographer_id;
+  if (row.makeup_staff_id) formatted.makeupStaffId = row.makeup_staff_id;
+  return formatted;
 }
 
 function formatMessage(row, proposalMap) {
@@ -185,6 +206,8 @@ async function fetchConversationDetail(client, conversationId) {
             to_char(p.shoot_end, 'HH24:MI') AS shoot_end,
             to_char(p.makeup_start, 'HH24:MI') AS makeup_start,
             to_char(p.makeup_end, 'HH24:MI') AS makeup_end,
+            p.photographer_id,
+            p.makeup_staff_id,
             r.name AS room_name,
             p.status
      FROM proposals p
@@ -215,6 +238,17 @@ async function fetchConversationDetail(client, conversationId) {
     ? messages[messages.length - 1].timestamp
     : conv.created_at.toISOString();
 
+  const request = conv.package_id === null
+    ? null
+    : {
+      packageId: conv.package_id,
+      preferredDate: conv.preferred_date,
+      preferredTime: conv.preferred_time ?? null,
+      extras: extrasResult.rows.map((r) => r.extra_id),
+      notes: conv.notes ?? null,
+      participantCount: conv.participant_count ?? null,
+    };
+
   return {
     id: conv.id,
     customerId: conv.customer_id,
@@ -222,14 +256,7 @@ async function fetchConversationDetail(client, conversationId) {
     status: conv.status,
     lastMessageAt,
     bookingId: conv.booking_code ?? null,
-    request: {
-      packageId: conv.package_id,
-      preferredDate: conv.preferred_date,
-      preferredTime: conv.preferred_time ?? null,
-      extras: extrasResult.rows.map((r) => r.extra_id),
-      notes: conv.notes ?? null,
-      participantCount: conv.participant_count ?? null,
-    },
+    request,
     proposals,
     messages,
   };
@@ -288,13 +315,15 @@ async function listConversations(req, res, next) {
       status: row.status,
       lastMessageAt: row.last_message_at.toISOString(),
       bookingId: row.booking_code ?? null,
-      request: {
-        packageId: row.package_id,
-        preferredDate: row.preferred_date,
-        preferredTime: row.preferred_time ?? null,
-        notes: row.notes ?? null,
-        participantCount: row.participant_count ?? null,
-      },
+      request: row.package_id === null
+        ? null
+        : {
+          packageId: row.package_id,
+          preferredDate: row.preferred_date,
+          preferredTime: row.preferred_time ?? null,
+          notes: row.notes ?? null,
+          participantCount: row.participant_count ?? null,
+        },
     }));
 
     return res.json({ conversations });
@@ -425,8 +454,7 @@ async function sendMessage(req, res, next) {
     await client.query('BEGIN');
 
     const convResult = await client.query(
-      `SELECT id, customer_id, package_id, preferred_date, preferred_time,
-              participant_count, notes, status
+      `SELECT id, customer_id, status
        FROM conversations
        WHERE id = $1
        FOR UPDATE`,
@@ -448,25 +476,9 @@ async function sendMessage(req, res, next) {
     if (req.auth.role === 'customer' && conv.status === 'Hoàn thành') {
       const newConversationId = `c-${randomUUID()}`;
       await client.query(
-        `INSERT INTO conversations (
-           id, customer_id, package_id, preferred_date, preferred_time,
-           participant_count, notes, status, created_at
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'Chưa trả lời', $8)`,
-        [
-          newConversationId,
-          conv.customer_id,
-          conv.package_id,
-          conv.preferred_date,
-          conv.preferred_time,
-          conv.participant_count,
-          conv.notes,
-          now,
-        ],
-      );
-      await client.query(
-        `INSERT INTO conversation_extras (conversation_id, extra_id)
-         SELECT $1, extra_id FROM conversation_extras WHERE conversation_id = $2`,
-        [newConversationId, conv.id],
+        `INSERT INTO conversations (id, customer_id, status, created_at)
+         VALUES ($1, $2, 'Chưa trả lời', $3)`,
+        [newConversationId, conv.customer_id, now],
       );
 
       const messageId = await nextMessageId(client, newConversationId);
@@ -524,8 +536,14 @@ async function proposeTime(req, res, next) {
     await client.query('BEGIN');
 
     const convResult = await client.query(
-      `SELECT c.id, c.status, b.code AS booking_code
+      `SELECT c.id,
+              c.status,
+              c.package_id,
+              p.makeup_minutes,
+              p.default_room_id,
+              b.code AS booking_code
        FROM conversations c
+       LEFT JOIN packages p ON p.id = c.package_id
        LEFT JOIN bookings b ON b.conversation_id = c.id
        WHERE c.id = $1
        FOR UPDATE OF c`,
@@ -542,18 +560,70 @@ async function proposeTime(req, res, next) {
       return next(new ApiError(409, 'Cannot propose a new time for a booked or completed conversation'));
     }
 
-    const roomResult = await client.query(
-      'SELECT id, name FROM rooms WHERE id = $1 OR name = $1 LIMIT 1',
-      [req.body.room],
-    );
-    if (roomResult.rowCount === 0) {
-      await safeRollback(client);
-      return next(new ApiError(400, 'Invalid proposal payload', { room: 'Unknown studio room' }));
+    const parsed = proposeTimeSchema.safeParse(req.body);
+    const fieldErrors = {};
+    if (!parsed.success) {
+      for (const { path, message } of parsed.error.issues) {
+        const key = path.join('.') || 'body';
+        if (!fieldErrors[key]) fieldErrors[key] = message;
+      }
     }
 
-    const room = roomResult.rows[0];
-    const makeupRange = parseTimeRange(req.body.makeup);
-    const shootRange = parseTimeRange(req.body.shoot);
+    const requiresMakeup = conv.package_id !== null && Number(conv.makeup_minutes) > 0;
+    const requiresRoom = conv.package_id !== null && conv.default_room_id !== null;
+    const data = parsed.success ? parsed.data : {};
+
+    if (requiresMakeup && !fieldErrors.makeup && !data.makeup) {
+      fieldErrors.makeup = 'Makeup timeslot is required';
+    }
+    if (requiresRoom && !fieldErrors.room && !data.room) {
+      fieldErrors.room = 'Studio room is required';
+    }
+
+    if (Object.keys(fieldErrors).length > 0) {
+      await safeRollback(client);
+      return next(new ApiError(400, 'Invalid proposal payload', fieldErrors));
+    }
+
+    let room = null;
+    if (data.room) {
+      const roomResult = await client.query(
+        'SELECT id, name FROM rooms WHERE id = $1 OR name = $1 LIMIT 1',
+        [data.room],
+      );
+      if (roomResult.rowCount === 0) {
+        await safeRollback(client);
+        return next(new ApiError(400, 'Invalid proposal payload', { room: 'Unknown studio room' }));
+      }
+      room = roomResult.rows[0];
+    }
+
+    const staffErrors = {};
+    if (data.photographerId) {
+      const photoRes = await client.query(
+        "SELECT user_id FROM staff WHERE user_id = $1 AND specialty = 'photographer'",
+        [data.photographerId],
+      );
+      if (photoRes.rowCount === 0) {
+        staffErrors.photographerId = `Staff ${data.photographerId} is not a photographer`;
+      }
+    }
+    if (data.makeupStaffId) {
+      const makeupStaffRes = await client.query(
+        "SELECT user_id FROM staff WHERE user_id = $1 AND specialty = 'makeup'",
+        [data.makeupStaffId],
+      );
+      if (makeupStaffRes.rowCount === 0) {
+        staffErrors.makeupStaffId = `Staff ${data.makeupStaffId} is not a make-up artist`;
+      }
+    }
+    if (Object.keys(staffErrors).length > 0) {
+      await safeRollback(client);
+      return next(new ApiError(400, 'Invalid proposal payload', staffErrors));
+    }
+
+    const makeupRange = data.makeup ? parseTimeRange(data.makeup) : null;
+    const shootRange = parseTimeRange(data.shoot);
     const now = clock.now();
 
     await client.query(
@@ -565,17 +635,20 @@ async function proposeTime(req, res, next) {
     await client.query(
       `INSERT INTO proposals (
          id, conversation_id, shoot_date, shoot_start, shoot_end,
-         makeup_start, makeup_end, room_id, status, created_at
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pending', $9)`,
+         photographer_id, makeup_start, makeup_end, makeup_staff_id,
+         room_id, status, created_at
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'pending', $11)`,
       [
         proposalId,
         req.params.id,
-        req.body.date,
+        data.date,
         shootRange.start,
         shootRange.end,
-        makeupRange.start,
-        makeupRange.end,
-        room.id,
+        data.photographerId ?? null,
+        makeupRange ? makeupRange.start : null,
+        makeupRange ? makeupRange.end : null,
+        data.makeupStaffId ?? null,
+        room ? room.id : null,
         now,
       ],
     );
@@ -585,9 +658,12 @@ async function proposeTime(req, res, next) {
       [req.params.id],
     );
 
-    const messageText = req.body.text && req.body.text.length > 0
-      ? req.body.text
-      : `Studio đề xuất lịch chụp: makeup ${makeupRange.start} - ${makeupRange.end} và chụp ${shootRange.start} - ${shootRange.end} (${room.name}) ngày ${req.body.date}.`;
+    const summaryParts = [];
+    if (makeupRange) summaryParts.push(`makeup ${makeupRange.start} - ${makeupRange.end}`);
+    summaryParts.push(`chụp ${shootRange.start} - ${shootRange.end}${room ? ` (${room.name})` : ''}`);
+    const messageText = data.text && data.text.length > 0
+      ? data.text
+      : `Studio đề xuất lịch chụp: ${summaryParts.join(' và ')} ngày ${data.date}.`;
     const messageId = await nextMessageId(client, req.params.id);
 
     await client.query(
@@ -598,14 +674,18 @@ async function proposeTime(req, res, next) {
 
     await client.query('COMMIT');
 
-    const proposal = {
+    const proposal = formatProposal({
       id: proposalId,
-      date: req.body.date,
-      makeup: `${makeupRange.start} - ${makeupRange.end}`,
-      shoot: `${shootRange.start} - ${shootRange.end}`,
-      room: room.name,
+      shoot_date: data.date,
+      makeup_start: makeupRange ? makeupRange.start : null,
+      makeup_end: makeupRange ? makeupRange.end : null,
+      shoot_start: shootRange.start,
+      shoot_end: shootRange.end,
+      room_name: room ? room.name : null,
+      photographer_id: data.photographerId ?? null,
+      makeup_staff_id: data.makeupStaffId ?? null,
       status: 'pending',
-    };
+    });
 
     return res.status(200).json({
       proposal,
@@ -665,6 +745,8 @@ async function respondProposal(req, res, next) {
               to_char(p.shoot_end, 'HH24:MI') AS shoot_end,
               to_char(p.makeup_start, 'HH24:MI') AS makeup_start,
               to_char(p.makeup_end, 'HH24:MI') AS makeup_end,
+              p.photographer_id,
+              p.makeup_staff_id,
               r.name AS room_name,
               p.status
        FROM proposals p
@@ -743,7 +825,6 @@ function createConversationsRouter() {
     '/:id/propose-time',
     requireAuth,
     requireRole('admin'),
-    validate(proposeTimeSchema, 'body', 'Invalid proposal payload'),
     proposeTime,
   );
   router.post(
