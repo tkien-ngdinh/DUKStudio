@@ -2487,7 +2487,7 @@ Rejected: Modifying the 6 original TDD tests, seed data, or `server/db/schema.sq
 Assistant got wrong:
 - Initial `fetchConversationDetail` ran `Promise.all` on a single `pg.PoolClient`, triggering a `pg` concurrent-query deprecation warning; fixed by awaiting queries sequentially.
 - Initial `POST /api/conversations` included `proposals` in the response and `respond-proposal` validated `req.body` before checking conversation existence (`c-999` returned `400` instead of `404`), both caught by `contract-check.mjs` and fixed immediately.
-- Initial PR #26 submission (`e822b45`) missed 8 review items caught by Kiên (`bookings.id` vs `bookings.code`, completed-thread new conversation lifecycle, tied `APP_NOW` ordering, blocking `propose-time` on booked/completed threads, superseding `agreed`/`declined` proposals, `participantCount` `int4` upper bound, array/empty `?status=` rejection, and `pool.connect()`/`ROLLBACK` error routing); all 8 were fixed and covered by regression tests in `ab18a65`.
+- Initial PR #26 submission (`e822b45`) missed 8 review items caught by Kiên (`bookings.id` vs `bookings.code`, completed-thread new conversation lifecycle, tied `APP_NOW` ordering, blocking `propose-time` on booked/completed threads, superseding `agreed`/`declined` proposals, `participantCount` `int4` upper bound, array/empty `?status=` rejection, and `pool.connect()`/`ROLLBACK` error routing); all 8 were fixed in `ab18a65`, with 7 route behaviors covered by committed regression tests and `pool.connect()` failure handling independently verified by Kiên's review simulation (sanitized `500` on all 4 write routes).
 
 Checks:
 - `npm ci --ignore-scripts` in `server/`: passed (`added 103 packages`, `0 vulnerabilities`).
@@ -2501,3 +2501,38 @@ Commit before prompt: `4de9f65` (`test(chat): add conversation and chat contract
 Commit after prompt: `e96e2dd` (`feat(chat): implement conversation and chat routes`) and `ab18a65` (`fix(chat): address PR #26 review findings and add regression tests`), committed by me after review.
 
 Evidence: `server/src/routes/conversations.js`, `server/src/app.js`, `server/test/chat.test.js`, `npm test` (`25/25` green), `npm run seed` x2, `contract-check.mjs` output (`37/41` on `03-chat.md`), and commits `e96e2dd` and `ab18a65` on `diep/task16-chat`.
+
+
+### A25-task16-followup - 2026-12-13 - Address PR #26 follow-up review (question-only threads and G5-G6 handoff)
+
+Date and time (ICT): 2026-12-13 16:21.
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity IDE.
+Model: Gemini 4 Neon (Medium).
+
+Asked for: After Kiên's follow-up review on `3fadf1c` (PR #26), I authorized the assistant to execute all remaining fixes in strict `AGENTS.md` commit order under my verified Git identity (`Duong Thi Bich Diep <24120247@student.hcmus.edu.vn>`): nullable inquiry fields in `schema.sql`, contract reconciliation in `docs/api/03-chat.md`, failing TDD tests in `server/test/chat.test.js`, route implementation in `server/src/routes/conversations.js`, `[P3]` wording fix in `AI-LOG.md`, push, and PR #26 reply comment.
+
+Kept: Preserved all 13 earlier chat tests in `server/test/chat.test.js`, all existing auth/env tests, `server/scripts/seed.js`, `server/package.json`, and all existing `03-chat.md` validation behavior on `pkg-tn-premium` (`c-linh-06`).
+
+Changed:
+- `server/db/schema.sql` (`e2a1dbb`): Made `conversations.package_id` and `conversations.preferred_date` nullable with a pair `CHECK` constraint so question-only threads started from `Hoàn thành` conversations store `request: null`.
+- `docs/api/03-chat.md` (`9c5a0d1`): Documented `request: null` for completed-thread follow-ups, allowed empty/`null` `makeup` and `room` when the conversation's package has `makeup_minutes = 0` or `default_room_id IS NULL`, added optional `photographerId`/`makeupStaffId` on `propose-time`, documented `409 Conflict` on booked/completed threads, and updated `## Changes`.
+- `server/test/chat.test.js` (`812f0be`): Appended 3 failing TDD tests (`25 pass, 3 fail`) for `request: null` on response/reload, portrait + off-site yearbook proposals with empty `makeup`/`room` vs Premium `400`, and `R2` persistence of `photographerId`/`makeupStaffId` through acceptance.
+- `server/src/routes/conversations.js` (`152d0aa`, `ec332ec`): Updated completed-thread messaging to insert a question-only conversation (`request: null`), made `propose-time` validate `makeup`/`room` against the conversation's package, validated and persisted `photographerId`/`makeupStaffId` in `proposals`, and fixed a field-error edge case when `date` or `shoot` fails Zod validation.
+- `AI-LOG.md`: Updated `A24-task16-impl` (`[P3]`) to distinguish the 7 committed regression tests from Kiên's independent `pool.connect()` failure simulation, and appended this entry.
+
+Rejected: Editing any of the 13 previously committed chat tests, weakening Premium validation, or rewriting committed history.
+
+Assistant got wrong: In `152d0aa`, when `date` or `shoot` failed Zod validation on `propose-time`, falling back to `{}` caused spurious `makeup` and `room` errors on `03-chat.md:437` and `:471`; caught by `contract-check.mjs` and fixed in `ec332ec`.
+
+Checks:
+- TDD red phase on `812f0be`: `npm test` ran `28` tests (`25` passed, `3` new tests failed as expected).
+- Green phase on `ec332ec`: `npm test` ran `28` tests (**28/28 passed**, `fail 0`, `skipped 0`, `todo 0`).
+- `npm run seed` + `node tools/contract-check.mjs --base http://localhost:3001 --only 03-chat.md`: **37/41 passed** (only the 4 static `prop-01`..`prop-05` `respond-proposal` examples remain `409`).
+
+Not run / pending: PR #26 re-review and merge, Task 15 integrated `clash -> propose -> agree -> book` test, Task 23 client update to send `photographerId`/`makeupStaffId`, and separately reviewed update of `03-chat.md`/`05-bookings.md` static proposal IDs for `contract-check.mjs`.
+
+Commit before prompt: `3fadf1c` (`log: update A24-task16-impl with PR #26 review fixes`).
+Commit after prompt: `e2a1dbb`, `9c5a0d1`, `812f0be`, `152d0aa`, `ec332ec` (assistant-executed under my verified Git identity with my explicit authorization), plus this `AI-LOG.md` commit.
+
+Evidence: Commits `e2a1dbb`–`ec332ec` on `diep/task16-chat`, `npm test` (`28/28` green), `contract-check.mjs` (`37/41` on `03-chat.md`), and PR #26 follow-up comment.
