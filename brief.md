@@ -597,3 +597,25 @@ Execution requirements: Checkpoint the existing scaffold and integrate the revie
 Checking instructions: Use Node 22 and a disposable PostgreSQL 17 database. Verify `npm ci --ignore-scripts`, offline `npm test`, two seed runs, `npm start`, strict `01-auth.md` examples and the existing client session flow. For local test reproduction, set `DATABASE_URL` to a disposable database and set `JWT_SECRET` before running `npm test` from `server/`. The helper applies the canonical reset. The grader-style `server/.env` file and explicitly exported variables both work.
 
 Handoff: Protect teammate routes with `requireAuth` followed by `requireRole('admin')` or the roles listed in the contract. Read the authenticated identity and role from `req.auth.userId` and `req.auth.role`. Ownership checks still belong in the individual resources. The existing browser stores its signed session in `localStorage` to survive reload and clears it on sign-out or an authentication `401`. Diệp's independent review and the task branch's integration are pending. See A22 for the observed results and remaining milestone checks.
+
+### B14-task5 - Record the verified results of task 5
+
+Date: 2026-12-13 (ICT). Tool: Claude Code. Model: Claude Sonnet 5.5 (claude-sonnet-5-5). Requester: Nguyễn Thanh Hạ Uyên, 24120243. Tracker item: 5; follows B13-task5.
+
+Prompt:
+
+```text
+Record the verified results of tracker item 5 (VNPay sandbox, local mail
+catcher, marking.env). State only what was checked, keep every credential,
+email address and personal path out of the text, and do not mark the item
+complete beyond what the checks show. Append new sections only; do not edit
+earlier entries. Do not commit.
+```
+
+Results:
+
+- Mail catcher: Mailpit runs locally. A check from the repository machine returned HTTP 200 from the web inbox on 127.0.0.1 port 8025 and found the SMTP port 1025 open, matching SMTP_HOST=127.0.0.1 and SMTP_PORT=1025 in server/.env.example.
+- marking.env: the file stays outside the repository and untracked. Every variable name equals the one in server/.env.example on main (compared key by key: none missing, none extra). No placeholder value remains; only key names were read during the check, never values.
+- VNPay sandbox: the requester reports that a test transaction with the sandbox NCB test card completed in the browser. This was done on the requester's own machine and was not independently observed by the assistant. The TmnCode, HashSecret, card details and transaction identifiers are deliberately not recorded here.
+
+Still open: the test-card notes and the sandbox host must be copied into the Payments section of BACKEND.md, which is tracker item 27 and does not exist on main yet. The VNPay signature check against real parameters belongs to the later payment tasks (items 19 and 21). No application test was run for this step.
