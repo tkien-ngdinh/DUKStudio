@@ -42,10 +42,13 @@ function intervalsOverlap(aStart, aEnd, bStart, bEnd) {
 }
 
 function shortPackageName(name) {
-  return String(name).replace(/^Gói\s+/iu, '');
+  return String(name)
+    .replace(/^Gói(?:\s+Tốt\s+nghiệp)?\s+/iu, '')
+    .replace(/\s*\([^)]*\)/gu, '')
+    .trim();
 }
 
-async function validateAndLoadContext(input) {
+async function validateAndLoadContext(input, db = pool) {
   const fields = {};
   const {
     date,
@@ -70,7 +73,7 @@ async function validateAndLoadContext(input) {
   if (typeof packageId !== 'string' || !packageId.trim()) {
     fields.packageId = 'packageId is required';
   } else {
-    const pkgResult = await pool.query(
+    const pkgResult = await db.query(
       `SELECT p.id, p.name, p.default_room_id, p.makeup_minutes, p.shoot_minutes,
               r.name AS default_room_name
        FROM packages p
@@ -89,7 +92,7 @@ async function validateAndLoadContext(input) {
   if (typeof photographerId !== 'string' || !photographerId.trim()) {
     fields.photographerId = 'photographerId is required';
   } else {
-    const photoResult = await pool.query(
+    const photoResult = await db.query(
       `SELECT u.id, u.name, s.specialty
        FROM users u
        LEFT JOIN staff s ON s.user_id = u.id
@@ -113,7 +116,7 @@ async function validateAndLoadContext(input) {
     }
   }
   if (needsMakeup && typeof makeupArtistId === 'string' && makeupArtistId.trim()) {
-    const makeupResult = await pool.query(
+    const makeupResult = await db.query(
       `SELECT u.id, u.name, s.specialty
        FROM users u
        LEFT JOIN staff s ON s.user_id = u.id
@@ -134,7 +137,7 @@ async function validateAndLoadContext(input) {
     if (typeof roomId !== 'string' || !roomId.trim()) {
       fields.roomId = 'roomId is required';
     } else {
-      const roomResult = await pool.query(
+      const roomResult = await db.query(
         'SELECT id, name FROM rooms WHERE id = $1',
         [roomId],
       );
@@ -149,11 +152,11 @@ async function validateAndLoadContext(input) {
   }
 
   let normalizedIgnoreCode = null;
-  if (ignoreBookingId !== undefined && ignoreBookingId !== null && ignoreBookingId !== '') {
-    if (typeof ignoreBookingId !== 'string') {
+  if (ignoreBookingId !== undefined) {
+    if (typeof ignoreBookingId !== 'string' || !ignoreBookingId.trim()) {
       fields.ignoreBookingId = 'Unknown booking';
     } else {
-      const bookingResult = await pool.query(
+      const bookingResult = await db.query(
         'SELECT code FROM bookings WHERE code = $1',
         [ignoreBookingId],
       );
@@ -181,30 +184,28 @@ async function validateAndLoadContext(input) {
   };
 }
 
-async function loadBusyBlocks(date, ignoreBookingCode) {
-  const [settingsResult, staffBusyResult, bookingsResult] = await Promise.all([
-    pool.query('SELECT opens_at, closes_at FROM studio_settings WHERE id = 1'),
-    pool.query(
-      `SELECT sb.staff_id, u.name AS staff_name, sb.starts_at, sb.ends_at, sb.reason
-       FROM staff_busy_slots sb
-       JOIN users u ON u.id = sb.staff_id
-       WHERE sb.work_date = $1`,
-      [date],
-    ),
-    pool.query(
-      `SELECT b.code, b.shoot_start, b.shoot_end, b.photographer_id, pu.name AS photographer_name,
-              b.makeup_start, b.makeup_end, b.makeup_staff_id, mu.name AS makeup_staff_name,
-              b.room_id, r.name AS room_name
-       FROM bookings b
-       JOIN users pu ON pu.id = b.photographer_id
-       LEFT JOIN users mu ON mu.id = b.makeup_staff_id
-       LEFT JOIN rooms r ON r.id = b.room_id
-       WHERE b.shoot_date = $1
-         AND b.status = 'Đã đặt lịch'
-         AND ($2::text IS NULL OR b.code <> $2)`,
-      [date, ignoreBookingCode],
-    ),
-  ]);
+async function loadBusyBlocks(date, ignoreBookingCode, db = pool) {
+  const settingsResult = await db.query('SELECT opens_at, closes_at FROM studio_settings WHERE id = 1');
+  const staffBusyResult = await db.query(
+    `SELECT sb.staff_id, u.name AS staff_name, sb.starts_at, sb.ends_at, sb.reason
+     FROM staff_busy_slots sb
+     JOIN users u ON u.id = sb.staff_id
+     WHERE sb.work_date = $1`,
+    [date],
+  );
+  const bookingsResult = await db.query(
+    `SELECT b.code, b.shoot_start, b.shoot_end, b.photographer_id, pu.name AS photographer_name,
+            b.makeup_start, b.makeup_end, b.makeup_staff_id, mu.name AS makeup_staff_name,
+            b.room_id, r.name AS room_name
+     FROM bookings b
+     JOIN users pu ON pu.id = b.photographer_id
+     LEFT JOIN users mu ON mu.id = b.makeup_staff_id
+     LEFT JOIN rooms r ON r.id = b.room_id
+     WHERE b.shoot_date = $1
+       AND b.status = 'Đã đặt lịch'
+       AND ($2::text IS NULL OR b.code <> $2)`,
+    [date, ignoreBookingCode],
+  );
 
   const settings = settingsResult.rows[0];
   const opensMin = dbTimeToMinutes(settings.opens_at);
@@ -386,7 +387,7 @@ function buildFreeExplanation(timeStr, slot) {
   return `${timeStr} trống: ${shootTarget} rảnh ${slot.shoot.start}–${slot.shoot.end}.`;
 }
 
-function buildClashExplanation(timeStr, pkg, evaluation, hasSuggestions) {
+function buildClashExplanation(timeStr, pkg, evaluation, suggestions) {
   const pkgName = shortPackageName(pkg.name);
   const first = evaluation.conflicts[0];
   let sentence;
@@ -402,19 +403,25 @@ function buildClashExplanation(timeStr, pkg, evaluation, hasSuggestions) {
     sentence = `${timeStr} bị trùng vì ${details}.`;
   }
 
-  if (!hasSuggestions) {
+  if (suggestions.length === 0) {
     return `${sentence} Không còn khung giờ trống nào khác trong ngày.`;
+  }
+  if (pkg.id === 'pkg-tn-nhom') {
+    const range = suggestions.length === 1
+      ? suggestions[0].time
+      : `${suggestions[0].time}–${suggestions[suggestions.length - 1].time}`;
+    return `${sentence} Các giờ bắt đầu ${range} còn trống trong ngày.`;
   }
   return sentence;
 }
 
-async function checkClash(input) {
-  const context = await validateAndLoadContext(input);
+async function checkClash(input, { client = pool } = {}) {
+  const context = await validateAndLoadContext(input, client);
   if (context.invalid) {
     return { invalid: context.invalid };
   }
 
-  const schedule = await loadBusyBlocks(context.date, context.ignoreBookingCode);
+  const schedule = await loadBusyBlocks(context.date, context.ignoreBookingCode, client);
   const requested = evaluateSlot(context.shootStartMin, context, schedule);
 
   if (requested.conflicts.length === 0) {
@@ -456,7 +463,7 @@ async function checkClash(input) {
       context.time,
       context.pkg,
       requested,
-      suggestions.length > 0,
+      suggestions,
     ),
     conflicts: requested.conflicts,
     suggestions,
