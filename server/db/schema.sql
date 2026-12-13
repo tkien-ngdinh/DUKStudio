@@ -101,14 +101,16 @@ CREATE TABLE staff_busy_slots (
 CREATE TABLE conversations (
   id text PRIMARY KEY,
   customer_id text NOT NULL REFERENCES users (id),
-  package_id text NOT NULL REFERENCES packages (id),
-  preferred_date date NOT NULL,
+  package_id text REFERENCES packages (id),
+  preferred_date date,
   preferred_time time,
   participant_count integer CHECK (participant_count > 0),
   notes text,
   status text NOT NULL DEFAULT 'Chưa trả lời'
     CHECK (status IN ('Chưa trả lời', 'Đang tư vấn', 'Đã chốt lịch', 'Hoàn thành')),
-  created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CHECK ((package_id IS NULL AND preferred_date IS NULL) OR
+         (package_id IS NOT NULL AND preferred_date IS NOT NULL))
 );
 
 CREATE TABLE conversation_extras (
