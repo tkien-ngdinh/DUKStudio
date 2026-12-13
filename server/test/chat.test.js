@@ -757,4 +757,112 @@ describe('Chat and Conversation API (/api/conversations)', () => {
     assert.equal(rows[0].makeup_staff_id, 'u-mai');
     assert.equal(rows[0].status, 'agreed');
   });
+
+  test('R2 POST /api/conversations/:id/propose-time rejects question-only conversation without booking request', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken] = await Promise.all([login('thao'), login('linh')]);
+
+    await pool.query("UPDATE conversations SET status = 'Hoàn thành' WHERE id = 'c-linh-06'");
+    const followUp = await api(linhToken)('/conversations/c-linh-06/messages', {
+      method: 'POST',
+      body: { text: 'Em chỉ muốn hỏi thêm về quy trình nhận ảnh ạ.' },
+    });
+    assert.equal(followUp.status, 201);
+    const questionConvId = followUp.body.conversation.id;
+    assert.equal(followUp.body.conversation.request, null);
+
+    const blockedProposal = await api(thaoToken)(`/conversations/${questionConvId}/propose-time`, {
+      method: 'POST',
+      body: {
+        date: '2026-10-26',
+        makeup: '',
+        shoot: '10:00 - 11:00',
+        room: '',
+      },
+    });
+    assert.equal(blockedProposal.status, 409);
+    assert.equal(blockedProposal.body.error.code, 'CONFLICT');
+
+    const afterBlocked = await api(thaoToken)(`/conversations/${questionConvId}`);
+    assert.equal(afterBlocked.status, 200);
+    assert.equal(afterBlocked.body.conversation.status, 'Chưa trả lời');
+    assert.equal(afterBlocked.body.conversation.request, null);
+    assert.equal(afterBlocked.body.conversation.proposals.length, 0);
+
+    // Once the customer submits a formal inquiry on that thread, proposing succeeds
+    const inquiryRes = await api(linhToken)('/conversations', {
+      method: 'POST',
+      body: {
+        packageId: 'pkg-tn-premium',
+        preferredDate: '2026-10-27',
+        message: 'Em muốn đặt gói Premium ngày 27/10 ạ.',
+      },
+    });
+    assert.equal(inquiryRes.status, 201);
+    assert.equal(inquiryRes.body.conversation.id, questionConvId);
+
+    const allowedProposal = await api(thaoToken)(`/conversations/${questionConvId}/propose-time`, {
+      method: 'POST',
+      body: {
+        date: '2026-10-27',
+        makeup: '13:00 - 14:00',
+        shoot: '14:00 - 16:00',
+        room: 'Phòng B',
+      },
+    });
+    assert.equal(allowedProposal.status, 200);
+  });
+
+  test('R2 POST /api/conversations supersedes prior agreed proposal when reusing a thread with a new inquiry', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken] = await Promise.all([login('thao'), login('linh')]);
+
+    const propRes = await api(thaoToken)('/conversations/c-linh-06/propose-time', {
+      method: 'POST',
+      body: {
+        date: '2026-10-26',
+        makeup: '13:00 - 14:00',
+        shoot: '14:00 - 16:00',
+        room: 'Phòng B',
+      },
+    });
+    assert.equal(propRes.status, 200);
+    const oldProposalId = propRes.body.proposal.id;
+
+    const acceptRes = await api(linhToken)('/conversations/c-linh-06/respond-proposal', {
+      method: 'POST',
+      body: { decision: 'accept', proposalId: oldProposalId },
+    });
+    assert.equal(acceptRes.status, 200);
+    assert.equal(acceptRes.body.status, 'Đã chốt lịch');
+
+    const newInquiryRes = await api(linhToken)('/conversations', {
+      method: 'POST',
+      body: {
+        packageId: 'pkg-tn-nhom',
+        preferredDate: '2026-10-27',
+        preferredTime: '10:00',
+        message: 'Em đổi sang gói nhóm ngày 27/10 ạ.',
+      },
+    });
+    assert.equal(newInquiryRes.status, 201);
+    assert.equal(newInquiryRes.body.conversation.id, 'c-linh-06');
+    assert.equal(newInquiryRes.body.conversation.status, 'Chưa trả lời');
+
+    const detailRes = await api(thaoToken)('/conversations/c-linh-06');
+    assert.equal(detailRes.status, 200);
+    assert.equal(detailRes.body.conversation.request.packageId, 'pkg-tn-nhom');
+    const oldProp = detailRes.body.conversation.proposals.find((p) => p.id === oldProposalId);
+    assert.ok(oldProp);
+    assert.equal(oldProp.status, 'replaced');
+    const oldPropMsg = detailRes.body.conversation.messages.find((m) => m.proposal?.id === oldProposalId);
+    assert.ok(oldPropMsg);
+    assert.equal(oldPropMsg.proposal.status, 'replaced');
+
+    const staleRespond = await api(linhToken)('/conversations/c-linh-06/respond-proposal', {
+      method: 'POST',
+      body: { decision: 'accept', proposalId: oldProposalId },
+    });
+    assert.equal(staleRespond.status, 409);
+  });
 });
