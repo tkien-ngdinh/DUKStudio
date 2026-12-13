@@ -2442,3 +2442,20 @@ Rejected: Writing the VNPay TmnCode, HashSecret, test-card details or transactio
 Checks: Mailpit HTTP status 200 on port 8025 and SMTP port 1025 open on 127.0.0.1; marking.env outside the repository and untracked; variable names equal to server/.env.example on main; no placeholder left. git diff --check is run before committing. No application test, contract check or live signature check was run; none applies to this step. No commit was made by the assistant.
 
 Evidence: B14-task5 in brief.md; the merged PR #22 and PR #23; the tracker row for item 5. Still pending: test-card notes and sandbox host for BACKEND.md (item 27), tracker status update, and the payment signature work in items 19 and 21.
+
+### A15-task19 - 2026-12-13 - Task 19: write the VNPay and mail service tests, then the services
+
+Tool: Claude Code.
+Model: Claude Sonnet 5.5 (claude-sonnet-5-5).
+
+Asked for: Read tracker item 19 and the earlier plan, give the prompts needed, then run prompt 1 (tests only) and, after the requester committed, prompt 2 (code). The English prompts are recorded in B15-task19 of brief.md. Five Vietnamese follow-ups are folded into this entry rather than logged separately.
+
+Kept: The test-then-code order of AGENTS.md: the tests were committed red before any service existed. The existing server/test files and docs/api, db and seed were not touched. The services read no environment variable; configuration and the clock are parameters, so Kiên's server/src/config/env.js did not need new variables for this item. The previous PA4 log entries are unchanged.
+
+Changed: Follow-up 1 (we asked in Vietnamese): read tracker item 19 and the saved plan, and note the gaps before starting: env.js has no VNP_* or SMTP_* values, BACKEND.md does not exist yet, and the payments table has fewer statuses than the contract. Follow-up 2: create the branch and run prompt 1; the branch uyen/task-19-vnpay-mail already existed at main, so it was reused. Follow-up 3: asked for a commit message, then for a shorter one, and the requester committed the tests as `test(R8)` and `test(R9)`. Follow-up 4: run prompt 2; `npm ci --ignore-scripts` was needed first because server/node_modules was absent, then vnpay.js, mail.js and a reminders.js skeleton were written and the 13 tests passed. Follow-up 5: write this entry and its brief section.
+
+Rejected: Editing any committed test to make it pass. Reading process.env in a service or hardcoding a VNPay host. Wiring a route or the `npm run reminders` script, which belong to tasks 21 and 22. Treating a valid signature as a successful payment: verifyReturn checks only the HMAC. Assistant got wrong: the first instruction to run `git diff -- server/test` after prompt 1 shows nothing for untracked files, so the check only became meaningful after the tests were committed; the command was repeated for the code step and was empty. The branch-creation command failed because the branch existed, and the assistant had to switch to it instead. The first test run printed no summary because the output was filtered with the wrong pattern, so it was rerun to show the real result.
+
+Checks: Prompt 1 left both files failing with "Cannot find module" and no syntax error; `grep` for `.skip`, `.only` and `todo` found nothing. After prompt 2, `node --test` on the two files reported 13 passed, 0 failed. `git diff -- server/test` was empty. `process.env` does not appear in the new service or script files. No full `npm test`, database run or live sandbox request was made, and no contract check was run; none applies to pure services. No commit was made by the assistant.
+
+Evidence: B15-task19 in brief.md; test commits `0bf692b` and `19204ea`, then code commits `eeb2613` (vnpay.js) and `1fe2647` (mail.js and the reminders.js skeleton), all on uyen/task-19-vnpay-mail and made by the requester. Still pending: the route that uses these services (tasks 21 and 22), the amount, `txn_ref` and `00`/`00` response-code checks, the configured payment deadline, the `npm run reminders` script, and any new `env.js` variables if the team prefers central configuration.
