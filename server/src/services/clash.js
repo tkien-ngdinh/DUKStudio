@@ -387,6 +387,29 @@ function buildFreeExplanation(timeStr, slot) {
   return `${timeStr} trống: ${shootTarget} rảnh ${slot.shoot.start}–${slot.shoot.end}.`;
 }
 
+function formatSuggestionRanges(suggestions) {
+  const ranges = [];
+  let startTime = suggestions[0].time;
+  let endTime = suggestions[0].time;
+  let prevMin = parseTimeMinutes(startTime);
+
+  for (let i = 1; i < suggestions.length; i += 1) {
+    const currTime = suggestions[i].time;
+    const currMin = parseTimeMinutes(currTime);
+    if (currMin === prevMin + 60) {
+      endTime = currTime;
+    } else {
+      ranges.push(startTime === endTime ? startTime : `${startTime}–${endTime}`);
+      startTime = currTime;
+      endTime = currTime;
+    }
+    prevMin = currMin;
+  }
+
+  ranges.push(startTime === endTime ? startTime : `${startTime}–${endTime}`);
+  return ranges.join(', ');
+}
+
 function buildClashExplanation(timeStr, pkg, evaluation, suggestions) {
   const pkgName = shortPackageName(pkg.name);
   const first = evaluation.conflicts[0];
@@ -407,9 +430,7 @@ function buildClashExplanation(timeStr, pkg, evaluation, suggestions) {
     return `${sentence} Không còn khung giờ trống nào khác trong ngày.`;
   }
   if (pkg.id === 'pkg-tn-nhom') {
-    const range = suggestions.length === 1
-      ? suggestions[0].time
-      : `${suggestions[0].time}–${suggestions[suggestions.length - 1].time}`;
+    const range = formatSuggestionRanges(suggestions);
     return `${sentence} Các giờ bắt đầu ${range} còn trống trong ngày.`;
   }
   return sentence;
