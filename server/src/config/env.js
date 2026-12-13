@@ -7,9 +7,15 @@ if (!JWT_SECRET?.trim()) {
   process.exit(1);
 }
 
+const port = Number(PORT);
+if (!/^[0-9]+$/u.test(PORT.trim()) || port > 65535) {
+  console.error('PORT must be an integer from 0 to 65535.');
+  process.exit(1);
+}
+
 module.exports = Object.freeze({
   APP_NOW,
   DATABASE_URL,
   JWT_SECRET,
-  PORT: Number(PORT),
+  PORT: port,
 });
