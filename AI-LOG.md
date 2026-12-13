@@ -2480,23 +2480,24 @@ Asked for: I asked the assistant to implement `createConversationsRouter()` in `
 
 Kept: Preserved `server/test/chat.test.js`, all existing tests, `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, and `server/package.json` untouched.
 
-Changed: Created `server/src/routes/conversations.js` with parameterized `pg` queries, `zod` validation schemas via `validate(...)`, `requireAuth` and `requireRole(...)`, `ApiError` error responses, `clock.now()` timestamps, allowlisted `status` filtering, customer ownership checks (`403`), and PostgreSQL transactions (`BEGIN`/`COMMIT`/`ROLLBACK` with `FOR UPDATE`) for `createConversation`, `sendMessage`, `proposeTime` (marking prior `pending` proposals `replaced`), and `respondProposal` (returning `409` on stale/non-`pending` proposals). Mounted `createConversationsRouter()` at `/api/conversations` in `server/src/app.js`.
+Changed: Created `server/src/routes/conversations.js` with parameterized `pg` queries, `zod` validation schemas via `validate(...)`, `requireAuth` and `requireRole(...)`, `ApiError` error responses, `clock.now()` timestamps, allowlisted `status` filtering, customer ownership checks (`403`), and PostgreSQL transactions (`BEGIN`/`COMMIT`/`ROLLBACK` with `FOR UPDATE`) for `createConversation`, `sendMessage`, `proposeTime`, and `respondProposal`. Mounted `createConversationsRouter()` at `/api/conversations` in `server/src/app.js`. After Kiên's PR #26 review on `e822b45`, I fixed all 8 inline P1/P2 findings in `server/src/routes/conversations.js` (returning `bookings.code` in `bookingId`, creating a new `Chưa trả lời` thread returning `201 { conversation }` when a customer messages a `Hoàn thành` conversation, sequential ID prefixes + `ORDER BY created_at ASC, id ASC` for tied `APP_NOW` timestamps, blocking `propose-time` with `409` on booked/completed threads, superseding `agreed` and `declined` proposals to `replaced`, bounding `participantCount` to PostgreSQL `int4` max `2147483647`, rejecting repeated/empty `?status=` with `400`, and routing `pool.connect()`/`ROLLBACK` failures through `handleError`) and appended 7 regression tests (including `R2`-prefixed tests) to `server/test/chat.test.js` without modifying the 6 original TDD tests.
 
-Rejected: Modifying tests or seed data, SQL string interpolation, `Date.now()`, adding new dependencies, or auto-committing.
+Rejected: Modifying the 6 original TDD tests, seed data, or `server/db/schema.sql`; SQL string interpolation; `Date.now()`; adding new dependencies; auto-committing; and unilaterally editing `docs/api/03-chat.md` for optional `makeup`/`room`, `photographerId`/`makeupStaffId` handoff, or static `prop-01`..`prop-05` checker IDs (deferred for separate cross-task contract coordination with Tasks 15 and 23).
 
 Assistant got wrong:
 - Initial `fetchConversationDetail` ran `Promise.all` on a single `pg.PoolClient`, triggering a `pg` concurrent-query deprecation warning; fixed by awaiting queries sequentially.
 - Initial `POST /api/conversations` included `proposals` in the response and `respond-proposal` validated `req.body` before checking conversation existence (`c-999` returned `400` instead of `404`), both caught by `contract-check.mjs` and fixed immediately.
+- Initial PR #26 submission (`e822b45`) missed 8 review items caught by Kiên (`bookings.id` vs `bookings.code`, completed-thread new conversation lifecycle, tied `APP_NOW` ordering, blocking `propose-time` on booked/completed threads, superseding `agreed`/`declined` proposals, `participantCount` `int4` upper bound, array/empty `?status=` rejection, and `pool.connect()`/`ROLLBACK` error routing); all 8 were fixed and covered by regression tests in `ab18a65`.
 
 Checks:
 - `npm ci --ignore-scripts` in `server/`: passed (`added 103 packages`, `0 vulnerabilities`).
-- `npm test` in `server/`: passed (`tests 18`, `pass 18`, `fail 0`, `skipped 0`, `todo 0`, 0 warnings); `git diff -- server/test` was empty.
+- `npm test` in `server/`: passed `18/18` on `e96e2dd` and **25/25** on `ab18a65` (`fail 0`, `skipped 0`, `todo 0`, 0 warnings).
 - `npm run seed` run twice in `server/`: both exited `0` (`GradStudio seed complete.`).
-- `node tools/contract-check.mjs --base http://localhost:3001 --only 03-chat.md`: passed `37/41` examples; the 4 `FAIL` lines (`563`, `627`, `665`, `703`) are expected because `contract-check.mjs` sends static doc IDs (`prop-01`, `prop-03`, `prop-04`, `prop-05`) rather than the server-generated UUID `proposal.id`s.
+- `node tools/contract-check.mjs --base http://localhost:3001 --only 03-chat.md`: passed `37/41` examples; the 4 `FAIL` lines (`563`, `627`, `665`, `703`) are expected because `contract-check.mjs` sends static doc IDs (`prop-01`, `prop-03`, `prop-04`, `prop-05`) rather than the server-generated proposal IDs.
 
-Not run / pending: Cross-review by Uyên, PR merge into `main`, and full cross-resource `contract-check.mjs` run after remaining routes are implemented.
+Not run / pending: PR #26 re-review and merge into `main`, cross-task contract coordination for G5->G6 (`makeup`/`room` optionality and staff handoff with Tasks 15/23), and full cross-resource `contract-check.mjs` run after remaining routes are implemented.
 
 Commit before prompt: `4de9f65` (`test(chat): add conversation and chat contract tests`).
-Commit after prompt: `e96e2dd` (`feat(chat): implement conversation and chat routes`), committed by me after review.
+Commit after prompt: `e96e2dd` (`feat(chat): implement conversation and chat routes`) and `ab18a65` (`fix(chat): address PR #26 review findings and add regression tests`), committed by me after review.
 
-Evidence: `server/src/routes/conversations.js`, `server/src/app.js`, `npm test` (`18/18` green), `npm run seed` x2, `contract-check.mjs` output (`37/41` on `03-chat.md`), and commit `e96e2dd` on `diep/task16-chat`.
+Evidence: `server/src/routes/conversations.js`, `server/src/app.js`, `server/test/chat.test.js`, `npm test` (`25/25` green), `npm run seed` x2, `contract-check.mjs` output (`37/41` on `03-chat.md`), and commits `e96e2dd` and `ab18a65` on `diep/task16-chat`.
