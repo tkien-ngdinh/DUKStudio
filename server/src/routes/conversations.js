@@ -401,6 +401,10 @@ async function createConversation(req, res, next) {
         [packageId, preferredDate, preferredTime || null, participantCount ?? null, notes ?? null, conversationId],
       );
       await client.query('DELETE FROM conversation_extras WHERE conversation_id = $1', [conversationId]);
+      await client.query(
+        "UPDATE proposals SET status = 'replaced' WHERE conversation_id = $1 AND status IN ('pending', 'agreed', 'declined')",
+        [conversationId],
+      );
     } else {
       conversationId = `c-${randomUUID()}`;
       await client.query(
@@ -558,6 +562,10 @@ async function proposeTime(req, res, next) {
     if (conv.status === 'Hoàn thành' || conv.booking_code !== null) {
       await safeRollback(client);
       return next(new ApiError(409, 'Cannot propose a new time for a booked or completed conversation'));
+    }
+    if (conv.package_id === null) {
+      await safeRollback(client);
+      return next(new ApiError(409, 'Cannot propose a shoot time for a conversation without a booking request'));
     }
 
     const parsed = proposeTimeSchema.safeParse(req.body);
