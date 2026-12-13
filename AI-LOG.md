@@ -2536,3 +2536,35 @@ Commit before prompt: `3fadf1c` (`log: update A24-task16-impl with PR #26 review
 Commit after prompt: `e2a1dbb`, `9c5a0d1`, `812f0be`, `152d0aa`, `ec332ec` (assistant-executed under my verified Git identity with my explicit authorization), plus this `AI-LOG.md` commit.
 
 Evidence: Commits `e2a1dbb`–`ec332ec` on `diep/task16-chat`, `npm test` (`28/28` green), `contract-check.mjs` (`37/41` on `03-chat.md`), and PR #26 follow-up comment.
+
+
+### A26-task16-g6-guards - 2026-12-13 - Guard question-only proposals and supersede proposals on new inquiry
+
+Date and time (ICT): 2026-12-13 16:45.
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity IDE.
+Model: Gemini 4 Neon (Medium).
+
+Asked for: After Kiên's review of `5f44347` on PR #26, I authorized the assistant to add TDD red tests and server guards for the two remaining G6 state-consistency findings (blocking `propose-time` on question-only threads with `request: null` and superseding prior proposals when `POST /api/conversations` reuses a thread with a new inquiry), commit in `AGENTS.md` order under my verified Git identity, push, and comment on PR #26.
+
+Kept: Preserved `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, and all 16 earlier chat tests in `server/test/chat.test.js` unchanged.
+
+Changed:
+- `server/test/chat.test.js` (`a62bec0`): Appended 2 failing `R2` tests (`28 pass, 2 fail`) verifying (1) `409 Conflict` when proposing on a question-only thread (`request: null`) followed by `200` once a formal inquiry is submitted, and (2) prior `agreed` proposals become `replaced` in both `proposals` and `messages[].proposal` when `POST /api/conversations` reuses the thread with a new inquiry, with `409` on stale `respond-proposal`.
+- `server/src/routes/conversations.js` (`c2da7f0`): Added `409 Conflict` guard in `proposeTime` when `conv.package_id === null`, and superseded existing `pending`/`agreed`/`declined` proposals to `replaced` inside `createConversation` when reusing a thread.
+
+Rejected: Editing `schema.sql`, `docs/api/03-chat.md`, or any existing test.
+
+Assistant got wrong: None.
+
+Checks:
+- TDD red phase on `a62bec0`: `npm test` ran `30` tests (`28` passed, `2` new `R2` tests failed as expected).
+- Green phase on `c2da7f0`: `npm test` ran `30` tests (**30/30 passed**, `fail 0`, `skipped 0`, `todo 0`).
+- `npm run seed` + `node tools/contract-check.mjs --base http://localhost:3001 --only 03-chat.md`: **37/41 passed** (only the 4 static `prop-01`..`prop-05` `respond-proposal` examples remain `409`).
+
+Not run / pending: PR #26 re-review and merge, Task 15/23 integrated `clash -> propose -> agree -> book` flow, and separate contract update for static `03-chat.md` / `05-bookings.md` proposal IDs.
+
+Commit before prompt: `5f44347` (`log: update AI-LOG with PR #26 follow-up review fixes and test scope`).
+Commit after prompt: `a62bec0` and `c2da7f0` (assistant-executed under my verified Git identity with my explicit authorization), plus this `AI-LOG.md` commit.
+
+Evidence: Commits `a62bec0` and `c2da7f0` on `diep/task16-chat`, `npm test` (`30/30` green), `contract-check.mjs` (`37/41` on `03-chat.md`), and PR #26 reply comment.
