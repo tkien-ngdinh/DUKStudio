@@ -29,7 +29,22 @@ Every endpoint in this file answers with this object (or a list of it).
 | `cancelReason` | string or null | `null` unless `status` is `Đã hủy`. |
 | `createdAt` | string | ISO 8601 UTC. |
 
-**List items** (`GET /api/bookings`) carry every field except `previews` and `selectedPhotoIds`; the full object comes from `GET /api/bookings/:id`.
+**List items** (`GET /api/bookings`) carry every standard field except `previews` and `selectedPhotoIds`, plus any conditional payment lifecycle fields described below; the full object comes from `GET /api/bookings/:id`.
+
+### Payment Lifecycle Fields (PA#4)
+
+The following fields are conditional and do not change the existing booking `status` or `paymentStatus` values:
+
+| Field | Visibility and meaning |
+|---|---|
+| `activePayment` | Returned to the booking's customer in list and detail responses only while a deposit or remaining-payment transaction is `pending`, the stage is still unsettled, and the payment clock is before `expiresAt`. Shape: `{transactionId, type, amount, paymentMethod, expiresAt, redirectUrl}`. The customer can use its existing `redirectUrl` to continue checkout; it is omitted once the transaction fails, expires, or is processed. Admins and staff do not receive this field. |
+| `unappliedDeposit` | Returned to the booking's customer and Admin while a verified deposit is `paid_unapplied` because its slot was taken. Shape: `{transactionId, amount, receivedAt}`. It is not included in `price`, `paymentStatus` remains `Chưa cọc`, and the customer must not be offered another deposit checkout while this field is present. |
+| `latePayments` | Returned only in the Admin's `GET /api/bookings/:id` detail response when a verified payment was received after its gateway deadline. Each item has `{transactionId, type, amount, receivedAt, status: "received_late"}`. The Admin UI displays `Đã nhận sau hạn: {amount}đ — hoàn tiền ngoài hệ thống`. The Admin booking list may omit this field. |
+| `reconciliationPayments` | Returned only in the Admin's `GET /api/bookings/:id` detail response for `captured_extra` or `reconciliation_pending` outcomes. Each item has `{transactionId, type, amount, receivedAt, observedAt, status}`. `receivedAt` is the provider's signed payment timestamp and is `null` when the provider did not supply a valid timestamp; `observedAt` is when the server received the verified return, in ISO 8601 UTC. Neither timestamp changes `price`, `paymentStatus`, slot, jobs or reminders. |
+
+For an unresolved `unappliedDeposit`, the customer-facing booking still shows `Chờ cọc 30%` and the message `Đã nhận cọc {amount}đ nhưng lịch vừa bị trùng, studio sẽ liên hệ đổi giờ`. Hide the deposit-payment action until Admin recovery succeeds. A successful recovery removes `unappliedDeposit` and applies the deposit; a conflicting reschedule preserves it.
+
+`activePayment` is how a customer returns to an unexpired checkout without creating another transaction. Closing a tab or losing network connectivity does not mark the transaction failed. The payment initiation and VNPay return rules, including expiry and late-payment handling, are specified in `06-payments.md`.
 
 ---
 
@@ -44,19 +59,19 @@ For packages priced per person, the inquiry includes `participantCount`; the ser
 - **Required Header**: `Authorization: Bearer <token>`
 - **Request Body**:
   - `conversationId` (string, required): The conversation to book from.
-- **Effect**: The conversation gets `bookingId` and a system message; the staff get their jobs (`08-jobs.md`, `job-108` and `job-109` for GS-1024, after GS-1021's `job-106` and `job-107`).
+- **Effect**: The conversation gets `bookingId` and a system message. Staff jobs and the appointment reminder are created only after the deposit succeeds (`06-payments.md`).
 - **Errors**: `409 CONFLICT` when the conversation has no accepted proposal (the **Tạo booking** button stays disabled in the UI for the same reason) or already has a booking; `404 NOT_FOUND` for an unknown conversation.
 
 ### Proposal Not Accepted Example (409 Conflict)
 
-c-1003 (Đỗ Minh Châu) has a proposal for 31/10 10:00 that is still `pending`.
+On a fresh PA#4 seed, `c-linh-06` is in `Đang tư vấn` and has no accepted proposal yet.
 
 ```http
 POST /api/bookings
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"conversationId":"c-1003"}
+{"conversationId":"c-linh-06"}
 ```
 
 ```http
@@ -66,9 +81,43 @@ Content-Type: application/json
 {"error":{"code":"CONFLICT","message":"The customer has not accepted the proposed time yet"}}
 ```
 
+### Prerequisite Setup on Fresh PA#4 Seed (Propose & Accept on `c-linh-06`)
+
+Admin proposes 24/10 (makeup 13:00–14:00, shoot 14:00–16:00) on `c-linh-06`, and Linh accepts that proposal before `POST /api/bookings` creates `GS-1024`.
+
+```http
+POST /api/conversations/c-linh-06/propose-time
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","text":"Studio đề xuất makeup 13:00–14:00 và chụp 14:00–16:00 ngày 24/10 tại Phòng B."}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"proposal":{"id":"prop-01","date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"pending"},"message":{"id":"…","sender":"admin","senderName":"DUKStudio","text":"…","timestamp":"…","proposal":{"id":"prop-01","date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"pending"}}}
+```
+
+```http
+POST /api/conversations/c-linh-06/respond-proposal
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"decision":"accept","proposalId":"prop-01"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"status":"Đã chốt lịch","proposal":{"id":"…","date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","status":"agreed"},"message":{"id":"…","sender":"customer","senderName":"Linh","text":"…","timestamp":"…"}}
+```
+
 ### Success Example (201 Created)
 
-`03-chat.md` leaves c-linh-06 with Linh's accepted proposal for 24/10 (makeup 13:00–14:00, shoot 14:00–16:00).
+Now `c-linh-06` has Linh's accepted proposal for 24/10 (makeup 13:00–14:00, shoot 14:00–16:00), and `POST /api/bookings` creates `GS-1024`.
 
 ```http
 POST /api/bookings
@@ -141,7 +190,7 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"bookings":[{"id":"GS-1023","conversationId":"c-linh-01","customerId":"u-linh","customerName":"Linh","serviceId":"svc-tot-nghiep","serviceName":"Chụp tốt nghiệp","packageId":"pkg-tn-premium","packageName":"Gói Tốt nghiệp Premium","extras":[],"date":"2026-10-17","makeup":{"start":"13:00","end":"14:00","staffId":"u-mai","staffName":"Mai"},"shoot":{"start":"14:00","end":"16:00","staffId":"u-tuan","staffName":"Tuấn","roomId":"room-b","roomName":"Phòng B"},"price":{"total":1800000,"deposit":540000,"remaining":1260000},"status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%","photoStatus":"Chờ chọn ảnh","maxSelect":30,"finalLink":null,"cancelReason":null,"createdAt":"2026-10-12T01:30:00Z"},{"id":"GS-1024","conversationId":"c-linh-06","customerId":"u-linh","customerName":"Linh","serviceId":"svc-tot-nghiep","serviceName":"Chụp tốt nghiệp","packageId":"pkg-tn-premium","packageName":"Gói Tốt nghiệp Premium","extras":[{"id":"ex-makeup","name":"Trang điểm"}],"date":"2026-10-24","makeup":{"start":"13:00","end":"14:00","staffId":"u-mai","staffName":"Mai"},"shoot":{"start":"14:00","end":"16:00","staffId":"u-tuan","staffName":"Tuấn","roomId":"room-b","roomName":"Phòng B"},"price":{"total":1800000,"deposit":540000,"remaining":1260000},"status":"Chờ cọc 30%","paymentStatus":"Chưa cọc","photoStatus":"Chưa có ảnh","maxSelect":30,"finalLink":null,"cancelReason":null,"createdAt":"2026-10-21T09:02:00Z"}]}
+{"bookings":[{"id":"GS-1024","conversationId":"c-linh-06","customerId":"u-linh","customerName":"Linh","serviceId":"svc-tot-nghiep","serviceName":"Chụp tốt nghiệp","packageId":"pkg-tn-premium","packageName":"Gói Tốt nghiệp Premium","extras":[{"id":"ex-makeup","name":"Trang điểm"}],"date":"2026-10-24","makeup":{"start":"13:00","end":"14:00","staffId":"u-mai","staffName":"Mai"},"shoot":{"start":"14:00","end":"16:00","staffId":"u-tuan","staffName":"Tuấn","roomId":"room-b","roomName":"Phòng B"},"price":{"total":1800000,"deposit":540000,"remaining":1260000},"status":"Chờ cọc 30%","paymentStatus":"Chưa cọc","photoStatus":"Chưa có ảnh","maxSelect":30,"finalLink":null,"cancelReason":null,"createdAt":"2026-10-21T09:02:00Z"}]}
 ```
 
 ### Admin Example (200 OK)
@@ -156,7 +205,7 @@ Authorization: Bearer {{token:thao}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"bookings":[{"id":"GS-1017","conversationId":null,"customerId":"cus-anh","customerName":"Phan Ngọc Anh","serviceId":"svc-tot-nghiep","serviceName":"Chụp tốt nghiệp","packageId":"pkg-tn-nhom","packageName":"Gói Tốt nghiệp Nhóm (tối đa 5 người)","extras":[],"date":"2026-10-24","makeup":{"start":"08:00","end":"12:00","staffId":"u-mai","staffName":"Mai"},"shoot":{"start":"09:30","end":"12:30","staffId":"st-khoa","staffName":"Khoa","roomId":"room-a","roomName":"Phòng A"},"price":{"total":4500000,"deposit":1350000,"remaining":3150000},"status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%","photoStatus":"Chưa có ảnh","maxSelect":30,"finalLink":null,"cancelReason":null,"createdAt":"2026-10-15T02:30:00Z"},{"id":"GS-1018","conversationId":null,"customerId":"cus-thinh","customerName":"Lương Đức Thịnh","serviceId":"svc-chan-dung","serviceName":"Chân dung / Profile CV","packageId":"pkg-chan-dung","packageName":"Gói Chân dung Profile","extras":[],"date":"2026-10-24","makeup":null,"shoot":{"start":"16:30","end":"17:30","staffId":"u-tuan","staffName":"Tuấn","roomId":"room-a","roomName":"Phòng A"},"price":{"total":690000,"deposit":207000,"remaining":483000},"status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%","photoStatus":"Chưa có ảnh","maxSelect":10,"finalLink":null,"cancelReason":null,"createdAt":"2026-10-18T13:00:00Z"},{"id":"GS-1019","conversationId":"c-1004","customerId":"cus-ha","customerName":"Huỳnh Thu Hà","serviceId":"svc-tot-nghiep","serviceName":"Chụp tốt nghiệp","packageId":"pkg-tn-premium","packageName":"Gói Tốt nghiệp Premium","extras":[],"date":"2026-10-10","makeup":{"start":"13:00","end":"14:00","staffId":"u-mai","staffName":"Mai"},"shoot":{"start":"14:00","end":"16:00","staffId":"u-tuan","staffName":"Tuấn","roomId":"room-b","roomName":"Phòng B"},"price":{"total":1800000,"deposit":540000,"remaining":1260000},"status":"Hoàn thành","paymentStatus":"Đã thanh toán đủ","photoStatus":"Đã nhận ảnh","maxSelect":30,"finalLink":"https://files.gradstudio.test/final/GS-1019.zip","cancelReason":null,"createdAt":"2026-10-03T02:00:00Z"},{"id":"GS-1020","conversationId":null,"customerId":"cus-bao","customerName":"Võ Gia Bảo","serviceId":"svc-chan-dung","serviceName":"Chân dung / Profile CV","packageId":"pkg-chan-dung","packageName":"Gói Chân dung Profile","extras":[],"date":"2026-10-31","makeup":null,"shoot":{"start":"15:00","end":"16:00","staffId":"u-tuan","staffName":"Tuấn","roomId":"room-a","roomName":"Phòng A"},"price":{"total":690000,"deposit":207000,"remaining":483000},"status":"Chờ cọc 30%","paymentStatus":"Chưa cọc","photoStatus":"Chưa có ảnh","maxSelect":10,"finalLink":null,"cancelReason":null,"createdAt":"2026-10-22T14:30:00Z"},{"id":"GS-1021","conversationId":null,"customerId":"cus-nhi","customerName":"Lê Bảo Nhi","serviceId":"svc-tot-nghiep","serviceName":"Chụp tốt nghiệp","packageId":"pkg-tn-premium","packageName":"Gói Tốt nghiệp Premium","extras":[],"date":"2026-10-14","makeup":{"start":"13:00","end":"14:00","staffId":"u-mai","staffName":"Mai"},"shoot":{"start":"14:00","end":"16:00","staffId":"u-tuan","staffName":"Tuấn","roomId":"room-b","roomName":"Phòng B"},"price":{"total":1800000,"deposit":540000,"remaining":1260000},"status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%","photoStatus":"Đã chọn ảnh","maxSelect":30,"finalLink":null,"cancelReason":null,"createdAt":"2026-10-05T02:00:00Z"},{"id":"GS-1023","conversationId":"c-linh-01","customerId":"u-linh","customerName":"Linh","serviceId":"svc-tot-nghiep","serviceName":"Chụp tốt nghiệp","packageId":"pkg-tn-premium","packageName":"Gói Tốt nghiệp Premium","extras":[],"date":"2026-10-17","makeup":{"start":"13:00","end":"14:00","staffId":"u-mai","staffName":"Mai"},"shoot":{"start":"14:00","end":"16:00","staffId":"u-tuan","staffName":"Tuấn","roomId":"room-b","roomName":"Phòng B"},"price":{"total":1800000,"deposit":540000,"remaining":1260000},"status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%","photoStatus":"Chờ chọn ảnh","maxSelect":30,"finalLink":null,"cancelReason":null,"createdAt":"2026-10-12T01:30:00Z"},{"id":"GS-1024","conversationId":"c-linh-06","customerId":"u-linh","customerName":"Linh","serviceId":"svc-tot-nghiep","serviceName":"Chụp tốt nghiệp","packageId":"pkg-tn-premium","packageName":"Gói Tốt nghiệp Premium","extras":[{"id":"ex-makeup","name":"Trang điểm"}],"date":"2026-10-24","makeup":{"start":"13:00","end":"14:00","staffId":"u-mai","staffName":"Mai"},"shoot":{"start":"14:00","end":"16:00","staffId":"u-tuan","staffName":"Tuấn","roomId":"room-b","roomName":"Phòng B"},"price":{"total":1800000,"deposit":540000,"remaining":1260000},"status":"Chờ cọc 30%","paymentStatus":"Chưa cọc","photoStatus":"Chưa có ảnh","maxSelect":30,"finalLink":null,"cancelReason":null,"createdAt":"2026-10-21T09:02:00Z"}]}
+{"bookings":[{"id":"GS-1024","conversationId":"c-linh-06","customerId":"u-linh","customerName":"Linh","serviceId":"svc-tot-nghiep","serviceName":"Chụp tốt nghiệp","packageId":"pkg-tn-premium","packageName":"Gói Tốt nghiệp Premium","extras":[{"id":"ex-makeup","name":"Trang điểm"}],"date":"2026-10-24","makeup":{"start":"13:00","end":"14:00","staffId":"u-mai","staffName":"Mai"},"shoot":{"start":"14:00","end":"16:00","staffId":"u-tuan","staffName":"Tuấn","roomId":"room-b","roomName":"Phòng B"},"price":{"total":1800000,"deposit":540000,"remaining":1260000},"status":"Chờ cọc 30%","paymentStatus":"Chưa cọc","photoStatus":"Chưa có ảnh","maxSelect":30,"finalLink":null,"cancelReason":null,"createdAt":"2026-10-21T09:02:00Z"}]}
 ```
 
 ---
@@ -187,8 +236,8 @@ Content-Type: application/json
 ### Another Customer's Booking Example (403 Forbidden)
 
 ```http
-GET /api/bookings/GS-1017
-Authorization: Bearer {{token:linh}}
+GET /api/bookings/GS-1024
+Authorization: Bearer {{token:customer2}}
 
 ```
 
@@ -220,7 +269,9 @@ Content-Type: application/json
 
 The body is one of two shapes:
 
-- **Reschedule** `{date, time}`: `time` is the new shoot start. The server runs the same clash check as `POST /api/schedule/clash-check` (`04-schedule.md`) with the booking's own package, staff and room, ignoring the booking's own busy blocks. On a clash it answers `409 CONFLICT` with the clash explanation as `error.message`, and nothing changes. Otherwise `date`, `makeup` and `shoot` move, and so do the booking's staff jobs (`08-jobs.md`). Booking status is unchanged; reminder scheduling is recalculated from the earliest new appointment milestone. The system does not require new customer approval.
+- **Reschedule** `{date, time}`: `time` is the new shoot start. The server runs the same clash check as `POST /api/schedule/clash-check` (`04-schedule.md`) with the booking's own package, staff and room, ignoring the booking's own busy blocks. On a clash it answers `409 CONFLICT` with the clash explanation as `error.message`, and nothing changes.
+  - For a normal reschedule, `date`, `makeup` and `shoot` move; an already-paid booking keeps its status and deposit, its existing jobs move, its reminder is recalculated once from the earliest new appointment milestone, and the studio notifies the customer in the linked chat (Q4).
+  - For Q2 recovery of a `paid_unapplied` deposit, a clash preserves the original booking and payment state with no side effects. A successful reschedule atomically reserves the new slot, applies the existing deposit, transitions the booking to `Đã đặt lịch` / `Đã cọc 30%`, creates its jobs and reminder exactly once, and sends the agreed chat notification. Replaying the same VNPay result after recovery returns `already_applied: true` and the current resolved booking/payment state; it does not repeat those side effects.
 - **Cancel** `{status: "Đã hủy", cancelReason}`: `cancelReason` is required. The booking keeps its other fields.
 
 - **Endpoint**: `PATCH /api/bookings/:id`
@@ -244,15 +295,15 @@ Content-Type: application/json
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error":{"code":"CONFLICT","message":"09:00 bị trùng vì Mai bận 08:00–12:00 (trang điểm GS-1017), mà gói Premium cần trang điểm 08:00–09:00."}}
+{"error":{"code":"CONFLICT","message":"09:00 bị trùng vì Mai bận 08:00–12:00, mà gói Premium cần trang điểm 08:00–09:00."}}
 ```
 
 ### Reschedule Success Example (200 OK)
 
-GS-1020 (Chân dung, no make-up) moves from 31/10 15:00 to 01/11 10:00; Tuấn and Phòng A are free then.
+The unpaid `GS-1024` booking moves from 24/10 14:00 to 01/11 10:00. Tuấn, Mai and Phòng B are free then; because the deposit is still unpaid, its status remains `Chờ cọc 30%` and it has no jobs or reminder to move.
 
 ```http
-PATCH /api/bookings/GS-1020
+PATCH /api/bookings/GS-1024
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
@@ -263,24 +314,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"booking":{"id":"GS-1020","conversationId":null,"customerId":"cus-bao","customerName":"Võ Gia Bảo","serviceId":"svc-chan-dung","serviceName":"Chân dung / Profile CV","packageId":"pkg-chan-dung","packageName":"Gói Chân dung Profile","extras":[],"date":"2026-11-01","makeup":null,"shoot":{"start":"10:00","end":"11:00","staffId":"u-tuan","staffName":"Tuấn","roomId":"room-a","roomName":"Phòng A"},"price":{"total":690000,"deposit":207000,"remaining":483000},"status":"Chờ cọc 30%","paymentStatus":"Chưa cọc","photoStatus":"Chưa có ảnh","maxSelect":10,"previews":[],"selectedPhotoIds":[],"finalLink":null,"cancelReason":null,"createdAt":"2026-10-22T14:30:00Z"}}
-```
-
-### Cancel Example (200 OK)
-
-```http
-PATCH /api/bookings/GS-1020
-Authorization: Bearer {{token:thao}}
-Content-Type: application/json
-
-{"status":"Đã hủy","cancelReason":"Khách báo bận việc gia đình, xin huỷ lịch chụp."}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{"booking":{"id":"GS-1020","conversationId":null,"customerId":"cus-bao","customerName":"Võ Gia Bảo","serviceId":"svc-chan-dung","serviceName":"Chân dung / Profile CV","packageId":"pkg-chan-dung","packageName":"Gói Chân dung Profile","extras":[],"date":"2026-11-01","makeup":null,"shoot":{"start":"10:00","end":"11:00","staffId":"u-tuan","staffName":"Tuấn","roomId":"room-a","roomName":"Phòng A"},"price":{"total":690000,"deposit":207000,"remaining":483000},"status":"Đã hủy","paymentStatus":"Chưa cọc","photoStatus":"Chưa có ảnh","maxSelect":10,"previews":[],"selectedPhotoIds":[],"finalLink":null,"cancelReason":"Khách báo bận việc gia đình, xin huỷ lịch chụp.","createdAt":"2026-10-22T14:30:00Z"}}
+{"booking":{"id":"GS-1024","conversationId":"c-linh-06","customerId":"u-linh","customerName":"Linh","serviceId":"svc-tot-nghiep","serviceName":"Chụp tốt nghiệp","packageId":"pkg-tn-premium","packageName":"Gói Tốt nghiệp Premium","extras":[{"id":"ex-makeup","name":"Trang điểm"}],"date":"2026-11-01","makeup":{"start":"09:00","end":"10:00","staffId":"u-mai","staffName":"Mai"},"shoot":{"start":"10:00","end":"12:00","staffId":"u-tuan","staffName":"Tuấn","roomId":"room-b","roomName":"Phòng B"},"price":{"total":1800000,"deposit":540000,"remaining":1260000},"status":"Chờ cọc 30%","paymentStatus":"Chưa cọc","photoStatus":"Chưa có ảnh","maxSelect":30,"previews":[],"selectedPhotoIds":[],"finalLink":null,"cancelReason":null,"createdAt":"2026-10-21T09:02:00Z"}}
 ```
 
 ### Invalid Date Example (400 Bad Request)
@@ -334,33 +368,26 @@ Content-Type: application/json
 {"error":{"code":"CONFLICT","message":"Cannot add the final link: the customer has not chosen photos yet"}}
 ```
 
-### Success Example (200 OK)
+### Success Walkthrough (Non-Executable — Requires Paid Deposit and Photo Selection)
 
-GS-1021 (Lê Bảo Nhi) is a seed booking further along the flow: deposit paid, previews uploaded, photos chosen (`Đã chọn ảnh`). Linh's GS-1023 is kept for the live walk (G9 choose → pay 70% → G10 link → Nhận ảnh).
+The fresh seed has no booking with previews. After the `GS-1024` setup, a valid signed deposit success must first create its staff jobs and reminder; then Tuấn completes the photographer job, uploads at least one preview, and Linh selects that preview. The final-link success is therefore a walkthrough, not a fresh-seed contract-check request.
 
-```http
-POST /api/bookings/GS-1021/final-link
+```text
+POST /api/bookings/GS-1024/final-link
 Authorization: Bearer {{token:thao}}
-Content-Type: application/json
-
-{"url":"https://files.gradstudio.test/final/GS-1021.zip"}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{"booking":{"id":"GS-1021","status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%","photoStatus":"Đã có link ảnh cuối","finalLink":"https://files.gradstudio.test/final/GS-1021.zip"}}
+{"url":"https://files.gradstudio.test/final/GS-1024.zip"}
+-> 200 OK
+{"booking":{"id":"GS-1024","status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%","photoStatus":"Đã có link ảnh cuối","finalLink":"https://files.gradstudio.test/final/GS-1024.zip"}}
 ```
 
 ### Invalid URL Example (400 Bad Request)
 
 ```http
-POST /api/bookings/GS-1021/final-link
+POST /api/bookings/GS-1024/final-link
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"url":"anh-cuoi-GS-1021"}
+{"url":"anh-cuoi-GS-1024"}
 ```
 
 ```http
@@ -368,6 +395,78 @@ HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
 {"error":{"code":"BAD_REQUEST","message":"Invalid final link","fields":{"url":"Final link must be a valid http or https URL"}}}
+```
+
+### Q2 Paid-Deposit Recovery Walkthrough (Non-Executable — Requires Signed VNPay Results)
+
+Run this signed scenario from a fresh-seed reset, separate from the runnable PATCH examples above. The first setup in this file creates `GS-1024`; create the competing booking with these same-file requests:
+
+```text
+POST /api/conversations
+Authorization: Bearer {{token:linh}}
+{"packageId":"pkg-tn-premium","preferredDate":"2026-10-24","preferredTime":"14:00","extras":["ex-makeup"],"message":"Em muốn đặt gói tốt nghiệp ngày 24/10."}
+-> 201 Created, new conversation c-linh-07
+POST /api/conversations/c-linh-07/propose-time
+{"date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B","text":"Đề xuất cùng khung giờ để kiểm tra tranh chấp."}
+-> 200 OK, proposal prop-02 pending
+POST /api/conversations/c-linh-07/respond-proposal
+Authorization: Bearer {{token:linh}}
+{"decision":"accept","proposalId":"prop-02"}
+-> 200 OK
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+{"conversationId":"c-linh-07"}
+-> 201 Created, booking GS-1025
+POST /api/payments/deposit
+{"bookingId":"GS-1024","paymentMethod":"vnpay"}
+-> 200 OK, transaction tx-dep-1024
+POST /api/payments/deposit
+{"bookingId":"GS-1025","paymentMethod":"vnpay"}
+-> 200 OK, transaction tx-dep-1025
+
+# Signed VNPay result for GS-1024 succeeds first and reserves 2026-10-24 14:00.
+# The signed result for GS-1025 then records paid_unapplied:
+POST /api/payments/vnpay/return (signed for tx-dep-1025)
+-> 200 OK
+{"already_applied":false,"slot_conflict":true,"payment":{"transactionId":"tx-dep-1025","bookingId":"GS-1025","type":"deposit","amount":540000,"status":"paid_unapplied"},"booking":{"id":"GS-1025","status":"Chờ cọc 30%","paymentStatus":"Chưa cọc"}}
+
+# A second clash preserves the original schedule and paid_unapplied state:
+PATCH /api/bookings/GS-1025
+{"date":"2026-10-24","time":"09:00"}
+-> 409 Conflict
+{"error":{"code":"CONFLICT","message":"09:00 bị trùng vì Mai bận 08:00–12:00, mà gói Premium cần trang điểm 08:00–09:00."}}
+# No booking/payment/job/reminder/chat state changes.
+
+# Recovery to a free slot atomically applies the existing payment:
+PATCH /api/bookings/GS-1025
+{"date":"2026-10-25","time":"14:00"}
+-> 200 OK
+{"booking":{"id":"GS-1025","date":"2026-10-25","status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%"}}
+# Create GS-1025's jobs and reminder once; notify Linh in c-linh-07 once.
+
+# Replay the original signed result after recovery:
+POST /api/payments/vnpay/return (same signed tx-dep-1025)
+-> 200 OK
+{"already_applied":true,"payment":{"transactionId":"tx-dep-1025","bookingId":"GS-1025","type":"deposit","amount":540000,"status":"paid"},"booking":{"id":"GS-1025","date":"2026-10-25","status":"Đã đặt lịch","paymentStatus":"Đã cọc 30%"}}
+```
+
+### Cancel Example (200 OK)
+
+This final stateful example cancels the `GS-1024` booking after the preceding normal reschedule example moved it to 01/11 at 10:00.
+
+```http
+PATCH /api/bookings/GS-1024
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"status":"Đã hủy","cancelReason":"Khách báo bận việc gia đình, xin huỷ lịch chụp."}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"booking":{"id":"GS-1024","conversationId":"c-linh-06","customerId":"u-linh","customerName":"Linh","serviceId":"svc-tot-nghiep","serviceName":"Chụp tốt nghiệp","packageId":"pkg-tn-premium","packageName":"Gói Tốt nghiệp Premium","extras":[{"id":"ex-makeup","name":"Trang điểm"}],"date":"2026-11-01","makeup":{"start":"09:00","end":"10:00","staffId":"u-mai","staffName":"Mai"},"shoot":{"start":"10:00","end":"12:00","staffId":"u-tuan","staffName":"Tuấn","roomId":"room-b","roomName":"Phòng B"},"price":{"total":1800000,"deposit":540000,"remaining":1260000},"status":"Đã hủy","paymentStatus":"Chưa cọc","photoStatus":"Chưa có ảnh","maxSelect":30,"previews":[],"selectedPhotoIds":[],"finalLink":null,"cancelReason":"Khách báo bận việc gia đình, xin huỷ lịch chụp.","createdAt":"2026-10-21T09:02:00Z"}}
 ```
 
 ---
@@ -384,3 +483,19 @@ Content-Type: application/json
 - **2026-11-27**:
   - Updated the successful booking example to consume the accepted proposal from `c-linh-06` and use the next server-generated booking ID, GS-1024; `c-linh-05` is a separate older pending thread used for decline and re-proposal examples.
   - Kept cancellation and rescheduling examples in the contract-check execution order and aligned them with the seeded eligible booking state. Rescheduling updates all related staff jobs and recalculates the schedule reminder.
+
+- **2026-12-09**:
+  - Recorded PO default Q4 in the normative `PATCH /api/bookings/:id` specification: when Admin reschedules an already-booked appointment, the server runs R1 clash check at the new slot, keeps the paid deposit unchanged, and notifies the customer in chat (no additional deposit required).
+  - Added fresh PA#4 seed prerequisite setup requests (`propose-time` + `respond-proposal` on `c-linh-06`) before `POST /api/bookings` so `GS-1024` is created from a clean PA#4 seed; examples referencing `GS-1023`, `GS-1021`, or `GS-1020` start with the prerequisite requests that create and advance those bookings.
+
+- **2026-12-10**:
+  - Updated booking reads, ownership refusal, reschedule and cancellation examples to use the locally created `GS-1024`; the admin/customer lists now show only data present after this file's setup.
+  - Clarified that jobs/reminders are created after deposit success, and documented Q2 recovery in both directions: failed reschedules preserve `paid_unapplied`; successful recovery applies the existing deposit, creates downstream state once, notifies chat, and returns the resolved state on VNPay replay.
+  - Moved final-link success and Q2 signed-payment transitions to non-executable walkthroughs because the PA#4 seed has no paid bookings or previews.
+
+- **2026-12-11**:
+  - Added conditional booking response fields for resuming an unexpired payment, displaying a Q2 deposit that is paid but unapplied, and showing late-received payments in Admin booking details. The existing booking status and payment-status values remain unchanged.
+
+- **2026-12-12**:
+  - Added Admin-only reconciliation records for unresolved captures and additional valid captures. Hid `activePayment` once a deposit or remaining stage is settled or held, independently of any replacement checkout row that remains pending.
+  - Defined `receivedAt` as nullable provider payment time and `observedAt` as the server's UTC receipt time for reconciliation records.

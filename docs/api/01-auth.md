@@ -27,7 +27,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"token": "token-linh", "user": {"id": "u-linh", "name": "Linh", "email": "linh@gradstudio.test", "role": "customer"}}
+{"token": "…", "user": {"id": "u-linh", "name": "Linh", "email": "linh@gradstudio.test", "role": "customer"}}
 ```
 
 ### Validation Error Example (400 Bad Request)
@@ -137,3 +137,7 @@ Content-Type: application/json
 - **2026-11-25** (Hạ Uyên, for Trung Kiên's review items):
   - `user.name` in the examples is now the short name from the brief (`Linh`); the full name stays in the mock data only, so the answer fields are unchanged.
   - Sign-in now requires the exact password of the account, and a token must be exactly `token-<account name>`; any other password answers `401`, any other token answers `401`.
+
+- **2026-12-09**:
+  - Updated `POST /api/auth/login` response token placeholder to `"…"` to reflect signed `HS256` JWTs (8-hour expiry) in PA#4 while keeping `{{token:<name>}}` in contract-check examples.
+  - Confirmed `POST /api/auth/login` never accepts a `role` field and returns identical `401` responses for unknown email and wrong password.

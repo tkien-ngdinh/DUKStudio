@@ -12,9 +12,9 @@ Retrieves all upcoming and dispatched appointment reminders for the authenticate
 - **Permissions**: Customer role (`customer`).
 - **Required Header**: `Authorization: Bearer <token>`
 
-### Success Example — Active Reminders (200 OK)
+### Fresh-Seed Success Example — No Reminders Yet (200 OK)
 
-Customer Linh retrieves seeded reminders for booking `GS-1023`, scheduled for October 17, 2026. Appointment reminders are recalculated from the earliest appointment milestone when an Admin reschedules the booking; canceled bookings have no customer-visible reminders.
+The PA#4 seed has no bookings or reminders, so Linh starts with an empty list. A reminder is created only after a deposit succeeds; reminders are recalculated from the earliest appointment milestone when an Admin reschedules, and canceled bookings have no customer-visible reminders.
 
 ```http
 GET /api/reminders
@@ -26,20 +26,44 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"reminders":[{"id":"rem-1023-1","bookingId":"GS-1023","customerId":"u-linh","title":"Nhắc lịch chụp ngày 17/10","sendAt":"2026-10-16T06:00:00Z","channels":["E-mail","Trong ứng dụng"],"emailStatus":"Đã gửi"},{"id":"rem-1023-2","bookingId":"GS-1023","customerId":"u-linh","title":"Ảnh xem trước đã sẵn sàng, mời bạn chọn ảnh","sendAt":"2026-10-20T02:00:00Z","channels":["E-mail"],"emailStatus":"Đã gửi"},{"id":"rem-1023-3","bookingId":"GS-1023","customerId":"u-linh","title":"Nhắc thanh toán phần còn lại 1.260.000đ","sendAt":"2026-10-27T02:00:00Z","channels":["E-mail"],"emailStatus":"Chờ gửi"}]}
+{"reminders":[]}
+```
+
+### Active Reminder Walkthrough (Non-Executable — Requires Signed Deposit Success)
+
+After the same file's booking setup creates `GS-1024`, a valid signed deposit success creates exactly one appointment reminder 24 hours before the earliest milestone (makeup at 13:00 on 24/10). The signed gateway result is not a runnable contract-check request.
+
+```text
+POST /api/conversations/c-linh-06/propose-time
+{"date":"2026-10-24","makeup":"13:00 - 14:00","shoot":"14:00 - 16:00","room":"Phòng B"}
+-> 200 OK, proposal prop-01
+POST /api/conversations/c-linh-06/respond-proposal
+{"decision":"accept","proposalId":"prop-01"}
+-> 200 OK
+POST /api/bookings
+{"conversationId":"c-linh-06"}
+-> 201 Created, booking GS-1024
+POST /api/payments/deposit
+{"bookingId":"GS-1024","paymentMethod":"vnpay"}
+-> 200 OK, transaction tx-dep-1024
+POST /api/payments/vnpay/return (signed for tx-dep-1024)
+-> 200 OK, creates one appointment reminder
+
+GET /api/reminders
+Authorization: Bearer {{token:linh}}
+-> 200 OK
+{"reminders":[{"id":"rem-1024-1","bookingId":"GS-1024","customerId":"u-linh","title":"Nhắc lịch chụp ngày 24/10","sendAt":"2026-10-23T12:00:00Z","channels":["E-mail","Trong ứng dụng"],"emailStatus":"Chờ gửi"}]}
 ```
 
 ### Empty Mode Behavior (MOCK_MODE=empty)
 
-Under testing mode `MOCK_MODE=empty`, or when an account has no active reminders, the mock server transforms reminder array entities into empty arrays `[]` to verify client-side empty-state UI rendering:
+Under testing mode `MOCK_MODE=empty`, the mock server returns `{"reminders":[]}` to verify client-side empty-state rendering:
 
 ```json
 {
   "reminders": []
 }
 ```
-
-*(Note: In automated sequential contract checking, this empty payload is not executed against normal-mode server instances where reminders for `GS-1023` are already seeded).*
 
 ### Access Denied Example (403 Forbidden)
 
@@ -85,3 +109,9 @@ Content-Type: application/json
 
 - **2026-11-27**:
   - Specified that reminders for cancelled bookings are excluded, matching the mock and PO cancellation rule that cancelled bookings receive no schedule reminders.
+
+- **2026-12-09**:
+  - Note for fresh PA#4 seed: since PA#4 seed creates no initial bookings or reminders, running `GET /api/reminders` examples on a fresh seed starts with the prerequisite requests that create a booking and complete its deposit payment (R4).
+
+- **2026-12-10**:
+  - Updated the runnable success response to match the fresh PA#4 seed (`{"reminders":[]}`); moved the active-reminder state into a same-file signed-deposit walkthrough using the first generated booking, GS-1024.

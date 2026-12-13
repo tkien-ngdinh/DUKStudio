@@ -2207,19 +2207,111 @@ Checks: Verified each correction's exact added/deleted line counts and AGENTS.md
 
 Evidence: [Reply to Uyên](https://github.com/tkien-ngdinh/DUKStudio/pull/18#issuecomment-7552462442), [PR #18](https://github.com/tkien-ngdinh/DUKStudio/pull/18), the ten rules commits listed above and baseline 38a59e2. The original 49 authorized agent commits remain inspectable; A10 identifies their execution honestly. Independent approval and integration remain pending. No sheet change, final ZIP packaging or PR merge is claimed.
 
-### A13 - 2026-12-09 - Task 5: prepare the VNPay sandbox, local mail catcher and marking.env
+### A13-task8 - 2026-12-09 - Implement and verify the task 8 PostgreSQL seed
+
+Tool: Codex, Git, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
+
+Asked for: Write the schema, connection pool and seed for PA4 tracker task 8. Run the seed twice and report any manual PostgreSQL dependency. See B13-task8 in brief.md.
+
+Kept: The approved dependencies, PA4 configuration module, S2 test and published API contracts. Reused the PA3 catalogue records as an explicit PA4 fixture without carrying over the mock bookings.
+
+Changed: Added the canonical schema, DATABASE_URL pool, catalogue fixture and transactional seed on kien/pa4-task-08 based on main at 7497254. Seeded seven demo accounts with bcrypt hashes, two conversations, studio settings and Mai’s October 24 busy slot. The seed starts with no bookings and resets the booking identity so the first booking gets GS-1024.
+
+Rejected: The first attempt to launch the portable server through pg_ctl failed because Windows rejected restricted-token creation. Started the verified PostgreSQL executable directly on loopback with a disposable SCRAM-authenticated database. No system service or project dependency was needed.
+
+Checks: Installed the locked dependencies offline with lifecycle scripts disabled. Ran npm run seed twice on Node 22.23.5 and PostgreSQL 17.12. Verified the database was empty initially. Between runs, inserted a GS-1024 test booking and changed the reminder interval to 48 hours. The second run removed the booking, reset the identity and restored the 24-hour setting. Compared all 22 tables excluding the fresh bcrypt salts, then verified all seven demo passwords against their stored hashes on both runs. Both existing S2 test cases passed. The real-server contract check awaits the Express entry point in task 9.
+
+Evidence: Code commit 5bba85edec7ae782653fe4ec305aac3c839946be on kien/pa4-task-08. The five staged backend files passed the patch check and both S2 cases passed again before commit. Codex created the code and evidence commits under Kiên's explicit authorization.
+
+### A16-PR21 - 2026-12-10 - Address verified database findings on PR #21
+
+Tool: Codex, Git, GitHub, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
+
+Asked for: Verify Uyên's review of PR #21 and fix the findings that are supported by the PA4 contracts. See B16-PR21 in brief.md.
+
+Kept: The transactional reset, seven demo accounts, zero seeded bookings, and the existing application tests. Matched the review against PR #19 at 4accac5.
+
+Changed: Added participant counts, catalogue review dates, and selection notes and submission time. Added one booking per conversation, one applied payment per booking and kind, the documented payment and job statuses, job update time and booking completion time. Made task 8's A13/B13 identifiers distinct from the ones in PR #22.
+
+Rejected: Choosing a new reminder policy or changing the staff resource ID based on the legacy mock examples. PR #19 still needs a team decision on those two discrepancies. Both evidence PRs append to the same files, so a textual merge conflict may still need resolution.
+
+Checks: Ran seven PostgreSQL probes on reviewed head 767b36f and reproduced each failure. Ran the same probes against the correction on Node 22.23.5 and PostgreSQL 17.12 and all passed. Seeded a fresh database twice, checking the 23-table logical state, seven bcrypt passwords, zero bookings and the reset sequence. The first inserted test booking was GS-1024. The second seed removed it and restored the reminder setting to 24 hours. Both existing S2 tests passed. The Express contract check remains pending until the routes exist.
+
+Evidence: [Uyên's review](https://github.com/tkien-ngdinh/DUKStudio/pull/21#pullrequestreview-6274790465). Code commit dda45889353a3fdbd7fb83585381253e26cbe682 contains the verified correction. Codex created the code and evidence commits under Kiên's explicit authorization.
+
+### A17-PR19 - 2026-12-11 - Address the remaining API contract review findings
+
+Date and time (ICT): 2026-12-11, 18:40
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Copilot SDK in VS Code
+Model: Standard
+
+Asked for: Fix Kiên's three remaining review findings in the API contracts without diverging from the PA#4 rubric or AGENTS.md; ask if clarification is needed. The review was against commit 4accac5 on PR #19. See B17-PR19 in brief.md.
+
+Review findings: The examples included stale PA#3 state not present in the merged PA#4 seed; the chat sequence reused a proposal after it had already been decided; and the Q2 recovery semantics were inconsistent between booking rescheduling and VNPay replay.
+
+Confirmed decisions: The requester confirmed that a VNPay replay after successful recovery returns `already_applied: true` with the resolved payment and current booking state. The ownership refusal uses `customer2` against Linh's locally created `GS-1024` booking.
+
+Kept: The PA#4 seed, API implementation, rubric requirements and pre-existing staged changes outside `docs/api/`. No server code, database schema, seed data, tests or dependencies were changed.
+
+Changed: Updated `docs/api/03-chat.md` through `docs/api/09-gallery.md` and `docs/api/README.md`. Replaced stale PA#3 fixtures with actual fresh-seed reads or same-file setup, and labeled signed-gateway-dependent successes as walkthroughs while retaining runnable refusal examples. Used distinct proposal IDs, refused the stale proposal, then decided the latest pending proposal; decline uses a separate pending proposal. Aligned Q2 across booking and payment contracts: a failed recovery preserves the original booking and `paid_unapplied` payment; successful recovery reserves the new slot, applies the payment, creates jobs and a reminder once, and sends the agreed chat notification; a replay reports the resolved state. Kept the upload walkthrough at exactly 5 MiB and aligned its filename example with server-generated UUID storage.
+
+Rejected: Changing the PA#4 seed or rubric to make examples pass; treating unsigned gateway successes as runnable; implementing backend behavior before the contract review; committing or pushing on the requester's behalf; claiming a live Express result or independent approval.
+
+Assistant got wrong: The first ad hoc coverage scan used an over-escaped Markdown-fence regex and reported zero examples. This was a scan-script error, not a contract result; the regex was corrected and the coverage scan rerun successfully.
+
+Checks: `git diff --check` and `git diff --cached --check` passed. A static scan found 120 runnable request/response pairs with no pairing errors and coverage for all 31 endpoints in the master table. The contract checker's loose-JSON parser accepted all 120 response bodies. `node --check tools/contract-check.mjs` and `node tools/contract-check.mjs --help` passed. The live contract checker was not run because the current server package has no API start script or route implementation.
+
+Commit before prompt: `4accac5` (`docs(api): add fresh-seed setups, proposal.id, and VNPay concurrency rules`).
+Commit after prompt: `d8c2ace` (`docs(api): fix fresh-seed contract examples`), created by the requester on 2026-12-11.
+
+Evidence: Kiên's [PR #19 review](https://github.com/tkien-ngdinh/DUKStudio/pull/19); the working-tree changes in `docs/api/03-chat.md` through `docs/api/09-gallery.md`, `docs/api/README.md`, `AI-LOG.md` and `brief.md`; the static coverage and parsing checks above. No PR update, push, independent review, approval or merge is claimed. Backend execution remains pending.
+
+### A18-PR19 - 2026-12-11 - Resolve the follow-up checker findings
+
+Date and time (ICT): 2026-12-11; request received at 19:43, exact edit start time not recorded.
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Copilot SDK in VS Code
+Model: Standard
+
+Asked for: Reassess Kiên's two follow-up findings against the PA#4 rubric and `AGENTS.md`, then make the valid, narrowly scoped corrections. See B18-PR19 in `brief.md`.
+
+Review findings: The checker could not resolve `{{token:customer2}}` from either demo-account table, so the three ownership examples stopped before HTTP. The successful `prop-06` setup response omitted `message`, contrary to the response shape of the same endpoint.
+
+Rubric and decisions: Read the PA#4 Express backend rubric. Page 2 lists `customer2` as a required demo customer and S4 explicitly uses that account for ownership checks. The requester confirmed Kiên's approval to add the PA#4 entry to `FRONTEND.md` while preserving the original five PA#3 rows. Marked the new account as PA#4 backend-only and clarified that distinction in the existing account explanation.
+
+Kept: The existing PA#3 accounts, PA#4 seed, API semantics, server implementation, tests and dependencies. No server implementation or seed change was made.
+
+Changed: Added the existing seeded `customer2` email and demo password to the checker-readable demo-account table in `FRONTEND.md`; completed the `prop-06` setup response with the standard `message` object and updated the `## Changes` entry in `docs/api/03-chat.md`.
+
+Rejected: Changing the seed, relaxing ownership checks, changing API behavior, or editing other files to bypass the checker. The rubric already requires the `customer2` account; only its runner-readable documentation was missing.
+
+Assistant got wrong: Initial focused validation attempts failed because PowerShell changed a Unicode ellipsis in the test expression and a later heading matcher did not account for punctuation. The checks were corrected to use a Unicode escape and an ASCII-only heading boundary, then passed.
+
+Checks: `git diff --check -- FRONTEND.md docs/api/03-chat.md` passed. A Node.js check using the contract checker's Demo accounts table parser resolved `customer2` to the seeded credentials and confirmed the PA#4-only label. A second check parsed the `prop-06` response and recursively compared its JSON shape with the standard `propose-time` success; the shapes matched and the proposal remained pending. A broader whitespace check surfaced existing trailing whitespace in prior `AI-LOG.md` and `brief.md` lines; these were preserved.
+
+Review outcome: Kiên reviewed commit `1f1a744` and confirmed both findings are resolved, with no remaining documentation blockers. The checker parsed 120 request/response pairs, covered all 31 endpoints and resolved every account reference.
+
+Not run / pending: Fresh-seed execution against the PA#4 Express API, including the VNPay walkthrough, remains pending.
+
+Commit before prompt: `d8c2ace` (`docs(api): fix fresh-seed contract examples`).
+Commit after prompt: `5455ee8` (`docs: add PA#4 customer2 checker account`) and `1f1a744` (`docs(api): complete prop-06 response example`).
+
+Evidence: Kiên's follow-up review on [PR #19](https://github.com/tkien-ngdinh/DUKStudio/pull/19), the PA#4 rubric, commits `5455ee8` and `1f1a744`, and the targeted validation output. Existing entries outside A18-PR19 and B18-PR19 were preserved.
+
+### A13-task5 - 2026-12-09 - Task 5: prepare the VNPay sandbox, local mail catcher and marking.env
 
 Tool: Claude Code.
 Model: Claude Sonnet 5.5 (claude-sonnet-5-5).
 
-Asked for: Read the PA4 plan and the team sheet, explain what tracker item 5 requires and give the prompt needed for it; then guide part A step by step and perform the marking.env step. The standing English prompt is recorded in B13 of brief.md (see B13). Nine Vietnamese follow-ups are folded into this entry rather than logged separately.
+Asked for: Read the PA4 plan and the team sheet, explain what tracker item 5 requires and give the prompt needed for it; then guide part A step by step and perform the marking.env step. The standing English prompt is recorded in B13-task5 of brief.md (see B13-task5). Ten Vietnamese follow-ups are folded into this entry rather than logged separately.
 
 Kept: The plan's split of item 5 into manual part A (sandbox registration, mail catcher, marking.env) and part B (the brief). The rule that VNPay credentials never appear in a commit, the brief, this log or the conversation. The existing tracked brief.md of the file owner: a new section B13 was appended instead of replacing it. The previous twelve PA4 log entries are unchanged.
 
-Changed: Follow-up 1 (we asked in Vietnamese): the requester has no Docker, so Mailpit is run as a plain Windows binary instead of a container, with the same SMTP port 1025 and inbox port 8025. Follow-up 2: Scoop was suggested first, then failed with "command not recognized" because it was not installed, so the direct binary download became the recommended route. Follow-up 3: explained what to enter in the VNPay registration form (website address and optional IPN URL; IPN is not used by the team because the grading machine cannot receive callbacks). Follow-up 4: explained the "email or website already registered" error as a likely clash on the placeholder website address or an email used earlier. Follow-up 5: created marking.env outside the repository with all variable names from the PA4 plan, the sandbox and return URLs, APP_NOW and a generated random JWT secret; VNPay credentials and the database password were left as placeholders. Follow-up 6: identified the server scaffold as tracker items 7-10 (T1 in the plan), where server/.env.example is item 10. Follow-up 7: appended section B13 to brief.md. Follow-up 8: added this entry. Follow-up 9: explained the earlier English prompt in Vietnamese on request.
+Changed: Follow-up 1 (we asked in Vietnamese): the requester has no Docker, so Mailpit is run as a plain Windows binary instead of a container, with the same SMTP port 1025 and inbox port 8025. Follow-up 2: Scoop was suggested first, then failed with "command not recognized" because it was not installed, so the direct binary download became the recommended route. Follow-up 3: explained what to enter in the VNPay registration form (website address and optional IPN URL; IPN is not used by the team because the grading machine cannot receive callbacks). Follow-up 4: explained the "email or website already registered" error as a likely clash on the placeholder website address or an email used earlier. Follow-up 5: created marking.env outside the repository with all variable names from the PA4 plan, the sandbox and return URLs, APP_NOW and a generated random JWT secret; VNPay credentials and the database password were left as placeholders. Follow-up 6: identified the server scaffold as tracker items 7-10 (T1 in the plan), where server/.env.example is item 10. Follow-up 7: appended section B13 to brief.md. Follow-up 8: added this entry. Follow-up 9: explained the earlier English prompt in Vietnamese on request. Follow-up 10: after Diệp's review of PR #22, resolved the merge conflicts with main by keeping every main entry unchanged and appending these two sections, renamed them to A13-task5 and B13-task5 to avoid clashing with the existing A13-task8 and B13-task8, and aligned the local marking.env with Kiên's server/.env.example (UPLOAD_DIR=./uploads, SMTP_HOST=127.0.0.1).
 
 Rejected: The first request to replace brief.md with a new PA4 version, because the file already held the tracked PA4 record of its owner and replacing it would have destroyed evidence; a section was appended instead. Writing any real VNPay credential, email address or personal path into the brief or this log. Claiming the sandbox registration, a test transaction or a Mailpit run succeeded, since none was confirmed. Assistant got wrong: the first mail-catcher advice assumed Docker and later Scoop, neither of which the requester had; the first brief prompt assumed the PA3 brief was still in place.
 
-Checks: Confirmed marking.env is outside the repository and that git status shows no new path for it. Confirmed no server directory or .env.example exists yet, so variable names are unchecked against it. Confirmed brief.md and AI-LOG.md are tracked and that only they are modified. No application test, contract check or sandbox transaction was run; none applies to this step. No commit was made by the assistant.
+Checks: Confirmed marking.env is outside the repository and that git status shows no new path for it. Confirmed server/.env.example is not on main (it is on kien/pa4-task-09-10), so the variable names were compared with that branch copy. Confirmed brief.md and AI-LOG.md are tracked and that only they are modified. No application test, contract check or sandbox transaction was run; none applies to this step. No commit was made by the assistant.
 
-Evidence: B13 in brief.md; the team sheet row for item 5; marking.env exists locally and is not tracked. Still pending: VNPay TmnCode and HashSecret, test-card notes for BACKEND.md, a working Mailpit run, and the comparison with server/.env.example after item 10 is merged. Item 5 is not complete and no approval is claimed.
+Evidence: B13-task5 in brief.md; the team sheet row for item 5; marking.env exists locally and is not tracked. Still pending: VNPay TmnCode and HashSecret, test-card notes for BACKEND.md, a working Mailpit run, and the comparison with server/.env.example after item 10 is merged. Item 5 is not complete and no approval is claimed.
