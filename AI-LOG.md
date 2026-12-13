@@ -2335,6 +2335,23 @@ Commit after prompt: `5455ee8` (`docs: add PA#4 customer2 checker account`) and 
 
 Evidence: Kiên's follow-up review on [PR #19](https://github.com/tkien-ngdinh/DUKStudio/pull/19), the PA#4 rubric, commits `5455ee8` and `1f1a744`, and the targeted validation output. Existing entries outside A18-PR19 and B18-PR19 were preserved.
 
+### A13-task5 - 2026-12-09 - Task 5: prepare the VNPay sandbox, local mail catcher and marking.env
+
+Tool: Claude Code.
+Model: Claude Sonnet 5.5 (claude-sonnet-5-5).
+
+Asked for: Read the PA4 plan and the team sheet, explain what tracker item 5 requires and give the prompt needed for it; then guide part A step by step and perform the marking.env step. The standing English prompt is recorded in B13-task5 of brief.md (see B13-task5). Ten Vietnamese follow-ups are folded into this entry rather than logged separately.
+
+Kept: The plan's split of item 5 into manual part A (sandbox registration, mail catcher, marking.env) and part B (the brief). The rule that VNPay credentials never appear in a commit, the brief, this log or the conversation. The existing tracked brief.md of the file owner: a new section B13 was appended instead of replacing it. The previous twelve PA4 log entries are unchanged.
+
+Changed: Follow-up 1 (we asked in Vietnamese): the requester has no Docker, so Mailpit is run as a plain Windows binary instead of a container, with the same SMTP port 1025 and inbox port 8025. Follow-up 2: Scoop was suggested first, then failed with "command not recognized" because it was not installed, so the direct binary download became the recommended route. Follow-up 3: explained what to enter in the VNPay registration form (website address and optional IPN URL; IPN is not used by the team because the grading machine cannot receive callbacks). Follow-up 4: explained the "email or website already registered" error as a likely clash on the placeholder website address or an email used earlier. Follow-up 5: created marking.env outside the repository with all variable names from the PA4 plan, the sandbox and return URLs, APP_NOW and a generated random JWT secret; VNPay credentials and the database password were left as placeholders. Follow-up 6: identified the server scaffold as tracker items 7-10 (T1 in the plan), where server/.env.example is item 10. Follow-up 7: appended section B13 to brief.md. Follow-up 8: added this entry. Follow-up 9: explained the earlier English prompt in Vietnamese on request. Follow-up 10: after Diệp's review of PR #22, resolved the merge conflicts with main by keeping every main entry unchanged and appending these two sections, renamed them to A13-task5 and B13-task5 to avoid clashing with the existing A13-task8 and B13-task8, and aligned the local marking.env with Kiên's server/.env.example (UPLOAD_DIR=./uploads, SMTP_HOST=127.0.0.1).
+
+Rejected: The first request to replace brief.md with a new PA4 version, because the file already held the tracked PA4 record of its owner and replacing it would have destroyed evidence; a section was appended instead. Writing any real VNPay credential, email address or personal path into the brief or this log. Claiming the sandbox registration, a test transaction or a Mailpit run succeeded, since none was confirmed. Assistant got wrong: the first mail-catcher advice assumed Docker and later Scoop, neither of which the requester had; the first brief prompt assumed the PA3 brief was still in place.
+
+Checks: Confirmed marking.env is outside the repository and that git status shows no new path for it. Confirmed server/.env.example is not on main (it is on kien/pa4-task-09-10), so the variable names were compared with that branch copy. Confirmed brief.md and AI-LOG.md are tracked and that only they are modified. No application test, contract check or sandbox transaction was run; none applies to this step. No commit was made by the assistant.
+
+Evidence: B13-task5 in brief.md; the team sheet row for item 5; marking.env exists locally and is not tracked. Still pending: VNPay TmnCode and HashSecret, test-card notes for BACKEND.md, a working Mailpit run, and the comparison with server/.env.example after item 10 is merged. Item 5 is not complete and no approval is claimed.
+
 ### A19 - 2026-12-12 - Independently review the VNPay payment lifecycle revisions
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
