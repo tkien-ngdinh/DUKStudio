@@ -629,4 +629,132 @@ describe('Chat and Conversation API (/api/conversations)', () => {
     assert.equal(validRes.status, 200);
     assert.ok(validRes.body.conversations.length >= 1);
   });
+
+  test('POST /api/conversations/:id/messages on completed thread creates question-only conversation with request null', async (t) => {
+    const { api, login } = await startApp(t);
+    const linhToken = await login('linh');
+
+    await pool.query(
+      "UPDATE conversations SET status = 'Hoàn thành', participant_count = 12, notes = 'Old booking notes' WHERE id = 'c-linh-06'",
+    );
+
+    const msgRes = await api(linhToken)('/conversations/c-linh-06/messages', {
+      method: 'POST',
+      body: { text: 'Em có một câu hỏi nhỏ sau buổi chụp ạ.' },
+    });
+    assert.equal(msgRes.status, 201);
+    assert.equal(msgRes.body.conversation.request, null);
+
+    const reloadRes = await api(linhToken)(`/conversations/${msgRes.body.conversation.id}`);
+    assert.equal(reloadRes.status, 200);
+    assert.equal(reloadRes.body.conversation.request, null);
+    assert.equal(reloadRes.body.conversation.status, 'Chưa trả lời');
+  });
+
+  test('POST /api/conversations/:id/propose-time allows empty makeup/room for portrait and off-site yearbook while requiring them for Premium', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken] = await Promise.all([login('thao'), login('linh')]);
+
+    // Portrait package (c-customer2-01 uses pkg-chan-dung: no make-up, Phòng A)
+    const portraitRes = await api(thaoToken)('/conversations/c-customer2-01/propose-time', {
+      method: 'POST',
+      body: {
+        date: '2026-10-25',
+        makeup: '',
+        shoot: '10:00 - 11:00',
+        room: 'Phòng A',
+      },
+    });
+    assert.equal(portraitRes.status, 200);
+    assert.equal(portraitRes.body.proposal.makeup, null);
+    assert.equal(portraitRes.body.proposal.room, 'Phòng A');
+
+    // Off-site yearbook package (pkg-ky-yeu: no make-up, no room)
+    const yearbookConv = await api(linhToken)('/conversations', {
+      method: 'POST',
+      body: {
+        packageId: 'pkg-ky-yeu',
+        preferredDate: '2026-10-26',
+        participantCount: 20,
+        message: 'Lớp em muốn chụp kỷ yếu tại trường ngày 26/10.',
+      },
+    });
+    assert.equal(yearbookConv.status, 201);
+
+    const yearbookRes = await api(thaoToken)(
+      `/conversations/${yearbookConv.body.conversation.id}/propose-time`,
+      {
+        method: 'POST',
+        body: {
+          date: '2026-10-26',
+          makeup: '',
+          shoot: '08:00 - 11:00',
+          room: '',
+        },
+      },
+    );
+    assert.equal(yearbookRes.status, 200);
+    assert.equal(yearbookRes.body.proposal.makeup, null);
+    assert.equal(yearbookRes.body.proposal.room, null);
+
+    // Premium package still requires both makeup and room
+    await pool.query("UPDATE conversations SET package_id = 'pkg-tn-premium' WHERE id = 'c-linh-06'");
+    const premiumMissing = await api(thaoToken)('/conversations/c-linh-06/propose-time', {
+      method: 'POST',
+      body: { date: '2026-10-24', makeup: '', shoot: '14:00 - 16:00', room: '' },
+    });
+    assert.equal(premiumMissing.status, 400);
+    assert.ok(premiumMissing.body.error.fields.makeup);
+    assert.ok(premiumMissing.body.error.fields.room);
+  });
+
+  test('R2 POST /api/conversations/:id/propose-time persists selected photographerId and makeupStaffId through acceptance', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken] = await Promise.all([login('thao'), login('linh')]);
+
+    const invalidStaff = await api(thaoToken)('/conversations/c-linh-06/propose-time', {
+      method: 'POST',
+      body: {
+        date: '2026-10-24',
+        makeup: '13:00 - 14:00',
+        shoot: '14:00 - 16:00',
+        room: 'Phòng B',
+        photographerId: 'u-mai',
+        makeupStaffId: 'u-tuan',
+      },
+    });
+    assert.equal(invalidStaff.status, 400);
+    assert.ok(invalidStaff.body.error.fields.photographerId);
+
+    const propRes = await api(thaoToken)('/conversations/c-linh-06/propose-time', {
+      method: 'POST',
+      body: {
+        date: '2026-10-24',
+        makeup: '13:00 - 14:00',
+        shoot: '14:00 - 16:00',
+        room: 'Phòng B',
+        photographerId: 'u-tuan',
+        makeupStaffId: 'u-mai',
+      },
+    });
+    assert.equal(propRes.status, 200);
+    assert.equal(propRes.body.proposal.photographerId, 'u-tuan');
+    assert.equal(propRes.body.proposal.makeupStaffId, 'u-mai');
+
+    const acceptRes = await api(linhToken)('/conversations/c-linh-06/respond-proposal', {
+      method: 'POST',
+      body: { decision: 'accept', proposalId: propRes.body.proposal.id },
+    });
+    assert.equal(acceptRes.status, 200);
+    assert.equal(acceptRes.body.proposal.photographerId, 'u-tuan');
+    assert.equal(acceptRes.body.proposal.makeupStaffId, 'u-mai');
+
+    const { rows } = await pool.query(
+      'SELECT photographer_id, makeup_staff_id, status FROM proposals WHERE id = $1',
+      [propRes.body.proposal.id],
+    );
+    assert.equal(rows[0].photographer_id, 'u-tuan');
+    assert.equal(rows[0].makeup_staff_id, 'u-mai');
+    assert.equal(rows[0].status, 'agreed');
+  });
 });
