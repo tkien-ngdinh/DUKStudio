@@ -424,3 +424,45 @@ Review outcome: Kiên reviewed `1f1a744` and confirmed both findings are resolve
 Not run / pending: Fresh-seed execution against the PA#4 Express API, including the VNPay walkthrough, remains pending.
 
 Git evidence: The demo-account change is in `5455ee8`; the `prop-06` response correction is in `1f1a744`. The reviewed HEAD is `1f1a744`. Related AI-log entry: A18-PR19.
+
+### B13-task5 - Task 5: prepare the VNPay sandbox, local mail catcher and marking.env
+
+Date: 2026-12-09 (ICT). Tool: Claude Code. Model: Claude Sonnet 5.5 (claude-sonnet-5-5). Requester: Nguyễn Thanh Hạ Uyên, 24120243. Tracker item: 5 (VNPay sandbox, Mailpit, marking.env, brief.md); in the original PA4 plan this is T3.
+
+Prompt:
+
+```text
+You are building the Express back end for GradStudio (PA#4). Read AGENTS.md,
+docs/api/ and the PA#4 rules before doing anything.
+
+Constraints (binding):
+- Implement the contract in docs/api/ exactly. Rules R1-R9 and the five
+  security flaws S1-S5 are requirements, not suggestions.
+- Order of work for every rule: write the tests first, run them, confirm they
+  fail for the right reason (not a syntax error, not a 404 for a missing
+  endpoint), stop so I can commit. Only then write the code.
+- Every R/S test must pair the failing check with a successful request so it
+  cannot pass because of a 404.
+- Never edit server/test, docs/api or the seed to make a test pass. If you are
+  blocked, stop and say so.
+- Stack: Node 22, Express 4, PostgreSQL 17 (pg, parameterised $1,$2 queries
+  only, no string concatenation), jsonwebtoken (HS256 only, jwt.verify with
+  algorithms), bcryptjs, zod, multer, nodemailer, node:test.
+- No package that needs an install script (npm ci --ignore-scripts must work).
+- No bare cors(), no secrets in code, one module reads process.env, one error
+  handler, money as integer dong.
+- Do not run git commit. Keep each change small enough for me to read the diff.
+
+Definition of done: npm ci --ignore-scripts, npm test (green, offline),
+npm run seed twice gives identical state, and the checks listed in BACKEND.md.
+```
+
+Provenance and scope: this prompt text was drafted during the session and supplied by the requester as the standing instruction for agent work in task 5. Its final line, which asked the assistant to replace the whole PA3 brief, was not carried out because brief.md already held the tracked PA4 record written by the file owner. Instead, this section was appended and no earlier section was changed.
+
+Work performed (part A of task 5, mostly manual):
+
+- Mail catcher: the requester has no Docker. Mailpit was chosen as a plain Windows binary instead; the Scoop route failed because Scoop was not installed. The expected local setup is SMTP on 127.0.0.1 port 1025 and the web inbox on localhost port 8025, with empty SMTP user and password.
+- VNPay sandbox: the requester started the sandbox merchant registration. The first attempt was rejected as "email or website already registered", which pointed at the placeholder website address or an email used earlier. The registration result, TmnCode, HashSecret and test-card details are not recorded here and are not claimed as done.
+- marking.env: created outside the repository with every variable name from the PA4 plan, the sandbox URL, the return URL (http://localhost:4173/thanh-toan/ket-qua), APP_NOW=2026-10-23T14:00 and a freshly generated random JWT secret. The VNPay TmnCode and HashSecret and the database password are placeholders that the requester must fill in locally. The file is not tracked, and git status showed no new path.
+
+Open items: server/.env.example is not on main yet (it is on Kiên's unmerged branch kien/pa4-task-09-10, tracker item 10), so the variable names in marking.env must be compared with it once it is merged. The VNPay credentials, the test-card notes for BACKEND.md and a working Mailpit run are still pending. No credential was committed, pasted into the conversation or written to this brief.
