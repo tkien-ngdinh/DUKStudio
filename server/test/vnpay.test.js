@@ -147,3 +147,87 @@ test('R8 verifyReturn ignores vnp_SecureHash and vnp_SecureHashType when signing
   assert.equal(vnpay.verifyReturn({ ...params, vnp_SecureHashType: 'HmacSHA512' }, config), true);
   assert.equal(vnpay.verifyReturn({ ...params, vnp_ExtraField: 'tampered' }, config), false);
 });
+
+test('R8 buildPaymentUrl refuses an empty or blank hashSecret', () => {
+  assert.ok(build().url);
+  for (const hashSecret of ['', '   ', undefined, null, 123]) {
+    assert.throws(() => build({ config: { ...config, hashSecret } }), TypeError, `hashSecret ${String(hashSecret)}`);
+  }
+  assert.throws(() => build({ config: undefined }), TypeError);
+});
+
+test('R8 verifyReturn returns false for an empty or missing hashSecret without throwing', () => {
+  const params = signedReturn();
+  const emptySecretReturn = { ...params, vnp_SecureHash: sign(params, '') };
+
+  assert.equal(vnpay.verifyReturn(params, config), true);
+  for (const hashSecret of ['', '   ', undefined, null]) {
+    assert.doesNotThrow(() => vnpay.verifyReturn(emptySecretReturn, { ...config, hashSecret }));
+    assert.equal(vnpay.verifyReturn(emptySecretReturn, { ...config, hashSecret }), false);
+  }
+  assert.equal(vnpay.verifyReturn(params, undefined), false);
+});
+
+test('R8 verifyReturn signs only vnp_ parameters', () => {
+  const params = signedReturn();
+
+  assert.equal(vnpay.verifyReturn(params, config), true);
+  assert.equal(vnpay.verifyReturn({ ...params, status: 'success', extra: 'x' }, config), true);
+  assert.equal(vnpay.verifyReturn({ ...params, vnp_Amount: '100' }, config), false);
+});
+
+test('R8 verifyReturn rejects params that are not a plain object', () => {
+  assert.equal(vnpay.verifyReturn(signedReturn(), config), true);
+  for (const params of [null, undefined, 'vnp_Amount=1', 42, [], [signedReturn()]]) {
+    assert.doesNotThrow(() => vnpay.verifyReturn(params, config));
+    assert.equal(vnpay.verifyReturn(params, config), false);
+  }
+});
+
+test('R8 verifyReturn rejects any vnp_ value that is not a string', () => {
+  const params = signedReturn();
+
+  assert.equal(vnpay.verifyReturn(params, config), true);
+  for (const value of [['54000000'], 54000000, null, undefined, { a: 1 }, true]) {
+    assert.doesNotThrow(() => vnpay.verifyReturn({ ...params, vnp_Amount: value }, config));
+    assert.equal(vnpay.verifyReturn({ ...params, vnp_Amount: value }, config), false);
+  }
+});
+
+test('R8 buildPaymentUrl rejects missing or blank required inputs', () => {
+  assert.ok(build({ txnRef: 'tx-dep-1024' }).url);
+  for (const key of ['tmnCode', 'url', 'returnUrl']) {
+    for (const value of [undefined, '', '   ', 5]) {
+      assert.throws(() => build({ config: { ...config, [key]: value } }), TypeError, `config.${key} ${String(value)}`);
+    }
+  }
+  for (const key of ['orderInfo', 'ipAddr', 'txnRef']) {
+    for (const value of ['', '   ', null, 5]) {
+      assert.throws(() => build({ [key]: value }), TypeError, `${key} ${String(value)}`);
+    }
+  }
+  assert.throws(() => build({ orderInfo: undefined }), TypeError);
+  assert.throws(() => build({ ipAddr: undefined }), TypeError);
+});
+
+test('R8 buildPaymentUrl rejects an invalid clock', () => {
+  assert.ok(build().url);
+  assert.throws(() => build({ clock: undefined }), TypeError);
+  assert.throws(() => build({ clock: 'now' }), TypeError);
+  assert.throws(() => build({ clock: () => new Date('not a date') }), TypeError);
+  assert.throws(() => build({ clock: () => 1765335845000 }), TypeError);
+});
+
+test('R8 buildPaymentUrl rejects an invalid expiry window', () => {
+  assert.ok(build({ expiresInMinutes: 15 }).url);
+  for (const expiresInMinutes of [0, -5, Number.NaN, Infinity, '15', null]) {
+    assert.throws(() => build({ expiresInMinutes }), TypeError, `expiresInMinutes ${String(expiresInMinutes)}`);
+  }
+});
+
+test('R8 buildPaymentUrl rejects an amount whose x 100 value is not a safe integer', () => {
+  assert.equal(paramsOf(build({ amountVnd: 1800000 })).vnp_Amount, '180000000');
+  assert.throws(() => build({ amountVnd: 2 ** 47 }), TypeError);
+  assert.throws(() => build({ amountVnd: Number.MAX_SAFE_INTEGER }), TypeError);
+  assert.throws(() => build({ amountVnd: '540000' }), TypeError);
+});
