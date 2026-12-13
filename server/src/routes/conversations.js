@@ -571,12 +571,13 @@ async function proposeTime(req, res, next) {
 
     const requiresMakeup = conv.package_id !== null && Number(conv.makeup_minutes) > 0;
     const requiresRoom = conv.package_id !== null && conv.default_room_id !== null;
-    const data = parsed.success ? parsed.data : {};
+    const rawMakeup = normalizeOptionalString(req.body?.makeup);
+    const rawRoom = normalizeOptionalString(req.body?.room);
 
-    if (requiresMakeup && !fieldErrors.makeup && !data.makeup) {
+    if (requiresMakeup && !fieldErrors.makeup && !rawMakeup) {
       fieldErrors.makeup = 'Makeup timeslot is required';
     }
-    if (requiresRoom && !fieldErrors.room && !data.room) {
+    if (requiresRoom && !fieldErrors.room && !rawRoom) {
       fieldErrors.room = 'Studio room is required';
     }
 
@@ -584,6 +585,8 @@ async function proposeTime(req, res, next) {
       await safeRollback(client);
       return next(new ApiError(400, 'Invalid proposal payload', fieldErrors));
     }
+
+    const data = parsed.data;
 
     let room = null;
     if (data.room) {
