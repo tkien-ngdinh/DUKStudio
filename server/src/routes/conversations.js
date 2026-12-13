@@ -16,6 +16,8 @@ const ALLOWED_STATUSES = new Set([
   'Hoàn thành',
 ]);
 
+const PG_INT4_MAX = 2147483647;
+
 function isValidCalendarDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false;
   const parsed = new Date(`${value}T00:00:00Z`);
@@ -56,7 +58,13 @@ const createConversationSchema = z.object({
     .refine((val) => val === '' || isValidTime(val), 'Preferred time must be HH:MM')
     .optional(),
   extras: z.array(z.string().trim().min(1)).optional().default([]),
-  participantCount: z.number().int().positive('Participant count must be a positive integer').nullable().optional(),
+  participantCount: z
+    .number()
+    .int('Participant count must be an integer')
+    .positive('Participant count must be a positive integer')
+    .max(PG_INT4_MAX, 'Participant count is out of range')
+    .nullable()
+    .optional(),
   notes: z.string().trim().nullable().optional(),
 });
 
@@ -90,6 +98,33 @@ const respondProposalSchema = z.object({
     error: "Decision must be either 'accept' or 'decline'",
   }),
 });
+
+async function safeRollback(client) {
+  if (!client) return;
+  try {
+    await client.query('ROLLBACK');
+  } catch {
+    // Preserve the original failure for the shared error handler.
+  }
+}
+
+async function nextMessageId(client, conversationId) {
+  const { rows } = await client.query(
+    'SELECT count(*)::int AS count FROM messages WHERE conversation_id = $1',
+    [conversationId],
+  );
+  const seq = String(rows[0].count + 1).padStart(6, '0');
+  return `m-z-${seq}-${randomUUID().slice(0, 8)}`;
+}
+
+async function nextProposalId(client, conversationId) {
+  const { rows } = await client.query(
+    'SELECT count(*)::int AS count FROM proposals WHERE conversation_id = $1',
+    [conversationId],
+  );
+  const seq = String(rows[0].count + 1).padStart(6, '0');
+  return `prop-z-${seq}-${randomUUID().slice(0, 8)}`;
+}
 
 function formatProposal(row) {
   return {
@@ -129,7 +164,7 @@ async function fetchConversationDetail(client, conversationId) {
             c.notes,
             c.status,
             c.created_at,
-            b.id AS booking_id
+            b.code AS booking_code
      FROM conversations c
      JOIN users u ON u.id = c.customer_id
      LEFT JOIN bookings b ON b.conversation_id = c.id
@@ -155,7 +190,7 @@ async function fetchConversationDetail(client, conversationId) {
      FROM proposals p
      LEFT JOIN rooms r ON r.id = p.room_id
      WHERE p.conversation_id = $1
-     ORDER BY p.created_at ASC`,
+     ORDER BY p.created_at ASC, p.id ASC`,
     [conversationId],
   );
   const messagesResult = await client.query(
@@ -169,7 +204,7 @@ async function fetchConversationDetail(client, conversationId) {
      FROM messages m
      LEFT JOIN users u ON u.id = m.sender_id
      WHERE m.conversation_id = $1
-     ORDER BY m.created_at ASC`,
+     ORDER BY m.created_at ASC, m.id ASC`,
     [conversationId],
   );
 
@@ -186,7 +221,7 @@ async function fetchConversationDetail(client, conversationId) {
     customerName: conv.customer_name,
     status: conv.status,
     lastMessageAt,
-    bookingId: conv.booking_id ?? null,
+    bookingId: conv.booking_code ?? null,
     request: {
       packageId: conv.package_id,
       preferredDate: conv.preferred_date,
@@ -202,9 +237,12 @@ async function fetchConversationDetail(client, conversationId) {
 
 async function listConversations(req, res, next) {
   try {
-    const statusFilter = typeof req.query.status === 'string' ? req.query.status.trim() : '';
-    if (statusFilter && !ALLOWED_STATUSES.has(statusFilter)) {
-      return next(new ApiError(400, 'Invalid status filter', { status: 'Invalid conversation status' }));
+    let statusFilter = null;
+    if (req.query.status !== undefined) {
+      if (typeof req.query.status !== 'string' || !ALLOWED_STATUSES.has(req.query.status.trim())) {
+        return next(new ApiError(400, 'Invalid status filter', { status: 'Invalid conversation status' }));
+      }
+      statusFilter = req.query.status.trim();
     }
 
     const conditions = [];
@@ -214,7 +252,7 @@ async function listConversations(req, res, next) {
       params.push(req.auth.userId);
       conditions.push(`c.customer_id = $${params.length}`);
     }
-    if (statusFilter) {
+    if (statusFilter !== null) {
       params.push(statusFilter);
       conditions.push(`c.status = $${params.length}`);
     }
@@ -231,15 +269,15 @@ async function listConversations(req, res, next) {
               c.notes,
               c.status,
               c.created_at,
-              b.id AS booking_id,
+              b.code AS booking_code,
               COALESCE(MAX(m.created_at), c.created_at) AS last_message_at
        FROM conversations c
        JOIN users u ON u.id = c.customer_id
        LEFT JOIN bookings b ON b.conversation_id = c.id
        LEFT JOIN messages m ON m.conversation_id = c.id
        ${whereClause}
-       GROUP BY c.id, u.name, b.id
-       ORDER BY last_message_at DESC, c.created_at DESC`,
+       GROUP BY c.id, u.name, b.code
+       ORDER BY last_message_at DESC, c.created_at DESC, c.id DESC`,
       params,
     );
 
@@ -249,7 +287,7 @@ async function listConversations(req, res, next) {
       customerName: row.customer_name,
       status: row.status,
       lastMessageAt: row.last_message_at.toISOString(),
-      bookingId: row.booking_id ?? null,
+      bookingId: row.booking_code ?? null,
       request: {
         packageId: row.package_id,
         preferredDate: row.preferred_date,
@@ -282,14 +320,15 @@ async function getConversation(req, res, next) {
 }
 
 async function createConversation(req, res, next) {
-  const client = await pool.connect();
+  let client;
   try {
+    client = await pool.connect();
     await client.query('BEGIN');
 
     const { packageId, preferredDate, message, preferredTime, extras, participantCount, notes } = req.body;
     const pkgResult = await client.query('SELECT id FROM packages WHERE id = $1', [packageId]);
     if (pkgResult.rowCount === 0) {
-      await client.query('ROLLBACK');
+      await safeRollback(client);
       return next(new ApiError(400, 'Invalid conversation payload', { packageId: 'Unknown package ID' }));
     }
 
@@ -299,7 +338,7 @@ async function createConversation(req, res, next) {
         [extras],
       );
       if (extrasResult.rowCount !== new Set(extras).size) {
-        await client.query('ROLLBACK');
+        await safeRollback(client);
         return next(new ApiError(400, 'Invalid conversation payload', { extras: 'Unknown extra ID' }));
       }
     }
@@ -309,7 +348,7 @@ async function createConversation(req, res, next) {
        FROM conversations c
        LEFT JOIN bookings b ON b.conversation_id = c.id
        WHERE c.customer_id = $1
-       ORDER BY c.created_at DESC
+       ORDER BY c.created_at DESC, c.id DESC
        LIMIT 1
        FOR UPDATE OF c`,
       [req.auth.userId],
@@ -360,10 +399,11 @@ async function createConversation(req, res, next) {
       );
     }
 
+    const messageId = await nextMessageId(client, conversationId);
     await client.query(
       `INSERT INTO messages (id, conversation_id, sender_id, body, created_at)
        VALUES ($1, $2, $3, $4, $5)`,
-      [`m-${randomUUID()}`, conversationId, req.auth.userId, message, now],
+      [messageId, conversationId, req.auth.userId, message, now],
     );
 
     const conversation = await fetchConversationDetail(client, conversationId);
@@ -371,31 +411,74 @@ async function createConversation(req, res, next) {
     await client.query('COMMIT');
     return res.status(201).json({ conversation: conversationWithoutProposals });
   } catch (error) {
-    await client.query('ROLLBACK');
+    await safeRollback(client);
     return next(error);
   } finally {
-    client.release();
+    if (client) client.release();
   }
 }
 
 async function sendMessage(req, res, next) {
-  const client = await pool.connect();
+  let client;
   try {
+    client = await pool.connect();
     await client.query('BEGIN');
 
     const convResult = await client.query(
-      'SELECT id, customer_id, status FROM conversations WHERE id = $1 FOR UPDATE',
+      `SELECT id, customer_id, package_id, preferred_date, preferred_time,
+              participant_count, notes, status
+       FROM conversations
+       WHERE id = $1
+       FOR UPDATE`,
       [req.params.id],
     );
     if (convResult.rowCount === 0) {
-      await client.query('ROLLBACK');
+      await safeRollback(client);
       return next(new ApiError(404, `Conversation ${req.params.id} not found`));
     }
 
     const conv = convResult.rows[0];
     if (req.auth.role === 'customer' && conv.customer_id !== req.auth.userId) {
-      await client.query('ROLLBACK');
+      await safeRollback(client);
       return next(new ApiError(403, 'Access denied. You are not authorized to message this conversation'));
+    }
+
+    const now = clock.now();
+
+    if (req.auth.role === 'customer' && conv.status === 'Hoàn thành') {
+      const newConversationId = `c-${randomUUID()}`;
+      await client.query(
+        `INSERT INTO conversations (
+           id, customer_id, package_id, preferred_date, preferred_time,
+           participant_count, notes, status, created_at
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'Chưa trả lời', $8)`,
+        [
+          newConversationId,
+          conv.customer_id,
+          conv.package_id,
+          conv.preferred_date,
+          conv.preferred_time,
+          conv.participant_count,
+          conv.notes,
+          now,
+        ],
+      );
+      await client.query(
+        `INSERT INTO conversation_extras (conversation_id, extra_id)
+         SELECT $1, extra_id FROM conversation_extras WHERE conversation_id = $2`,
+        [newConversationId, conv.id],
+      );
+
+      const messageId = await nextMessageId(client, newConversationId);
+      await client.query(
+        `INSERT INTO messages (id, conversation_id, sender_id, body, created_at)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [messageId, newConversationId, req.auth.userId, req.body.text, now],
+      );
+
+      const conversation = await fetchConversationDetail(client, newConversationId);
+      await client.query('COMMIT');
+      return res.status(201).json({ conversation });
     }
 
     if (req.auth.role === 'admin' && conv.status === 'Chưa trả lời') {
@@ -405,8 +488,7 @@ async function sendMessage(req, res, next) {
       );
     }
 
-    const now = clock.now();
-    const messageId = `m-${randomUUID()}`;
+    const messageId = await nextMessageId(client, conv.id);
     await client.query(
       `INSERT INTO messages (id, conversation_id, sender_id, body, created_at)
        VALUES ($1, $2, $3, $4, $5)`,
@@ -428,25 +510,36 @@ async function sendMessage(req, res, next) {
       },
     });
   } catch (error) {
-    await client.query('ROLLBACK');
+    await safeRollback(client);
     return next(error);
   } finally {
-    client.release();
+    if (client) client.release();
   }
 }
 
 async function proposeTime(req, res, next) {
-  const client = await pool.connect();
+  let client;
   try {
+    client = await pool.connect();
     await client.query('BEGIN');
 
     const convResult = await client.query(
-      'SELECT id FROM conversations WHERE id = $1 FOR UPDATE',
+      `SELECT c.id, c.status, b.code AS booking_code
+       FROM conversations c
+       LEFT JOIN bookings b ON b.conversation_id = c.id
+       WHERE c.id = $1
+       FOR UPDATE OF c`,
       [req.params.id],
     );
     if (convResult.rowCount === 0) {
-      await client.query('ROLLBACK');
+      await safeRollback(client);
       return next(new ApiError(404, `Conversation ${req.params.id} not found`));
+    }
+
+    const conv = convResult.rows[0];
+    if (conv.status === 'Hoàn thành' || conv.booking_code !== null) {
+      await safeRollback(client);
+      return next(new ApiError(409, 'Cannot propose a new time for a booked or completed conversation'));
     }
 
     const roomResult = await client.query(
@@ -454,7 +547,7 @@ async function proposeTime(req, res, next) {
       [req.body.room],
     );
     if (roomResult.rowCount === 0) {
-      await client.query('ROLLBACK');
+      await safeRollback(client);
       return next(new ApiError(400, 'Invalid proposal payload', { room: 'Unknown studio room' }));
     }
 
@@ -464,11 +557,11 @@ async function proposeTime(req, res, next) {
     const now = clock.now();
 
     await client.query(
-      "UPDATE proposals SET status = 'replaced' WHERE conversation_id = $1 AND status = 'pending'",
+      "UPDATE proposals SET status = 'replaced' WHERE conversation_id = $1 AND status IN ('pending', 'agreed', 'declined')",
       [req.params.id],
     );
 
-    const proposalId = `prop-${randomUUID()}`;
+    const proposalId = await nextProposalId(client, req.params.id);
     await client.query(
       `INSERT INTO proposals (
          id, conversation_id, shoot_date, shoot_start, shoot_end,
@@ -495,7 +588,7 @@ async function proposeTime(req, res, next) {
     const messageText = req.body.text && req.body.text.length > 0
       ? req.body.text
       : `Studio đề xuất lịch chụp: makeup ${makeupRange.start} - ${makeupRange.end} và chụp ${shootRange.start} - ${shootRange.end} (${room.name}) ngày ${req.body.date}.`;
-    const messageId = `m-${randomUUID()}`;
+    const messageId = await nextMessageId(client, req.params.id);
 
     await client.query(
       `INSERT INTO messages (id, conversation_id, sender_id, proposal_id, body, created_at)
@@ -526,16 +619,17 @@ async function proposeTime(req, res, next) {
       },
     });
   } catch (error) {
-    await client.query('ROLLBACK');
+    await safeRollback(client);
     return next(error);
   } finally {
-    client.release();
+    if (client) client.release();
   }
 }
 
 async function respondProposal(req, res, next) {
-  const client = await pool.connect();
+  let client;
   try {
+    client = await pool.connect();
     await client.query('BEGIN');
 
     const convResult = await client.query(
@@ -543,19 +637,19 @@ async function respondProposal(req, res, next) {
       [req.params.id],
     );
     if (convResult.rowCount === 0) {
-      await client.query('ROLLBACK');
+      await safeRollback(client);
       return next(new ApiError(404, `Conversation ${req.params.id} not found`));
     }
 
     const conv = convResult.rows[0];
     if (conv.customer_id !== req.auth.userId) {
-      await client.query('ROLLBACK');
+      await safeRollback(client);
       return next(new ApiError(403, 'Access denied. Only the customer who owns this conversation can respond to the proposal'));
     }
 
     const parsed = respondProposalSchema.safeParse(req.body);
     if (!parsed.success) {
-      await client.query('ROLLBACK');
+      await safeRollback(client);
       const fields = Object.fromEntries(parsed.error.issues.map(({ path, message }) => [
         path.join('.') || 'body',
         message,
@@ -581,7 +675,7 @@ async function respondProposal(req, res, next) {
     );
 
     if (propResult.rowCount === 0 || propResult.rows[0].status !== 'pending') {
-      await client.query('ROLLBACK');
+      await safeRollback(client);
       return next(new ApiError(409, 'This proposal is no longer the latest pending proposal'));
     }
 
@@ -592,7 +686,7 @@ async function respondProposal(req, res, next) {
       ? 'Dạ em đồng ý lịch này ạ!'
       : 'Khung giờ này em bận mất rồi, studio còn giờ nào khác không ạ?';
     const now = clock.now();
-    const messageId = `m-${randomUUID()}`;
+    const messageId = await nextMessageId(client, req.params.id);
 
     await client.query('UPDATE proposals SET status = $1 WHERE id = $2', [nextProposalStatus, proposalId]);
     await client.query('UPDATE conversations SET status = $1 WHERE id = $2', [nextConversationStatus, req.params.id]);
@@ -619,10 +713,10 @@ async function respondProposal(req, res, next) {
       },
     });
   } catch (error) {
-    await client.query('ROLLBACK');
+    await safeRollback(client);
     return next(error);
   } finally {
-    client.release();
+    if (client) client.release();
   }
 }
 

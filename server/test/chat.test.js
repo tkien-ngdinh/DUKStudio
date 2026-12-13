@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { beforeEach, describe, test } = require('node:test');
+const pool = require('../src/db/pool');
 const { resetDb, startApp } = require('./helpers');
 
 describe('Chat and Conversation API (/api/conversations)', () => {
@@ -357,5 +358,275 @@ describe('Chat and Conversation API (/api/conversations)', () => {
     assert.equal(acceptRes.body.status, 'Đã chốt lịch');
     assert.equal(acceptRes.body.proposal.id, prop3Id);
     assert.equal(acceptRes.body.proposal.status, 'agreed');
+  });
+
+  test('GET /api/conversations and GET /api/conversations/:id return public booking code in bookingId', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken] = await Promise.all([login('thao'), login('linh')]);
+
+    const propRes = await api(thaoToken)('/conversations/c-linh-06/propose-time', {
+      method: 'POST',
+      body: {
+        date: '2026-10-24',
+        makeup: '13:00 - 14:00',
+        shoot: '14:00 - 16:00',
+        room: 'Phòng B',
+      },
+    });
+    assert.equal(propRes.status, 200);
+
+    const { rows } = await pool.query(
+      `INSERT INTO bookings (
+         conversation_id, proposal_id, customer_id, package_id,
+         shoot_date, shoot_start, shoot_end, photographer_id,
+         makeup_start, makeup_end, makeup_staff_id, room_id,
+         total_vnd, deposit_vnd, remaining_vnd, max_select
+       ) VALUES (
+         'c-linh-06', $1, 'u-linh', 'pkg-tn-premium',
+         '2026-10-24', '14:00', '16:00', 'u-tuan',
+         '13:00', '14:00', 'u-mai', 'room-b',
+         1800000, 540000, 1260000, 30
+       ) RETURNING code`,
+      [propRes.body.proposal.id],
+    );
+    const expectedCode = rows[0].code;
+    assert.equal(expectedCode, 'GS-1024');
+
+    const detailRes = await api(linhToken)('/conversations/c-linh-06');
+    assert.equal(detailRes.status, 200);
+    assert.equal(detailRes.body.conversation.bookingId, expectedCode);
+
+    const listRes = await api(thaoToken)('/conversations');
+    assert.equal(listRes.status, 200);
+    const linhConv = listRes.body.conversations.find((c) => c.id === 'c-linh-06');
+    assert.ok(linhConv);
+    assert.equal(linhConv.bookingId, expectedCode);
+  });
+
+  test('POST /api/conversations/:id/messages starts a new conversation when customer messages a completed thread', async (t) => {
+    const { api, login } = await startApp(t);
+    const linhToken = await login('linh');
+
+    await pool.query("UPDATE conversations SET status = 'Hoàn thành' WHERE id = 'c-linh-06'");
+    const beforeDetail = await api(linhToken)('/conversations/c-linh-06');
+    assert.equal(beforeDetail.status, 200);
+    const beforeCount = beforeDetail.body.conversation.messages.length;
+
+    const msgRes = await api(linhToken)('/conversations/c-linh-06/messages', {
+      method: 'POST',
+      body: { text: 'Em muốn đặt thêm một buổi chụp mới ạ.' },
+    });
+    assert.equal(msgRes.status, 201);
+    assert.equal(msgRes.body.message, undefined);
+    assert.ok(msgRes.body.conversation);
+    assert.notEqual(msgRes.body.conversation.id, 'c-linh-06');
+    assert.equal(msgRes.body.conversation.status, 'Chưa trả lời');
+    assert.equal(msgRes.body.conversation.customerId, 'u-linh');
+    assert.equal(msgRes.body.conversation.messages.length, 1);
+    assert.equal(msgRes.body.conversation.messages[0].text, 'Em muốn đặt thêm một buổi chụp mới ạ.');
+
+    const afterDetail = await api(linhToken)('/conversations/c-linh-06');
+    assert.equal(afterDetail.status, 200);
+    assert.equal(afterDetail.body.conversation.status, 'Hoàn thành');
+    assert.equal(afterDetail.body.conversation.messages.length, beforeCount);
+  });
+
+  test('GET /api/conversations/:id preserves append order for messages and proposals under tied APP_NOW timestamps', async (t) => {
+    const { api, login } = await startApp(t);
+    const [linhToken, thaoToken] = await Promise.all([login('linh'), login('thao')]);
+
+    for (let i = 1; i <= 30; i += 1) {
+      const res = await api(linhToken)('/conversations/c-linh-06/messages', {
+        method: 'POST',
+        body: { text: `Ordered message #${i}` },
+      });
+      assert.equal(res.status, 201);
+    }
+
+    const p1 = await api(thaoToken)('/conversations/c-linh-06/propose-time', {
+      method: 'POST',
+      body: {
+        date: '2026-10-25',
+        makeup: '13:00 - 14:00',
+        shoot: '14:00 - 16:00',
+        room: 'Phòng B',
+        text: 'First tied proposal',
+      },
+    });
+    assert.equal(p1.status, 200);
+
+    const p2 = await api(thaoToken)('/conversations/c-linh-06/propose-time', {
+      method: 'POST',
+      body: {
+        date: '2026-10-26',
+        makeup: '14:00 - 15:00',
+        shoot: '15:00 - 17:00',
+        room: 'Phòng B',
+        text: 'Second tied proposal',
+      },
+    });
+    assert.equal(p2.status, 200);
+
+    const detailRes = await api(thaoToken)('/conversations/c-linh-06');
+    assert.equal(detailRes.status, 200);
+    const numberedTexts = detailRes.body.conversation.messages
+      .filter((m) => m.text.startsWith('Ordered message #'))
+      .map((m) => m.text);
+    assert.deepEqual(
+      numberedTexts,
+      Array.from({ length: 30 }, (_, idx) => `Ordered message #${idx + 1}`),
+    );
+
+    const proposalMsgs = detailRes.body.conversation.messages.filter((m) => m.proposal);
+    assert.equal(proposalMsgs.length, 2);
+    assert.equal(proposalMsgs[0].proposal.id, p1.body.proposal.id);
+    assert.equal(proposalMsgs[0].proposal.status, 'replaced');
+    assert.equal(proposalMsgs[1].proposal.id, p2.body.proposal.id);
+    assert.equal(proposalMsgs[1].proposal.status, 'pending');
+  });
+
+  test('R2 POST /api/conversations/:id/propose-time rejects booked or completed conversations with 409', async (t) => {
+    const { api, login } = await startApp(t);
+    const thaoToken = await login('thao');
+
+    const okProp = await api(thaoToken)('/conversations/c-linh-06/propose-time', {
+      method: 'POST',
+      body: {
+        date: '2026-10-24',
+        makeup: '13:00 - 14:00',
+        shoot: '14:00 - 16:00',
+        room: 'Phòng B',
+      },
+    });
+    assert.equal(okProp.status, 200);
+
+    await pool.query(
+      `INSERT INTO bookings (
+         conversation_id, proposal_id, customer_id, package_id,
+         shoot_date, shoot_start, shoot_end, photographer_id,
+         makeup_start, makeup_end, makeup_staff_id, room_id,
+         status, total_vnd, deposit_vnd, remaining_vnd, max_select
+       ) VALUES (
+         'c-linh-06', $1, 'u-linh', 'pkg-tn-premium',
+         '2026-10-24', '14:00', '16:00', 'u-tuan',
+         '13:00', '14:00', 'u-mai', 'room-b',
+         'Hoàn thành', 1800000, 540000, 1260000, 30
+       )`,
+      [okProp.body.proposal.id],
+    );
+    await pool.query("UPDATE conversations SET status = 'Hoàn thành' WHERE id = 'c-linh-06'");
+
+    const beforeDetail = await api(thaoToken)('/conversations/c-linh-06');
+    const beforeMsgCount = beforeDetail.body.conversation.messages.length;
+
+    const blockedRes = await api(thaoToken)('/conversations/c-linh-06/propose-time', {
+      method: 'POST',
+      body: {
+        date: '2026-10-28',
+        makeup: '13:00 - 14:00',
+        shoot: '14:00 - 16:00',
+        room: 'Phòng B',
+      },
+    });
+    assert.equal(blockedRes.status, 409);
+    assert.equal(blockedRes.body.error.code, 'CONFLICT');
+
+    const afterDetail = await api(thaoToken)('/conversations/c-linh-06');
+    assert.equal(afterDetail.body.conversation.status, 'Hoàn thành');
+    assert.equal(afterDetail.body.conversation.bookingId, 'GS-1024');
+    assert.equal(afterDetail.body.conversation.messages.length, beforeMsgCount);
+  });
+
+  test('R2 POST /api/conversations/:id/propose-time supersedes agreed and declined proposals to replaced', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken] = await Promise.all([login('thao'), login('linh')]);
+
+    const p1 = await api(thaoToken)('/conversations/c-linh-06/propose-time', {
+      method: 'POST',
+      body: { date: '2026-10-24', makeup: '13:00 - 14:00', shoot: '14:00 - 16:00', room: 'Phòng B' },
+    });
+    assert.equal(p1.status, 200);
+    const agreed = await api(linhToken)('/conversations/c-linh-06/respond-proposal', {
+      method: 'POST',
+      body: { decision: 'accept', proposalId: p1.body.proposal.id },
+    });
+    assert.equal(agreed.status, 200);
+
+    const p2 = await api(thaoToken)('/conversations/c-linh-06/propose-time', {
+      method: 'POST',
+      body: { date: '2026-10-25', makeup: '13:00 - 14:00', shoot: '14:00 - 16:00', room: 'Phòng B' },
+    });
+    assert.equal(p2.status, 200);
+    const declined = await api(linhToken)('/conversations/c-linh-06/respond-proposal', {
+      method: 'POST',
+      body: { decision: 'decline', proposalId: p2.body.proposal.id },
+    });
+    assert.equal(declined.status, 200);
+
+    const p3 = await api(thaoToken)('/conversations/c-linh-06/propose-time', {
+      method: 'POST',
+      body: { date: '2026-10-26', makeup: '13:00 - 14:00', shoot: '14:00 - 16:00', room: 'Phòng B' },
+    });
+    assert.equal(p3.status, 200);
+
+    const detail = await api(thaoToken)('/conversations/c-linh-06');
+    assert.equal(detail.status, 200);
+    assert.deepEqual(
+      detail.body.conversation.proposals.map((p) => p.status),
+      ['replaced', 'replaced', 'pending'],
+    );
+  });
+
+  test('POST /api/conversations rejects out-of-range participantCount with 400 instead of 500', async (t) => {
+    const { api, login } = await startApp(t);
+    const linhToken = await login('linh');
+
+    const overflowRes = await api(linhToken)('/conversations', {
+      method: 'POST',
+      body: {
+        packageId: 'pkg-tn-premium',
+        preferredDate: '2026-10-24',
+        message: 'Checking overflow participantCount',
+        participantCount: 2147483648,
+      },
+    });
+    assert.equal(overflowRes.status, 400);
+    assert.equal(overflowRes.body.error.code, 'BAD_REQUEST');
+    assert.ok(overflowRes.body.error.fields.participantCount);
+
+    const validRes = await api(linhToken)('/conversations', {
+      method: 'POST',
+      body: {
+        packageId: 'pkg-tn-premium',
+        preferredDate: '2026-10-24',
+        message: 'Valid participant count',
+        participantCount: 4,
+      },
+    });
+    assert.equal(validRes.status, 201);
+    assert.equal(validRes.body.conversation.request.participantCount, 4);
+  });
+
+  test('GET /api/conversations rejects repeated or empty status query parameters with 400', async (t) => {
+    const { api, login } = await startApp(t);
+    const thaoToken = await login('thao');
+
+    const repeatedRes = await api(thaoToken)(
+      `/conversations?status=${encodeURIComponent('Chưa trả lời')}&status=${encodeURIComponent('Đang tư vấn')}`,
+    );
+    assert.equal(repeatedRes.status, 400);
+    assert.equal(repeatedRes.body.error.code, 'BAD_REQUEST');
+    assert.ok(repeatedRes.body.error.fields.status);
+
+    const emptyRes = await api(thaoToken)('/conversations?status=');
+    assert.equal(emptyRes.status, 400);
+    assert.equal(emptyRes.body.error.code, 'BAD_REQUEST');
+    assert.ok(emptyRes.body.error.fields.status);
+
+    const validRes = await api(thaoToken)(
+      `/conversations?status=${encodeURIComponent('Đang tư vấn')}`,
+    );
+    assert.equal(validRes.status, 200);
+    assert.ok(validRes.body.conversations.length >= 1);
   });
 });
