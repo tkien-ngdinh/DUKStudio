@@ -2425,3 +2425,21 @@ Checks: `npm ci --ignore-scripts` installed 103 locked packages from a clean dep
 Checks on the running application: `npm start` answered on localhost within 30 seconds. `node tools/contract-check.mjs --base http://localhost:3001 --only 01-auth.md --strict-values` passed 6/6. Direct HTTP checks passed for all seven demo usernames and profiles, validation of bodies, paths and queries, malformed JSON, the error shape for unknown routes, and a sanitized `500`. The existing Vite preview signed in as Linh, retained the session on reload and returned to sign-in on logout. After Express restarted with a different test JWT secret, reloading the browser redirected the old session to sign-in with the session-expiry message. The booking page's data requests remain outside this foundation's scope.
 
 Evidence: `be3da18` checkpointed the earlier Express work, `8ad03fb` integrated the reviewed `main` at `cb40bb1`, `1aa8907` mounted the fail-closed auth routes, and `c67b72f` added the test helpers. `6c850da` contains only the failing JWT tests, `5f12cfb` implements auth, and `f7176a4` supports the grader's environment-file setup. Codex executed these local commits under Kiên's verified author identity with explicit authorization. Independent review, publication, merge into `main`, tracker updates and the full cross-resource contract and G1–G11 runs remain pending.
+
+### A23 - 2026-12-13 - Implement R1 clash check service and tests
+
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen (Medium).
+
+Asked for: Write the R1 clash check tests first (`server/test/r1-clash.test.js`), confirm the intended failure, commit the test file, and then implement `server/src/services/clash.js` to satisfy the tests and the Gate G1 contract in `docs/api/04-schedule.md`. See B23 and B24 in `brief.md`.
+
+Kept: Preserved `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, `server/src/config/env.js`, and all files from PR #23 untouched. Kept `server/test/r1-clash.test.js` unchanged after committing it in `887e189`.
+
+Changed: Added `server/test/r1-clash.test.js` with three tests (`R1 clash at 09:00 names Mai and 08:00-12:00`, `R1 free slot 13:00-14:00 is accepted`, and `R1 cho_coc does not block`), then implemented `checkClash` in `server/src/services/clash.js` using parameterized PostgreSQL queries (`$1`, `$2`), `studio_settings` opening hours, `staff_busy_slots`, and `bookings` filtered strictly to `status = 'Đã đặt lịch'` (excluding `ignoreBookingId` when provided), with `Chờ cọc 30%`, `Đã hủy`, and `Hoàn thành` never blocking. Returned `{ invalid: fields }` on invalid inputs without modifying `middleware/error.js`.
+
+Rejected: Modifying `server/test/r1-clash.test.js`, `docs/api/`, or `server/scripts/seed.js` after the red commit; using `Date.now()`; or interpolating request values into SQL.
+
+Checks: I reviewed the generated test file and implementation code myself and ran the verification commands manually on Node v24.21.0 against a disposable local PostgreSQL 17 database configured via `server/.env`. In Phase 1, `node --env-file-if-exists=.env --test test/r1-clash.test.js` and `npm test` (12 existing tests passing, 1 R1 test failing with `Cannot find module '../src/services/clash'`) confirmed the intended failure before implementation. After Phase 2, `node --env-file-if-exists=.env --test test/r1-clash.test.js` passed 3/3, `npm test` passed 15/15 (`0` failed, `0` skipped, `0` todo), `npm run seed` run twice consecutively exited `0` with `GradStudio seed complete.`, and `git diff -- server/test` was empty.
+
+Evidence: `887e189` (`test(R1): add clash check tests`), `98cdc70` (merged `origin/main` at `cc5b320` into `diep/r1-clash`), and `3cdad8c` (`feat(R1): implement R1 clash check service`). I created all commits myself. Live Express HTTP route wiring (`POST /api/schedule/clash-check`), `BACKEND.md` checks, and Uyên's independent review remain pending.
