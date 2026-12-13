@@ -2425,3 +2425,20 @@ Checks: `npm ci --ignore-scripts` installed 103 locked packages from a clean dep
 Checks on the running application: `npm start` answered on localhost within 30 seconds. `node tools/contract-check.mjs --base http://localhost:3001 --only 01-auth.md --strict-values` passed 6/6. Direct HTTP checks passed for all seven demo usernames and profiles, validation of bodies, paths and queries, malformed JSON, the error shape for unknown routes, and a sanitized `500`. The existing Vite preview signed in as Linh, retained the session on reload and returned to sign-in on logout. After Express restarted with a different test JWT secret, reloading the browser redirected the old session to sign-in with the session-expiry message. The booking page's data requests remain outside this foundation's scope.
 
 Evidence: `be3da18` checkpointed the earlier Express work, `8ad03fb` integrated the reviewed `main` at `cb40bb1`, `1aa8907` mounted the fail-closed auth routes, and `c67b72f` added the test helpers. `6c850da` contains only the failing JWT tests, `5f12cfb` implements auth, and `f7176a4` supports the grader's environment-file setup. Codex executed these local commits under Kiên's verified author identity with explicit authorization. Independent review, publication, merge into `main`, tracker updates and the full cross-resource contract and G1–G11 runs remain pending.
+
+### A14-task5 - 2026-12-13 - Record the verified results of task 5
+
+Tool: Claude Code.
+Model: Claude Sonnet 5.5 (claude-sonnet-5-5).
+
+Asked for: Record the verified results of tracker item 5 as new entries, without editing the earlier ones. The English prompt is in B14-task5 of brief.md. Four Vietnamese follow-ups are folded into this entry: report the status of Mailpit and the VNPay test, confirm marking.env against the merged server/.env.example, offer to log it, and create B14/A14 as proposed.
+
+Kept: A13-task5 and B13-task5 unchanged, because they were merged and describe the state at that time. The rule that no credential, email address or personal path enters the evidence. Item 5 is not claimed complete beyond what was checked.
+
+Changed: Follow-up 1 (we asked in Vietnamese): after the requester started Mailpit and finished the sandbox test, the assistant re-checked what it could reach. Mailpit's web inbox answered HTTP 200 on 127.0.0.1:8025 and SMTP port 1025 was open. Follow-up 2: after PR #22 merged and server/.env.example reached main, compared marking.env with it key by key; no name was missing or extra and no placeholder remained, reading key names only. Follow-up 3: the assistant proposed recording this in new B14/A14 sections because the older entries are merged. Follow-up 4: the requester agreed, and these sections were appended on branch uyen/task5-evidence.
+
+Rejected: Writing the VNPay TmnCode, HashSecret, test-card details or transaction identifiers into the evidence. Claiming the sandbox transaction was independently verified: it ran in the requester's browser and is recorded only as reported. Editing A13-task5 or B13-task5. Updating the team sheet in this step, because that changes the shared tracker and needs the requester's separate approval. Assistant got wrong: nothing new in this step; the earlier wrong assumptions about Docker, Scoop and the PA3 brief are in A13-task5.
+
+Checks: Mailpit HTTP status 200 on port 8025 and SMTP port 1025 open on 127.0.0.1; marking.env outside the repository and untracked; variable names equal to server/.env.example on main; no placeholder left. git diff --check is run before committing. No application test, contract check or live signature check was run; none applies to this step. No commit was made by the assistant.
+
+Evidence: B14-task5 in brief.md; the merged PR #22 and PR #23; the tracker row for item 5. Still pending: test-card notes and sandbox host for BACKEND.md (item 27), tracker status update, and the payment signature work in items 19 and 21.
