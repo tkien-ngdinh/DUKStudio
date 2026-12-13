@@ -2425,3 +2425,62 @@ Checks: `npm ci --ignore-scripts` installed 103 locked packages from a clean dep
 Checks on the running application: `npm start` answered on localhost within 30 seconds. `node tools/contract-check.mjs --base http://localhost:3001 --only 01-auth.md --strict-values` passed 6/6. Direct HTTP checks passed for all seven demo usernames and profiles, validation of bodies, paths and queries, malformed JSON, the error shape for unknown routes, and a sanitized `500`. The existing Vite preview signed in as Linh, retained the session on reload and returned to sign-in on logout. After Express restarted with a different test JWT secret, reloading the browser redirected the old session to sign-in with the session-expiry message. The booking page's data requests remain outside this foundation's scope.
 
 Evidence: `be3da18` checkpointed the earlier Express work, `8ad03fb` integrated the reviewed `main` at `cb40bb1`, `1aa8907` mounted the fail-closed auth routes, and `c67b72f` added the test helpers. `6c850da` contains only the failing JWT tests, `5f12cfb` implements auth, and `f7176a4` supports the grader's environment-file setup. Codex executed these local commits under Kiên's verified author identity with explicit authorization. Independent review, publication, merge into `main`, tracker updates and the full cross-resource contract and G1–G11 runs remain pending.
+
+
+### A23-task16-tests - 2026-12-13 - Write Task 16 chat and conversation tests first (TDD)
+
+Date and time (ICT): 2026-12-13 14:09.
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity IDE.
+Model: Gemini 4 Hydrogen (Medium).
+
+Asked for: I asked the assistant to fetch `origin`, create branch `diep/task16-chat` from `origin/main`, and write only `server/test/chat.test.js` (TDD Phase 1) covering all 6 endpoints and business rules in `docs/api/03-chat.md` before any route implementation. See `B23-task16-tests` in `brief.md`.
+
+Kept: Preserved `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, `server/src/app.js`, and all existing test files unchanged.
+
+Changed: Created `server/test/chat.test.js` on `diep/task16-chat` using `node:test`, `node:assert/strict`, and `{ resetDb, startApp }` with `beforeEach(() => resetDb())`. Added 6 test cases covering `GET /api/conversations` (roles, ownership, `?status=` filter, SQL-injection-like query safety), `GET /api/conversations/:id`, `POST /api/conversations`, `POST /api/conversations/:id/messages`, `POST /api/conversations/:id/propose-time` (including `replaced` status), and `POST /api/conversations/:id/respond-proposal` (`accept`, `decline`, stale `409`, `400`, `403`), pairing every failure check with a success check.
+
+Rejected: Implementing `server/src/routes/conversations.js`, editing `server/src/app.js`, using `.skip`/`.only`/`todo` or `Date.now()`, or auto-committing.
+
+Assistant got wrong: None.
+
+Checks: Ran `npm test` in `server/` (`tests 18`, `pass 12`, `fail 6`, `skipped 0`, `todo 0`). All 12 existing tests passed and all 6 new chat tests failed with `404` on the unmounted `/api/conversations` endpoints. Verified `git status` showed only `server/test/chat.test.js` untracked.
+
+Not run / pending: Route implementation (`server/src/routes/conversations.js`) and contract-checker verification (carried out in `A24-task16-impl`).
+
+Commit before prompt: `cc5b320` (`Merge pull request #23 from tkien-ngdinh/kien/pa4-task-09-10`).
+Commit after prompt: `4de9f65` (`test(chat): add conversation and chat contract tests`), committed by me after review.
+
+Evidence: `server/test/chat.test.js`, `npm test` red-phase output, and commit `4de9f65` on `diep/task16-chat`.
+
+### A24-task16-impl - 2026-12-13 - Implement Task 16 chat and conversation routes
+
+Date and time (ICT): 2026-12-13 14:16.
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity IDE.
+Model: Gemini 4 Hydrogen (Medium).
+
+Asked for: I asked the assistant to implement `createConversationsRouter()` in `server/src/routes/conversations.js` and mount it at `/api/conversations` in `server/src/app.js` to pass `server/test/chat.test.js` and `docs/api/03-chat.md`. See `B24-task16-impl` in `brief.md`.
+
+Kept: Preserved `server/test/chat.test.js`, all existing tests, `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, and `server/package.json` untouched.
+
+Changed: Created `server/src/routes/conversations.js` with parameterized `pg` queries, `zod` validation schemas via `validate(...)`, `requireAuth` and `requireRole(...)`, `ApiError` error responses, `clock.now()` timestamps, allowlisted `status` filtering, customer ownership checks (`403`), and PostgreSQL transactions (`BEGIN`/`COMMIT`/`ROLLBACK` with `FOR UPDATE`) for `createConversation`, `sendMessage`, `proposeTime` (marking prior `pending` proposals `replaced`), and `respondProposal` (returning `409` on stale/non-`pending` proposals). Mounted `createConversationsRouter()` at `/api/conversations` in `server/src/app.js`.
+
+Rejected: Modifying tests or seed data, SQL string interpolation, `Date.now()`, adding new dependencies, or auto-committing.
+
+Assistant got wrong:
+- Initial `fetchConversationDetail` ran `Promise.all` on a single `pg.PoolClient`, triggering a `pg` concurrent-query deprecation warning; fixed by awaiting queries sequentially.
+- Initial `POST /api/conversations` included `proposals` in the response and `respond-proposal` validated `req.body` before checking conversation existence (`c-999` returned `400` instead of `404`), both caught by `contract-check.mjs` and fixed immediately.
+
+Checks:
+- `npm ci --ignore-scripts` in `server/`: passed (`added 103 packages`, `0 vulnerabilities`).
+- `npm test` in `server/`: passed (`tests 18`, `pass 18`, `fail 0`, `skipped 0`, `todo 0`, 0 warnings); `git diff -- server/test` was empty.
+- `npm run seed` run twice in `server/`: both exited `0` (`GradStudio seed complete.`).
+- `node tools/contract-check.mjs --base http://localhost:3001 --only 03-chat.md`: passed `37/41` examples; the 4 `FAIL` lines (`563`, `627`, `665`, `703`) are expected because `contract-check.mjs` sends static doc IDs (`prop-01`, `prop-03`, `prop-04`, `prop-05`) rather than the server-generated UUID `proposal.id`s.
+
+Not run / pending: Cross-review by Uyên, PR merge into `main`, and full cross-resource `contract-check.mjs` run after remaining routes are implemented.
+
+Commit before prompt: `4de9f65` (`test(chat): add conversation and chat contract tests`).
+Commit after prompt: `e96e2dd` (`feat(chat): implement conversation and chat routes`), committed by me after review.
+
+Evidence: `server/src/routes/conversations.js`, `server/src/app.js`, `npm test` (`18/18` green), `npm run seed` x2, `contract-check.mjs` output (`37/41` on `03-chat.md`), and commit `e96e2dd` on `diep/task16-chat`.
