@@ -5,6 +5,7 @@ const { ApiError, handleError } = require('./middleware/error');
 const { createAuthRouter } = require('./routes/auth');
 const { createConversationsRouter } = require('./routes/conversations');
 const { createCatalogRouter } = require('./routes/catalog');
+const { createScheduleRouter } = require('./routes/schedule');
 
 function createApp(apiRouter = express.Router()) {
   const app = express();
@@ -14,6 +15,7 @@ function createApp(apiRouter = express.Router()) {
   app.use('/api/auth', createAuthRouter());
   app.use('/api/conversations', createConversationsRouter());
   app.use('/api/catalog', createCatalogRouter());
+  app.use('/api/schedule', createScheduleRouter());
   app.use('/api', apiRouter);
   app.use((_req, _res, next) => next(new ApiError(404, 'Route not found.')));
   app.use(handleError);
