@@ -85,6 +85,8 @@ The request index follows the start of each work item. Related review rounds are
 | B28-catalog | Implement the public catalog and verify its S1 service filter | A28-catalog | Verified working-tree changes on 56e6a11 |
 | B29-schedule | Implement the Admin daily schedule and verify S1 on the current APIs | A29-schedule | Verified working-tree changes on 56e6a11 |
 | B30-task13 | Prepare the PR candidate for Uyên | A30-task13 | Verified working tree on a7bb971 |
+| B31-task13 | Address the PR review and check overlap with Diệp | A31-task13 | Local follow-up on 71a533e |
+| B32-task13 | Verify compatibility with the booking PR | A32-task13 | 4361636, ad15009, 4c114a1 |
 | B23-task16-tests | Write Task 16 chat and conversation tests first (TDD) | A23-task16-tests | `4de9f65` |
 | B24-task16-impl | Implement Task 16 chat and conversation routes | A24-task16-impl | `e96e2dd` |
 
@@ -934,3 +936,43 @@ Execution: Prepare the candidate against the latest main, preserve the team's me
 Related AI-log entry: A30-task13.
 
 Commit evidence: The review checkout is based on a7bb971. On December 14, Kiên authorized Codex to make the local Task 13 commits under his verified Git identity, keep the AI log in its own commit, push the review branch and open a PR for Uyên. The tested candidate is in ff31b84 (S1), 9a0d070 (S2), ab44671 (S3), c8104e9 (catalog) and 0d63487 (daily schedule). No merge was authorized.
+
+### B31-task13 - Address the PR #28 review and check ownership overlap
+
+Date: 2026-12-14 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub, Node.js and PostgreSQL.
+Model: gpt-6.2-sol.
+
+Prompt:
+
+~~~text
+Continue with Uyên's review of PR #28. Check each point against the current branch and make the changes in Task 13 scope. Tell me where this work actually overlaps a task that Diệp owns.
+~~~
+
+Review requirements: Record the missing test-only commit stages for catalog and schedule in the AI log and prepare the corresponding Task 26 disclosure and S2 commands for BACKEND.md. Compare Diệp's current branches and PRs to the Task 13 changes. Address the S1 schedule test placement and S3 preflight coverage. Check whether the remaining observations require changes under the existing contracts.
+
+Scope: Preserve the history and the booking branch. Check the adjacent router mounts, compare the two deposit rounding formulas, and verify which schedule endpoint specifies the Admin-specific 403 text. Retain the Vite proxy behavior.
+
+Related AI-log entry: A31-task13.
+
+Commit evidence: Local review follow-up based on published head 71a533e.
+
+### B32-task13 - Verify compatibility with Diệp's booking PR
+
+Date: 2026-12-14 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub, Node.js and PostgreSQL.
+Model: gpt-6.2-sol.
+
+Prompt:
+
+~~~text
+Align the Task 13 changes on PR #28 with Diệp's booking changes in PR #29 where they overlap. Check for conflicts, then commit the verified changes and push them to the existing Task 13 pull request.
+~~~
+
+Execution: Use the latest PR #29 head from the compatibility check. Compare the router edits and the integer VND deposit calculations. Run the backend suite against the Task 13 branch and against a combined snapshot before publishing the follow-up. Keep the S1 and S3 review tests and the AI log in focused commits.
+
+Related AI-log entry: A32-task13.
+
+Commit evidence: 4361636 (S1 test placement), ad15009 (S3 preflight) and 4c114a1 (catalog rounding).
