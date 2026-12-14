@@ -3,6 +3,7 @@
 const express = require('express');
 const { ApiError, handleError } = require('./middleware/error');
 const { createAuthRouter } = require('./routes/auth');
+const { createBookingsRouter } = require('./routes/bookings');
 const { createConversationsRouter } = require('./routes/conversations');
 const { createCatalogRouter } = require('./routes/catalog');
 const { createScheduleRouter } = require('./routes/schedule');
@@ -13,6 +14,7 @@ function createApp(apiRouter = express.Router()) {
 
   app.use('/api', express.json());
   app.use('/api/auth', createAuthRouter());
+  app.use('/api/bookings', createBookingsRouter());
   app.use('/api/conversations', createConversationsRouter());
   app.use('/api/catalog', createCatalogRouter());
   app.use('/api/schedule', createScheduleRouter());
