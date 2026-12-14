@@ -2695,3 +2695,39 @@ Changed: Prepared a local review candidate at a7bb971 and carried forward the ve
 Checks: A clean offline install with scripts disabled loaded 103 locked packages. The candidate passed all 72 server tests, including the three R1 clash tests. Two PostgreSQL seeds matched across 23 tables. Strict auth, catalog and daily schedule GET examples passed 6/6, 3/3 and 2/2. The full contract run passed 59/121, with the same missing routes and fixed proposal-ID conflicts. A redacted scan covered 308 commits and 657 reachable blobs. Its three candidates were test fixtures, including the whitespace-only secret used to prove rejection.
 
 Handoff: Uyên supersedes the reviewer named in the earlier planning entry. On December 14, Kiên authorized Codex to make the local commits under his verified identity, keep this AI-log change separate, and publish a PR requesting Uyên for review. The verified candidate is recorded in ff31b84 (S1), 9a0d070 (S2), ab44671 (S3), c8104e9 (catalog), 0d63487 (schedule) and f9d090e (brief). The earlier pass and fail runs occurred before these publication commits. Review and merge are pending.
+
+### A31-task13 - 2026-12-14 - Address the Task 13 review and check Diệp's branch
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub, Node.js and PostgreSQL.
+Model: gpt-6.2-sol.
+
+Asked for: Check and address Uyên's PR #28 review, and report any overlap with Diệp's work. See B31-task13 in brief.md and the [review comment](https://github.com/tkien-ngdinh/DUKStudio/pull/28#pullrequestreview-6325489252).
+
+Test history disclosure: Catalog commit c8104e9 and daily schedule commit 0d63487 each contain both the tests and production code. The requester had kept those implementation passes uncommitted. In each working-tree pass, the route tests received 404 before implementation and passed unchanged after the endpoint was mounted. This establishes local run order. Neither resource has a separate committed red-test stage, and the initial 404s do not establish a SQL safety failure. Preserve the published history and disclose this limitation during Task 26.
+
+Overlap: Diệp's Task 15 branch diep/r2-r3-bookings, PR #29 at cd90e90, touches server/src/app.js to mount /api/bookings. Task 13 adds /api/catalog and /api/schedule in that same file. A three-way dry run retained all three mounts with no conflict markers. PR #29 implements no catalog or daily schedule GET, and merged Task 14 implements the clash service. Task 25 verifies the route contracts. The catalog and booking code use equivalent integer 30 percent rounding. Booking pricing applies to the server-calculated total after participant counts. A shared helper would need coordination with the booking owner.
+
+Changed: Moved the existing schedule S1 test into server/test/s1-schedule.test.js and kept its assertions. Added S3 coverage for an untrusted OPTIONS preflight on the live profile route, with an authenticated GET as the positive control. The first run after moving the schedule test caught an omitted second-date fixture. Restored that fixture without changing an assertion.
+
+Kept: Production routes, authorization, contracts, existing S3 assertions and dependency files. The exact Admin denial message cited in the review is a POST clash example. The daily schedule GET uses the common 403 and keeps its Admin-only guard. The catalog's known display priorities stay fixed while new IDs fall back to ID order. Verified this behavior with an additional svc-* database fixture.
+
+Checks: Focused schedule and S3 suite passed 5/5 with CORS_ORIGIN unset. Full offline npm test passed 73/73 with CORS_ORIGIN=http://localhost:4173, including the preflight check. Under the Vite proxy configuration the server emitted neither CORS origin nor credentials permission for the untrusted preflight. The supplemental catalog probe returned the added service and its matching photo category. The refreshed redacted history scan examined 324 commits and 680 reachable blobs across 59 refs. server/.env.example was the only matching environment path. The three content matches were two test constants and the whitespace-only secret fixture. Verified the redacted path and starter content commands for S2.
+
+Handoff: BACKEND.md is not present on main or the reviewed branches. Prepared Kiên's Task 28 material with the Task 26 disclosure, S2 commands and S3 verification for Uyên to integrate under Task 27. No PR reply, review request, commit or push was made in this follow-up.
+
+### A32-task13 - 2026-12-14 - Align with the booking PR before publishing the review fixes
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub, Node.js and PostgreSQL.
+Model: gpt-6.2-sol.
+
+Asked for: Align the intersecting Task 13 and R2/R3 booking work, verify compatibility, then commit and push to the existing Task 13 pull request. See B32-task13 in brief.md. [Task 13 PR #28](https://github.com/tkien-ngdinh/DUKStudio/pull/28), [Diệp's booking PR #29](https://github.com/tkien-ngdinh/DUKStudio/pull/29).
+
+Changed: Catalog pricing now uses the same integer 30 percent rounding expression as Diệp's booking branch. Catalog applies it to one package price. The booking code applies it to the server-calculated total after participant charges. The S1 schedule test move and S3 preflight check from A31 were included in their own commits.
+
+Integration: Compared PR #29 at 281b30e to Task 13 using main at a7bb971. The only common file was server/src/app.js. Its three-way merge kept the bookings, catalog and schedule mounts once each with zero conflict markers. The combined snapshot retained PR #29's booking and conversation handlers byte-for-byte. The booking and catalog calculations stay in their respective modules.
+
+Checks: `npm test` passed 73/73 on the Task 13 branch and 90/90 on the combined snapshot. Both runs used Node.js 22.23.5, dedicated local PostgreSQL 17.12 databases, APP_NOW=2026-10-23T14:00 and CORS_ORIGIN=http://localhost:4173. The combined snapshot installed 103 locked packages with npm ci --ignore-scripts --offline. A separate check matched both rounding expressions on 40 inputs, including the PostgreSQL integer limit.
+
+Commit evidence: Codex made commits 4361636, ad15009 and 4c114a1 under Kiên's verified Git identity with his explicit authorization. The paired brief is in 5dbcfb1. BACKEND.md integration remains assigned to Uyên under Task 27.
