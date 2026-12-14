@@ -18,7 +18,7 @@ Retrieves the staff members, studio rooms, opening hours and every busy block of
   - `openingHours` (object): `{start, end}` in `HH:MM`, from the studio settings (G11).
   - `staff` (array): `{id, name, role}` where `role` is `makeup` or `photographer`.
   - `rooms` (array): `{id, name}`.
-  - `staff` lists every person the clash check can pick, including staff without a login (photographer Khoa, `st-khoa`).
+  - `staff` lists every person the clash check can pick, including seeded photographer Khoa (`u-staff3`).
   - `busy` (array): `{resourceId, resourceName, start, end, reason, bookingId}`, one entry per busy block of a staff member or room. `bookingId` is `null` for a block that is not a booking (e.g. lunch break).
 
 ### Success Example (200 OK)
@@ -35,7 +35,7 @@ Authorization: Bearer {{token:thao}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"date": "2026-10-24", "openingHours": {"start": "08:00", "end": "19:00"}, "staff": [{"id": "u-mai", "name": "Mai", "role": "makeup"}, {"id": "u-tuan", "name": "Tuấn", "role": "photographer"}, {"id": "st-khoa", "name": "Khoa", "role": "photographer"}], "rooms": [{"id": "room-a", "name": "Phòng A"}, {"id": "room-b", "name": "Phòng B"}], "busy": [{"resourceId": "u-mai", "resourceName": "Mai", "start": "08:00", "end": "12:00", "reason": "Trang điểm nhóm 4 người", "bookingId": null}]}
+{"date": "2026-10-24", "openingHours": {"start": "08:00", "end": "19:00"}, "staff": [{"id": "u-mai", "name": "Mai", "role": "makeup"}, {"id": "u-tuan", "name": "Tuấn", "role": "photographer"}, {"id": "u-staff3", "name": "Khoa", "role": "photographer"}], "rooms": [{"id": "room-a", "name": "Phòng A"}, {"id": "room-b", "name": "Phòng B"}], "busy": [{"resourceId": "u-mai", "resourceName": "Mai", "start": "08:00", "end": "12:00", "reason": "Trang điểm nhóm 4 người", "bookingId": null}]}
 ```
 
 ### Missing Date Example (400 Bad Request)
@@ -204,14 +204,14 @@ POST /api/schedule/clash-check
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"date": "2026-10-24", "time": "12:30", "packageId": "pkg-tn-nhom", "makeupArtistId": "u-mai", "photographerId": "st-khoa", "roomId": "room-a"}
+{"date": "2026-10-24", "time": "12:30", "packageId": "pkg-tn-nhom", "makeupArtistId": "u-mai", "photographerId": "u-staff3", "roomId": "room-a"}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"clash": true, "explanation": "12:30 bị trùng vì Mai bận 08:00–12:00, mà gói Nhóm cần trang điểm 11:30–12:30. Các giờ bắt đầu 13:00–16:00 còn trống trong ngày.", "conflicts": [{"resourceId": "u-mai", "resourceName": "Mai", "start": "08:00", "end": "12:00", "reason": "Trang điểm nhóm 4 người", "bookingId": null}], "suggestions": [{"time": "13:00", "text": "13:00: trang điểm 12:00–13:00 với Mai, chụp 13:00–16:00 với Khoa tại Phòng A.", "makeup": {"start": "12:00", "end": "13:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "13:00", "end": "16:00", "staffId": "st-khoa", "staffName": "Khoa", "roomId": "room-a", "roomName": "Phòng A"}}, {"time": "14:00", "text": "14:00: trang điểm 13:00–14:00 với Mai, chụp 14:00–17:00 với Khoa tại Phòng A.", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "17:00", "staffId": "st-khoa", "staffName": "Khoa", "roomId": "room-a", "roomName": "Phòng A"}}, {"time": "15:00", "text": "15:00: trang điểm 14:00–15:00 với Mai, chụp 15:00–18:00 với Khoa tại Phòng A.", "makeup": {"start": "14:00", "end": "15:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "15:00", "end": "18:00", "staffId": "st-khoa", "staffName": "Khoa", "roomId": "room-a", "roomName": "Phòng A"}}, {"time": "16:00", "text": "16:00: trang điểm 15:00–16:00 với Mai, chụp 16:00–19:00 với Khoa tại Phòng A.", "makeup": {"start": "15:00", "end": "16:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "16:00", "end": "19:00", "staffId": "st-khoa", "staffName": "Khoa", "roomId": "room-a", "roomName": "Phòng A"}}]}
+{"clash": true, "explanation": "12:30 bị trùng vì Mai bận 08:00–12:00, mà gói Nhóm cần trang điểm 11:30–12:30. Các giờ bắt đầu 13:00–16:00 còn trống trong ngày.", "conflicts": [{"resourceId": "u-mai", "resourceName": "Mai", "start": "08:00", "end": "12:00", "reason": "Trang điểm nhóm 4 người", "bookingId": null}], "suggestions": [{"time": "13:00", "text": "13:00: trang điểm 12:00–13:00 với Mai, chụp 13:00–16:00 với Khoa tại Phòng A.", "makeup": {"start": "12:00", "end": "13:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "13:00", "end": "16:00", "staffId": "u-staff3", "staffName": "Khoa", "roomId": "room-a", "roomName": "Phòng A"}}, {"time": "14:00", "text": "14:00: trang điểm 13:00–14:00 với Mai, chụp 14:00–17:00 với Khoa tại Phòng A.", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "17:00", "staffId": "u-staff3", "staffName": "Khoa", "roomId": "room-a", "roomName": "Phòng A"}}, {"time": "15:00", "text": "15:00: trang điểm 14:00–15:00 với Mai, chụp 15:00–18:00 với Khoa tại Phòng A.", "makeup": {"start": "14:00", "end": "15:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "15:00", "end": "18:00", "staffId": "u-staff3", "staffName": "Khoa", "roomId": "room-a", "roomName": "Phòng A"}}, {"time": "16:00", "text": "16:00: trang điểm 15:00–16:00 với Mai, chụp 16:00–19:00 với Khoa tại Phòng A.", "makeup": {"start": "15:00", "end": "16:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "16:00", "end": "19:00", "staffId": "u-staff3", "staffName": "Khoa", "roomId": "room-a", "roomName": "Phòng A"}}]}
 ```
 
 ### Access Denied Example (403 Forbidden)
@@ -277,3 +277,6 @@ Content-Type: application/json
 - **2026-12-10**:
   - Replaced the PA#3 schedule snapshot with the actual fresh-seed busy block (`bookingId: null`), corrected the clash suggestions to include all available starts, and updated the group-package result.
   - Reworked self-exclusion to use the locally set-up `GS-1024`; its blocking state is explicitly gated on a non-executable signed-deposit walkthrough.
+
+- **2026-12-14** (Diệp):
+  - Aligned Khoa's staff ID from `st-khoa` (leftover PA#3 mock ID) to `u-staff3` across `GET /api/schedule` and `POST /api/schedule/clash-check` so the contract matches `server/db/schema.sql` (`staff.user_id REFERENCES users(id)`), `server/scripts/seed.js` (`u-staff3`), and the `staff3` demo login.

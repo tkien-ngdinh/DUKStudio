@@ -746,3 +746,79 @@ Execution requirements: I instructed the assistant to implement `createConversat
 Related AI-log entry: `A24-task16-impl`.
 
 Commit evidence: `e96e2dd` (`feat(chat): implement conversation and chat routes`), committed by me after reviewing the diff.
+
+### B27-task14-r1-tests - Write R1 clash check tests first (Phase 1)
+
+Date: 2026-12-13 (Asia/Saigon).
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen (Medium).
+
+Prompt:
+
+~~~text
+Read AGENTS.md, docs/api/README.md, docs/api/04-schedule.md, server/db/schema.sql, server/scripts/seed.js, server/src/config/clock.js, server/src/config/env.js, and server/src/db/pool.js before doing anything.
+
+Task: Phase 1 (Tests First — TDD) for R1 clash check (`server/src/services/clash.js` and `server/test/r1-clash.test.js`).
+
+Constraints (binding):
+- Follow AGENTS.md strictly: respond in English; use English only in code, comments, and test descriptions (keep exact Vietnamese contract/DB literals such as 'Đã đặt lịch', 'Chờ cọc 30%', 'Phòng B', 'Mai', 'Tuấn' unchanged).
+- Order of work (TDD): ONLY write `server/test/r1-clash.test.js` in this step. Do NOT create or implement `server/src/services/clash.js` yet.
+- Run the tests and confirm they fail for the right reason (missing service/module or expected assertion failure — NOT a syntax error).
+- Pair every failing/blocking case with a successful/non-blocking case so tests cannot pass trivially.
+- Never use `.skip`, `.only`, or `todo`. Never use `Date.now()`; use `server/src/config/clock.js` (`APP_NOW`) for time if needed.
+- Never edit `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, `server/src/config/env.js`, or any file touched by PR #23 (`app.js`, `middleware/*`, `test/helpers/*`).
+- Do NOT run `git commit`; keep the diff small and inspectable for me to review and commit.
+
+Test requirements (`server/test/r1-clash.test.js`):
+1. Use `node:test` and `node:assert/strict`, reset the DB via `seedDatabase(pool)` from `../scripts/seed`, and close the pool in `after(() => pool.end())`.
+2. Include these exact test names per `docs/api/04-schedule.md`:
+   - `R1 clash at 09:00 names Mai and 08:00-12:00`: On `2026-10-24` at `09:00` for `pkg-tn-premium` with Mai (`u-mai`), Tuấn (`u-tuan`), and `room-b` (`Phòng B`), assert `clash === true`, `conflicts` includes Mai (`08:00`–`12:00`), `explanation` mentions `Mai` and `08:00–12:00` (or `08:00-12:00`), and `suggestions` includes open slots (including `14:00`: make-up `13:00`–`14:00` with Mai, shoot `14:00`–`16:00` with Tuấn in Phòng B).
+   - `R1 free slot 13:00-14:00 is accepted`: On `2026-10-24` at `14:00` (make-up `13:00–14:00` with Mai, shoot `14:00–16:00` with Tuấn in Phòng B) for `pkg-tn-premium`, assert `clash === false`, `conflicts` is `[]`, `suggestions` is `[]`, and `slot` contains the expected `makeup` and `shoot` details.
+   - `R1 cho_coc does not block`: Verify that an overlapping booking with status `'Chờ cọc 30%'` does NOT block staff or room (`clash === false`), whereas an overlapping booking with status `'Đã đặt lịch'` DOES block both staff and room (`clash === true`), and `ignoreBookingId` excludes that booking from blocking itself.
+3. Run `node --env-file-if-exists=.env --test test/r1-clash.test.js` in `server/` and report the exact command and failure output.
+~~~
+
+Related AI-log entry: `A27-task14-r1`.
+
+Commit evidence: I reviewed `server/test/r1-clash.test.js`, ran the test command manually to confirm the intended `MODULE_NOT_FOUND` failure, and committed `887e189` (`test(R1): add clash check tests`).
+
+### B28-task14-r1-impl - Implement R1 clash check service (Phase 2)
+
+Date: 2026-12-13 (Asia/Saigon).
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen (Medium).
+
+Prompt:
+
+~~~text
+Read AGENTS.md, docs/api/04-schedule.md, docs/api/README.md, server/db/schema.sql, server/src/config/clock.js, server/src/db/pool.js, and server/test/r1-clash.test.js before doing anything.
+
+Task: Phase 2 — Implement R1 clash check in `server/src/services/clash.js` to satisfy the committed tests in `server/test/r1-clash.test.js` and the Gate G1 contract in `docs/api/04-schedule.md`.
+
+Constraints (binding):
+- Follow AGENTS.md strictly: respond in English; use English only in code and comments (keep exact Vietnamese contract/DB literals unchanged).
+- Never edit `server/test/`, `docs/api/`, or `server/scripts/seed.js` merely to make a test pass. If you are blocked by a genuine discrepancy, stop and report it.
+- Stack: Node 22, PostgreSQL 17 (`pg` via `server/src/db/pool.js`, parameterized `$1, $2` queries only, no SQL string concatenation/interpolation).
+- No new packages or install scripts (`npm ci --ignore-scripts` must work).
+- Use `server/src/config/clock.js` (`now()`) if current time is needed; NEVER use `Date.now()`.
+- Do NOT modify `server/package.json`, `server/src/config/env.js`, `server/db/schema.sql`, or any file touched by PR #23 (`app.js`, `middleware/*`, `test/helpers/*`).
+- Do NOT run `git commit`; keep the diff small and inspectable for me to review.
+
+Implementation requirements (`server/src/services/clash.js`):
+1. Validate inputs (`date` YYYY-MM-DD, `time` HH:MM, `packageId`, `makeupArtistId` when `makeup_minutes > 0` with `specialty = 'makeup'`, `photographerId` with `specialty = 'photographer'`, `roomId` matching package `default_room_id` when package uses a room, optional `ignoreBookingId` existence check). Return structured validation errors `{ invalid: fields }` so future Express routes can map them cleanly to `400` `One Error Shape` without depending on `middleware/error.js` yet.
+2. Query `studio_settings` (`opens_at`, `closes_at`), `staff_busy_slots` on `work_date`, and `bookings` on `shoot_date` WHERE `status = 'Đã đặt lịch'` ONLY (excluding `ignoreBookingId` if provided). Bookings with `'Chờ cọc 30%'`, `'Đã hủy'`, or `'Hoàn thành'` MUST NOT block.
+3. Compute make-up window `[time - makeup_minutes, time)` and shoot window `[time, time + shoot_minutes)`. Check studio opening hours (`resourceId: 'studio'`) and overlaps on `makeupArtistId`, `photographerId`, and `roomId`.
+4. Return `{ clash, explanation, conflicts, suggestions }` when `clash: true` (hourly candidate starts inside opening hours where all required resources are free, or `[]` with closing sentence in `explanation`), and `{ clash: false, explanation, conflicts: [], suggestions: [], slot }` when free.
+
+Definition of done:
+- `npm ci --ignore-scripts` in `server/` works cleanly.
+- `node --env-file-if-exists=.env --test test/r1-clash.test.js` passes offline with all tests green and `git diff -- server/test` empty.
+- `npm run seed` run twice in `server/` produces the same starting state.
+- Report exact commands, outputs, and any pending items (e.g. `BACKEND.md` checks or `npm test` after PR #23 merges).
+~~~
+
+Related AI-log entry: `A27-task14-r1`.
+
+Commit evidence: I reviewed `server/src/services/clash.js`, ran `npm test`, `npm run seed` twice, and `git diff -- server/test` manually, then committed `3cdad8c` (`feat(R1): implement R1 clash check service`), `3072e1d` (PR #24 review fixes), and `780a7d4` (`fix(R1): collapse only contiguous hourly ranges in group explanation`) without altering `server/test/r1-clash.test.js`.
