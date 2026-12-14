@@ -76,6 +76,8 @@ The request index follows the start of each work item. Related review rounds are
 | B20 | Merge the API contract and close Task 11 | A20 | `cb40bb1` and Task 11 tracker status |
 | B21 | Verify the team defaults and product-owner confirmation for Task 4 | A21 | Status verification |
 | B22 | Complete the Express foundation, test helpers and JWT behavior for Tasks 9, 10 and 12 | A22 | `be3da18`, `8ad03fb`, `1aa8907`, `c67b72f`, `6c850da`, `5f12cfb`, `f7176a4` |
+| B23-task16-tests | Write Task 16 chat and conversation tests first (TDD) | A23-task16-tests | `4de9f65` |
+| B24-task16-impl | Implement Task 16 chat and conversation routes | A24-task16-impl | `e96e2dd` |
 
 ### B1 - Read the requirements and prepare the plan
 
@@ -620,7 +622,132 @@ Results:
 
 Still open: the test-card notes and the sandbox host must be copied into the Payments section of BACKEND.md, which is tracker item 27 and does not exist on main yet. The VNPay signature check against real parameters belongs to the later payment tasks (items 19 and 21). No application test was run for this step.
 
-### B23 - Write R1 clash check tests first (Phase 1)
+### B15-task19 - Task 19: VNPay and mail services, test first
+
+Date: 2026-12-13 (ICT). Tool: Claude Code. Model: Claude Sonnet 5.5 (claude-sonnet-5-5). Requester: Nguyễn Thanh Hạ Uyên, 24120243. Tracker item: 19 (services/vnpay.js, services/mail.js, scripts/reminders.js skeleton; routes are not mounted until Gate G2).
+
+Prompt 1 (tests only):
+
+```text
+Read AGENTS.md, docs/api/06-payments.md (especially section 4 and the
+payment clock rules), docs/api/07-reminders.md, server/src/config/env.js,
+server/db/schema.sql (payments, reminders) and server/test/helpers.
+Do not edit docs/api, server/db, seed, or any existing test. Do not add
+packages. Do not run git commit.
+
+Task 19, step 1 - TESTS ONLY. Write server/test/vnpay.test.js and
+server/test/mail.test.js. Do not create server/src/services/* yet.
+
+vnpay.test.js (names start with R8):
+- "R8 buildPaymentUrl signs sorted params with HMAC-SHA512"
+- "R8 buildPaymentUrl sends amount x 100 as an integer string"
+- "R8 buildPaymentUrl uses a unique txn_ref per call"
+- "R8 buildPaymentUrl takes create and expire dates from the injected
+  payment clock in UTC+07:00, not APP_NOW"
+- "R8 verifyReturn accepts a correctly signed return" (success pair)
+- "R8 verifyReturn rejects a tampered vnp_Amount"
+- "R8 verifyReturn rejects a missing vnp_SecureHash"
+- "R8 verifyReturn rejects a wrong-length hash without throwing"
+- "R8 verifyReturn does not treat vnp_ResponseCode=00 as success when the
+  signature is invalid"
+- "R8 verifyReturn ignores vnp_SecureHash and vnp_SecureHashType when signing"
+
+mail.test.js (names start with R9): sendMail uses the SMTP settings passed
+in, uses an injected transport, and the message contains booking code,
+time and place.
+
+Rules: services must accept config and clock as parameters (no direct
+process.env read). Each failing case needs a paired success case. No
+.skip/.only/todo. Then run only these test files and show that they fail
+because the service module/function is missing or returns the wrong value,
+not because of syntax errors. Stop after that.
+```
+
+Prompt 2 (code, after the tests were committed):
+
+```text
+Task 19, step 2. The tests in server/test/vnpay.test.js and mail.test.js are
+committed. Do NOT modify them. Implement server/src/services/vnpay.js and
+mail.js and a skeleton server/scripts/reminders.js (parse args, no sending
+logic yet, exit 0). Use only built-in crypto and the approved nodemailer.
+Use crypto.timingSafeEqual after a length check. No process.env outside
+config/env.js, no hardcoded secrets or sandbox hosts (the base URL is a
+parameter). Do not mount any route. Run the same tests unchanged and report
+the output. If a test seems wrong, stop and report it instead of editing.
+Do not run git commit.
+```
+
+Execution requirements: Work on branch uyen/task-19-vnpay-mail. Write the tests first, show that they fail for the right reason, and stop so the requester can commit. Only then write the code and rerun the same tests unchanged. The services take configuration and the clock as parameters, so server/src/config/env.js is not changed.
+
+Checking instructions: Run `npm ci --ignore-scripts` in server/ on Node 22, then the two test files with `node --test`. Run `git diff -- server/test` after the code step and confirm it is empty. Search the new files for `process.env`, and the tests for `.skip`, `.only` and `todo`.
+
+Results: The test step ended red with "Cannot find module" for both services and no syntax error. The requester committed the tests as `0bf692b` (R8) and `19204ea` (R9), and later committed the code as `eeb2613` (R8) and `1fe2647` (R9). The code step made all 13 tests pass with the tests unchanged. The signature check covers only the HMAC; the amount, `txn_ref` and response-code checks belong to the payment route in task 21.
+
+Handoff: Both services are pure functions of their parameters, so the route must pass the VNPay settings, the payment clock and the SMTP settings. The default payment window is 15 minutes when `expiresInMinutes` is omitted; the route must pass the configured gateway deadline so `expiresAt` matches the contract. `npm run reminders` is not wired in package.json and stays pending. See A15-task19 for the observed results.
+
+### B23-task16-tests - Write Task 16 chat and conversation tests first (TDD)
+
+Date: 2026-12-13 14:09 (ICT, Asia/Saigon).
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity IDE.
+Model: Gemini 4 Hydrogen (Medium).
+
+Prompt:
+
+~~~text
+Read AGENTS.md, docs/api/README.md, docs/api/03-chat.md, server/db/schema.sql, server/scripts/seed.js, server/src/app.js, server/src/middleware/auth.js, server/src/middleware/error.js, server/src/middleware/validate.js, and server/test/helpers/index.js before doing anything.
+
+Task: Phase 1 (Tests First — TDD) for Task 16 (`server/routes/conversations.js` and `server/test/chat.test.js`).
+
+Setup step:
+- First, fetch `origin` and create a new branch `diep/task16-chat` from `origin/main` (`git fetch origin; git checkout -b diep/task16-chat origin/main` in `DUKStudio/`). Verify `git status` is clean before creating the test file.
+
+Constraints (binding):
+- Follow AGENTS.md strictly: respond in English; use English only in code, comments, and test descriptions (keep exact Vietnamese contract/DB literals unchanged).
+- Order of work (TDD): ONLY write `server/test/chat.test.js` in this step. Do NOT create `server/src/routes/conversations.js` or edit `server/src/app.js` yet.
+- Run `npm test` and confirm the new chat tests fail for the right reason (e.g. 404 Route not found on unmounted `/api/conversations` endpoints — NOT a syntax error).
+- Pair every failing/unauthorized/conflict check with a successful request so no test passes trivially.
+- Never use `.skip`, `.only`, or `todo`. Never use `Date.now()`.
+- Never edit `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, or existing test files.
+- Do NOT run `git commit`; keep the diff small and inspectable for me to review and commit.
+~~~
+
+Execution requirements: I instructed the assistant to create branch `diep/task16-chat` from `origin/main`, write `server/test/chat.test.js` covering all 6 endpoints in `docs/api/03-chat.md` using `node:test`, `node:assert/strict`, and `{ resetDb, startApp }` with `beforeEach(() => resetDb())`, and verify the expected `404` failures before any implementation.
+
+Related AI-log entry: `A23-task16-tests`.
+
+Commit evidence: `4de9f65` (`test(chat): add conversation and chat contract tests`), committed by me after reviewing the diff.
+
+### B24-task16-impl - Implement Task 16 chat and conversation routes
+
+Date: 2026-12-13 14:16 (ICT, Asia/Saigon).
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity IDE.
+Model: Gemini 4 Hydrogen (Medium).
+
+Prompt:
+
+~~~text
+Read AGENTS.md, docs/api/README.md, docs/api/03-chat.md, server/db/schema.sql, server/src/app.js, server/src/config/clock.js, server/src/db/pool.js, server/src/middleware/auth.js, server/src/middleware/error.js, server/src/middleware/validate.js, and server/test/chat.test.js before doing anything.
+
+Task: Phase 2 — Implement Task 16 in `server/src/routes/conversations.js` and mount it in `server/src/app.js` to satisfy `server/test/chat.test.js` and `docs/api/03-chat.md`.
+
+Constraints (binding):
+- Follow AGENTS.md strictly: respond in English; use English only in code and comments (keep exact Vietnamese contract/DB literals unchanged).
+- Never edit `server/test/`, `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, or `server/package.json` merely to make a test pass.
+- Stack: Node 22, Express 4, PostgreSQL 17 (`pg` via `pool.js`, parameterized `$1, $2` queries only; NO SQL string concatenation/interpolation; allowlist `status` filter values).
+- Use `requireAuth`, `requireRole(...)`, `validate(...)` (`zod`), `ApiError`, and `clock.now()`; NEVER use `Date.now()`.
+- No new packages or install scripts (`npm ci --ignore-scripts` must work).
+- Do NOT run `git commit`; keep the diff small and inspectable for me to review.
+~~~
+
+Execution requirements: I instructed the assistant to implement `createConversationsRouter()` in `server/src/routes/conversations.js`, mount it under `/api/conversations` in `server/src/app.js`, enforce ownership and atomic transactions on `propose-time` and `respond-proposal`, and verify `npm ci --ignore-scripts`, `npm test`, two `npm run seed` runs, and `contract-check.mjs --only 03-chat.md`.
+
+Related AI-log entry: `A24-task16-impl`.
+
+Commit evidence: `e96e2dd` (`feat(chat): implement conversation and chat routes`), committed by me after reviewing the diff.
+
+### B27-task14-r1-tests - Write R1 clash check tests first (Phase 1)
 
 Date: 2026-12-13 (Asia/Saigon).
 Requester: Dương Thị Bích Diệp (24120247).
@@ -652,11 +779,11 @@ Test requirements (`server/test/r1-clash.test.js`):
 3. Run `node --env-file-if-exists=.env --test test/r1-clash.test.js` in `server/` and report the exact command and failure output.
 ~~~
 
-Related AI-log entry: A23.
+Related AI-log entry: `A27-task14-r1`.
 
 Commit evidence: I reviewed `server/test/r1-clash.test.js`, ran the test command manually to confirm the intended `MODULE_NOT_FOUND` failure, and committed `887e189` (`test(R1): add clash check tests`).
 
-### B24 - Implement R1 clash check service (Phase 2)
+### B28-task14-r1-impl - Implement R1 clash check service (Phase 2)
 
 Date: 2026-12-13 (Asia/Saigon).
 Requester: Dương Thị Bích Diệp (24120247).
@@ -692,6 +819,6 @@ Definition of done:
 - Report exact commands, outputs, and any pending items (e.g. `BACKEND.md` checks or `npm test` after PR #23 merges).
 ~~~
 
-Related AI-log entry: A23.
+Related AI-log entry: `A27-task14-r1`.
 
-Commit evidence: I reviewed `server/src/services/clash.js`, ran `npm test` (15/15 passing), `npm run seed` twice, and `git diff -- server/test` manually, then committed `3cdad8c` (`feat(R1): implement R1 clash check service`). Follow-up fixes for PR #24 review (transaction `client` support, `null`/`""` `ignoreBookingId` validation, and `04-schedule.md` `explanation` wording) and `origin/main` (`c860224`) conflict resolution are prepared for commit without altering `server/test/r1-clash.test.js`.
+Commit evidence: I reviewed `server/src/services/clash.js`, ran `npm test`, `npm run seed` twice, and `git diff -- server/test` manually, then committed `3cdad8c` (`feat(R1): implement R1 clash check service`), `3072e1d` (PR #24 review fixes), and `780a7d4` (`fix(R1): collapse only contiguous hourly ranges in group explanation`) without altering `server/test/r1-clash.test.js`.
