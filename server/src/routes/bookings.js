@@ -135,6 +135,8 @@ async function appendSystemMessage(client, conversationId, text, timestamp) {
   );
 }
 
+const PG_INT4_MAX = 2147483647;
+
 /**
  * Computes integer VND pricing from catalog package data (R3).
  * Uses pure integer math so deposit + remaining === total without floating-point drift.
@@ -149,10 +151,29 @@ function calculateBookingPrice(pkg, participantCount) {
       participantCount: 'Participant count is required for per-person packages',
     });
   }
+  if (totalVnd > PG_INT4_MAX) {
+    throw new ApiError(400, 'Invalid package pricing parameters', {
+      participantCount: 'Participant count exceeds maximum supported booking total',
+    });
+  }
 
   const depositVnd = Math.floor((totalVnd * 30 + 50) / 100);
   const remainingVnd = totalVnd - depositVnd;
   return { totalVnd, depositVnd, remainingVnd };
+}
+
+/**
+ * Serializes schedule availability checks and reservations for the same date
+ * and affected resources (staff/room) using sorted advisory transaction locks.
+ */
+async function lockScheduleResources(client, date, resourceIds) {
+  const uniqueSorted = [...new Set(resourceIds.filter(Boolean))].sort();
+  for (const resourceId of uniqueSorted) {
+    await client.query(
+      "SELECT pg_advisory_xact_lock(hashtext('gradstudio.schedule:' || $1 || ':' || $2))",
+      [date, resourceId],
+    );
+  }
 }
 
 function computeReminderDueAt(shootDate, earliestTime, reminderHoursBefore) {
@@ -658,6 +679,11 @@ function createBookingsRouter() {
           );
         } else {
           const { date, time } = req.body;
+          await lockScheduleResources(client, date, [
+            existing.photographer_id,
+            existing.makeup_staff_id,
+            existing.room_id,
+          ]);
           const clashResult = await checkClash(
             {
               date,
@@ -750,25 +776,34 @@ function createBookingsRouter() {
     requireRole('admin'),
     validate(finalLinkSchema, 'body', 'Invalid final link'),
     async (req, res, next) => {
+      let client;
       try {
-        const { rows } = await pool.query(
-          `${BOOKING_BASE_SELECT} WHERE b.code = $1`,
+        client = await pool.connect();
+        await client.query('BEGIN');
+
+        const lockRes = await client.query(
+          'SELECT id FROM bookings WHERE code = $1 FOR UPDATE',
           [req.params.id],
         );
-        if (rows.length === 0) {
-          return next(new ApiError(404, `Booking ${req.params.id} not found`));
+        if (lockRes.rowCount === 0) {
+          throw new ApiError(404, `Booking ${req.params.id} not found`);
         }
 
+        const { rows } = await client.query(
+          `${BOOKING_BASE_SELECT} WHERE b.id = $1`,
+          [lockRes.rows[0].id],
+        );
         const row = rows[0];
         const photoStatus = derivePhotoStatus(row, row.has_selection, 0);
         if (photoStatus !== 'Đã chọn ảnh') {
-          return next(new ApiError(409, 'Cannot add the final link: the customer has not chosen photos yet'));
+          throw new ApiError(409, 'Cannot add the final link: the customer has not chosen photos yet');
         }
 
-        await pool.query(
+        await client.query(
           'UPDATE bookings SET final_link = $1 WHERE id = $2',
           [req.body.url, row.id],
         );
+        await client.query('COMMIT');
 
         return res.status(200).json({
           booking: {
@@ -780,7 +815,10 @@ function createBookingsRouter() {
           },
         });
       } catch (error) {
+        await safeRollback(client);
         return next(error);
+      } finally {
+        if (client) client.release();
       }
     },
   );
@@ -788,4 +826,4 @@ function createBookingsRouter() {
   return router;
 }
 
-module.exports = { createBookingsRouter };
+module.exports = { createBookingsRouter, lockScheduleResources };
