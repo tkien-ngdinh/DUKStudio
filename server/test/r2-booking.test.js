@@ -805,4 +805,192 @@ describe('R2 & Bookings API (/api/bookings)', () => {
       },
     });
   });
+
+  test('R2 PATCH /api/bookings/:id serializes concurrent Q2 recoveries for the same staff and room', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken, customer2Token] = await Promise.all([
+      login('thao'),
+      login('linh'),
+      login('customer2'),
+    ]);
+
+    await proposeAndAccept(api, thaoToken, linhToken, 'c-linh-06', {
+      date: '2026-10-24',
+      makeup: '13:00 - 14:00',
+      shoot: '14:00 - 16:00',
+      room: 'Phòng B',
+    });
+    const b1 = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(b1.status, 201);
+
+    // Create a second booking for customer2 using the same photographer (Tuấn) and room (Phòng B)
+    await pool.query("UPDATE conversations SET status = 'Hoàn thành' WHERE id = 'c-customer2-01'");
+    const conv2Res = await api(customer2Token)('/conversations', {
+      method: 'POST',
+      body: {
+        packageId: 'pkg-tn-premium',
+        preferredDate: '2026-10-25',
+        message: 'Em muốn đặt gói Premium ngày 25/10.',
+      },
+    });
+    assert.equal(conv2Res.status, 201);
+    const conv2Id = conv2Res.body.conversation.id;
+
+    await proposeAndAccept(api, thaoToken, customer2Token, conv2Id, {
+      date: '2026-10-25',
+      makeup: '13:00 - 14:00',
+      shoot: '14:00 - 16:00',
+      room: 'Phòng B',
+    });
+    const b2 = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: conv2Id },
+    });
+    assert.equal(b2.status, 201);
+
+    const { rows: bookingRows } = await pool.query(
+      'SELECT id, code FROM bookings ORDER BY id ASC',
+    );
+    await pool.query(
+      `INSERT INTO payments (txn_ref, booking_id, kind, amount_vnd, status, processed_at) VALUES
+         ('tx-q2-1024', $1, 'deposit', 540000, 'paid_unapplied', '2026-10-21T09:05:00Z'),
+         ('tx-q2-1025', $2, 'deposit', 540000, 'paid_unapplied', '2026-10-21T09:06:00Z')`,
+      [bookingRows[0].id, bookingRows[1].id],
+    );
+
+    const [res1, res2] = await Promise.all([
+      api(thaoToken)('/bookings/GS-1024', {
+        method: 'PATCH',
+        body: { date: '2026-10-26', time: '14:00' },
+      }),
+      api(thaoToken)('/bookings/GS-1025', {
+        method: 'PATCH',
+        body: { date: '2026-10-26', time: '14:00' },
+      }),
+    ]);
+
+    const statuses = [res1.status, res2.status].sort((a, b) => a - b);
+    assert.deepEqual(statuses, [200, 409]);
+
+    const loserCode = res1.status === 409 ? 'GS-1024' : 'GS-1025';
+    const loserDbId = res1.status === 409 ? bookingRows[0].id : bookingRows[1].id;
+    const loserDetail = await api(thaoToken)(`/bookings/${loserCode}`);
+    assert.equal(loserDetail.status, 200);
+    assert.equal(loserDetail.body.booking.status, 'Chờ cọc 30%');
+    assert.equal(loserDetail.body.booking.paymentStatus, 'Chưa cọc');
+    assert.ok(loserDetail.body.booking.unappliedDeposit);
+
+    const { rows: loserJobs } = await pool.query(
+      'SELECT id FROM staff_jobs WHERE booking_id = $1',
+      [loserDbId],
+    );
+    assert.equal(loserJobs.length, 0);
+  });
+
+  test('R2 concurrent POST /api/bookings and POST /api/conversations/:id/propose-time never leave a booked thread with a pending proposal', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken] = await Promise.all([login('thao'), login('linh')]);
+
+    await proposeAndAccept(api, thaoToken, linhToken, 'c-linh-06', {
+      date: '2026-10-24',
+      makeup: '13:00 - 14:00',
+      shoot: '14:00 - 16:00',
+      room: 'Phòng B',
+    });
+
+    const [bookRes, propRes] = await Promise.all([
+      api(thaoToken)('/bookings', {
+        method: 'POST',
+        body: { conversationId: 'c-linh-06' },
+      }),
+      api(thaoToken)('/conversations/c-linh-06/propose-time', {
+        method: 'POST',
+        body: {
+          date: '2026-10-27',
+          makeup: '13:00 - 14:00',
+          shoot: '14:00 - 16:00',
+          room: 'Phòng B',
+        },
+      }),
+    ]);
+
+    assert.ok(
+      (bookRes.status === 201 && propRes.status === 409)
+      || (bookRes.status === 409 && propRes.status === 200),
+      `Expected one operation to win and the other to return 409, got book=${bookRes.status}, propose=${propRes.status}`,
+    );
+
+    if (bookRes.status === 201) {
+      const convDetail = await api(thaoToken)('/conversations/c-linh-06');
+      assert.equal(convDetail.status, 200);
+      assert.equal(convDetail.body.conversation.bookingId, 'GS-1024');
+      const latestProp = convDetail.body.conversation.proposals.at(-1);
+      assert.equal(latestProp.status, 'agreed');
+    }
+  });
+
+  test('R2 concurrent POST /api/bookings/:id/final-link allows only one 200 and rejects the second with 409', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken] = await Promise.all([login('thao'), login('linh')]);
+
+    await proposeAndAccept(api, thaoToken, linhToken, 'c-linh-06', {
+      date: '2026-10-24',
+      makeup: '13:00 - 14:00',
+      shoot: '14:00 - 16:00',
+      room: 'Phòng B',
+    });
+    const created = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(created.status, 201);
+
+    const { rows: bookingRows } = await pool.query(
+      "UPDATE bookings SET status = 'Đã đặt lịch' WHERE code = 'GS-1024' RETURNING id",
+    );
+    const bookingDbId = bookingRows[0].id;
+    await pool.query(
+      `INSERT INTO payments (txn_ref, booking_id, kind, amount_vnd, status, processed_at)
+       VALUES ('tx-dep-atomic', $1, 'deposit', 540000, 'paid', CURRENT_TIMESTAMP)`,
+      [bookingDbId],
+    );
+    await pool.query(
+      `INSERT INTO staff_jobs (id, booking_id, staff_id, kind, status)
+       VALUES ('job-atomic-photo', $1, 'u-tuan', 'photographer', 'Hoàn thành')`,
+      [bookingDbId],
+    );
+    await pool.query(
+      `INSERT INTO previews (id, job_id, storage_name, content_type, size_bytes)
+       VALUES ('prv-atomic-1', 'job-atomic-photo', 'prv-atomic-1.jpg', 'image/jpeg', 1024)`,
+    );
+    await pool.query(
+      `INSERT INTO photo_selections (booking_id, submitted_at)
+       VALUES ($1, CURRENT_TIMESTAMP)`,
+      [bookingDbId],
+    );
+    await pool.query(
+      `INSERT INTO selected_photos (booking_id, preview_id)
+       VALUES ($1, 'prv-atomic-1')`,
+      [bookingDbId],
+    );
+
+    const urlA = 'https://files.gradstudio.test/final/GS-1024-a.zip';
+    const urlB = 'https://files.gradstudio.test/final/GS-1024-b.zip';
+    const [resA, resB] = await Promise.all([
+      api(thaoToken)('/bookings/GS-1024/final-link', { method: 'POST', body: { url: urlA } }),
+      api(thaoToken)('/bookings/GS-1024/final-link', { method: 'POST', body: { url: urlB } }),
+    ]);
+
+    const statuses = [resA.status, resB.status].sort((a, b) => a - b);
+    assert.deepEqual(statuses, [200, 409]);
+
+    const winnerUrl = resA.status === 200 ? urlA : urlB;
+    const detail = await api(thaoToken)('/bookings/GS-1024');
+    assert.equal(detail.status, 200);
+    assert.equal(detail.body.booking.finalLink, winnerUrl);
+    assert.equal(detail.body.booking.photoStatus, 'Đã có link ảnh cuối');
+  });
 });
