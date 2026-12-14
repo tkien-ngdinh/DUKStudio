@@ -211,4 +211,77 @@ describe('R3 Server-side Pricing (/api/bookings)', () => {
       });
     }
   });
+
+  test('R3 validates per-person computed total against PostgreSQL integer range at the upper boundary', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, customer2Token] = await Promise.all([login('thao'), login('customer2')]);
+
+    await pool.query("UPDATE conversations SET status = 'Hoàn thành' WHERE id = 'c-customer2-01'");
+
+    // Exceeding int4 max (7000 * 350000 = 2,450,000,000 > 2,147,483,647) is rejected with 400 on inquiry
+    const overflowInquiry = await api(customer2Token)('/conversations', {
+      method: 'POST',
+      body: {
+        packageId: 'pkg-ky-yeu',
+        preferredDate: '2026-10-28',
+        participantCount: 7000,
+        message: 'Lớp em 7000 bạn.',
+      },
+    });
+    assert.equal(overflowInquiry.status, 400);
+    assert.equal(overflowInquiry.body.error.code, 'BAD_REQUEST');
+    assert.ok(overflowInquiry.body.error.fields.participantCount);
+
+    // Exact upper boundary (6135 * 350000 = 2,147,250,000 <= 2,147,483,647) succeeds
+    const maxInquiry = await api(customer2Token)('/conversations', {
+      method: 'POST',
+      body: {
+        packageId: 'pkg-ky-yeu',
+        preferredDate: '2026-10-28',
+        participantCount: 6135,
+        message: 'Lớp em 6135 bạn.',
+      },
+    });
+    assert.equal(maxInquiry.status, 201);
+    const maxConvId = maxInquiry.body.conversation.id;
+
+    await proposeAndAccept(api, thaoToken, customer2Token, maxConvId, {
+      date: '2026-10-28',
+      makeup: '',
+      shoot: '08:00 - 11:00',
+      room: '',
+    });
+
+    const maxBooking = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: maxConvId },
+    });
+    assert.equal(maxBooking.status, 201);
+    assertIntegerVndPrice(maxBooking.body.booking.price, {
+      total: 2147250000,
+      deposit: 644175000,
+      remaining: 1503075000,
+    });
+
+    // Existing DB inquiry with overflowing participantCount also returns 400 (never 500) on POST /api/bookings
+    await pool.query(
+      "UPDATE conversations SET participant_count = 7000 WHERE id = 'c-linh-06'",
+    );
+    await pool.query(
+      "UPDATE conversations SET package_id = 'pkg-ky-yeu' WHERE id = 'c-linh-06'",
+    );
+    await proposeAndAccept(api, thaoToken, await login('linh'), 'c-linh-06', {
+      date: '2026-10-29',
+      makeup: '',
+      shoot: '08:00 - 11:00',
+      room: '',
+    });
+    const overflowBooking = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(overflowBooking.status, 400);
+    assert.equal(overflowBooking.body.error.code, 'BAD_REQUEST');
+    assert.ok(overflowBooking.body.error.fields.participantCount);
+  });
 });
