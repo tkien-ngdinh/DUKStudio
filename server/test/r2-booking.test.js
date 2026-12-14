@@ -399,6 +399,30 @@ describe('R2 & Bookings API (/api/bookings)', () => {
     assert.equal(badDateRes.body.error.code, 'BAD_REQUEST');
     assert.ok(badDateRes.body.error.fields.date);
 
+    const badTimeRes = await api(thaoToken)('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: { date: '2026-11-01', time: '25:00' },
+    });
+    assert.equal(badTimeRes.status, 400);
+    assert.equal(badTimeRes.body.error.code, 'BAD_REQUEST');
+    assert.ok(badTimeRes.body.error.fields.time);
+
+    const emptyPatchRes = await api(thaoToken)('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: {},
+    });
+    assert.equal(emptyPatchRes.status, 400);
+    assert.equal(emptyPatchRes.body.error.code, 'BAD_REQUEST');
+    assert.ok(emptyPatchRes.body.error.fields);
+
+    const invalidStatusRes = await api(thaoToken)('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: { status: 'Đã đặt lịch', cancelReason: 'Not allowed' },
+    });
+    assert.equal(invalidStatusRes.status, 400);
+    assert.equal(invalidStatusRes.body.error.code, 'BAD_REQUEST');
+    assert.ok(invalidStatusRes.body.error.fields.status);
+
     const missingCancelReasonRes = await api(thaoToken)('/bookings/GS-1024', {
       method: 'PATCH',
       body: { status: 'Đã hủy', cancelReason: '' },
@@ -453,6 +477,89 @@ describe('R2 & Bookings API (/api/bookings)', () => {
     assert.equal(cancelRes.body.booking.date, '2026-11-01');
   });
 
+  test('R2 PATCH /api/bookings/:id Q4 paid reschedule ignores own busy block, keeps deposit, recalculates reminder, and notifies chat', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken] = await Promise.all([login('thao'), login('linh')]);
+
+    await proposeAndAccept(api, thaoToken, linhToken, 'c-linh-06', {
+      date: '2026-10-24',
+      makeup: '13:00 - 14:00',
+      shoot: '14:00 - 16:00',
+      room: 'Phòng B',
+    });
+    const created = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(created.status, 201);
+
+    // Seed paid deposit + jobs + reminder for GS-1024
+    const { rows: bookingRows } = await pool.query(
+      "UPDATE bookings SET status = 'Đã đặt lịch' WHERE code = 'GS-1024' RETURNING id",
+    );
+    const bookingDbId = bookingRows[0].id;
+    await pool.query(
+      `INSERT INTO payments (txn_ref, booking_id, kind, amount_vnd, status, processed_at)
+       VALUES ('tx-dep-q4', $1, 'deposit', 540000, 'paid', CURRENT_TIMESTAMP)`,
+      [bookingDbId],
+    );
+    await pool.query(
+      `INSERT INTO staff_jobs (id, booking_id, staff_id, kind, status) VALUES
+         ('job-q4-makeup', $1, 'u-mai', 'makeup', 'Chưa bắt đầu'),
+         ('job-q4-photo', $1, 'u-tuan', 'photographer', 'Chưa bắt đầu')`,
+      [bookingDbId],
+    );
+    await pool.query(
+      `INSERT INTO reminders (booking_id, due_at)
+       VALUES ($1, '2026-10-23T06:00:00Z')`,
+      [bookingDbId],
+    );
+
+    const beforeConv = await api(thaoToken)('/conversations/c-linh-06');
+    const beforeMsgCount = beforeConv.body.conversation.messages.length;
+
+    // Reschedule overlapping own slot (2026-10-24 15:00) must ignore self-conflict and succeed
+    const rescheduleRes = await api(thaoToken)('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: { date: '2026-10-24', time: '15:00' },
+    });
+    assert.equal(rescheduleRes.status, 200);
+    assert.equal(rescheduleRes.body.booking.date, '2026-10-24');
+    assert.deepEqual(rescheduleRes.body.booking.makeup, {
+      start: '14:00',
+      end: '15:00',
+      staffId: 'u-mai',
+      staffName: 'Mai',
+    });
+    assert.deepEqual(rescheduleRes.body.booking.shoot, {
+      start: '15:00',
+      end: '17:00',
+      staffId: 'u-tuan',
+      staffName: 'Tuấn',
+      roomId: 'room-b',
+      roomName: 'Phòng B',
+    });
+    assert.equal(rescheduleRes.body.booking.status, 'Đã đặt lịch');
+    assert.equal(rescheduleRes.body.booking.paymentStatus, 'Đã cọc 30%');
+    assert.deepEqual(rescheduleRes.body.booking.price, {
+      total: 1800000,
+      deposit: 540000,
+      remaining: 1260000,
+    });
+
+    // Reminder recalculated once from earliest milestone (14:00 UTC+07:00 - 24h = 2026-10-23T07:00:00Z)
+    const { rows: reminders } = await pool.query(
+      'SELECT due_at FROM reminders WHERE booking_id = $1',
+      [bookingDbId],
+    );
+    assert.equal(reminders.length, 1);
+    assert.equal(new Date(reminders[0].due_at).toISOString(), '2026-10-23T07:00:00.000Z');
+
+    // Customer is notified in the linked chat
+    const afterConv = await api(thaoToken)('/conversations/c-linh-06');
+    assert.ok(afterConv.body.conversation.messages.length > beforeMsgCount);
+  });
+
   test('R2 POST /api/bookings/:id/final-link checks 400 invalid URL before 409 photoStatus and succeeds when Đã chọn ảnh', async (t) => {
     const { api, login } = await startApp(t);
     const [thaoToken, linhToken] = await Promise.all([login('thao'), login('linh')]);
@@ -482,6 +589,22 @@ describe('R2 & Bookings API (/api/bookings)', () => {
     });
     assert.equal(nonAdminRes.status, 403);
     assert.equal(nonAdminRes.body.error.code, 'FORBIDDEN');
+
+    const notFoundRes = await api(thaoToken)('/bookings/GS-9999/final-link', {
+      method: 'POST',
+      body: { url: 'https://files.gradstudio.test/final/GS-9999.zip' },
+    });
+    assert.equal(notFoundRes.status, 404);
+    assert.equal(notFoundRes.body.error.code, 'NOT_FOUND');
+
+    // Missing or empty URL must return 400 even when photoStatus is still 'Chưa có ảnh'
+    const missingUrlRes = await api(thaoToken)('/bookings/GS-1024/final-link', {
+      method: 'POST',
+      body: {},
+    });
+    assert.equal(missingUrlRes.status, 400);
+    assert.equal(missingUrlRes.body.error.code, 'BAD_REQUEST');
+    assert.ok(missingUrlRes.body.error.fields.url);
 
     // Invalid URL must return 400 even when photoStatus is still 'Chưa có ảnh'
     const invalidUrlRes = await api(thaoToken)('/bookings/GS-1024/final-link', {
