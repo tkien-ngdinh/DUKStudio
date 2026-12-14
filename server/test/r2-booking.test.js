@@ -73,6 +73,14 @@ describe('R2 & Bookings API (/api/bookings)', () => {
     assert.equal(emptyIdRes.body.error.code, 'BAD_REQUEST');
     assert.ok(emptyIdRes.body.error.fields.conversationId);
 
+    const malformedJsonRes = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{invalid-json',
+    });
+    assert.equal(malformedJsonRes.status, 400);
+    assert.equal(malformedJsonRes.body.error.code, 'BAD_REQUEST');
+
     const notFoundRes = await api(thaoToken)('/bookings', {
       method: 'POST',
       body: { conversationId: 'c-999' },
@@ -346,6 +354,10 @@ describe('R2 & Bookings API (/api/bookings)', () => {
     const notFoundRes = await api(thaoToken)('/bookings/GS-9999');
     assert.equal(notFoundRes.status, 404);
     assert.equal(notFoundRes.body.error.code, 'NOT_FOUND');
+
+    const injectionRes = await api(thaoToken)(`/bookings/${encodeURIComponent("' OR '1'='1")}`);
+    assert.equal(injectionRes.status, 404);
+    assert.equal(injectionRes.body.error.code, 'NOT_FOUND');
   });
 
   test('R2 PATCH /api/bookings/:id handles reschedule clash 409, reschedule 200, cancel 200, validation 400, 403, and 404', async (t) => {
@@ -546,6 +558,13 @@ describe('R2 & Bookings API (/api/bookings)', () => {
       deposit: 540000,
       remaining: 1260000,
     });
+
+    // Existing jobs are preserved without duplicates
+    const { rows: jobs } = await pool.query(
+      'SELECT id FROM staff_jobs WHERE booking_id = $1',
+      [bookingDbId],
+    );
+    assert.equal(jobs.length, 2);
 
     // Reminder recalculated once from earliest milestone (14:00 UTC+07:00 - 24h = 2026-10-23T07:00:00Z)
     const { rows: reminders } = await pool.query(
