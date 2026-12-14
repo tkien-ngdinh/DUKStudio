@@ -89,6 +89,61 @@ describe('R2 & Bookings API (/api/bookings)', () => {
     assert.equal(notAgreedRes.body.error.code, 'CONFLICT');
     assert.equal(typeof notAgreedRes.body.error.message, 'string');
     assert.ok(notAgreedRes.body.error.message.length > 0);
+
+    // Pending proposal (not yet accepted by customer) -> 409 CONFLICT
+    const pendingPropRes = await api(thaoToken)('/conversations/c-linh-06/propose-time', {
+      method: 'POST',
+      body: {
+        date: '2026-10-24',
+        makeup: '13:00 - 14:00',
+        shoot: '14:00 - 16:00',
+        room: 'Phòng B',
+      },
+    });
+    assert.equal(pendingPropRes.status, 200);
+    const pendingBookingRes = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(pendingBookingRes.status, 409);
+    assert.equal(pendingBookingRes.body.error.code, 'CONFLICT');
+
+    // Declined proposal -> 409 CONFLICT
+    const declineRes = await api(linhToken)('/conversations/c-linh-06/respond-proposal', {
+      method: 'POST',
+      body: { decision: 'decline', proposalId: pendingPropRes.body.proposal.id },
+    });
+    assert.equal(declineRes.status, 200);
+    const declinedBookingRes = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(declinedBookingRes.status, 409);
+    assert.equal(declinedBookingRes.body.error.code, 'CONFLICT');
+
+    // Previously agreed proposal superseded by a new pending proposal -> 409 CONFLICT
+    await proposeAndAccept(api, thaoToken, linhToken, 'c-linh-06', {
+      date: '2026-10-25',
+      makeup: '13:00 - 14:00',
+      shoot: '14:00 - 16:00',
+      room: 'Phòng B',
+    });
+    const supersedingPropRes = await api(thaoToken)('/conversations/c-linh-06/propose-time', {
+      method: 'POST',
+      body: {
+        date: '2026-10-26',
+        makeup: '13:00 - 14:00',
+        shoot: '14:00 - 16:00',
+        room: 'Phòng B',
+      },
+    });
+    assert.equal(supersedingPropRes.status, 200);
+    const supersededBookingRes = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(supersededBookingRes.status, 409);
+    assert.equal(supersededBookingRes.body.error.code, 'CONFLICT');
   });
 
   test('R2 POST /api/bookings creates GS-1024 from agreed proposal, links conversation, and blocks duplicate booking with 409', async (t) => {
@@ -217,12 +272,20 @@ describe('R2 & Bookings API (/api/bookings)', () => {
     });
     assert.equal(b2.status, 201);
     assert.equal(b2.body.booking.id, 'GS-1025');
+    assert.equal(b2.body.booking.makeup, null);
+    assert.deepEqual(b2.body.booking.extras, []);
+    assert.equal(b2.body.booking.shoot.roomId, 'room-a');
+    assert.equal(b2.body.booking.shoot.roomName, 'Phòng A');
 
     const linhList = await api(linhToken)('/bookings');
     assert.equal(linhList.status, 200);
     assert.deepEqual(linhList.body.bookings.map((b) => b.id), ['GS-1024']);
     assert.equal(linhList.body.bookings[0].previews, undefined);
     assert.equal(linhList.body.bookings[0].selectedPhotoIds, undefined);
+    assert.equal(linhList.body.bookings[0].customerId, 'u-linh');
+    assert.equal(linhList.body.bookings[0].status, 'Chờ cọc 30%');
+    assert.equal(linhList.body.bookings[0].paymentStatus, 'Chưa cọc');
+    assert.equal(linhList.body.bookings[0].photoStatus, 'Chưa có ảnh');
 
     const customer2List = await api(customer2Token)('/bookings');
     assert.equal(customer2List.status, 200);
