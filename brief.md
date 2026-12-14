@@ -27,9 +27,13 @@ The following numbers identify tasks in the team's PA4 tracking sheet. Brief req
 | 10 - Server setup and test helpers | Document environment variables and provide test setup and commands |
 | 11 - PA4 API contract | Align endpoint documentation and examples with the PA4 rubric and review the contract before integration |
 | 12 - JWT behavior and tests | Write and commit the failing HTTP tests, then implement and verify signed sessions and role enforcement |
+| 13 - Server security checks | Verify S1 SQL safety, S2 secret handling and S3 origin restrictions |
+| 16 - Conversation and chat routes | Diệp owns the conversation API, including its status filter |
 | 21 - Payment rules | Implement and test signed gateway returns and payment application for R4 and R8, including the remaining balance with its prerequisites |
 | 23 - Client integration | Connect the existing client to the real PA4 API, including proposal IDs, payment return and authenticated previews |
 | 25 - Fresh-seed contract verification | Run each API document against a freshly seeded Express server, exercise validation cases and record the actual results |
+| 27 - Backend documentation | Uyên integrates the rules and checks in BACKEND.md |
+| 28 - Rules and checks handoff | Kiên supplies the JWT and S1–S3 evidence and reproduction checks |
 
 The request index below maps all brief sections to their AI-log entries. B4-B8 retain the original tracker number 6 used when the Node 22 scaffold was performed; that work is now tracker item 7. B9 returns to tracker item 3 for Diệp's repository-preparation review. B10-B12 concern the current tracker item 6, the AGENTS.md update, review handoff and corrections. Historical prompts and results are not renumbered retrospectively.
 
@@ -76,6 +80,13 @@ The request index follows the start of each work item. Related review rounds are
 | B20 | Merge the API contract and close Task 11 | A20 | `cb40bb1` and Task 11 tracker status |
 | B21 | Verify the team defaults and product-owner confirmation for Task 4 | A21 | Status verification |
 | B22 | Complete the Express foundation, test helpers and JWT behavior for Tasks 9, 10 and 12 | A22 | `be3da18`, `8ad03fb`, `1aa8907`, `c67b72f`, `6c850da`, `5f12cfb`, `f7176a4` |
+| B23 | Verify the first pass of Task 13 | A23 | Working-tree checks on c860224 |
+| B27-task13 | Verify S1 against the merged Task 16 route | A27-task13 | S1 e9fb2ff, S2 9b5604a and S3 23a11e8 |
+| B28-catalog | Implement the public catalog and verify its S1 service filter | A28-catalog | Verified working-tree changes on 56e6a11 |
+| B29-schedule | Implement the Admin daily schedule and verify S1 on the current APIs | A29-schedule | Verified working-tree changes on 56e6a11 |
+| B30-task13 | Prepare the PR candidate for Uyên | A30-task13 | Verified working tree on a7bb971 |
+| B31-task13 | Address the PR review and check overlap with Diệp | A31-task13 | Local follow-up on 71a533e |
+| B32-task13 | Verify compatibility with the booking PR | A32-task13 | 4361636, ad15009, 4c114a1 |
 | B23-task16-tests | Write Task 16 chat and conversation tests first (TDD) | A23-task16-tests | `4de9f65` |
 | B24-task16-impl | Implement Task 16 chat and conversation routes | A24-task16-impl | `e96e2dd` |
 
@@ -822,3 +833,146 @@ Definition of done:
 Related AI-log entry: `A27-task14-r1`.
 
 Commit evidence: I reviewed `server/src/services/clash.js`, ran `npm test`, `npm run seed` twice, and `git diff -- server/test` manually, then committed `3cdad8c` (`feat(R1): implement R1 clash check service`), `3072e1d` (PR #24 review fixes), and `780a7d4` (`fix(R1): collapse only contiguous hourly ranges in group explanation`) without altering `server/test/r1-clash.test.js`.
+
+### B23 - Verify the first pass of Task 13 security checks
+
+Date: 2026-12-13 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: gpt-6.2-sol.
+
+Prompt:
+
+~~~text
+Carry out the agreed plan for PA4 Task 13. Cover SQL safety in sign-in and in any eligible routes on the reviewed base, startup and Git history checks for secrets, and restrictions on browser origins. Prepare a focused first PR without waiting for Diệp's Task 16. Leave the conversation status filter for a follow-up after Diệp finishes it and I ask you to resume. Handle the work automatically where possible and tell me which steps need my help. Record the work in the project brief and AI log.
+~~~
+
+Scope decision: Task 13 is the PA4 tracker item for S1 SQL safety, S2 secret handling and S3 origin restrictions. Diệp owns Task 16, the conversation and chat routes. Her conversation status filter stays deferred. The production catalog route and its service filter were also absent from the reviewed base. The tracker assigns the catalog seed but leaves endpoint ownership unspecified. Check that route and any other request-driven SQL once the corresponding implementation is available.
+
+Checking instructions: Start from reviewed `main` and use Node 22 with a disposable local PostgreSQL 17 database. Install locked dependencies with `npm ci --ignore-scripts`. Test both prescribed S1 input forms in both sign-in fields and confirm that the seeded accounts and valid sign-in still work. Use the real server entry point for absent and blank JWT secrets. Check the profile endpoint with the specified S3 origin and a normal request. Inspect parameter binding, environment placeholders and reachable Git history. Record each result and the coverage limits. Preserve existing tests and report the actual first result of each new test before deciding whether a source fix is needed.
+
+Handoff: Prepare Kiên's S1–S3 checks for Uyên's `BACKEND.md` under Task 28. Submit the first PR to Diệp when publication and review are authorized. Full Task 13 closure depends on the remaining endpoint checks and review.
+
+Related AI-log entry: A23.
+
+Commit evidence: The first pass is based on `c860224`, which contains the merge of the reviewed Express and JWT foundation from PR #23. Three new test files were prepared and verified in the Task 13 checkout. Source and evidence commits are pending Kiên's authorization or manual commits.
+
+### B27-task13 - Verify Task 13 after the Task 16 merge
+
+Date: 2026-12-14 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: gpt-6.2-sol.
+
+Prompt:
+
+~~~text
+Diệp has finished PA4 Task 16, the conversation and chat API. Complete the Task 13 follow-up now. Add and verify the conversation status filter security check on the real API, rerun the available Task 13 checks and record the results in the repository brief and AI log.
+~~~
+
+Execution: Use the merged Task 16 route and preserve the original Task 13 checkpoint in its own checkout. For S1, exercise both invalid filter inputs with admin and customer credentials and use valid responses to prove the endpoint is reachable and still enforces customer scope. Recheck S2, S3, the branch history and the course contract. Record any genuine contract discrepancy for separate review and leave missing production routes pending.
+
+Related AI-log entries: A23 for the first pass and A27-task13 for this follow-up.
+
+Commit evidence: Reviewed base 81e1293 contains the PR #26 merge. Kiên authorized Codex to make local commits under his verified Git identity, with a separate test commit per rule and a separate AI-log commit. The verified tests are in e9fb2ff (S1), 9b5604a (S2) and 23a11e8 (S3). The December 13 first-pass entry records the working-tree state on that day. Publication and independent review remain pending.
+
+### B28-catalog - Implement the public catalog and prepare the schedule checks
+
+Date: 2026-12-14 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: gpt-6.2-sol.
+
+Prompt:
+
+~~~text
+Follow the PA4 catalog, daily schedule and S1 plan. Implement GET /api/catalog and write the S1 catalog test before changing the production route. Prepare the GET /api/schedule tests. Wait until I confirm the u-staff3 identifier with the team before changing the schedule contract or production code. Keep this work local and uncommitted.
+~~~
+
+Execution: Use the PostgreSQL catalog tables and the documented public JSON shape. Support the optional service filter through bound SQL parameters and keep extras and accessories global. Preserve the existing contract, seed and tests. The user requested that this pass have no commits, so capture the first failing route checks and rerun the same tests after implementation. Retain the Admin schedule checks as a draft until the staff identifier is confirmed.
+
+Verification: Run the focused catalog and S1 tests, the complete offline server suite, two seeds on a disposable database and the strict fresh-seed catalog contract check. Report the status of the remaining integrated contract examples separately.
+
+Related AI-log entry: A28-catalog.
+
+Commit evidence: The starting checkpoint is 56e6a11. The catalog changes and this evidence are in the Task 13 working tree after successful verification.
+
+### B29-schedule - Implement the daily schedule and complete the current S1 checks
+
+Date: 2026-12-14 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: gpt-6.2-sol.
+
+Prompt:
+
+~~~text
+The team confirmed u-staff3 as Khoa's PA4 staff ID. Update the schedule contract, move the prepared tests into the server suite, implement GET /api/schedule, and run the remaining S1 checks. Keep the work local and uncommitted.
+~~~
+
+Execution: Apply the agreed identifier consistently across the daily schedule and clash examples. Record the correction under the contract's Changes heading before running the activated tests and adding production code. Keep Diệp's clash-check implementation in its existing scope. Validate Admin access and the requested calendar date, bind the date in PostgreSQL, and include only confirmed bookings as booking-derived busy blocks.
+
+Verification: Run the activated tests before and after implementation without weakening the assertions. Exercise sign-in, conversation status, catalog service and schedule date, then run the complete server suite, the fresh-seed GET contract examples and the broader checker. Record the checks and any remaining cross-resource failures.
+
+Related AI-log entry: A29-schedule.
+
+Commit evidence: The upstream Task 13 checkpoint is 56e6a11. The contract correction, catalog and schedule code, tests and evidence are verified uncommitted changes in the Task 13 checkout.
+
+### B30-task13 - Prepare the Task 13 review candidate for Uyên
+
+Date: 2026-12-14 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: gpt-6.2-sol.
+
+Prompt:
+
+~~~text
+Uyên is the reviewer. Open the Task 13 pull request for her and give it a detailed description of the work and the decisions behind it.
+~~~
+
+Execution: Prepare the candidate against the latest main, preserve the team's merged R1 implementation and confirmed schedule staff identity, and retain the tested catalog, schedule and security changes. Identify the actual reviewer, describe the checks that passed and distinguish the known full-contract failures from the Task 13 checks.
+
+Related AI-log entry: A30-task13.
+
+Commit evidence: The review checkout is based on a7bb971. On December 14, Kiên authorized Codex to make the local Task 13 commits under his verified Git identity, keep the AI log in its own commit, push the review branch and open a PR for Uyên. The tested candidate is in ff31b84 (S1), 9a0d070 (S2), ab44671 (S3), c8104e9 (catalog) and 0d63487 (daily schedule). No merge was authorized.
+
+### B31-task13 - Address the PR #28 review and check ownership overlap
+
+Date: 2026-12-14 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub, Node.js and PostgreSQL.
+Model: gpt-6.2-sol.
+
+Prompt:
+
+~~~text
+Continue with Uyên's review of PR #28. Check each point against the current branch and make the changes in Task 13 scope. Tell me where this work actually overlaps a task that Diệp owns.
+~~~
+
+Review requirements: Record the missing test-only commit stages for catalog and schedule in the AI log and prepare the corresponding Task 26 disclosure and S2 commands for BACKEND.md. Compare Diệp's current branches and PRs to the Task 13 changes. Address the S1 schedule test placement and S3 preflight coverage. Check whether the remaining observations require changes under the existing contracts.
+
+Scope: Preserve the history and the booking branch. Check the adjacent router mounts, compare the two deposit rounding formulas, and verify which schedule endpoint specifies the Admin-specific 403 text. Retain the Vite proxy behavior.
+
+Related AI-log entry: A31-task13.
+
+Commit evidence: Local review follow-up based on published head 71a533e.
+
+### B32-task13 - Verify compatibility with Diệp's booking PR
+
+Date: 2026-12-14 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub, Node.js and PostgreSQL.
+Model: gpt-6.2-sol.
+
+Prompt:
+
+~~~text
+Align the Task 13 changes on PR #28 with Diệp's booking changes in PR #29 where they overlap. Check for conflicts, then commit the verified changes and push them to the existing Task 13 pull request.
+~~~
+
+Execution: Use the latest PR #29 head from the compatibility check. Compare the router edits and the integer VND deposit calculations. Run the backend suite against the Task 13 branch and against a combined snapshot before publishing the follow-up. Keep the S1 and S3 review tests and the AI log in focused commits.
+
+Related AI-log entry: A32-task13.
+
+Commit evidence: 4361636 (S1 test placement), ad15009 (S3 preflight) and 4c114a1 (catalog rounding).
