@@ -579,6 +579,115 @@ describe('R2 & Bookings API (/api/bookings)', () => {
     assert.ok(afterConv.body.conversation.messages.length > beforeMsgCount);
   });
 
+  test('R2 PATCH /api/bookings/:id Q2 recovery exposes unappliedDeposit, preserves state on clash, and applies deposit atomically on free slot', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken, tuanToken] = await Promise.all([
+      login('thao'),
+      login('linh'),
+      login('tuan'),
+    ]);
+
+    await proposeAndAccept(api, thaoToken, linhToken, 'c-linh-06', {
+      date: '2026-10-24',
+      makeup: '13:00 - 14:00',
+      shoot: '14:00 - 16:00',
+      room: 'Phòng B',
+    });
+    const created = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(created.status, 201);
+
+    const { rows: bookingRows } = await pool.query(
+      "SELECT id FROM bookings WHERE code = 'GS-1024'",
+    );
+    const bookingDbId = bookingRows[0].id;
+    await pool.query(
+      `INSERT INTO payments (txn_ref, booking_id, kind, amount_vnd, status, processed_at)
+       VALUES ('tx-dep-unapplied', $1, 'deposit', 540000, 'paid_unapplied', '2026-10-21T09:05:00Z')`,
+      [bookingDbId],
+    );
+
+    // Customer and Admin see unappliedDeposit while staff do not
+    const linhDetail = await api(linhToken)('/bookings/GS-1024');
+    assert.equal(linhDetail.status, 200);
+    assert.equal(linhDetail.body.booking.status, 'Chờ cọc 30%');
+    assert.equal(linhDetail.body.booking.paymentStatus, 'Chưa cọc');
+    assert.deepEqual(linhDetail.body.booking.unappliedDeposit, {
+      transactionId: 'tx-dep-unapplied',
+      amount: 540000,
+      receivedAt: '2026-10-21T09:05:00.000Z',
+    });
+
+    const thaoDetail = await api(thaoToken)('/bookings/GS-1024');
+    assert.equal(thaoDetail.status, 200);
+    assert.equal(thaoDetail.body.booking.unappliedDeposit.transactionId, 'tx-dep-unapplied');
+
+    const staffDetail = await api(tuanToken)('/bookings/GS-1024');
+    assert.equal(staffDetail.status, 200);
+    assert.equal(staffDetail.body.booking.unappliedDeposit, undefined);
+
+    // Conflicting reschedule preserves paid_unapplied and creates no jobs/reminders
+    const clashRes = await api(thaoToken)('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: { date: '2026-10-24', time: '09:00' },
+    });
+    assert.equal(clashRes.status, 409);
+    const { rows: jobsBefore } = await pool.query(
+      'SELECT id FROM staff_jobs WHERE booking_id = $1',
+      [bookingDbId],
+    );
+    assert.equal(jobsBefore.length, 0);
+
+    // Free slot atomically applies deposit, creates jobs & reminder, and clears unappliedDeposit
+    const recoverRes = await api(thaoToken)('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: { date: '2026-10-25', time: '14:00' },
+    });
+    assert.equal(recoverRes.status, 200);
+    assert.equal(recoverRes.body.booking.date, '2026-10-25');
+    assert.equal(recoverRes.body.booking.status, 'Đã đặt lịch');
+    assert.equal(recoverRes.body.booking.paymentStatus, 'Đã cọc 30%');
+    assert.equal(recoverRes.body.booking.unappliedDeposit, undefined);
+
+    const { rows: jobsAfter } = await pool.query(
+      'SELECT kind FROM staff_jobs WHERE booking_id = $1 ORDER BY kind ASC',
+      [bookingDbId],
+    );
+    assert.deepEqual(jobsAfter.map((j) => j.kind), ['makeup', 'photographer']);
+
+    const { rows: remindersAfter } = await pool.query(
+      'SELECT due_at FROM reminders WHERE booking_id = $1',
+      [bookingDbId],
+    );
+    assert.equal(remindersAfter.length, 1);
+  });
+
+  test('R2 POST /api/bookings copies selected photographerId and makeupStaffId from agreed proposal', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken] = await Promise.all([login('thao'), login('linh')]);
+
+    await proposeAndAccept(api, thaoToken, linhToken, 'c-linh-06', {
+      date: '2026-10-24',
+      makeup: '13:00 - 14:00',
+      shoot: '14:00 - 16:00',
+      room: 'Phòng B',
+      photographerId: 'u-staff3',
+      makeupStaffId: 'u-mai',
+    });
+
+    const res = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(res.status, 201);
+    assert.equal(res.body.booking.shoot.staffId, 'u-staff3');
+    assert.equal(res.body.booking.shoot.staffName, 'Khoa');
+    assert.equal(res.body.booking.makeup.staffId, 'u-mai');
+    assert.equal(res.body.booking.makeup.staffName, 'Mai');
+  });
+
   test('R2 POST /api/bookings/:id/final-link checks 400 invalid URL before 409 photoStatus and succeeds when Đã chọn ảnh', async (t) => {
     const { api, login } = await startApp(t);
     const [thaoToken, linhToken] = await Promise.all([login('thao'), login('linh')]);
