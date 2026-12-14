@@ -355,10 +355,28 @@ async function createConversation(req, res, next) {
     await client.query('BEGIN');
 
     const { packageId, preferredDate, message, preferredTime, extras, participantCount, notes } = req.body;
-    const pkgResult = await client.query('SELECT id FROM packages WHERE id = $1', [packageId]);
+    const pkgResult = await client.query(
+      'SELECT id, price_vnd, price_unit FROM packages WHERE id = $1',
+      [packageId],
+    );
     if (pkgResult.rowCount === 0) {
       await safeRollback(client);
       return next(new ApiError(400, 'Invalid conversation payload', { packageId: 'Unknown package ID' }));
+    }
+    const pkg = pkgResult.rows[0];
+    if (pkg.price_unit === 'người') {
+      if (participantCount === undefined || participantCount === null) {
+        await safeRollback(client);
+        return next(new ApiError(400, 'Invalid conversation payload', {
+          participantCount: 'Participant count is required for per-person packages',
+        }));
+      }
+      if (pkg.price_vnd * participantCount > PG_INT4_MAX) {
+        await safeRollback(client);
+        return next(new ApiError(400, 'Invalid conversation payload', {
+          participantCount: 'Participant count exceeds maximum supported booking total',
+        }));
+      }
     }
 
     if (extras.length > 0) {
@@ -373,21 +391,28 @@ async function createConversation(req, res, next) {
     }
 
     const latestResult = await client.query(
-      `SELECT c.id, c.status, b.id AS booking_id
-       FROM conversations c
-       LEFT JOIN bookings b ON b.conversation_id = c.id
-       WHERE c.customer_id = $1
-       ORDER BY c.created_at DESC, c.id DESC
+      `SELECT id, status
+       FROM conversations
+       WHERE customer_id = $1
+       ORDER BY created_at DESC, id DESC
        LIMIT 1
-       FOR UPDATE OF c`,
+       FOR UPDATE`,
       [req.auth.userId],
     );
 
     const now = clock.now();
     const latest = latestResult.rows[0];
+    let latestHasBooking = false;
+    if (latest) {
+      const bookingCheck = await client.query(
+        'SELECT id FROM bookings WHERE conversation_id = $1',
+        [latest.id],
+      );
+      latestHasBooking = bookingCheck.rowCount > 0;
+    }
     let conversationId;
 
-    if (latest && latest.status !== 'Hoàn thành' && latest.booking_id === null) {
+    if (latest && latest.status !== 'Hoàn thành' && !latestHasBooking) {
       conversationId = latest.id;
       await client.query(
         `UPDATE conversations
@@ -544,11 +569,9 @@ async function proposeTime(req, res, next) {
               c.status,
               c.package_id,
               p.makeup_minutes,
-              p.default_room_id,
-              b.code AS booking_code
+              p.default_room_id
        FROM conversations c
        LEFT JOIN packages p ON p.id = c.package_id
-       LEFT JOIN bookings b ON b.conversation_id = c.id
        WHERE c.id = $1
        FOR UPDATE OF c`,
       [req.params.id],
@@ -559,7 +582,11 @@ async function proposeTime(req, res, next) {
     }
 
     const conv = convResult.rows[0];
-    if (conv.status === 'Hoàn thành' || conv.booking_code !== null) {
+    const bookingCheck = await client.query(
+      'SELECT code FROM bookings WHERE conversation_id = $1',
+      [conv.id],
+    );
+    if (conv.status === 'Hoàn thành' || bookingCheck.rowCount > 0) {
       await safeRollback(client);
       return next(new ApiError(409, 'Cannot propose a new time for a booked or completed conversation'));
     }
