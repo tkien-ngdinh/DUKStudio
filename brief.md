@@ -76,6 +76,8 @@ The request index follows the start of each work item. Related review rounds are
 | B20 | Merge the API contract and close Task 11 | A20 | `cb40bb1` and Task 11 tracker status |
 | B21 | Verify the team defaults and product-owner confirmation for Task 4 | A21 | Status verification |
 | B22 | Complete the Express foundation, test helpers and JWT behavior for Tasks 9, 10 and 12 | A22 | `be3da18`, `8ad03fb`, `1aa8907`, `c67b72f`, `6c850da`, `5f12cfb`, `f7176a4` |
+| B23-task16-tests | Write Task 16 chat and conversation tests first (TDD) | A23-task16-tests | `4de9f65` |
+| B24-task16-impl | Implement Task 16 chat and conversation routes | A24-task16-impl | `e96e2dd` |
 
 ### B1 - Read the requirements and prepare the plan
 
@@ -682,3 +684,65 @@ Checking instructions: Run `npm ci --ignore-scripts` in server/ on Node 22, then
 Results: The test step ended red with "Cannot find module" for both services and no syntax error. The requester committed the tests as `0bf692b` (R8) and `19204ea` (R9), and later committed the code as `eeb2613` (R8) and `1fe2647` (R9). The code step made all 13 tests pass with the tests unchanged. The signature check covers only the HMAC; the amount, `txn_ref` and response-code checks belong to the payment route in task 21.
 
 Handoff: Both services are pure functions of their parameters, so the route must pass the VNPay settings, the payment clock and the SMTP settings. The default payment window is 15 minutes when `expiresInMinutes` is omitted; the route must pass the configured gateway deadline so `expiresAt` matches the contract. `npm run reminders` is not wired in package.json and stays pending. See A15-task19 for the observed results.
+
+### B23-task16-tests - Write Task 16 chat and conversation tests first (TDD)
+
+Date: 2026-12-13 14:09 (ICT, Asia/Saigon).
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity IDE.
+Model: Gemini 4 Hydrogen (Medium).
+
+Prompt:
+
+~~~text
+Read AGENTS.md, docs/api/README.md, docs/api/03-chat.md, server/db/schema.sql, server/scripts/seed.js, server/src/app.js, server/src/middleware/auth.js, server/src/middleware/error.js, server/src/middleware/validate.js, and server/test/helpers/index.js before doing anything.
+
+Task: Phase 1 (Tests First — TDD) for Task 16 (`server/routes/conversations.js` and `server/test/chat.test.js`).
+
+Setup step:
+- First, fetch `origin` and create a new branch `diep/task16-chat` from `origin/main` (`git fetch origin; git checkout -b diep/task16-chat origin/main` in `DUKStudio/`). Verify `git status` is clean before creating the test file.
+
+Constraints (binding):
+- Follow AGENTS.md strictly: respond in English; use English only in code, comments, and test descriptions (keep exact Vietnamese contract/DB literals unchanged).
+- Order of work (TDD): ONLY write `server/test/chat.test.js` in this step. Do NOT create `server/src/routes/conversations.js` or edit `server/src/app.js` yet.
+- Run `npm test` and confirm the new chat tests fail for the right reason (e.g. 404 Route not found on unmounted `/api/conversations` endpoints — NOT a syntax error).
+- Pair every failing/unauthorized/conflict check with a successful request so no test passes trivially.
+- Never use `.skip`, `.only`, or `todo`. Never use `Date.now()`.
+- Never edit `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, or existing test files.
+- Do NOT run `git commit`; keep the diff small and inspectable for me to review and commit.
+~~~
+
+Execution requirements: I instructed the assistant to create branch `diep/task16-chat` from `origin/main`, write `server/test/chat.test.js` covering all 6 endpoints in `docs/api/03-chat.md` using `node:test`, `node:assert/strict`, and `{ resetDb, startApp }` with `beforeEach(() => resetDb())`, and verify the expected `404` failures before any implementation.
+
+Related AI-log entry: `A23-task16-tests`.
+
+Commit evidence: `4de9f65` (`test(chat): add conversation and chat contract tests`), committed by me after reviewing the diff.
+
+### B24-task16-impl - Implement Task 16 chat and conversation routes
+
+Date: 2026-12-13 14:16 (ICT, Asia/Saigon).
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity IDE.
+Model: Gemini 4 Hydrogen (Medium).
+
+Prompt:
+
+~~~text
+Read AGENTS.md, docs/api/README.md, docs/api/03-chat.md, server/db/schema.sql, server/src/app.js, server/src/config/clock.js, server/src/db/pool.js, server/src/middleware/auth.js, server/src/middleware/error.js, server/src/middleware/validate.js, and server/test/chat.test.js before doing anything.
+
+Task: Phase 2 — Implement Task 16 in `server/src/routes/conversations.js` and mount it in `server/src/app.js` to satisfy `server/test/chat.test.js` and `docs/api/03-chat.md`.
+
+Constraints (binding):
+- Follow AGENTS.md strictly: respond in English; use English only in code and comments (keep exact Vietnamese contract/DB literals unchanged).
+- Never edit `server/test/`, `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, or `server/package.json` merely to make a test pass.
+- Stack: Node 22, Express 4, PostgreSQL 17 (`pg` via `pool.js`, parameterized `$1, $2` queries only; NO SQL string concatenation/interpolation; allowlist `status` filter values).
+- Use `requireAuth`, `requireRole(...)`, `validate(...)` (`zod`), `ApiError`, and `clock.now()`; NEVER use `Date.now()`.
+- No new packages or install scripts (`npm ci --ignore-scripts` must work).
+- Do NOT run `git commit`; keep the diff small and inspectable for me to review.
+~~~
+
+Execution requirements: I instructed the assistant to implement `createConversationsRouter()` in `server/src/routes/conversations.js`, mount it under `/api/conversations` in `server/src/app.js`, enforce ownership and atomic transactions on `propose-time` and `respond-proposal`, and verify `npm ci --ignore-scripts`, `npm test`, two `npm run seed` runs, and `contract-check.mjs --only 03-chat.md`.
+
+Related AI-log entry: `A24-task16-impl`.
+
+Commit evidence: `e96e2dd` (`feat(chat): implement conversation and chat routes`), committed by me after reviewing the diff.

@@ -2,7 +2,7 @@
 
 Specification of customer inquiry channels, real-time consultation messages, administrator schedule proposals, and customer proposal accept/decline workflows for the DUKStudio platform (serving Steps G3, G4, G5, and G6).
 
-Conversation lifecycle rules: a conversation has at most one booking. A new booking request reuses the customer's latest conversation only when it is not `Hoàn thành` and has no booking; otherwise it creates a new conversation. An ordinary customer question joins the latest conversation even when it already has a booking. A customer message to a completed conversation starts a new conversation. Cancelling a linked booking does not change conversation status. A conversation becomes `Hoàn thành` automatically only when its linked booking is completed through `POST /api/gallery/:id/receive`.
+Conversation lifecycle rules: a conversation has at most one booking. A new booking request reuses the customer's latest conversation only when it is not `Hoàn thành` and has no booking; otherwise it creates a new conversation. An ordinary customer question joins the latest conversation even when it already has a booking. A customer message to a completed conversation (`Hoàn thành`) starts a new question-only conversation (`status: "Chưa trả lời"`, `request: null`), returning `201 Created` with `{"conversation": {...}}` while leaving the completed thread unchanged. Cancelling a linked booking does not change conversation status. A conversation becomes `Hoàn thành` automatically only when its linked booking is completed through `POST /api/gallery/:id/receive`.
 
 ---
 
@@ -383,14 +383,16 @@ Admin posts a formal shoot timeslot proposal into the conversation thread (Steps
 - **Required Header**: `Authorization: Bearer <token>`
 - **Request Body**:
   - `date` (string, required): Proposed shoot date in `YYYY-MM-DD` format (e.g. `2026-10-24`).
-  - `makeup` (string, required): Makeup session timeslot (e.g. `13:00 - 14:00`).
+  - `makeup` (string or null, required when the conversation's package includes make-up): Makeup session timeslot (e.g. `13:00 - 14:00`). Packages without make-up (`makeup_minutes = 0`, such as `pkg-tn-co-ban`, `pkg-chan-dung`, and `pkg-ky-yeu`) accept `""` or `null` and store `makeup: null`.
   - `shoot` (string, required): Photography shoot timeslot (e.g. `14:00 - 16:00`).
-  - `room` (string, required): Designated studio room (e.g. `Phòng B`).
+  - `room` (string or null, required when the conversation's package uses a studio room): Designated studio room (e.g. `Phòng B`). Off-site packages without a room (`default_room_id IS NULL`, such as `pkg-ky-yeu`) accept `""` or `null` and store `room: null`.
+  - `photographerId` (string, optional): Selected `photographer` staff ID from `POST /api/schedule/clash-check` (e.g. `u-tuan`); validated against `staff` and stored in `proposals.photographer_id` so `POST /api/bookings` copies the exact selected photographer.
+  - `makeupStaffId` (string or null, optional): Selected `makeup` staff ID from `POST /api/schedule/clash-check` (e.g. `u-mai`); validated against `staff` when supplied and stored in `proposals.makeup_staff_id`.
   - `text` (string, optional): Explanatory message accompanying the proposal.
 
 ### Proposal Lifecycle & Active State
 
-When an admin posts a proposal via `POST /api/conversations/:id/propose-time`, the newly submitted proposal supersedes any previous proposal on the conversation (including any previously `agreed` or `declined` proposal) and becomes the conversation's active proposal with status `pending`. The conversation status updates to *Studio Answered* (`Đang tư vấn`) awaiting the customer's response, and a new proposal message is appended to the message history.
+When an admin posts a proposal via `POST /api/conversations/:id/propose-time`, the newly submitted proposal supersedes any previous proposal on the conversation (including any previously `agreed` or `declined` proposal) and becomes the conversation's active proposal with status `pending`. The conversation status updates to *Studio Answered* (`Đang tư vấn`) awaiting the customer's response, and a new proposal message is appended to the message history. Proposing a new time on a conversation that is already `Hoàn thành` or already linked to a booking returns `409 Conflict`.
 
 ### Success Example (200 OK)
 
@@ -871,3 +873,8 @@ Content-Type: application/json
 
 - **2026-12-11**:
   - Completed the `prop-06` setup response with the standard `message` object returned by `propose-time`, keeping the pending proposal state used by the following validation requests.
+
+- **2026-12-13** (Bích Diệp, PR #26 review alignment):
+  - Clarified that a customer message sent to a completed (`Hoàn thành`) conversation starts a new question-only conversation (`status: "Chưa trả lời"`, `request: null`, `201 Created` returning `{"conversation": {...}}`) while leaving the completed thread unchanged.
+  - Reconciled `POST /api/conversations/:id/propose-time` with `04-schedule.md` and `05-bookings.md`: `makeup` and `room` may be `""` or `null` when the conversation's package does not require make-up (`makeup_minutes = 0`) or a studio room (`default_room_id IS NULL`), while packages that require them (such as `pkg-tn-premium`) continue to reject empty values with `400`.
+  - Added optional `photographerId` and `makeupStaffId` fields on `POST /api/conversations/:id/propose-time` (stored in `proposals.photographer_id` / `proposals.makeup_staff_id`) so selected staff carry from G5 clash check through G6 proposal acceptance to Task 15 booking creation, and documented `409 Conflict` when proposing on a booked or completed conversation.
