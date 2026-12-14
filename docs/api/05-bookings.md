@@ -105,7 +105,7 @@ POST /api/conversations/c-linh-06/respond-proposal
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"decision":"accept","proposalId":"prop-01"}
+{"decision":"accept","proposalId":"{{proposal:latest}}"}
 ```
 
 ```http
@@ -499,3 +499,6 @@ Content-Type: application/json
 - **2026-12-12**:
   - Added Admin-only reconciliation records for unresolved captures and additional valid captures. Hid `activePayment` once a deposit or remaining stage is settled or held, independently of any replacement checkout row that remains pending.
   - Defined `receivedAt` as nullable provider payment time and `observedAt` as the server's UTC receipt time for reconciliation records.
+
+- **2026-12-14** (Diệp):
+  - Updated the `c-linh-06` booking setup `respond-proposal` example to use `{{proposal:latest}}` so `tools/contract-check.mjs` forwards the server-generated `proposal.id` returned by `POST /api/conversations/c-linh-06/propose-time`.
