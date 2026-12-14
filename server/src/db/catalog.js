@@ -17,7 +17,7 @@ function formatServices(rows) {
       });
     }
 
-    const deposit30 = Math.floor((row.price_vnd * 3 + 5) / 10);
+    const deposit30 = Math.floor((row.price_vnd * 30 + 50) / 100);
     services.get(row.service_id).packages.push({
       id: row.package_id,
       name: row.package_name,
