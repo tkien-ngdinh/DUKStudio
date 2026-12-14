@@ -424,6 +424,21 @@ function findToken(v) {
 }
 
 const tokens = {};
+const proposalIds = [];
+
+function fillProposals(str) {
+  if (str == null) return str;
+  return str.replace(/\{\{proposal:\s*([^}]+?)\s*\}\}/g, (_match, rawKey) => {
+    const key = rawKey.trim().toLowerCase();
+    let id;
+    if (key === 'latest') id = proposalIds[proposalIds.length - 1];
+    else if (key === 'prev') id = proposalIds[proposalIds.length - 2];
+    else if (/^[1-9]\d*$/.test(key)) id = proposalIds[Number(key) - 1];
+    else throw new Error(`{{proposal:${rawKey}}}: unsupported proposal reference`);
+    if (!id) throw new Error(`{{proposal:${rawKey}}}: no captured proposal id available yet`);
+    return id;
+  });
+}
 async function tokenFor(name, accounts, loginExample) {
   if (tokens[name]) return tokens[name];
   if (!accounts) throw new Error(`{{token:${name}}}: no demo accounts to sign in with`);
@@ -536,9 +551,9 @@ async function main() {
       problems.push('the request body has … in it: write a value we can send');
     }
     try {
-      for (const k of Object.keys(req.headers)) req.headers[k] = await fillTokens(req.headers[k], acc.accounts, loginExample);
-      req.target = await fillTokens(req.target, acc.accounts, loginExample);
-      req.body = await fillTokens(req.body, acc.accounts, loginExample);
+      for (const k of Object.keys(req.headers)) req.headers[k] = fillProposals(await fillTokens(req.headers[k], acc.accounts, loginExample));
+      req.target = fillProposals(await fillTokens(req.target, acc.accounts, loginExample));
+      req.body = fillProposals(await fillTokens(req.body, acc.accounts, loginExample));
     } catch (e) {
       problems.push(e.message);
     }
@@ -549,7 +564,7 @@ async function main() {
       else problems.push(`${req.method} ${p} is not in the endpoint table of docs/api/README.md`);
     }
     let got = null;
-    if (!problems.some((p) => /sign|token|…/.test(p))) {
+    if (!problems.some((p) => /sign|token|proposal|…/.test(p))) {
       got = await send(req);
       if (got.error) problems.push(`no answer: ${got.error}`);
       else {
@@ -560,6 +575,9 @@ async function main() {
           try { exp = parseLoose(ans.body); } catch (e) { problems.push(`the answer block's body is not JSON (… allowed): ${e.message}`); }
           try { act = JSON.parse(got.text); } catch { problems.push(`the answer is not JSON: ${got.text.slice(0, 80)}`); }
           if (exp !== undefined && act !== undefined) compare(exp, act, '$', problems, notes);
+          if (got.status < 300 && typeof act?.proposal?.id === 'string' && /\/propose-time\/?$/i.test(pathOf(req.target).path)) {
+            proposalIds.push(act.proposal.id);
+          }
         } else if (got.text.trim()) notes.push(`the example shows no body, the answer has ${got.text.trim().replace(/\s+/g, ' ').slice(0, 60)}`);
       }
     }
