@@ -2605,3 +2605,93 @@ Assistant got wrong: Initial `server/src/services/clash.js` (`3cdad8c`) hardcode
 Checks: I reviewed the test file, initial implementation, and PR #24 fixes myself and ran the checks on Node v24.21.0 against a disposable local PostgreSQL 17 database configured via `server/.env`. In Phase 1, `node --env-file-if-exists=.env --test test/r1-clash.test.js` and `npm test` (12 existing tests passing, 1 R1 test failing with `Cannot find module '../src/services/clash'`) confirmed the intended failure before implementation. After Phase 2 and the PR #24 fixes, `npm test` passed all tests (`0` failed, `0` skipped, `0` todo), `npm run seed` run twice consecutively exited `0` with `GradStudio seed complete.`, `git diff -- server/test` remained empty, and targeted Node probes verified the exact 09:00 `explanation`, `null`/`""` `ignoreBookingId` rejection, `SERIALIZABLE` transaction `client` visibility, and both contiguous (`13:00–16:00`) and gapped (`13:00, 15:00–16:00`) `pkg-tn-nhom` explanations.
 
 Evidence: `887e189` (`test(R1): add clash check tests`), `98cdc70` (merged `origin/main` at `cc5b320`), `3cdad8c` (`feat(R1): implement R1 clash check service`), `5d36493` (`log: record R1 clash check implementation and checks`), `3072e1d` (`fix(R1): address PR #24 review and resolve main merge`), `780a7d4` (`fix(R1): collapse only contiguous hourly ranges in group explanation`), and the `origin/main` (`81e1293`) merge resolution prepared for commit on `diep/r1-clash`. Coordinating the `st-khoa` vs `u-staff3` ID (`u-staff3` vs `st-khoa`) across `04-schedule.md` and `seed.js`, HTTP route wiring (`POST /api/schedule/clash-check`), `BACKEND.md` checks, and Uyên's independent review remain pending.
+
+### A23 - 2026-12-13 - Verify the first pass of Task 13 security checks
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, Node.js, npm, PostgreSQL and the course contract checker.
+Model: gpt-6.2-sol.
+
+Asked for: Execute the first pass of PA4 Task 13 (S1 SQL safety, S2 secret handling and S3 origin restrictions). Prepare a focused PR while reserving Diệp's Task 16 conversation filter for a later request. See B23 in `brief.md`.
+
+Kept: The existing parameterized sign-in query, JWT configuration guard, Vite proxy, tests, API contract, canonical seed and dependency lockfile. The new security checks passed on their first run against the existing server, so this pass required no production change or new red-to-green sequence. The original S2 configuration guard has separate test-first evidence at `f9392c7` and `34d5206`.
+
+Changed: Added `server/test/s1-login.test.js` to check both tracker-specified input forms in both sign-in fields, unchanged account rows and successful sign-in and profile access. Added `server/test/s2-startup.test.js` to verify the real server entry point exits with a clear message when the secret is absent or blank. Added `server/test/s3-origin.test.js` to check that the profile route remains reachable and never returns a wildcard or echoes the tested origin. Prepared checks and commands for the S1–S3 rows in Uyên's `BACKEND.md`.
+
+Rejected: The first history scanner let its environment-value pattern cross a newline. It reported six false candidates on blank example variables by reading the next assignment as their value. Codex restricted the pattern to one line and reran the scan. The corrected scan flagged two existing test-only constants and no unresolved candidate for the checked patterns.
+
+Checks: On Node 22.23.5 and PostgreSQL 17.12, a clean `npm ci --ignore-scripts --offline` installed 103 locked packages. The baseline `npm test` passed 12/12. With the new tests, `npm test` passed 17/17 in about nine seconds and the established tests showed no diff. Two `npm run seed` calls on a separate disposable database reproduced the same logical data across 23 tables, with seven valid demo password hashes and the booking sequence reset. `npm start` listened on port 3001 within 30 seconds and `node tools/contract-check.mjs --base http://localhost:3001 --only 01-auth.md --strict-values` passed 6/6.
+
+Checks on secrets and source: The reviewed source binds the request-driven values in both SQL queries. The redacted pattern scan examined 270 commits and 606 reachable blobs across 50 local refs. All 25 advertised GitHub branch tips and both advertised tags were present. The only matching environment filename was `server/.env.example`. The scan reports coverage for the credential patterns used.
+
+Evidence: The test files above, the reviewed base `c860224` and the merged [Express foundation PR](https://github.com/tkien-ngdinh/DUKStudio/pull/23). The conversation filter is deferred by request. The catalog filter and the final integrated source/history audit remain pending as routes arrive. The full cross-resource contract run and reminders command were outside the available route scope. Local commits, publication, independent review and tracker updates are pending.
+
+### A27-task13 - 2026-12-14 - Verify S1 on the merged conversation route
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, Node.js, npm, PostgreSQL and the course contract checker.
+Model: gpt-6.2-sol.
+
+Asked for: Finish the PA4 Task 13 follow-up after Diệp completed Task 16. See B27-task13 in brief.md.
+
+Kept: Carried forward the three verified Task 13 test files and the December 13 evidence. Preserved the merged team evidence, production source, contract, seed and existing tests.
+
+Changed: Added server/test/s1-conversation-filter.test.js against the production route from PR #26. Both prescribed inputs return 400 with fields.status for Thảo and Linh. Valid filtered lists still work, and Linh sees none of the other customer's records. Source inspection confirmed a four-state allowlist, bound values and fixed SQL fragments whose placeholder numbers come from the parameter count. The new regression passed on its first run.
+
+Checks: On Node 22.23.5 and PostgreSQL 17.12, the clean offline install loaded 103 locked packages with npm ci --ignore-scripts --offline. The integrated suite passed 62/62 in about 72 seconds. Two seeds matched across 23 tables and npm start listened on port 3001. The strict auth contract passed 6/6. The updated redacted history scan covered 300 commits, 648 reachable blobs and 55 refs. server/.env.example was the only matching historical environment filename, and both content matches were existing test constants.
+
+Contract discrepancy: The full checker passed 54/121. Sixty failures returned 404 for missing routes. Seven response examples returned 409 when their requests used fixed proposal IDs. Four of these reproduced in the standalone chat run (37/41). A fresh-seed HTTP probe confirmed that responding with the fixed example ID returned 409 and responding with the ID returned by the prior request returned 200 with an agreed proposal. Reported the discrepancy separately for contract-owner review.
+
+Evidence: Integrated base 81e1293 and the [Task 16 merge](https://github.com/tkien-ngdinh/DUKStudio/pull/26). On December 14, Kiên authorized Codex to make the local commits using his verified Git identity. The verified tests are in e9fb2ff (S1), 9b5604a (S2) and 23a11e8 (S3). The matching brief is in e36652e. The earlier A23 entry describes the December 13 working-tree results and was carried forward on December 14. The catalog and schedule filter checks remain pending because real routes are absent on this base. PR publication and independent review are pending.
+
+### A28-catalog - 2026-12-14 - Implement the public catalog and verify its S1 filter
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, Node.js, npm, PostgreSQL and the course contract checker.
+Model: gpt-6.2-sol.
+
+Asked for: Implement the public catalog and test its S1 service filter first. Draft the daily schedule tests and wait for the team's decision on Khoa's staff ID before changing the schedule contract or production code. See B28-catalog in brief.md.
+
+Kept: Preserved the existing API contract, PostgreSQL schema and seed, dependency lockfile, established tests and team evidence. The requester kept this pass uncommitted and local. The December 14 Task 13 commits remain the baseline.
+
+Changed: Mounted GET /api/catalog and added PostgreSQL reads for services, packages, extras, accessories, sample photos and reviews. The optional service filter uses bound SQL parameters in the service, photo and review reads. The route validates the input and returns the documented fields.service error. Added public content, filtering and validation checks in server/test/catalog.test.js and the S1 regression in server/test/s1-catalog.test.js. Prepared draft schedule tests for Admin access, the day filter, busy blocks and S1. The draft leaves Khoa's expected ID open for team confirmation and sits outside the runnable backend suite.
+
+Checks: On Node 22.23.5 and PostgreSQL 17.12, the clean offline install with scripts disabled loaded 103 locked packages. Before implementation, all four catalog tests received 404 at their positive controls, demonstrating the route was missing. The first result is evidence of missing behavior. The same test files passed 4/4 after implementation. The full offline npm test passed 66/66. Two seeds matched across 23 tables, and npm start listened on port 3001. The strict fresh-seed catalog contract passed 3/3. The full contract checker passed 57/121, up from 54/121 on the Task 13 checkpoint. The remaining failures still concern unimplemented routes and the fixed proposal IDs recorded in A27-task13. The schedule draft parsed successfully and was not run against an implementation.
+
+Correction: The first PowerShell check of the red TAP log failed because its summary pattern did not account for CRLF. Inspecting the TAP file with the corrected pattern confirmed four 404 failures. No test was changed.
+
+Evidence: Starting checkpoint 56e6a11, the catalog work in server/src/app.js, server/src/routes/catalog.js and server/src/db/catalog.js, and the two new test files. Verified that the existing test files are unchanged. The schedule contract, schedule implementation, date filter verification and review remain pending.
+
+### A29-schedule - 2026-12-14 - Implement the Admin schedule and complete current S1 coverage
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, Node.js, npm, PostgreSQL and the course contract checker.
+Model: gpt-6.2-sol.
+
+Asked for: Apply the team's confirmed u-staff3 identity for Khoa, activate the schedule tests, add GET /api/schedule and run the remaining S1 checks. See B29-schedule in brief.md.
+
+Kept: Preserved the verified catalog implementation, the existing test files, PostgreSQL schema and seed, and dependency lockfile. The requester kept this pass uncommitted and local. Diệp's R1 clash service and the planned POST route were outside this change.
+
+Changed: Corrected Khoa's identifier in the schedule contract and its examples before adding the route. Activated server/test/schedule.test.js with the confirmed ID. Added an Admin-only GET /api/schedule backed by PostgreSQL. The date is validated as a calendar date and is bound as a query parameter for both staff busy slots and bookings. The response includes operating hours, staff, rooms and busy blocks only for that day. Confirmed bookings contribute event blocks. Pending and cancelled bookings do not.
+
+Checks: A clean npm ci --ignore-scripts --offline installed 103 locked packages on Node 22.23.5. PostgreSQL 17.12 seed runs matched across 23 tables. The first run of the three schedule tests returned 404 because the route was absent. All three passed unchanged after implementation. The focused schedule and S1 suite passed 7/7, and the full offline npm test passed 69/69. npm start listened on port 3001. The strict fresh-seed checks passed for auth (6/6), catalog (3/3) and both daily schedule GET examples (2/2). Source inspection covered sign-in and the three mounted filters. The request-driven values go into PostgreSQL as parameters.
+
+Broader check: The full checker passed 59/121. The 62 failures consist of 55 responses from routes that are not mounted and seven conflicts from examples using fixed proposal IDs. The seven clash-check POST examples in the schedule file still return 404. The daily GET results passed independently of the R1 PR.
+
+Correction: A private checkpoint comparison initially used the same backup filename for the catalog reader and router. A check against the uniquely named verified copies confirmed that both catalog source files and both catalog tests retained their tested contents.
+
+Evidence: docs/api/04-schedule.md, server/src/routes/schedule.js, server/src/db/schedule.js and server/test/schedule.test.js on checkpoint 56e6a11. S1 is verified for the current checkout. Later routes still need the integrated SQL audit. The handoff for the rules and checks table was updated.
+
+### A30-task13 - 2026-12-14 - Prepare the Task 13 review candidate for Uyên
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub, Node.js, npm, PostgreSQL and the course contract checker.
+Model: gpt-6.2-sol.
+
+Asked for: Designate Nguyễn Thanh Hạ Uyên (GitHub account nguyenthanhhauyen) as the reviewer and open a Task 13 pull request with a detailed description of the work, decisions and verification. See B30-task13 in brief.md.
+
+Changed: Prepared a local review candidate at a7bb971 and carried forward the verified catalog, schedule and security changes. The new base already contains Diệp's u-staff3 correction in PR #24, so the candidate keeps that contract from main. It retains both the R1 service and the team's committed evidence. The original local Task 13 branch remains available with its five source and evidence commits.
+
+Checks: A clean offline install with scripts disabled loaded 103 locked packages. The candidate passed all 72 server tests, including the three R1 clash tests. Two PostgreSQL seeds matched across 23 tables. Strict auth, catalog and daily schedule GET examples passed 6/6, 3/3 and 2/2. The full contract run passed 59/121, with the same missing routes and fixed proposal-ID conflicts. A redacted scan covered 308 commits and 657 reachable blobs. Its three candidates were test fixtures, including the whitespace-only secret used to prove rejection.
+
+Handoff: Uyên supersedes the reviewer named in the earlier planning entry. On December 14, Kiên authorized Codex to make the local commits under his verified identity, keep this AI-log change separate, and publish a PR requesting Uyên for review. The verified candidate is recorded in ff31b84 (S1), 9a0d070 (S2), ab44671 (S3), c8104e9 (catalog), 0d63487 (schedule) and f9d090e (brief). The earlier pass and fail runs occurred before these publication commits. Review and merge are pending.
