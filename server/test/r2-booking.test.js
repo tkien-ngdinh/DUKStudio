@@ -1,0 +1,494 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { beforeEach, describe, test } = require('node:test');
+const pool = require('../src/db/pool');
+const { resetDb, startApp } = require('./helpers');
+
+async function proposeAndAccept(api, adminToken, customerToken, conversationId, proposalBody) {
+  const propRes = await api(adminToken)(`/conversations/${conversationId}/propose-time`, {
+    method: 'POST',
+    body: proposalBody,
+  });
+  assert.equal(propRes.status, 200);
+  const proposalId = propRes.body.proposal.id;
+
+  const acceptRes = await api(customerToken)(`/conversations/${conversationId}/respond-proposal`, {
+    method: 'POST',
+    body: { decision: 'accept', proposalId },
+  });
+  assert.equal(acceptRes.status, 200);
+  assert.equal(acceptRes.body.status, 'Đã chốt lịch');
+  return proposalId;
+}
+
+describe('R2 & Bookings API (/api/bookings)', () => {
+  beforeEach(async () => {
+    await resetDb();
+  });
+
+  test('R2 POST /api/bookings enforces auth, admin role, 400 validation, 404, and 409 conflicts', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken, maiToken] = await Promise.all([
+      login('thao'),
+      login('linh'),
+      login('mai'),
+    ]);
+
+    const unauthRes = await api()('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(unauthRes.status, 401);
+    assert.equal(unauthRes.body.error.code, 'UNAUTHORIZED');
+
+    const customerRes = await api(linhToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(customerRes.status, 403);
+    assert.equal(customerRes.body.error.code, 'FORBIDDEN');
+
+    const staffRes = await api(maiToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(staffRes.status, 403);
+    assert.equal(staffRes.body.error.code, 'FORBIDDEN');
+
+    const missingIdRes = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: {},
+    });
+    assert.equal(missingIdRes.status, 400);
+    assert.equal(missingIdRes.body.error.code, 'BAD_REQUEST');
+    assert.ok(missingIdRes.body.error.fields);
+    assert.ok(missingIdRes.body.error.fields.conversationId);
+
+    const emptyIdRes = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: '' },
+    });
+    assert.equal(emptyIdRes.status, 400);
+    assert.equal(emptyIdRes.body.error.code, 'BAD_REQUEST');
+    assert.ok(emptyIdRes.body.error.fields.conversationId);
+
+    const notFoundRes = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-999' },
+    });
+    assert.equal(notFoundRes.status, 404);
+    assert.equal(notFoundRes.body.error.code, 'NOT_FOUND');
+
+    // Fresh c-linh-06 has no agreed proposal yet -> 409 CONFLICT
+    const notAgreedRes = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(notAgreedRes.status, 409);
+    assert.equal(notAgreedRes.body.error.code, 'CONFLICT');
+    assert.equal(typeof notAgreedRes.body.error.message, 'string');
+    assert.ok(notAgreedRes.body.error.message.length > 0);
+  });
+
+  test('R2 POST /api/bookings creates GS-1024 from agreed proposal, links conversation, and blocks duplicate booking with 409', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken] = await Promise.all([login('thao'), login('linh')]);
+
+    const beforeConv = await api(thaoToken)('/conversations/c-linh-06');
+    assert.equal(beforeConv.status, 200);
+    const beforeMessageCount = beforeConv.body.conversation.messages.length;
+
+    await proposeAndAccept(api, thaoToken, linhToken, 'c-linh-06', {
+      date: '2026-10-24',
+      makeup: '13:00 - 14:00',
+      shoot: '14:00 - 16:00',
+      room: 'Phòng B',
+      text: 'Studio đề xuất makeup 13:00–14:00 và chụp 14:00–16:00 ngày 24/10 tại Phòng B.',
+    });
+
+    const createRes = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(createRes.status, 201);
+    const { booking } = createRes.body;
+    assert.ok(booking);
+    assert.equal(booking.id, 'GS-1024');
+    assert.equal(booking.conversationId, 'c-linh-06');
+    assert.equal(booking.customerId, 'u-linh');
+    assert.equal(booking.customerName, 'Linh');
+    assert.equal(booking.serviceId, 'svc-tot-nghiep');
+    assert.equal(booking.serviceName, 'Chụp tốt nghiệp');
+    assert.equal(booking.packageId, 'pkg-tn-premium');
+    assert.equal(booking.packageName, 'Gói Tốt nghiệp Premium');
+    assert.deepEqual(booking.extras, [{ id: 'ex-makeup', name: 'Trang điểm' }]);
+    assert.equal(booking.date, '2026-10-24');
+    assert.deepEqual(booking.makeup, {
+      start: '13:00',
+      end: '14:00',
+      staffId: 'u-mai',
+      staffName: 'Mai',
+    });
+    assert.deepEqual(booking.shoot, {
+      start: '14:00',
+      end: '16:00',
+      staffId: 'u-tuan',
+      staffName: 'Tuấn',
+      roomId: 'room-b',
+      roomName: 'Phòng B',
+    });
+    assert.deepEqual(booking.price, {
+      total: 1800000,
+      deposit: 540000,
+      remaining: 1260000,
+    });
+    assert.equal(booking.status, 'Chờ cọc 30%');
+    assert.equal(booking.paymentStatus, 'Chưa cọc');
+    assert.equal(booking.photoStatus, 'Chưa có ảnh');
+    assert.equal(booking.maxSelect, 30);
+    assert.deepEqual(booking.previews, []);
+    assert.deepEqual(booking.selectedPhotoIds, []);
+    assert.equal(booking.finalLink, null);
+    assert.equal(booking.cancelReason, null);
+    assert.equal(typeof booking.createdAt, 'string');
+    assert.ok(!Number.isNaN(Date.parse(booking.createdAt)));
+
+    // Conversation now links to GS-1024 and has a system message appended
+    const afterConv = await api(thaoToken)('/conversations/c-linh-06');
+    assert.equal(afterConv.status, 200);
+    assert.equal(afterConv.body.conversation.bookingId, 'GS-1024');
+    assert.ok(afterConv.body.conversation.messages.length > beforeMessageCount);
+
+    // Staff jobs and reminders must NOT be created before deposit succeeds
+    const { rows: jobs } = await pool.query('SELECT id FROM staff_jobs');
+    assert.equal(jobs.length, 0);
+    const { rows: reminders } = await pool.query('SELECT id FROM reminders');
+    assert.equal(reminders.length, 0);
+
+    // Creating a second booking from the same conversation returns 409 CONFLICT
+    const duplicateRes = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(duplicateRes.status, 409);
+    assert.equal(duplicateRes.body.error.code, 'CONFLICT');
+  });
+
+  test('R2 GET /api/bookings enforces role scoping, omits previews/selectedPhotoIds, and sorts by id', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken, customer2Token, maiToken] = await Promise.all([
+      login('thao'),
+      login('linh'),
+      login('customer2'),
+      login('mai'),
+    ]);
+
+    const unauthRes = await api()('/bookings');
+    assert.equal(unauthRes.status, 401);
+    assert.equal(unauthRes.body.error.code, 'UNAUTHORIZED');
+
+    const staffRes = await api(maiToken)('/bookings');
+    assert.equal(staffRes.status, 403);
+    assert.equal(staffRes.body.error.code, 'FORBIDDEN');
+
+    await proposeAndAccept(api, thaoToken, linhToken, 'c-linh-06', {
+      date: '2026-10-24',
+      makeup: '13:00 - 14:00',
+      shoot: '14:00 - 16:00',
+      room: 'Phòng B',
+    });
+    const b1 = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(b1.status, 201);
+    assert.equal(b1.body.booking.id, 'GS-1024');
+
+    await proposeAndAccept(api, thaoToken, customer2Token, 'c-customer2-01', {
+      date: '2026-10-25',
+      makeup: '',
+      shoot: '10:00 - 11:00',
+      room: 'Phòng A',
+    });
+    const b2 = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-customer2-01' },
+    });
+    assert.equal(b2.status, 201);
+    assert.equal(b2.body.booking.id, 'GS-1025');
+
+    const linhList = await api(linhToken)('/bookings');
+    assert.equal(linhList.status, 200);
+    assert.deepEqual(linhList.body.bookings.map((b) => b.id), ['GS-1024']);
+    assert.equal(linhList.body.bookings[0].previews, undefined);
+    assert.equal(linhList.body.bookings[0].selectedPhotoIds, undefined);
+
+    const customer2List = await api(customer2Token)('/bookings');
+    assert.equal(customer2List.status, 200);
+    assert.deepEqual(customer2List.body.bookings.map((b) => b.id), ['GS-1025']);
+
+    const adminList = await api(thaoToken)('/bookings');
+    assert.equal(adminList.status, 200);
+    assert.deepEqual(adminList.body.bookings.map((b) => b.id), ['GS-1024', 'GS-1025']);
+    for (const item of adminList.body.bookings) {
+      assert.equal(item.previews, undefined);
+      assert.equal(item.selectedPhotoIds, undefined);
+    }
+  });
+
+  test('R2 GET /api/bookings/:id allows owner, admin, and assigned staff; denies others with 403 and 404s unknown id', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken, customer2Token, maiToken, tuanToken, staff3Token] = await Promise.all([
+      login('thao'),
+      login('linh'),
+      login('customer2'),
+      login('mai'),
+      login('tuan'),
+      login('staff3'),
+    ]);
+
+    await proposeAndAccept(api, thaoToken, linhToken, 'c-linh-06', {
+      date: '2026-10-24',
+      makeup: '13:00 - 14:00',
+      shoot: '14:00 - 16:00',
+      room: 'Phòng B',
+    });
+    const created = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(created.status, 201);
+
+    const unauthRes = await api()('/bookings/GS-1024');
+    assert.equal(unauthRes.status, 401);
+    assert.equal(unauthRes.body.error.code, 'UNAUTHORIZED');
+
+    for (const token of [linhToken, thaoToken, maiToken, tuanToken]) {
+      const okRes = await api(token)('/bookings/GS-1024');
+      assert.equal(okRes.status, 200);
+      assert.equal(okRes.body.booking.id, 'GS-1024');
+      assert.ok(Array.isArray(okRes.body.booking.previews));
+      assert.ok(Array.isArray(okRes.body.booking.selectedPhotoIds));
+    }
+
+    const otherCustomerRes = await api(customer2Token)('/bookings/GS-1024');
+    assert.equal(otherCustomerRes.status, 403);
+    assert.equal(otherCustomerRes.body.error.code, 'FORBIDDEN');
+
+    const unassignedStaffRes = await api(staff3Token)('/bookings/GS-1024');
+    assert.equal(unassignedStaffRes.status, 403);
+    assert.equal(unassignedStaffRes.body.error.code, 'FORBIDDEN');
+
+    const notFoundRes = await api(thaoToken)('/bookings/GS-9999');
+    assert.equal(notFoundRes.status, 404);
+    assert.equal(notFoundRes.body.error.code, 'NOT_FOUND');
+  });
+
+  test('R2 PATCH /api/bookings/:id handles reschedule clash 409, reschedule 200, cancel 200, validation 400, 403, and 404', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken, tuanToken] = await Promise.all([
+      login('thao'),
+      login('linh'),
+      login('tuan'),
+    ]);
+
+    await proposeAndAccept(api, thaoToken, linhToken, 'c-linh-06', {
+      date: '2026-10-24',
+      makeup: '13:00 - 14:00',
+      shoot: '14:00 - 16:00',
+      room: 'Phòng B',
+    });
+    const created = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(created.status, 201);
+
+    const unauthRes = await api()('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: { date: '2026-11-01', time: '10:00' },
+    });
+    assert.equal(unauthRes.status, 401);
+    assert.equal(unauthRes.body.error.code, 'UNAUTHORIZED');
+
+    for (const token of [linhToken, tuanToken]) {
+      const forbiddenRes = await api(token)('/bookings/GS-1024', {
+        method: 'PATCH',
+        body: { date: '2026-11-01', time: '10:00' },
+      });
+      assert.equal(forbiddenRes.status, 403);
+      assert.equal(forbiddenRes.body.error.code, 'FORBIDDEN');
+    }
+
+    const notFoundRes = await api(thaoToken)('/bookings/GS-9999', {
+      method: 'PATCH',
+      body: { date: '2026-11-01', time: '10:00' },
+    });
+    assert.equal(notFoundRes.status, 404);
+    assert.equal(notFoundRes.body.error.code, 'NOT_FOUND');
+
+    const badDateRes = await api(thaoToken)('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: { date: '24/10/2026', time: '14:00' },
+    });
+    assert.equal(badDateRes.status, 400);
+    assert.equal(badDateRes.body.error.code, 'BAD_REQUEST');
+    assert.ok(badDateRes.body.error.fields.date);
+
+    const missingCancelReasonRes = await api(thaoToken)('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: { status: 'Đã hủy', cancelReason: '' },
+    });
+    assert.equal(missingCancelReasonRes.status, 400);
+    assert.equal(missingCancelReasonRes.body.error.code, 'BAD_REQUEST');
+    assert.ok(missingCancelReasonRes.body.error.fields.cancelReason);
+
+    // R1 clash at 09:00 on 2026-10-24 (Mai is busy 08:00-12:00)
+    const clashRes = await api(thaoToken)('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: { date: '2026-10-24', time: '09:00' },
+    });
+    assert.equal(clashRes.status, 409);
+    assert.equal(clashRes.body.error.code, 'CONFLICT');
+    assert.match(clashRes.body.error.message, /Mai/u);
+    assert.match(clashRes.body.error.message, /08:00[–-]12:00/u);
+
+    // Free slot on 2026-11-01 10:00 succeeds
+    const rescheduleRes = await api(thaoToken)('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: { date: '2026-11-01', time: '10:00' },
+    });
+    assert.equal(rescheduleRes.status, 200);
+    assert.equal(rescheduleRes.body.booking.date, '2026-11-01');
+    assert.deepEqual(rescheduleRes.body.booking.makeup, {
+      start: '09:00',
+      end: '10:00',
+      staffId: 'u-mai',
+      staffName: 'Mai',
+    });
+    assert.deepEqual(rescheduleRes.body.booking.shoot, {
+      start: '10:00',
+      end: '12:00',
+      staffId: 'u-tuan',
+      staffName: 'Tuấn',
+      roomId: 'room-b',
+      roomName: 'Phòng B',
+    });
+    assert.equal(rescheduleRes.body.booking.status, 'Chờ cọc 30%');
+    assert.equal(rescheduleRes.body.booking.paymentStatus, 'Chưa cọc');
+
+    // Cancel booking
+    const cancelReason = 'Khách báo bận việc gia đình, xin huỷ lịch chụp.';
+    const cancelRes = await api(thaoToken)('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: { status: 'Đã hủy', cancelReason },
+    });
+    assert.equal(cancelRes.status, 200);
+    assert.equal(cancelRes.body.booking.status, 'Đã hủy');
+    assert.equal(cancelRes.body.booking.cancelReason, cancelReason);
+    assert.equal(cancelRes.body.booking.date, '2026-11-01');
+  });
+
+  test('R2 POST /api/bookings/:id/final-link checks 400 invalid URL before 409 photoStatus and succeeds when Đã chọn ảnh', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken] = await Promise.all([login('thao'), login('linh')]);
+
+    await proposeAndAccept(api, thaoToken, linhToken, 'c-linh-06', {
+      date: '2026-10-24',
+      makeup: '13:00 - 14:00',
+      shoot: '14:00 - 16:00',
+      room: 'Phòng B',
+    });
+    const created = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: 'c-linh-06' },
+    });
+    assert.equal(created.status, 201);
+
+    const unauthRes = await api()('/bookings/GS-1024/final-link', {
+      method: 'POST',
+      body: { url: 'https://files.gradstudio.test/final/GS-1024.zip' },
+    });
+    assert.equal(unauthRes.status, 401);
+    assert.equal(unauthRes.body.error.code, 'UNAUTHORIZED');
+
+    const nonAdminRes = await api(linhToken)('/bookings/GS-1024/final-link', {
+      method: 'POST',
+      body: { url: 'https://files.gradstudio.test/final/GS-1024.zip' },
+    });
+    assert.equal(nonAdminRes.status, 403);
+    assert.equal(nonAdminRes.body.error.code, 'FORBIDDEN');
+
+    // Invalid URL must return 400 even when photoStatus is still 'Chưa có ảnh'
+    const invalidUrlRes = await api(thaoToken)('/bookings/GS-1024/final-link', {
+      method: 'POST',
+      body: { url: 'anh-cuoi-GS-1024' },
+    });
+    assert.equal(invalidUrlRes.status, 400);
+    assert.equal(invalidUrlRes.body.error.code, 'BAD_REQUEST');
+    assert.ok(invalidUrlRes.body.error.fields.url);
+
+    const nonHttpRes = await api(thaoToken)('/bookings/GS-1024/final-link', {
+      method: 'POST',
+      body: { url: 'ftp://files.gradstudio.test/final/GS-1024.zip' },
+    });
+    assert.equal(nonHttpRes.status, 400);
+    assert.equal(nonHttpRes.body.error.code, 'BAD_REQUEST');
+    assert.ok(nonHttpRes.body.error.fields.url);
+
+    // Valid URL while photoStatus !== 'Đã chọn ảnh' -> 409 CONFLICT
+    const notReadyRes = await api(thaoToken)('/bookings/GS-1024/final-link', {
+      method: 'POST',
+      body: { url: 'https://files.gradstudio.test/final/GS-1024.zip' },
+    });
+    assert.equal(notReadyRes.status, 409);
+    assert.equal(notReadyRes.body.error.code, 'CONFLICT');
+
+    // Advance booking to paid deposit + photo selection in DB, then attach final link
+    const { rows: bookingRows } = await pool.query(
+      "UPDATE bookings SET status = 'Đã đặt lịch' WHERE code = 'GS-1024' RETURNING id",
+    );
+    const bookingDbId = bookingRows[0].id;
+    await pool.query(
+      `INSERT INTO payments (txn_ref, booking_id, kind, amount_vnd, status, processed_at)
+       VALUES ('tx-dep-1024', $1, 'deposit', 540000, 'paid', CURRENT_TIMESTAMP)`,
+      [bookingDbId],
+    );
+    await pool.query(
+      `INSERT INTO staff_jobs (id, booking_id, staff_id, kind, status)
+       VALUES ('job-1024-photo', $1, 'u-tuan', 'photographer', 'Hoàn thành')`,
+      [bookingDbId],
+    );
+    await pool.query(
+      `INSERT INTO previews (id, job_id, storage_name, content_type, size_bytes)
+       VALUES ('prv-1024-1', 'job-1024-photo', 'prv-1024-1.jpg', 'image/jpeg', 1024)`,
+    );
+    await pool.query(
+      `INSERT INTO photo_selections (booking_id, submitted_at)
+       VALUES ($1, CURRENT_TIMESTAMP)`,
+      [bookingDbId],
+    );
+    await pool.query(
+      `INSERT INTO selected_photos (booking_id, preview_id)
+       VALUES ($1, 'prv-1024-1')`,
+      [bookingDbId],
+    );
+
+    const finalUrl = 'https://files.gradstudio.test/final/GS-1024.zip';
+    const okRes = await api(thaoToken)('/bookings/GS-1024/final-link', {
+      method: 'POST',
+      body: { url: finalUrl },
+    });
+    assert.equal(okRes.status, 200);
+    assert.deepEqual(okRes.body, {
+      booking: {
+        id: 'GS-1024',
+        status: 'Đã đặt lịch',
+        paymentStatus: 'Đã cọc 30%',
+        photoStatus: 'Đã có link ảnh cuối',
+        finalLink: finalUrl,
+      },
+    });
+  });
+});
