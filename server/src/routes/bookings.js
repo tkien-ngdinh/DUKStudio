@@ -174,7 +174,7 @@ function derivePhotoStatus(row, hasSelection, previewCount) {
   return 'Chưa có ảnh';
 }
 
-function formatBookingRow(row, extras, previews, selectedPhotoIds, includeGallery) {
+function formatBookingRow(row, extras, previews, selectedPhotoIds, includeGallery, viewerRole) {
   const booking = {
     id: row.code,
     conversationId: row.conversation_id,
@@ -215,6 +215,15 @@ function formatBookingRow(row, extras, previews, selectedPhotoIds, includeGaller
     cancelReason: row.cancel_reason ?? null,
     createdAt: row.created_at.toISOString(),
   };
+
+  if (row.unapplied_txn_ref && (viewerRole === 'customer' || viewerRole === 'admin')) {
+    const receivedAt = row.unapplied_received_at ?? row.unapplied_created_at;
+    booking.unappliedDeposit = {
+      transactionId: row.unapplied_txn_ref,
+      amount: row.unapplied_amount_vnd,
+      receivedAt: receivedAt ? receivedAt.toISOString() : null,
+    };
+  }
 
   if (includeGallery) {
     booking.previews = previews;
@@ -265,7 +274,11 @@ const BOOKING_BASE_SELECT = `
          ) AS has_paid_remaining,
          EXISTS (
            SELECT 1 FROM photo_selections ps WHERE ps.booking_id = b.id
-         ) AS has_selection
+         ) AS has_selection,
+         up.txn_ref AS unapplied_txn_ref,
+         up.amount_vnd AS unapplied_amount_vnd,
+         up.processed_at AS unapplied_received_at,
+         up.created_at AS unapplied_created_at
   FROM bookings b
   JOIN users cu ON cu.id = b.customer_id
   JOIN packages p ON p.id = b.package_id
@@ -273,9 +286,16 @@ const BOOKING_BASE_SELECT = `
   JOIN users pu ON pu.id = b.photographer_id
   LEFT JOIN users mu ON mu.id = b.makeup_staff_id
   LEFT JOIN rooms r ON r.id = b.room_id
+  LEFT JOIN LATERAL (
+    SELECT pm.txn_ref, pm.amount_vnd, pm.processed_at, pm.created_at
+    FROM payments pm
+    WHERE pm.booking_id = b.id AND pm.kind = 'deposit' AND pm.status = 'paid_unapplied'
+    ORDER BY pm.created_at DESC, pm.txn_ref DESC
+    LIMIT 1
+  ) up ON TRUE
 `;
 
-async function hydrateBookings(client, rows, includeGallery) {
+async function hydrateBookings(client, rows, includeGallery, viewerRole = 'admin') {
   if (rows.length === 0) return [];
 
   const bookingIds = rows.map((r) => r.id);
@@ -342,6 +362,7 @@ async function hydrateBookings(client, rows, includeGallery) {
     previewsMap.get(row.id) ?? [],
     selectedMap.get(row.id) ?? [],
     includeGallery,
+    viewerRole,
   ));
 }
 
@@ -564,7 +585,7 @@ function createBookingsRouter() {
           : `${BOOKING_BASE_SELECT} ORDER BY b.id ASC`;
         const params = isCustomer ? [req.auth.userId] : [];
         const { rows } = await pool.query(query, params);
-        const bookings = await hydrateBookings(pool, rows, false);
+        const bookings = await hydrateBookings(pool, rows, false, req.auth.role);
         return res.status(200).json({ bookings });
       } catch (error) {
         return next(error);
@@ -596,7 +617,7 @@ function createBookingsRouter() {
           return next(new ApiError(403, 'Access denied. This booking belongs to another customer'));
         }
 
-        const [booking] = await hydrateBookings(pool, rows, true);
+        const [booking] = await hydrateBookings(pool, rows, true, role);
         return res.status(200).json({ booking });
       } catch (error) {
         return next(error);
