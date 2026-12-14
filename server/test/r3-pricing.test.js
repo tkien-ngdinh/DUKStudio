@@ -61,10 +61,51 @@ describe('R3 Server-side Pricing (/api/bookings)', () => {
       'SELECT total_vnd, deposit_vnd, remaining_vnd FROM bookings WHERE code = $1',
       [res.body.booking.id],
     );
+    assert.equal(typeof rows[0].total_vnd, 'number');
+    assert.equal(typeof rows[0].deposit_vnd, 'number');
+    assert.equal(typeof rows[0].remaining_vnd, 'number');
     assert.deepEqual(rows[0], {
       total_vnd: 1800000,
       deposit_vnd: 540000,
       remaining_vnd: 1260000,
+    });
+  });
+
+  test('R3 extras do not change fixed package price', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken] = await Promise.all([login('thao'), login('linh')]);
+
+    await pool.query("UPDATE conversations SET status = 'Hoàn thành' WHERE id = 'c-linh-06'");
+
+    const inquiryRes = await api(linhToken)('/conversations', {
+      method: 'POST',
+      body: {
+        packageId: 'pkg-tn-co-ban',
+        preferredDate: '2026-10-28',
+        extras: ['ex-makeup', 'ex-hair'],
+        message: 'Em đặt gói cơ bản kèm ghi chú trang điểm và làm tóc.',
+      },
+    });
+    assert.equal(inquiryRes.status, 201);
+    const convId = inquiryRes.body.conversation.id;
+
+    await proposeAndAccept(api, thaoToken, linhToken, convId, {
+      date: '2026-10-28',
+      makeup: '',
+      shoot: '09:00 - 10:00',
+      room: 'Phòng A',
+    });
+
+    const bookingRes = await api(thaoToken)('/bookings', {
+      method: 'POST',
+      body: { conversationId: convId },
+    });
+    assert.equal(bookingRes.status, 201);
+    assert.equal(bookingRes.body.booking.extras.length, 2);
+    assertIntegerVndPrice(bookingRes.body.booking.price, {
+      total: 1200000,
+      deposit: 360000,
+      remaining: 840000,
     });
   });
 
@@ -138,6 +179,9 @@ describe('R3 Server-side Pricing (/api/bookings)', () => {
         total_vnd: 1000,
         deposit: 300,
         remaining: 700,
+        status: 'Đã đặt lịch',
+        paymentStatus: 'Đã thanh toán đủ',
+        maxSelect: 99,
       },
     });
 
@@ -148,6 +192,9 @@ describe('R3 Server-side Pricing (/api/bookings)', () => {
       const { rows } = await pool.query('SELECT id FROM bookings');
       assert.equal(rows.length, 0);
     } else {
+      assert.equal(tamperedRes.body.booking.status, 'Chờ cọc 30%');
+      assert.equal(tamperedRes.body.booking.paymentStatus, 'Chưa cọc');
+      assert.equal(tamperedRes.body.booking.maxSelect, 30);
       assertIntegerVndPrice(tamperedRes.body.booking.price, {
         total: 1800000,
         deposit: 540000,
