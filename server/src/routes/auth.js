@@ -10,6 +10,7 @@ const { findUserForSignIn, findUserProfile } = require('../db/users');
 const { authenticationRequired, requireAuth } = require('../middleware/auth');
 const { ApiError } = require('../middleware/error');
 const { validate } = require('../middleware/validate');
+const { comparePassword } = require('../security/passwords');
 
 // Compare a bcrypt hash even when the login identifier has no matching account.
 const unknownUserHash = bcrypt.hashSync(randomBytes(32).toString('hex'), 10);
@@ -24,7 +25,7 @@ async function signIn(req, res, next) {
   try {
     const account = await findUserForSignIn(req.body.email);
     const { password_hash: passwordHash, ...user } = account ?? {};
-    const matches = await bcrypt.compare(req.body.password, passwordHash ?? unknownUserHash);
+    const matches = await comparePassword(req.body.password, passwordHash ?? unknownUserHash);
     if (!account || !matches) return next(new ApiError(401, 'Invalid email or password'));
 
     const token = jwt.sign({ role: user.role }, JWT_SECRET, {

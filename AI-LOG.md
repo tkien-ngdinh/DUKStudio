@@ -2731,3 +2731,23 @@ Integration: Compared PR #29 at 281b30e to Task 13 using main at a7bb971. The on
 Checks: `npm test` passed 73/73 on the Task 13 branch and 90/90 on the combined snapshot. Both runs used Node.js 22.23.5, dedicated local PostgreSQL 17.12 databases, APP_NOW=2026-10-23T14:00 and CORS_ORIGIN=http://localhost:4173. The combined snapshot installed 103 locked packages with npm ci --ignore-scripts --offline. A separate check matched both rounding expressions on 40 inputs, including the PostgreSQL integer limit.
 
 Commit evidence: Codex made commits 4361636, ad15009 and 4c114a1 under Kiên's verified Git identity with his explicit authorization. The paired brief is in 5dbcfb1. BACKEND.md integration remains assigned to Uyên under Task 27.
+
+### A33-task26 - 2026-12-15 - Implement and verify the G11 Superadmin API
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, Node.js, npm, PostgreSQL and the course contract checker.
+Model: gpt-6.2-sol.
+
+Asked for: Implement all four routes in `docs/api/10-admin.md` for PA4 tracker STT 26. Run the tests before and after implementation, verify readiness, prepare the PR for Nguyễn Thanh Hạ Uyên and update the tracker. See B33-task26 in `brief.md`.
+
+Kept: The PA4 contract, seed, schema, package lock, existing authentication tokens, existing bcrypt account hashes and the shared Express error shape.
+
+Changed: Added Superadmin-only account list and creation and studio settings read and update. Administrator creation forces the Admin role, uses a normalized email and an atomic PostgreSQL uniqueness check, and returns public account fields. New accounts use bcrypt. Passwords over bcrypt's 72-byte input limit are prehashed and marked so sign-in compares their full input. The settings update uses the same database row as the daily schedule and validates the opening range and reminder interval.
+
+Rejected: The initial database code had missing interpolation markers in the generated user ID and the opening-hours response. Source inspection exposed both before the green run. Corrected the implementation and kept the committed tests intact. Retained runtime IDs and application-clock timestamps when the optional strict checker compared them with the mock's fixed example values.
+
+Checks: On Node 22.23.5 and disposable PostgreSQL 17.12, `npm ci --ignore-scripts --offline` installed 103 locked packages. In the test-only checkout, `node --test test/admin.test.js` exited 1 with seven missing-route `404` failures and successful demo sign-ins. The same file passed 7/7 after implementation. `npm test` passed 97/97 in approximately 175 seconds. Syntax and diff checks passed, and `git diff -- server/test` against the test checkpoint showed no modified tests. Two runs of `npm run seed` matched across 23 tables with salted password hashes excluded. `npm start` listened in 2.9 seconds using the disposable contract database.
+
+Contract check: `node tools/contract-check.mjs --base http://localhost:3001 --only 10-admin.md` passed 9/9 for status and response shape. The optional strict run passed 6/9. Differences were a seeded timestamp's ISO precision and the mock's fixed account ID and timestamps. The full check passed 81/121. All 40 failures were outside the G11 file, from unmounted clash-check, payment, reminder, staff-job and gallery routes or proposal and booking setup conflicts.
+
+Evidence: `b4657ac` is the separately committed failing test checkpoint. `85664cf` implements the routes. The paired brief is `77e18c3`. Kiên explicitly authorized the Task 26 commits and requested publication for Uyên's review.
