@@ -2794,3 +2794,25 @@ Rejected: The review claim that busboy's `Malformed part header` error returned 
 Checks: Before the code fix, `node --test test/s5-upload-review.test.js` exited 1 with 3 failing and 6 passing tests. The failures were `500 !== 201` for `prev-100` and the empty and blank `UPLOAD_DIR` cases. The six passing tests protect behavior that was already correct. After the fix the same file passed 9/9 and the full `npm test` passed 114/114. `node tools/contract-check.mjs --base http://localhost:3001 --only 08-jobs.md` on a freshly seeded server passed 3/5. The two upload and download not-found examples passed. The two failures are `GET /api/staff/jobs`, which belongs to Task 27 and has no route yet. The Docker container `dukstudio-pg` and Docker Desktop were restarted for these runs.
 
 Commit evidence: `90f2fba` is the test commit and `f4d6950` is the fix commit, made by the contributor with the test first. The agent made no commit. The new tests were run red before the fix was edited, but they were committed only afterwards, so the red run is recorded here and not in history. The paired brief entry is B35-task20.
+
+### A36-task20 - 2026-12-15 - Address the round 2 review of the S5 upload with a real test-first split
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, GitHub CLI, Node.js, npm, PostgreSQL, Docker and the course contract checker.
+Model: Claude Sonnet 5.5.
+
+Asked for: Read Diệp's round 2 review of PR #32 and fix it. The review asked for the tests first, a real commit, and only then the code. The request had two Vietnamese follow-ups. See B36-task20 in `brief.md`.
+
+Kept: Every assertion in `server/test/s5-upload.test.js` and in the nine tests of A35-task20, the contract, seed, schema, package files and `docs/api/`. The review's request not to add a `409` booking-status check was followed.
+
+Changed: The agent first read the review from the pull request with the GitHub CLI.
+- Step 1, tests only: appended seven S5 tests to `server/test/s5-upload-review.test.js` for the `UPLOAD_DIR` startup guard, a NUL byte in the job and preview ids, two files, a wrong field name and a text `file` field, JSON bodies on the upload route, a WebP download, a preview whose file is missing from disk, and two parallel uploads. No file under `server/src` was edited in this step.
+- Step 2, code only: `env.js` now stops with a clear message when `UPLOAD_DIR` is inside `server/src` or contains a NUL byte. `uploads.js` answers 404 for a NUL byte in an id, removes a partly written file unless the failure is `EEXIST`, allows only JPEG, PNG and WebP stored types, rejects an unsafe stored file name, and uses `Router`, a `PNG_SIGNATURE` constant and the clearer `max_seq` name.
+- Follow-up 1 (we asked in Vietnamese): committed the tests and asked for step 2.
+- Follow-up 2 (we asked in Vietnamese): committed the code and asked for this log entry and the paired brief entry.
+
+Rejected: The review asked for a test with a NUL byte in `UPLOAD_DIR`. Node does not allow a NUL byte in an environment variable, so that case has no test, and the guard checks it without one. The first run of the new tests failed on `ECONNREFUSED` because Docker had stopped, so it was discarded and Docker Desktop and `dukstudio-pg` were restarted before the red run counted.
+
+Checks: With the test file committed and no source change, `node --test test/s5-upload-review.test.js` passed 14 and failed 2. The failures were `UPLOAD_DIR=./src` exiting 0 instead of 1 and a NUL byte in an id answering `500 !== 404`. The five other new tests protect behavior that was already correct. After the code change the same file passed 16/16. `git diff -- server/test` against the test commit was empty and no test contains `.skip`, `.only` or `todo`. `npm test` passed 121/121. `node tools/contract-check.mjs --base http://localhost:3001 --only 08-jobs.md` on a freshly seeded server passed 3/5 and passed 2/5 with `--strict-values`. The two upload and download not-found examples passed in both runs. The two `GET /api/staff/jobs` examples fail because Task 27 has no route. The `PATCH /api/staff/jobs/job-999` example passes in the normal run only because the generic "Route not found." 404 matches its status and shape, and it fails with `--strict-values` for the same reason.
+
+Commit evidence: `0c25565` is the test commit and `ee01137` is the fix commit, made by the contributor with a real commit between the two prompts. The agent made no commit. The paired brief entry is B36-task20.
