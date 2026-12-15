@@ -669,6 +669,12 @@ function createBookingsRouter() {
           throw new ApiError(404, `Booking ${req.params.id} not found`);
         }
         const existing = existingRes.rows[0];
+        if (existing.status === 'Đã hủy') {
+          throw new ApiError(409, 'Cannot update a cancelled booking');
+        }
+        if (existing.status === 'Hoàn thành') {
+          throw new ApiError(409, 'Cannot update a completed booking');
+        }
 
         if (req.body.status === 'Đã hủy') {
           await client.query(
@@ -676,6 +682,10 @@ function createBookingsRouter() {
              SET status = 'Đã hủy', cancel_reason = $1
              WHERE id = $2`,
             [req.body.cancelReason, existing.id],
+          );
+          await client.query(
+            'DELETE FROM reminders WHERE booking_id = $1 AND sent_at IS NULL',
+            [existing.id],
           );
         } else {
           const { date, time } = req.body;
@@ -794,6 +804,9 @@ function createBookingsRouter() {
           [lockRes.rows[0].id],
         );
         const row = rows[0];
+        if (row.status === 'Đã hủy') {
+          throw new ApiError(409, 'Cannot add the final link for a cancelled booking');
+        }
         const photoStatus = derivePhotoStatus(row, row.has_selection, 0);
         if (photoStatus !== 'Đã chọn ảnh') {
           throw new ApiError(409, 'Cannot add the final link: the customer has not chosen photos yet');
