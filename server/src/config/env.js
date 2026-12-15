@@ -1,6 +1,6 @@
 'use strict';
 
-const { APP_NOW, DATABASE_URL, JWT_SECRET, PORT = '3001', UPLOAD_DIR = './uploads' } = process.env;
+const { APP_NOW, DATABASE_URL, JWT_SECRET, PORT = '3001', UPLOAD_DIR } = process.env;
 
 if (!JWT_SECRET?.trim()) {
   console.error('JWT_SECRET is required. Set it before starting the server.');
@@ -18,5 +18,5 @@ module.exports = Object.freeze({
   DATABASE_URL,
   JWT_SECRET,
   PORT: port,
-  UPLOAD_DIR,
+  UPLOAD_DIR: UPLOAD_DIR?.trim() || './uploads',
 });

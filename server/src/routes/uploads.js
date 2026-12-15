@@ -43,10 +43,8 @@ function parseUpload(req, res, next) {
         file: 'File size must not exceed 5MB (5242880 bytes)',
       }));
     }
-    if (error instanceof multer.MulterError || /multipart|boundary|form/iu.test(error.message)) {
-      return next(new ApiError(400, 'Invalid upload', { file: 'A single image file is required in the "file" field' }));
-    }
-    return next(error);
+    // Any other failure while parsing the multipart stream is caused by the request body.
+    return next(new ApiError(400, 'Invalid upload', { file: 'A single image file is required in the "file" field' }));
   });
 }
 
@@ -67,26 +65,32 @@ async function loadJob(req, _res, next) {
 async function savePreview(job, file, image) {
   const filename = `${crypto.randomUUID()}.${image.ext}`;
   const target = path.join(uploadRoot, filename);
-  await fs.mkdir(uploadRoot, { recursive: true });
-  await fs.writeFile(target, file.buffer, { flag: 'wx', mode: 0o600 });
-
   const client = await pool.connect();
+  let written = false;
   try {
+    await fs.mkdir(uploadRoot, { recursive: true });
+    await fs.writeFile(target, file.buffer, { flag: 'wx', mode: 0o600 });
+    written = true;
+
     await client.query('BEGIN');
     await client.query("SELECT pg_advisory_xact_lock(hashtext('gradstudio.previews'))");
+    const { rows: [last] } = await client.query(
+      `SELECT COALESCE(MAX(substring(id FROM 6)::bigint), 0) AS last
+       FROM previews
+       WHERE id ~ '^prev-[0-9]+$'`,
+    );
+    const id = `prev-${String(BigInt(last.last) + 1n).padStart(2, '0')}`;
     const { rows } = await client.query(
       `INSERT INTO previews (id, job_id, storage_name, content_type, size_bytes, uploaded_at)
-       SELECT 'prev-' || lpad((COALESCE(MAX(substring(id FROM 6)::int), 0) + 1)::text, 2, '0'),
-              $1, $2, $3, $4, $5
-       FROM previews
+       VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING id, uploaded_at`,
-      [job.id, filename, image.type, file.size, now()],
+      [id, job.id, filename, image.type, file.size, now()],
     );
     await client.query('COMMIT');
     return { id: rows[0].id, filename, uploadedAt: rows[0].uploaded_at };
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
-    await fs.rm(target, { force: true });
+    if (written) await fs.rm(target, { force: true }).catch(() => {});
     throw error;
   } finally {
     client.release();
