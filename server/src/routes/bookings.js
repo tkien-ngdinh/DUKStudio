@@ -620,24 +620,40 @@ function createBookingsRouter() {
     requireRole('customer', 'admin', 'staff'),
     async (req, res, next) => {
       try {
-        const { rows } = await pool.query(
-          `${BOOKING_BASE_SELECT} WHERE b.code = $1`,
+        if (req.params.id.includes('\0')) {
+          return next(new ApiError(404, `Booking ${req.params.id} not found`));
+        }
+        // Authorize using minimal access-control columns before reading booking details.
+        const accessRes = await pool.query(
+          `SELECT id, customer_id, photographer_id, makeup_staff_id
+           FROM bookings
+           WHERE code = $1`,
           [req.params.id],
         );
-        if (rows.length === 0) {
+        if (accessRes.rowCount === 0) {
           return next(new ApiError(404, `Booking ${req.params.id} not found`));
         }
 
-        const row = rows[0];
+        const accessRow = accessRes.rows[0];
         const { role, userId } = req.auth;
-        const isOwner = role === 'customer' && row.customer_id === userId;
+        const isOwner = role === 'customer' && accessRow.customer_id === userId;
         const isAssignedStaff = role === 'staff'
-          && (row.photographer_id === userId || row.makeup_staff_id === userId);
+          && (accessRow.photographer_id === userId || accessRow.makeup_staff_id === userId);
 
         if (role !== 'admin' && !isOwner && !isAssignedStaff) {
-          return next(new ApiError(403, 'Access denied. This booking belongs to another customer'));
+          let message = 'Access denied.';
+          if (role === 'customer') {
+            message = 'Access denied. This booking belongs to another customer';
+          } else if (role === 'staff') {
+            message = 'Access denied. You are not assigned to this booking';
+          }
+          return next(new ApiError(403, message));
         }
 
+        const { rows } = await pool.query(
+          `${BOOKING_BASE_SELECT} WHERE b.id = $1`,
+          [accessRow.id],
+        );
         const [booking] = await hydrateBookings(pool, rows, true, role);
         return res.status(200).json({ booking });
       } catch (error) {
@@ -654,6 +670,9 @@ function createBookingsRouter() {
     async (req, res, next) => {
       let client;
       try {
+        if (req.params.id.includes('\0')) {
+          throw new ApiError(404, `Booking ${req.params.id} not found`);
+        }
         client = await pool.connect();
         await client.query('BEGIN');
 
@@ -669,6 +688,12 @@ function createBookingsRouter() {
           throw new ApiError(404, `Booking ${req.params.id} not found`);
         }
         const existing = existingRes.rows[0];
+        if (existing.status === 'Đã hủy') {
+          throw new ApiError(409, 'Cannot update a cancelled booking');
+        }
+        if (existing.status === 'Hoàn thành') {
+          throw new ApiError(409, 'Cannot update a completed booking');
+        }
 
         if (req.body.status === 'Đã hủy') {
           await client.query(
@@ -676,6 +701,10 @@ function createBookingsRouter() {
              SET status = 'Đã hủy', cancel_reason = $1
              WHERE id = $2`,
             [req.body.cancelReason, existing.id],
+          );
+          await client.query(
+            'DELETE FROM reminders WHERE booking_id = $1 AND sent_at IS NULL',
+            [existing.id],
           );
         } else {
           const { date, time } = req.body;
@@ -778,6 +807,9 @@ function createBookingsRouter() {
     async (req, res, next) => {
       let client;
       try {
+        if (req.params.id.includes('\0')) {
+          throw new ApiError(404, `Booking ${req.params.id} not found`);
+        }
         client = await pool.connect();
         await client.query('BEGIN');
 
@@ -794,6 +826,9 @@ function createBookingsRouter() {
           [lockRes.rows[0].id],
         );
         const row = rows[0];
+        if (row.status === 'Đã hủy') {
+          throw new ApiError(409, 'Cannot add the final link for a cancelled booking');
+        }
         const photoStatus = derivePhotoStatus(row, row.has_selection, 0);
         if (photoStatus !== 'Đã chọn ảnh') {
           throw new ApiError(409, 'Cannot add the final link: the customer has not chosen photos yet');
