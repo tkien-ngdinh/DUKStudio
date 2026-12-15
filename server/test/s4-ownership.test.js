@@ -784,4 +784,74 @@ describe('S4 Ownership, Role Access, and List Scoping', () => {
     assert.equal(okRes.status, 200);
     assert.equal(okRes.body.job.status, 'Đang làm');
   });
+
+  test('S4 NUL byte (%00) in :id parameters answers 404 NOT_FOUND instead of 500 across jobs, bookings, and conversations', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken, tuanToken] = await Promise.all([
+      login('thao'),
+      login('linh'),
+      login('tuan'),
+    ]);
+
+    const gs1024 = await createBookingFromThread(api, thaoToken, linhToken, 'c-linh-06', {
+      date: '2026-10-24',
+      makeup: '13:00 - 14:00',
+      shoot: '14:00 - 16:00',
+      room: 'Phòng B',
+    });
+    assert.equal(gs1024.id, 'GS-1024');
+
+    const { rows: bRows } = await pool.query(
+      "UPDATE bookings SET status = 'Đã đặt lịch' WHERE code = 'GS-1024' RETURNING id",
+    );
+    await pool.query(
+      `INSERT INTO staff_jobs (id, booking_id, staff_id, kind, status)
+       VALUES ('job-101', $1, 'u-tuan', 'photographer', 'Chưa bắt đầu')`,
+      [bRows[0].id],
+    );
+
+    const jobNulRes = await api(tuanToken)('/staff/jobs/job-101%00', {
+      method: 'PATCH',
+      body: { status: 'Đang làm' },
+    });
+    assert.equal(jobNulRes.status, 404);
+    assert.equal(jobNulRes.body.error.code, 'NOT_FOUND');
+
+    const bookingGetNulRes = await api(thaoToken)('/bookings/GS-1024%00');
+    assert.equal(bookingGetNulRes.status, 404);
+    assert.equal(bookingGetNulRes.body.error.code, 'NOT_FOUND');
+
+    const bookingPatchNulRes = await api(thaoToken)('/bookings/GS-1024%00', {
+      method: 'PATCH',
+      body: { date: '2026-10-26', time: '14:00' },
+    });
+    assert.equal(bookingPatchNulRes.status, 404);
+    assert.equal(bookingPatchNulRes.body.error.code, 'NOT_FOUND');
+
+    const finalLinkNulRes = await api(thaoToken)('/bookings/GS-1024%00/final-link', {
+      method: 'POST',
+      body: { url: 'https://files.gradstudio.test/final/GS-1024.zip' },
+    });
+    assert.equal(finalLinkNulRes.status, 404);
+    assert.equal(finalLinkNulRes.body.error.code, 'NOT_FOUND');
+
+    const convGetNulRes = await api(linhToken)('/conversations/c-linh-06%00');
+    assert.equal(convGetNulRes.status, 404);
+    assert.equal(convGetNulRes.body.error.code, 'NOT_FOUND');
+
+    const convMsgNulRes = await api(linhToken)('/conversations/c-linh-06%00/messages', {
+      method: 'POST',
+      body: { text: 'Hello' },
+    });
+    assert.equal(convMsgNulRes.status, 404);
+    assert.equal(convMsgNulRes.body.error.code, 'NOT_FOUND');
+
+    // Positive controls on valid IDs succeed
+    assert.equal((await api(thaoToken)('/bookings/GS-1024')).status, 200);
+    assert.equal((await api(linhToken)('/conversations/c-linh-06')).status, 200);
+    assert.equal((await api(tuanToken)('/staff/jobs/job-101', {
+      method: 'PATCH',
+      body: { status: 'Đang làm' },
+    })).status, 200);
+  });
 });
