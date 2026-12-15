@@ -997,3 +997,42 @@ Execution decisions: Use a dedicated branch from `914800e`, the shared Express v
 Acceptance checks: Run the G11 HTTP tests against a disposable PostgreSQL 17 database before and after implementation. Run the full offline server suite and the course contract checker. Distinguish the four G11 routes from outstanding integration across other resources. Route-specific findings belong with this task, and the review request does not authorize merging.
 
 Related AI-log entry: A33-task26. Test-only commit `b4657ac` precedes implementation commit `85664cf`.
+
+### B34-task20 - Implement S5 preview upload and download
+
+Date: 2026-12-15 (Asia/Saigon).
+Requester: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, Node.js and PostgreSQL.
+Model: Claude Sonnet 5.5.
+
+PA4 tracker STT 20 covers S5. The operations are `POST /api/staff/jobs/:id/previews` and `GET /api/previews/:id`, as specified in `docs/api/08-jobs.md`.
+
+Prompt 1 (tests only):
+
+~~~text
+Task 20 (S5 upload). Write ONLY tests in server/test/s5*.test.js. Do not touch server/src, docs/api, the seed or the schema, and do not run git commit.
+Read docs/api/ (upload and preview download endpoints), server/test/helpers and AGENTS.md first.
+Every test name starts with "S5". Each failing-path test is paired with a successful request, so it cannot pass just because of a 404.
+Cover these cases:
+1. A real JPEG, PNG and WebP uploaded by the assigned staff is accepted (201). The stored file name is a randomUUID inside UPLOAD_DIR, not under server/src.
+2. A file exactly at the 5 MB limit is accepted, and a file 1 byte over is rejected with 413 or 400.
+3. An HTML file named photo.jpg with declared type image/jpeg is rejected (magic bytes).
+4. A real JPEG named "../../index.js" is accepted but stored under a generated name, and nothing is written outside UPLOAD_DIR.
+5. After every rejected upload, UPLOAD_DIR contains no leftover files.
+6. A non-assigned staff, a customer, and no token get 403 or 401 on upload.
+7. Preview download is allowed for the booking's customer, the assigned staff and an admin. It returns 403 or 404 for customer2 and a non-assigned staff, and 401 without a token.
+8. The download response has an image Content-Type and X-Content-Type-Options: nosniff.
+Run the tests and show me that they fail for the right reason (a missing endpoint or missing behavior, not a syntax error). No .skip, .only or todo.
+~~~
+
+Prompt 2 (implementation):
+
+~~~text
+The S5 tests are committed. Implement routes/uploads.js (use multer with memory storage and a 5 MB limit, validate magic bytes for JPEG/PNG/WebP, save as crypto.randomUUID() inside UPLOAD_DIR read from the env module, check assigned-staff permission inside the query, no SQL string concatenation). Mount it in app.js. Do NOT edit anything under server/test. Run the same S5 tests unchanged until they pass, then run the full npm test. Do not run git commit.
+~~~
+
+Execution decisions: Work on `uyen/pa4-task-20-s5`. Run the tests against the disposable PostgreSQL 17 database before and after implementation. Keep the contract, seed and schema unchanged. Use the application clock for upload timestamps and read `UPLOAD_DIR` only through the env module. The agent does not commit, so the contributor commits the test before the implementation.
+
+Acceptance checks: The S5 tests fail only because the routes are missing, then pass unchanged, and the full offline suite passes. No test contains `.skip`, `.only` or `todo`. A contract check of `08-jobs.md` and review by Nguyễn Đình Trung Kiên remain outstanding.
+
+Related AI-log entry: A34-task20. Test commit `e1c7faa` precedes implementation commit `34ead80`.
