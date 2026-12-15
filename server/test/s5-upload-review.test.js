@@ -202,3 +202,147 @@ describe('S5 review follow-up: default upload directory', () => {
     assert.equal(loadEnv({ UPLOAD_DIR: uploadDir }), path.resolve(uploadDir));
   });
 });
+
+function webpBytes(size = 64) {
+  const bytes = Buffer.alloc(size, 0x20);
+  bytes.write('RIFF', 0, 'ascii');
+  bytes.writeUInt32LE(size - 8, 4);
+  bytes.write('WEBP', 8, 'ascii');
+  return bytes;
+}
+
+function loadEnvRaw(extra) {
+  const result = spawnSync(process.execPath, [
+    '-e',
+    'const c = require(process.argv[1]); console.log(c.UPLOAD_DIR);',
+    envPath,
+  ], { cwd: serverDir, env: { JWT_SECRET: 'test-only-config-value', ...extra }, encoding: 'utf8', timeout: 5000 });
+  assert.ifError(result.error);
+  return result;
+}
+
+describe('S5 review round 2: UPLOAD_DIR startup guard', () => {
+  test('S5 startup refuses an UPLOAD_DIR inside server/src and accepts one outside it', () => {
+    const accepted = loadEnvRaw({ UPLOAD_DIR: uploadDir });
+    assert.equal(accepted.status, 0, accepted.stderr);
+
+    for (const inside of ['./src', './src/uploads', path.join(serverDir, 'src', 'uploads')]) {
+      const refused = loadEnvRaw({ UPLOAD_DIR: inside });
+      assert.equal(refused.status, 1, `Expected ${inside} to be refused`);
+      assert.match(refused.stderr, /\bUPLOAD_DIR\b/u);
+    }
+
+    const sibling = loadEnvRaw({ UPLOAD_DIR: './src-uploads' });
+    assert.equal(sibling.status, 0, 'A sibling directory whose name starts with "src" is outside server/src');
+  });
+});
+
+describe('S5 review round 2: request edge cases', () => {
+  beforeEach(async () => {
+    await resetDb();
+    for (const name of storedFiles()) fs.rmSync(path.join(uploadDir, name), { force: true });
+  });
+
+  async function upload(api, token, body, headers) {
+    return api(token)('/staff/jobs/job-101/previews', { method: 'POST', body, headers });
+  }
+
+  test('S5 a NUL byte in the job or preview id answers 404, not 500', async (t) => {
+    const { api, tokens } = await setup(t);
+
+    const job = await api(tokens.tuan)('/staff/jobs/job%00/previews', {
+      method: 'POST',
+      body: form(pngBytes(), 'a.png', 'image/png'),
+    });
+    assert.equal(job.status, 404);
+    assert.equal(job.body.error.code, 'NOT_FOUND');
+    assert.deepEqual(storedFiles(), []);
+
+    assert.equal((await upload(api, tokens.tuan, form(pngBytes(), 'a.png', 'image/png'))).status, 201);
+
+    const preview = await api(tokens.linh)('/previews/prev%00');
+    assert.equal(preview.status, 404);
+    assert.equal(preview.body.error.code, 'NOT_FOUND');
+    assert.equal((await api(tokens.linh)('/previews/prev-01')).status, 200);
+  });
+
+  test('S5 two files, a wrong field name and a plain text file field are refused', async (t) => {
+    const { api, tokens } = await setup(t);
+
+    const two = form(pngBytes(), 'a.png', 'image/png');
+    two.append('file', new Blob([pngBytes()], { type: 'image/png' }), 'b.png');
+    const twoFiles = await upload(api, tokens.tuan, two);
+    assert.equal(twoFiles.status, 400);
+    assert.equal(twoFiles.body.error.code, 'BAD_REQUEST');
+
+    const wrongName = new FormData();
+    wrongName.set('image', new Blob([pngBytes()], { type: 'image/png' }), 'a.png');
+    const wrong = await upload(api, tokens.tuan, wrongName);
+    assert.equal(wrong.status, 400);
+    assert.equal(wrong.body.error.code, 'BAD_REQUEST');
+
+    const textField = new FormData();
+    textField.set('file', 'not a file');
+    const text = await upload(api, tokens.tuan, textField);
+    assert.equal(text.status, 400);
+    assert.equal(text.body.error.code, 'BAD_REQUEST');
+
+    assert.deepEqual(storedFiles(), []);
+    assert.equal((await upload(api, tokens.tuan, form(pngBytes(), 'a.png', 'image/png'))).status, 201);
+  });
+
+  test('S5 a JSON body on the upload endpoint answers 400 and stores nothing', async (t) => {
+    const { api, tokens } = await setup(t);
+
+    const empty = await upload(api, tokens.tuan, '{}');
+    assert.equal(empty.status, 400);
+    assert.equal(empty.body.error.code, 'BAD_REQUEST');
+
+    const broken = await upload(api, tokens.tuan, '{bad');
+    assert.equal(broken.status, 400);
+    assert.equal(broken.body.error.code, 'BAD_REQUEST');
+
+    assert.deepEqual(storedFiles(), []);
+    assert.equal((await upload(api, tokens.tuan, form(pngBytes(), 'a.png', 'image/png'))).status, 201);
+  });
+
+  test('S5 a WebP upload downloads with the WebP type and the exact bytes', async (t) => {
+    const { api, tokens } = await setup(t);
+    const bytes = webpBytes(256);
+
+    const created = await upload(api, tokens.tuan, form(bytes, 'a.webp', 'image/webp'));
+    assert.equal(created.status, 201);
+
+    const download = await api(tokens.linh)(created.body.preview.url.replace('/api', ''));
+    assert.equal(download.status, 200);
+    assert.equal(download.headers.get('Content-Type'), 'image/webp');
+    assert.equal(download.headers.get('X-Content-Type-Options'), 'nosniff');
+    assert.deepEqual(download.body, bytes);
+  });
+
+  test('S5 a preview whose file is missing from UPLOAD_DIR answers 404', async (t) => {
+    const { api, tokens } = await setup(t);
+    const created = await upload(api, tokens.tuan, form(pngBytes(), 'a.png', 'image/png'));
+    assert.equal(created.status, 201);
+    assert.equal((await api(tokens.linh)('/previews/prev-01')).status, 200);
+
+    fs.rmSync(path.join(uploadDir, created.body.preview.filename));
+    const missing = await api(tokens.linh)('/previews/prev-01');
+    assert.equal(missing.status, 404);
+    assert.equal(missing.body.error.code, 'NOT_FOUND');
+  });
+
+  test('S5 two parallel uploads get distinct sequential ids', async (t) => {
+    const { api, tokens } = await setup(t);
+
+    const [first, second] = await Promise.all([
+      upload(api, tokens.tuan, form(pngBytes(), 'a.png', 'image/png')),
+      upload(api, tokens.tuan, form(pngBytes(), 'b.png', 'image/png')),
+    ]);
+
+    assert.equal(first.status, 201);
+    assert.equal(second.status, 201);
+    assert.deepEqual([first.body.preview.id, second.body.preview.id].sort(), ['prev-01', 'prev-02']);
+    assert.equal(storedFiles().length, 2);
+  });
+});
