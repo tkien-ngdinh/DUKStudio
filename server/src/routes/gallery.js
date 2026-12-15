@@ -103,6 +103,22 @@ function validateSelectPayload(body, bookingMaxSelect) {
   return { photoIds, notes: normalizedNotes };
 }
 
+function validateReceivePayload(body) {
+  if (body === undefined) return;
+  if (!isPlainObject(body)) {
+    throw new ApiError(400, 'Invalid receive payload', {
+      body: 'Request body must be an empty JSON object',
+    });
+  }
+  const unknownEntries = [];
+  for (const key of Object.keys(body)) {
+    unknownEntries.push([key, `Unknown field '${key}'`]);
+  }
+  if (unknownEntries.length > 0) {
+    throw new ApiError(400, 'Invalid receive payload', Object.fromEntries(unknownEntries));
+  }
+}
+
 function createGalleryRouter() {
   const router = Router();
 
@@ -181,6 +197,78 @@ function createGalleryRouter() {
           selectedPhotos: photoIds,
           status: 'Đã chọn ảnh',
           submittedAt: submittedAt.toISOString(),
+        });
+      } catch (error) {
+        await safeRollback(client);
+        return next(error);
+      } finally {
+        if (client) client.release();
+      }
+    },
+  );
+
+  router.post(
+    '/:id/receive',
+    requireAuth,
+    requireBookingCustomer('Access denied. Only the customer who owns this booking can confirm receipt'),
+    async (req, res, next) => {
+      if (req.params.id.includes('\0')) {
+        return next(new ApiError(404, `Booking ${req.params.id} not found`));
+      }
+
+      let client;
+      try {
+        client = await pool.connect();
+        await client.query('BEGIN');
+
+        // Lock and verify booking ownership before checking body or completion state.
+        const bookingRes = await client.query(
+          `SELECT id, code, conversation_id, customer_id
+           FROM bookings
+           WHERE code = $1
+           FOR UPDATE`,
+          [req.params.id],
+        );
+        if (bookingRes.rowCount === 0) {
+          throw new ApiError(404, `Booking ${req.params.id} not found`);
+        }
+        const booking = bookingRes.rows[0];
+        if (booking.customer_id !== req.auth.userId) {
+          throw new ApiError(403, 'Access denied. Only the customer who owns this booking can confirm receipt');
+        }
+
+        validateReceivePayload(req.body);
+
+        const state = await loadBookingTransitionState(client, booking.id);
+        const { nextStatus } = assertBookingTransition(state, 'receive_photos');
+
+        const completedAt = clock.now();
+        await client.query(
+          `UPDATE bookings
+           SET status = $1, completed_at = $2
+           WHERE id = $3`,
+          [nextStatus, completedAt, booking.id],
+        );
+        if (booking.conversation_id) {
+          await client.query(
+            `UPDATE conversations
+             SET status = $1
+             WHERE id = $2`,
+            [nextStatus, booking.conversation_id],
+          );
+        }
+
+        await client.query('COMMIT');
+        return res.status(200).json({
+          success: true,
+          booking: {
+            id: booking.code,
+            status: nextStatus,
+            hasDeposit: state.hasPaidDeposit,
+            hasFinalPayment: state.hasPaidRemaining,
+            completedAt: completedAt.toISOString(),
+            finalLink: state.finalLink,
+          },
         });
       } catch (error) {
         await safeRollback(client);
