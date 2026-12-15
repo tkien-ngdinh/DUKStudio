@@ -2751,3 +2751,22 @@ Checks: On Node 22.23.5 and disposable PostgreSQL 17.12, `npm ci --ignore-script
 Contract check: `node tools/contract-check.mjs --base http://localhost:3001 --only 10-admin.md` passed 9/9 for status and response shape. The optional strict run passed 6/9. Differences were a seeded timestamp's ISO precision and the mock's fixed account ID and timestamps. The full check passed 81/121. All 40 failures were outside the G11 file, from unmounted clash-check, payment, reminder, staff-job and gallery routes or proposal and booking setup conflicts.
 
 Evidence: `b4657ac` is the separately committed failing test checkpoint. `85664cf` implements the routes. The paired brief is `77e18c3`. Kiên explicitly authorized the Task 26 commits and requested publication for Uyên's review.
+
+### A34-task20 - 2026-12-15 - Implement and verify S5 preview upload and download
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, Node.js, npm, PostgreSQL and Docker.
+Model: Claude Sonnet 5.5.
+
+Asked for: Implement PA4 tracker STT 20 (S5 upload) from `docs/api/08-jobs.md`: tests first, shown failing for the right reason, then `routes/uploads.js` with the same tests unchanged. The request had one Vietnamese follow-up. See B34-task20 in `brief.md`.
+
+Kept: The PA4 contract, seed, schema, package files, `docs/api/`, the existing routes and every existing test.
+
+Changed: Added `server/test/s5-upload.test.js` with eight S5 tests. Added `server/src/routes/uploads.js` with `POST /api/staff/jobs/:id/previews` and `GET /api/previews/:id`, mounted in `app.js`, and exposed `UPLOAD_DIR` from `server/src/config/env.js`. Upload uses multer memory storage with a 5242880-byte limit, checks JPEG, PNG and WebP magic bytes, and writes `crypto.randomUUID()` plus an extension taken from the bytes inside `UPLOAD_DIR` only after validation, so a rejected upload leaves no file. Preview ids are `prev-01`, `prev-02` and so on, and previews appear in the booking's `previews`. Download is limited to the booking customer, the assigned staff member and an admin, and answers with the stored image type and `X-Content-Type-Options: nosniff`.
+- Follow-up 1 (we asked in Vietnamese): explained how to commit the test and the code as separate commits. The first attempt printed "no changes added to commit" because nothing had been staged. Confirmed the files were present and not ignored, then gave the stage-check-commit sequence one command at a time.
+
+Rejected: The first red run failed on `ECONNREFUSED` because the Docker container `dukstudio-pg` was stopped. That was the wrong reason, so it was discarded and the container was restarted before the red run counted. Differences from the English prompt: the agent wrote the test and the implementation in one session, and no commit separated them, because the agent does not commit. The contributor commits the test first, then the code. The upload permission check is a separate job lookup compared with the token's user id before the file is parsed, not a condition inside one SQL query.
+
+Checks: After the database was running, `node --test test/s5-upload.test.js` exited 1 with 7 failing and 1 passing tests. The failures were `404 !== 201`, `404 !== 400` and `404 !== 401` from the missing routes. The same unchanged file then passed 8/8, and `npm test` passed 105/105. `grep -rnE '\.skip|\.only|todo' server/test` was empty and `git diff -- server/test` showed only the new file. `tools/contract-check.mjs` was not run for `08-jobs.md`, and no review or merge happened.
+
+Commit evidence: `e1c7faa` is the test commit and `34ead80` is the implementation commit, both made by the contributor under their own Git identity with the test first. The agent made no commit. The paired brief entry is B34-task20.
