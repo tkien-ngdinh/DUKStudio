@@ -2751,3 +2751,68 @@ Checks: On Node 22.23.5 and disposable PostgreSQL 17.12, `npm ci --ignore-script
 Contract check: `node tools/contract-check.mjs --base http://localhost:3001 --only 10-admin.md` passed 9/9 for status and response shape. The optional strict run passed 6/9. Differences were a seeded timestamp's ISO precision and the mock's fixed account ID and timestamps. The full check passed 81/121. All 40 failures were outside the G11 file, from unmounted clash-check, payment, reminder, staff-job and gallery routes or proposal and booking setup conflicts.
 
 Evidence: `b4657ac` is the separately committed failing test checkpoint. `85664cf` implements the routes. The paired brief is `77e18c3`. Kiên explicitly authorized the Task 26 commits and requested publication for Uyên's review.
+
+### A34-task20 - 2026-12-15 - Implement and verify S5 preview upload and download
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, Node.js, npm, PostgreSQL and Docker.
+Model: Claude Sonnet 5.5.
+
+Asked for: Implement PA4 tracker STT 20 (S5 upload) from `docs/api/08-jobs.md`: tests first, shown failing for the right reason, then `routes/uploads.js` with the same tests unchanged. The request had one Vietnamese follow-up. See B34-task20 in `brief.md`.
+
+Kept: The PA4 contract, seed, schema, package files, `docs/api/`, the existing routes and every existing test.
+
+Changed: Added `server/test/s5-upload.test.js` with eight S5 tests. Added `server/src/routes/uploads.js` with `POST /api/staff/jobs/:id/previews` and `GET /api/previews/:id`, mounted in `app.js`, and exposed `UPLOAD_DIR` from `server/src/config/env.js`. Upload uses multer memory storage with a 5242880-byte limit, checks JPEG, PNG and WebP magic bytes, and writes `crypto.randomUUID()` plus an extension taken from the bytes inside `UPLOAD_DIR` only after validation, so a rejected upload leaves no file. Preview ids are `prev-01`, `prev-02` and so on, and previews appear in the booking's `previews`. Download is limited to the booking customer, the assigned staff member and an admin, and answers with the stored image type and `X-Content-Type-Options: nosniff`.
+- Follow-up 1 (we asked in Vietnamese): explained how to commit the test and the code as separate commits. The first attempt printed "no changes added to commit" because nothing had been staged. Confirmed the files were present and not ignored, then gave the stage-check-commit sequence one command at a time.
+
+Rejected: The first red run failed on `ECONNREFUSED` because the Docker container `dukstudio-pg` was stopped. That was the wrong reason, so it was discarded and the container was restarted before the red run counted. Differences from the English prompt: the agent wrote the test and the implementation in one session, and no commit separated them, because the agent does not commit. The contributor commits the test first, then the code. The upload permission check is a separate job lookup compared with the token's user id before the file is parsed, not a condition inside one SQL query.
+
+Checks: After the database was running, `node --test test/s5-upload.test.js` exited 1 with 7 failing and 1 passing tests. The failures were `404 !== 201`, `404 !== 400` and `404 !== 401` from the missing routes. The same unchanged file then passed 8/8, and `npm test` passed 105/105. `grep -rnE '\.skip|\.only|todo' server/test` was empty and `git diff -- server/test` showed only the new file. `tools/contract-check.mjs` was not run for `08-jobs.md`, and no review or merge happened.
+
+Commit evidence: `e1c7faa` is the test commit and `34ead80` is the implementation commit, both made by the contributor under their own Git identity with the test first. The agent made no commit. The paired brief entry is B34-task20.
+
+### A35-task20 - 2026-12-15 - Verify and fix the PR #32 review of the S5 upload
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, Node.js, npm, PostgreSQL, Docker and the course contract checker.
+Model: Claude Sonnet 5.5.
+
+Asked for: Check the written review of PR #32 (S5 upload and download), fix what is valid and explain the result. The request had one Vietnamese follow-up. See B35-task20 in `brief.md`.
+
+Kept: The eight S5 tests from A34-task20 with every assertion unchanged, the contract, seed, schema, package files and `docs/api/`.
+
+Changed: Checked each review point against the code and the database before editing.
+- Preview ids: `lpad` cut `prev-100` to `prev-10`, and `substring(id FROM 6)::int` failed on ids such as `prv-1024-1` that other tests insert. The id now comes from rows matching `^prev-[0-9]+$`, is read as bigint and is padded in JavaScript.
+- `UPLOAD_DIR`: an empty or blank value no longer resolves to the server directory, and falls back to `./uploads` after trimming.
+- Cleanup: `pool.connect()` now runs before the file is written, all steps are inside one `try`, and the file is removed on failure only if it was written, without letting a cleanup error hide the original one.
+- Multipart parsing: every parser failure now answers 400 instead of matching on the error text.
+- Tests: added `server/test/s5-upload-review.test.js` with nine S5 tests for ids after `prev-99`, a PDF named `photo.png`, an unexpected field, a malformed multipart body, a Superadmin refusal, and the upload directory when `UPLOAD_DIR` is unset, empty or blank. The committed S5 test file received one cleanup hook that removes its temporary directory and no changed assertion.
+- Follow-up 1 (we asked in Vietnamese): asked for this log entry and the paired brief entry.
+
+Rejected: The review claim that busboy's `Malformed part header` error returned 500 could not be reproduced, because the malformed body already answered 400. The parser change is a precaution and has no test of its own. The cleanup leak when `pool.connect()` fails has no test, because it needs a failing pool, so it was fixed from code review only. The review's `%00` in the job id remains unchanged. It affects other routes in the same way and the review marked it non-blocking.
+
+Checks: Before the code fix, `node --test test/s5-upload-review.test.js` exited 1 with 3 failing and 6 passing tests. The failures were `500 !== 201` for `prev-100` and the empty and blank `UPLOAD_DIR` cases. The six passing tests protect behavior that was already correct. After the fix the same file passed 9/9 and the full `npm test` passed 114/114. `node tools/contract-check.mjs --base http://localhost:3001 --only 08-jobs.md` on a freshly seeded server passed 3/5. The two upload and download not-found examples passed. The two failures are `GET /api/staff/jobs`, which belongs to Task 27 and has no route yet. The Docker container `dukstudio-pg` and Docker Desktop were restarted for these runs.
+
+Commit evidence: `90f2fba` is the test commit and `f4d6950` is the fix commit, made by the contributor with the test first. The agent made no commit. The new tests were run red before the fix was edited, but they were committed only afterwards, so the red run is recorded here and not in history. The paired brief entry is B35-task20.
+
+### A36-task20 - 2026-12-15 - Address the round 2 review of the S5 upload with a real test-first split
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, GitHub CLI, Node.js, npm, PostgreSQL, Docker and the course contract checker.
+Model: Claude Sonnet 5.5.
+
+Asked for: Read Diệp's round 2 review of PR #32 and fix it. The review asked for the tests first, a real commit, and only then the code. The request had two Vietnamese follow-ups. See B36-task20 in `brief.md`.
+
+Kept: Every assertion in `server/test/s5-upload.test.js` and in the nine tests of A35-task20, the contract, seed, schema, package files and `docs/api/`. The review's request not to add a `409` booking-status check was followed.
+
+Changed: The agent first read the review from the pull request with the GitHub CLI.
+- Step 1, tests only: appended seven S5 tests to `server/test/s5-upload-review.test.js` for the `UPLOAD_DIR` startup guard, a NUL byte in the job and preview ids, two files, a wrong field name and a text `file` field, JSON bodies on the upload route, a WebP download, a preview whose file is missing from disk, and two parallel uploads. No file under `server/src` was edited in this step.
+- Step 2, code only: `env.js` now stops with a clear message when `UPLOAD_DIR` is inside `server/src` or contains a NUL byte. `uploads.js` answers 404 for a NUL byte in an id, removes a partly written file unless the failure is `EEXIST`, allows only JPEG, PNG and WebP stored types, rejects an unsafe stored file name, and uses `Router`, a `PNG_SIGNATURE` constant and the clearer `max_seq` name.
+- Follow-up 1 (we asked in Vietnamese): committed the tests and asked for step 2.
+- Follow-up 2 (we asked in Vietnamese): committed the code and asked for this log entry and the paired brief entry.
+
+Rejected: The review asked for a test with a NUL byte in `UPLOAD_DIR`. Node does not allow a NUL byte in an environment variable, so that case has no test, and the guard checks it without one. The first run of the new tests failed on `ECONNREFUSED` because Docker had stopped, so it was discarded and Docker Desktop and `dukstudio-pg` were restarted before the red run counted.
+
+Checks: With the test file committed and no source change, `node --test test/s5-upload-review.test.js` passed 14 and failed 2. The failures were `UPLOAD_DIR=./src` exiting 0 instead of 1 and a NUL byte in an id answering `500 !== 404`. The five other new tests protect behavior that was already correct. After the code change the same file passed 16/16. `git diff -- server/test` against the test commit was empty and no test contains `.skip`, `.only` or `todo`. `npm test` passed 121/121. `node tools/contract-check.mjs --base http://localhost:3001 --only 08-jobs.md` on a freshly seeded server passed 3/5 and passed 2/5 with `--strict-values`. The two upload and download not-found examples passed in both runs. The two `GET /api/staff/jobs` examples fail because Task 27 has no route. The `PATCH /api/staff/jobs/job-999` example passes in the normal run only because the generic "Route not found." 404 matches its status and shape, and it fails with `--strict-values` for the same reason.
+
+Commit evidence: `0c25565` is the test commit and `ee01137` is the fix commit, made by the contributor with a real commit between the two prompts. The agent made no commit. The paired brief entry is B36-task20.
