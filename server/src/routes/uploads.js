@@ -3,7 +3,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const express = require('express');
+const { Router } = require('express');
 const multer = require('multer');
 const { now } = require('../config/clock');
 const { UPLOAD_DIR } = require('../config/env');
@@ -12,6 +12,8 @@ const { ApiError } = require('../middleware/error');
 const { requireAuth, requireRole } = require('../middleware/auth');
 
 const MAX_BYTES = 5242880;
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const ALLOWED_CONTENT_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const FORMAT_MESSAGE = 'Only JPEG, PNG, and WebP image files are permitted';
 
 const uploadRoot = path.resolve(UPLOAD_DIR);
@@ -21,7 +23,7 @@ function detectImage(buffer) {
   if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
     return { type: 'image/jpeg', ext: 'jpg' };
   }
-  if (buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
+  if (buffer.length >= 8 && buffer.subarray(0, 8).equals(PNG_SIGNATURE)) {
     return { type: 'image/png', ext: 'png' };
   }
   if (buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') {
@@ -50,6 +52,7 @@ function parseUpload(req, res, next) {
 
 async function loadJob(req, _res, next) {
   try {
+    if (req.params.id.includes('\0')) throw new ApiError(404, `Job ${req.params.id} not found`);
     const { rows } = await pool.query('SELECT id, booking_id, staff_id FROM staff_jobs WHERE id = $1', [req.params.id]);
     if (!rows[0]) throw new ApiError(404, `Job ${req.params.id} not found`);
     if (rows[0].staff_id !== req.auth.userId) {
@@ -66,20 +69,20 @@ async function savePreview(job, file, image) {
   const filename = `${crypto.randomUUID()}.${image.ext}`;
   const target = path.join(uploadRoot, filename);
   const client = await pool.connect();
-  let written = false;
+  let writeAttempted = false;
   try {
     await fs.mkdir(uploadRoot, { recursive: true });
+    writeAttempted = true;
     await fs.writeFile(target, file.buffer, { flag: 'wx', mode: 0o600 });
-    written = true;
 
     await client.query('BEGIN');
     await client.query("SELECT pg_advisory_xact_lock(hashtext('gradstudio.previews'))");
-    const { rows: [last] } = await client.query(
-      `SELECT COALESCE(MAX(substring(id FROM 6)::bigint), 0) AS last
+    const { rows: [sequence] } = await client.query(
+      `SELECT COALESCE(MAX(substring(id FROM 6)::bigint), 0) AS max_seq
        FROM previews
        WHERE id ~ '^prev-[0-9]+$'`,
     );
-    const id = `prev-${String(BigInt(last.last) + 1n).padStart(2, '0')}`;
+    const id = `prev-${String(BigInt(sequence.max_seq) + 1n).padStart(2, '0')}`;
     const { rows } = await client.query(
       `INSERT INTO previews (id, job_id, storage_name, content_type, size_bytes, uploaded_at)
        VALUES ($1, $2, $3, $4, $5, $6)
@@ -90,7 +93,7 @@ async function savePreview(job, file, image) {
     return { id: rows[0].id, filename, uploadedAt: rows[0].uploaded_at };
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
-    if (written) await fs.rm(target, { force: true }).catch(() => {});
+    if (writeAttempted && error?.code !== 'EEXIST') await fs.rm(target, { force: true }).catch(() => {});
     throw error;
   } finally {
     client.release();
@@ -98,7 +101,7 @@ async function savePreview(job, file, image) {
 }
 
 function createUploadsRouter() {
-  const router = express.Router();
+  const router = Router();
 
   router.post('/staff/jobs/:id/previews', requireAuth, requireRole('staff'), loadJob, parseUpload, async (req, res, next) => {
     try {
@@ -128,6 +131,7 @@ function createUploadsRouter() {
 
   router.get('/previews/:id', requireAuth, requireRole('customer', 'staff', 'admin'), async (req, res, next) => {
     try {
+      if (req.params.id.includes('\0')) throw new ApiError(404, `Preview ${req.params.id} not found`);
       const { rows } = await pool.query(
         `SELECT pr.storage_name, pr.content_type, b.customer_id, sj.staff_id
          FROM previews pr
@@ -145,9 +149,15 @@ function createUploadsRouter() {
         || (role === 'staff' && row.staff_id === userId);
       if (!allowed) throw new ApiError(403, 'Access denied.');
 
+      const safeName = typeof row.storage_name === 'string' && path.basename(row.storage_name) === row.storage_name
+        && row.storage_name !== '.' && row.storage_name !== '..';
+      if (!safeName || !ALLOWED_CONTENT_TYPES.has(row.content_type)) {
+        throw new ApiError(404, `Preview ${req.params.id} not found`);
+      }
+
       let data;
       try {
-        data = await fs.readFile(path.join(uploadRoot, path.basename(row.storage_name)));
+        data = await fs.readFile(path.join(uploadRoot, row.storage_name));
       } catch (error) {
         if (error.code === 'ENOENT') throw new ApiError(404, `Preview ${req.params.id} not found`);
         throw error;
