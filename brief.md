@@ -976,3 +976,24 @@ Execution: Use the latest PR #29 head from the compatibility check. Compare the 
 Related AI-log entry: A32-task13.
 
 Commit evidence: 4361636 (S1 test placement), ad15009 (S3 preflight) and 4c114a1 (catalog rounding).
+
+### B33-task26 - Implement the G11 Superadmin API
+
+Date: 2026-12-15 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, Node.js, PostgreSQL and GitHub.
+Model: gpt-6.2-sol.
+
+PA4 tracker STT 26 covers G11, the Superadmin account directory and studio settings. The four operations are `GET /api/admin/accounts`, `POST /api/admin/accounts`, `GET /api/admin/settings` and `PUT /api/admin/settings`, as specified in `docs/api/10-admin.md`. The current tracker numbering assigns STT 26 to G11. Earlier entries referring to a task numbered 26 retain their historical meaning.
+
+Prompt:
+
+~~~text
+Implement all four Superadmin endpoints for PA4 Task 26 according to the API contract. Write the tests first and run them again after implementation. Verify that the task is complete and, if it is ready, open a pull request for Nguyễn Thanh Hạ Uyên to review. Record the brief and AI log using the write-ai-evidence workflow. Update the team tracker after completing the implementation.
+~~~
+
+Execution decisions: Use a dedicated branch from `914800e`, the shared Express validation and error handling, and the existing database tables. Keep the relative API paths, avoid changes to the contract or seed, and use the application clock for timestamps. Verify Superadmin access, field-level errors, duplicate accounts, password storage and sign-in, and saved settings. Kiên explicitly authorized the Task 26 test, implementation and evidence commits after the red run.
+
+Acceptance checks: Run the G11 HTTP tests against a disposable PostgreSQL 17 database before and after implementation. Run the full offline server suite and the course contract checker. Distinguish the four G11 routes from outstanding integration across other resources. Route-specific findings belong with this task, and the review request does not authorize merging.
+
+Related AI-log entry: A33-task26. Test-only commit `b4657ac` precedes implementation commit `85664cf`.
