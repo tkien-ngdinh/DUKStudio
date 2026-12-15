@@ -264,6 +264,9 @@ const BOOKING_TRANSITIONS = Object.freeze({
  * Throws 409 CONFLICT for any disallowed jump.
  */
 function assertBookingTransition(state, action) {
+  if (!state) {
+    throw new ApiError(404, 'Booking not found');
+  }
   const transition = BOOKING_TRANSITIONS[action];
   if (!transition) {
     throw new Error(`Unknown booking transition action: ${action}`);

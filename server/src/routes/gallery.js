@@ -103,7 +103,15 @@ function validateSelectPayload(body, bookingMaxSelect) {
   return { photoIds, notes: normalizedNotes };
 }
 
-function validateReceivePayload(body) {
+function validateReceivePayload(body, req) {
+  const contentLength = req.get('content-length');
+  const hasBody = (contentLength !== undefined && contentLength !== '0')
+    || Boolean(req.get('transfer-encoding'));
+  if (hasBody && !req.is('json')) {
+    throw new ApiError(400, 'Invalid receive payload', {
+      body: 'Request body must be an empty JSON object',
+    });
+  }
   if (body === undefined) return;
   if (!isPlainObject(body)) {
     throw new ApiError(400, 'Invalid receive payload', {
@@ -237,7 +245,7 @@ function createGalleryRouter() {
           throw new ApiError(403, 'Access denied. Only the customer who owns this booking can confirm receipt');
         }
 
-        validateReceivePayload(req.body);
+        validateReceivePayload(req.body, req);
 
         const state = await loadBookingTransitionState(client, booking.id);
         const { nextStatus } = assertBookingTransition(state, 'receive_photos');
