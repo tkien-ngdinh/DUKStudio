@@ -8,6 +8,7 @@ const { createBookingsRouter } = require('./routes/bookings');
 const { createConversationsRouter } = require('./routes/conversations');
 const { createCatalogRouter } = require('./routes/catalog');
 const { createScheduleRouter } = require('./routes/schedule');
+const { createUploadsRouter } = require('./routes/uploads');
 
 function createApp(apiRouter = express.Router()) {
   const app = express();
@@ -20,6 +21,7 @@ function createApp(apiRouter = express.Router()) {
   app.use('/api/conversations', createConversationsRouter());
   app.use('/api/catalog', createCatalogRouter());
   app.use('/api/schedule', createScheduleRouter());
+  app.use('/api', createUploadsRouter());
   app.use('/api', apiRouter);
   app.use((_req, _res, next) => next(new ApiError(404, 'Route not found.')));
   app.use(handleError);
