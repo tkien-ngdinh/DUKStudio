@@ -1036,3 +1036,26 @@ Execution decisions: Work on `uyen/pa4-task-20-s5`. Run the tests against the di
 Acceptance checks: The S5 tests fail only because the routes are missing, then pass unchanged, and the full offline suite passes. No test contains `.skip`, `.only` or `todo`. A contract check of `08-jobs.md` and review by Nguyễn Đình Trung Kiên remain outstanding.
 
 Related AI-log entry: A34-task20. Test commit `e1c7faa` precedes implementation commit `34ead80`.
+
+### B35-task20 - Fix the PR #32 review of the S5 upload
+
+Date: 2026-12-15 (Asia/Saigon).
+Requester: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, Node.js and PostgreSQL.
+Model: Claude Sonnet 5.5.
+
+A reviewer wrote a static review of PR #32 for PA4 tracker STT 20. It reported three required fixes (preview id generation, a blank `UPLOAD_DIR`, a file cleanup gap), suggested extra tests and a `08-jobs.md` contract check, and noted two minor points.
+
+Prompt:
+
+~~~text
+Check this review and fix, explain in Vietnamese
+~~~
+
+The full review text was pasted after this prompt. The prompt does not restate it here.
+
+Execution decisions: Reproduce each claim before editing. Keep the eight committed S5 tests unchanged and add the new regression tests in a separate file. Run them red, then fix `server/src/routes/uploads.js` and `server/src/config/env.js`. Keep the contract, seed and schema unchanged. The agent does not commit, so the contributor commits the tests before the code.
+
+Acceptance checks: The new tests fail only for the reported defects, then pass unchanged. The full offline suite passes, and `contract-check --only 08-jobs.md` is run on a freshly seeded server. Claims that cannot be reproduced or tested are recorded as such.
+
+Related AI-log entry: A35-task20. Test commit `90f2fba` precedes fix commit `f4d6950`.
