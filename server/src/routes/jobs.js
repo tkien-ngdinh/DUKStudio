@@ -115,6 +115,9 @@ function createJobsRouter() {
   });
 
   router.patch('/:id', requireAuth, requireStaff, async (req, res, next) => {
+    if (req.params.id.includes('\0')) {
+      return next(new ApiError(404, `Job ${req.params.id} not found`));
+    }
     let client;
     try {
       client = await pool.connect();

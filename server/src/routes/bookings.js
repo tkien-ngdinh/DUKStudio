@@ -620,6 +620,9 @@ function createBookingsRouter() {
     requireRole('customer', 'admin', 'staff'),
     async (req, res, next) => {
       try {
+        if (req.params.id.includes('\0')) {
+          return next(new ApiError(404, `Booking ${req.params.id} not found`));
+        }
         // Authorize using minimal access-control columns before reading booking details.
         const accessRes = await pool.query(
           `SELECT id, customer_id, photographer_id, makeup_staff_id
@@ -667,6 +670,9 @@ function createBookingsRouter() {
     async (req, res, next) => {
       let client;
       try {
+        if (req.params.id.includes('\0')) {
+          throw new ApiError(404, `Booking ${req.params.id} not found`);
+        }
         client = await pool.connect();
         await client.query('BEGIN');
 
@@ -801,6 +807,9 @@ function createBookingsRouter() {
     async (req, res, next) => {
       let client;
       try {
+        if (req.params.id.includes('\0')) {
+          throw new ApiError(404, `Booking ${req.params.id} not found`);
+        }
         client = await pool.connect();
         await client.query('BEGIN');
 
