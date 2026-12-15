@@ -572,4 +572,197 @@ describe('R7 Reschedule, Cancellation, and Clash Check', () => {
     assert.equal(selfIgnoredRes.body.clash, false);
     assert.equal(selfIgnoredRes.body.slot.shoot.start, '15:00');
   });
+
+  test('R7 POST /api/schedule/clash-check handles malformed JSON, SQL-shaped inputs, __proto__ key, and outside opening hours', async (t) => {
+    const { api, login } = await startApp(t);
+    const thaoToken = await login('thao');
+
+    const malformedRes = await api(thaoToken)('/schedule/clash-check', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{invalid-json',
+    });
+    assert.equal(malformedRes.status, 400);
+    assert.equal(malformedRes.body.error.code, 'BAD_REQUEST');
+
+    for (const injection of ["' OR '1'='1", "'; DROP TABLE users; --"]) {
+      const sqliRes = await api(thaoToken)('/schedule/clash-check', {
+        method: 'POST',
+        body: {
+          date: injection,
+          time: '14:00',
+          packageId: injection,
+          makeupArtistId: injection,
+          photographerId: injection,
+          roomId: 'room-b',
+          ignoreBookingId: injection,
+        },
+      });
+      assert.equal(sqliRes.status, 400);
+      assert.equal(sqliRes.body.error.code, 'BAD_REQUEST');
+    }
+
+    const protoRes = await api(thaoToken)('/schedule/clash-check', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"date":"2026-10-24","time":"14:00","packageId":"pkg-tn-premium","makeupArtistId":"u-mai","photographerId":"u-tuan","roomId":"room-b","__proto__":"pollute"}',
+    });
+    assert.equal(protoRes.status, 400);
+    assert.equal(protoRes.body.error.code, 'BAD_REQUEST');
+
+    // 08:00 Premium needs 07:00-08:00 makeup before 08:00 opening hours -> studio clash
+    const earlyRes = await api(thaoToken)('/schedule/clash-check', {
+      method: 'POST',
+      body: {
+        date: '2026-10-25',
+        time: '08:00',
+        packageId: 'pkg-tn-premium',
+        makeupArtistId: 'u-mai',
+        photographerId: 'u-tuan',
+        roomId: 'room-b',
+      },
+    });
+    assert.equal(earlyRes.status, 200);
+    assert.equal(earlyRes.body.clash, true);
+    assert.ok(earlyRes.body.conflicts.some((c) => c.resourceId === 'studio'));
+
+    // Positive control still works after SQLi and __proto__ probes
+    const validRes = await api(thaoToken)('/schedule/clash-check', {
+      method: 'POST',
+      body: {
+        date: '2026-10-24',
+        time: '14:00',
+        packageId: 'pkg-tn-premium',
+        makeupArtistId: 'u-mai',
+        photographerId: 'u-tuan',
+        roomId: 'room-b',
+      },
+    });
+    assert.equal(validRes.status, 200);
+    assert.equal(validRes.body.clash, false);
+  });
+
+  test('R7 handles pkg-ky-yeu without makeup or room, paid_unapplied cancel guard, sent reminder preservation, and concurrent cancel vs reschedule', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, linhToken, customer2Token] = await Promise.all([
+      login('thao'),
+      login('linh'),
+      login('customer2'),
+    ]);
+
+    // 1. No-makeup, no-room pkg-ky-yeu reschedule (outside hours 409, valid 200) and cancel
+    const convYearbook = await api(customer2Token)('/conversations', {
+      method: 'POST',
+      body: {
+        packageId: 'pkg-ky-yeu',
+        preferredDate: '2026-10-25',
+        preferredTime: '09:00',
+        participantCount: 10,
+        message: 'Lớp em cần chụp kỷ yếu.',
+      },
+    });
+    assert.equal(convYearbook.status, 201);
+
+    const yearbookBooking = await createPremiumBooking(
+      api,
+      thaoToken,
+      customer2Token,
+      convYearbook.body.conversation.id,
+      {
+        date: '2026-10-25',
+        makeup: null,
+        shoot: '09:00 - 12:00',
+        room: null,
+        photographerId: 'u-tuan',
+      },
+    );
+    assert.equal(yearbookBooking.id, 'GS-1024');
+    assert.equal(yearbookBooking.makeup, null);
+    assert.equal(yearbookBooking.shoot.roomId, null);
+
+    const outOfHoursRes = await api(thaoToken)('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: { date: '2026-10-25', time: '17:00' },
+    });
+    assert.equal(outOfHoursRes.status, 409);
+    assert.equal(outOfHoursRes.body.error.code, 'CONFLICT');
+
+    const moveYearbookRes = await api(thaoToken)('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: { date: '2026-10-25', time: '15:00' },
+    });
+    assert.equal(moveYearbookRes.status, 200);
+    assert.equal(moveYearbookRes.body.booking.makeup, null);
+    assert.equal(moveYearbookRes.body.booking.shoot.roomId, null);
+    assert.equal(moveYearbookRes.body.booking.shoot.roomName, null);
+    assert.equal(moveYearbookRes.body.booking.shoot.start, '15:00');
+    assert.equal(moveYearbookRes.body.booking.shoot.end, '18:00');
+
+    // 2. Cancelling a paid_unapplied booking prevents subsequent Q2 recovery reschedule
+    const { rows: yRows } = await pool.query("SELECT id FROM bookings WHERE code = 'GS-1024'");
+    const yDbId = yRows[0].id;
+    await pool.query(
+      `INSERT INTO payments (txn_ref, booking_id, kind, amount_vnd, status, processed_at)
+       VALUES ('tx-r7-unapplied', $1, 'deposit', 540000, 'paid_unapplied', CURRENT_TIMESTAMP)`,
+      [yDbId],
+    );
+    const cancelUnapplied = await api(thaoToken)('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: { status: 'Đã hủy', cancelReason: 'Khách hủy trước khi xếp lịch bù.' },
+    });
+    assert.equal(cancelUnapplied.status, 200);
+    assert.equal(cancelUnapplied.body.booking.status, 'Đã hủy');
+
+    const recoveryAfterCancel = await api(thaoToken)('/bookings/GS-1024', {
+      method: 'PATCH',
+      body: { date: '2026-10-26', time: '10:00' },
+    });
+    assert.equal(recoveryAfterCancel.status, 409);
+    const { rows: unappliedJobs } = await pool.query(
+      'SELECT id FROM staff_jobs WHERE booking_id = $1',
+      [yDbId],
+    );
+    assert.equal(unappliedJobs.length, 0);
+
+    // 3. Sent reminders (sent_at IS NOT NULL) are preserved on cancel, and concurrent reschedule vs cancel stays atomic
+    const linhBooking = await createPremiumBooking(api, thaoToken, linhToken, 'c-linh-06', {
+      date: '2026-10-24',
+      makeup: '13:00 - 14:00',
+      shoot: '14:00 - 16:00',
+      room: 'Phòng B',
+    });
+    assert.equal(linhBooking.id, 'GS-1025');
+    const gs1025DbId = await promoteToConfirmedBooking('GS-1025', {
+      txnRef: 'tx-r7-sent-rem',
+      withReminder: true,
+    });
+    await pool.query(
+      "UPDATE reminders SET sent_at = '2026-10-23T12:00:00Z' WHERE booking_id = $1",
+      [gs1025DbId],
+    );
+
+    const [moveConcurrent, cancelConcurrent] = await Promise.all([
+      api(thaoToken)('/bookings/GS-1025', {
+        method: 'PATCH',
+        body: { date: '2026-10-26', time: '14:00' },
+      }),
+      api(thaoToken)('/bookings/GS-1025', {
+        method: 'PATCH',
+        body: { status: 'Đã hủy', cancelReason: 'Hủy đồng thời với đổi giờ.' },
+      }),
+    ]);
+    assert.equal(cancelConcurrent.status, 200);
+    assert.ok([200, 409].includes(moveConcurrent.status));
+
+    const finalDetail = await api(thaoToken)('/bookings/GS-1025');
+    assert.equal(finalDetail.status, 200);
+    assert.equal(finalDetail.body.booking.status, 'Đã hủy');
+
+    const { rows: sentReminders } = await pool.query(
+      'SELECT sent_at FROM reminders WHERE booking_id = $1',
+      [gs1025DbId],
+    );
+    assert.equal(sentReminders.length, 1);
+    assert.ok(sentReminders[0].sent_at !== null);
+  });
 });
