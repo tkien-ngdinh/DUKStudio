@@ -1059,3 +1059,24 @@ Execution decisions: Reproduce each claim before editing. Keep the eight committ
 Acceptance checks: The new tests fail only for the reported defects, then pass unchanged. The full offline suite passes, and `contract-check --only 08-jobs.md` is run on a freshly seeded server. Claims that cannot be reproduced or tested are recorded as such.
 
 Related AI-log entry: A35-task20. Test commit `90f2fba` precedes fix commit `f4d6950`.
+
+### B36-task20 - Fix the round 2 review of the S5 upload
+
+Date: 2026-12-15 (Asia/Saigon).
+Requester: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, GitHub CLI, Node.js and PostgreSQL.
+Model: Claude Sonnet 5.5.
+
+Diệp posted a second review on PR #32 and requested changes. It asked for an `UPLOAD_DIR` startup guard, NUL byte handling in ids, extra defensive checks in `uploads.js`, seven more test cases, and a two-step workflow with a real commit between the tests and the code.
+
+Prompt:
+
+~~~text
+Diep had re-reviewed, you check and fix follow her suggestion.
+~~~
+
+Execution decisions: Read the review from the pull request. Work in two steps. First append only tests, run them red and stop so the contributor can commit. Then change only `server/src/config/env.js` and `server/src/routes/uploads.js`. Keep all existing assertions, the contract, seed and schema unchanged, and add no `409` status check. The agent does not commit.
+
+Acceptance checks: The new tests fail only for the reported defects before the code change and all pass after it. `git diff -- server/test` against the test commit is empty. The full offline suite passes, and `contract-check --only 08-jobs.md` is run in normal and `--strict-values` modes on a freshly seeded server, with the Task 27 failures explained.
+
+Related AI-log entry: A36-task20. Test commit `0c25565` precedes fix commit `ee01137`.
