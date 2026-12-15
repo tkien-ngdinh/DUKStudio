@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { beforeEach, describe, test } = require('node:test');
+const { after, beforeEach, describe, test } = require('node:test');
 
 // UPLOAD_DIR must be set before the app modules read the environment.
 const uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gradstudio-s5-'));
@@ -12,6 +12,8 @@ process.env.UPLOAD_DIR = uploadDir;
 
 const pool = require('../src/db/pool');
 const { resetDb, startApp } = require('./helpers');
+
+after(() => fs.rmSync(uploadDir, { recursive: true, force: true }));
 
 const MAX_BYTES = 5242880;
 
