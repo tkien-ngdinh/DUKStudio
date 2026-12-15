@@ -50,14 +50,14 @@ function createScheduleRouter() {
         }));
       }
 
-      const unknownFields = {};
+      const unknownEntries = [];
       for (const key of Object.keys(body)) {
         if (!CLASH_CHECK_ALLOWED_FIELDS.has(key)) {
-          unknownFields[key] = `Unknown field '${key}'`;
+          unknownEntries.push([key, `Unknown field '${key}'`]);
         }
       }
-      if (Object.keys(unknownFields).length > 0) {
-        return next(new ApiError(400, 'Invalid clash check payload', unknownFields));
+      if (unknownEntries.length > 0) {
+        return next(new ApiError(400, 'Invalid clash check payload', Object.fromEntries(unknownEntries)));
       }
 
       const result = await checkClash(body);
