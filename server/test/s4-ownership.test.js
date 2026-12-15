@@ -661,4 +661,127 @@ describe('S4 Ownership, Role Access, and List Scoping', () => {
       reminderHoursBefore: 24,
     });
   });
+
+  test('S4 handles SQL-shaped ids, malformed job payloads, __proto__ key, missing resources 404, and yearbook job metadata', async (t) => {
+    const { api, login } = await startApp(t);
+    const [thaoToken, customer2Token, staff3Token, tuanToken] = await Promise.all([
+      login('thao'),
+      login('customer2'),
+      login('staff3'),
+      login('tuan'),
+    ]);
+
+    const convRes = await api(customer2Token)('/conversations', {
+      method: 'POST',
+      body: {
+        packageId: 'pkg-ky-yeu',
+        preferredDate: '2026-10-25',
+        preferredTime: '09:00',
+        participantCount: 15,
+        message: 'Lớp em đặt chụp kỷ yếu.',
+      },
+    });
+    assert.equal(convRes.status, 201);
+
+    const yearbookBooking = await createBookingFromThread(
+      api,
+      thaoToken,
+      customer2Token,
+      convRes.body.conversation.id,
+      {
+        date: '2026-10-25',
+        makeup: null,
+        shoot: '09:00 - 12:00',
+        room: null,
+        photographerId: 'u-tuan',
+      },
+    );
+    assert.equal(yearbookBooking.id, 'GS-1024');
+
+    const { rows: bRows } = await pool.query(
+      "UPDATE bookings SET status = 'Đã đặt lịch' WHERE code = 'GS-1024' RETURNING id",
+    );
+    await pool.query(
+      `INSERT INTO staff_jobs (id, booking_id, staff_id, kind, status)
+       VALUES ('job-ky-1', $1, 'u-tuan', 'photographer', 'Chưa bắt đầu')`,
+      [bRows[0].id],
+    );
+    await pool.query(
+      `INSERT INTO previews (id, job_id, storage_name, content_type, size_bytes) VALUES
+         ('prev-ky-1', 'job-ky-1', 'ky-1.jpg', 'image/jpeg', 1024),
+         ('prev-ky-2', 'job-ky-1', 'ky-2.jpg', 'image/jpeg', 2048)`,
+    );
+
+    // Off-site yearbook job shows 'Tại chỗ' and accurate previewsCount
+    const tuanList = await api(tuanToken)('/staff/jobs');
+    assert.equal(tuanList.status, 200);
+    assert.deepEqual(tuanList.body.jobs, [
+      {
+        id: 'job-ky-1',
+        bookingId: 'GS-1024',
+        role: 'photographer',
+        service: 'Gói Kỷ yếu Lớp',
+        customerName: 'Customer 2',
+        date: '2026-10-25',
+        time: '09:00 - 12:00',
+        location: 'Tại chỗ',
+        status: 'Chưa bắt đầu',
+        previewsCount: 2,
+      },
+    ]);
+
+    // Malformed JSON and unknown / __proto__ fields on PATCH /api/staff/jobs/:id -> 400
+    const malformedJobRes = await api(tuanToken)('/staff/jobs/job-ky-1', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{invalid-json',
+    });
+    assert.equal(malformedJobRes.status, 400);
+    assert.equal(malformedJobRes.body.error.code, 'BAD_REQUEST');
+
+    const protoJobRes = await api(tuanToken)('/staff/jobs/job-ky-1', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"status":"Đang làm","__proto__":"pollute"}',
+    });
+    assert.equal(protoJobRes.status, 400);
+    assert.equal(protoJobRes.body.error.code, 'BAD_REQUEST');
+
+    const unknownFieldJobRes = await api(tuanToken)('/staff/jobs/job-ky-1', {
+      method: 'PATCH',
+      body: { status: 'Đang làm', extra: 'ignore-not-allowed' },
+    });
+    assert.equal(unknownFieldJobRes.status, 400);
+    assert.equal(unknownFieldJobRes.body.error.code, 'BAD_REQUEST');
+
+    // SQL-shaped IDs and unknown resource IDs return 404, never 500 or cross-tenant leakage
+    for (const injection of ["' OR '1'='1", "'; DROP TABLE users; --"]) {
+      const encoded = encodeURIComponent(injection);
+      const jobSqliRes = await api(tuanToken)(`/staff/jobs/${encoded}`, {
+        method: 'PATCH',
+        body: { status: 'Đang làm' },
+      });
+      assert.equal(jobSqliRes.status, 404);
+      assert.equal(jobSqliRes.body.error.code, 'NOT_FOUND');
+
+      const bookingSqliRes = await api(staff3Token)(`/bookings/${encoded}`);
+      assert.equal(bookingSqliRes.status, 404);
+      assert.equal(bookingSqliRes.body.error.code, 'NOT_FOUND');
+
+      const convSqliRes = await api(customer2Token)(`/conversations/${encoded}`);
+      assert.equal(convSqliRes.status, 404);
+      assert.equal(convSqliRes.body.error.code, 'NOT_FOUND');
+    }
+
+    assert.equal((await api(staff3Token)('/bookings/GS-9999')).status, 404);
+    assert.equal((await api(customer2Token)('/conversations/c-999')).status, 404);
+
+    // Positive control still succeeds after probes
+    const okRes = await api(tuanToken)('/staff/jobs/job-ky-1', {
+      method: 'PATCH',
+      body: { status: 'Đang làm' },
+    });
+    assert.equal(okRes.status, 200);
+    assert.equal(okRes.body.job.status, 'Đang làm');
+  });
 });
