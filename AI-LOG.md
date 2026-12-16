@@ -2877,3 +2877,25 @@ Checks: With the database running, the 11 new tests all failed with `404 !== 200
 Known gap: `checkClash` uses the package durations, not the times stored on the booking, so a proposal longer than the package is not fully checked. The reschedule path uses the same check.
 
 Commit evidence: `faf003f` and `0f8477a` are the test commits. `f7cff26` and `ff13b15` are the foundation commits. `c057631` and `ec1a651` are the implementation commits. The contributor made them under their own Git identity. The paired brief entry is B38-task21a.
+
+### A39-task21a - 2026-12-16 - Fix the PR #36 review of the deposit checkout and VNPay return
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, GitHub CLI, Node.js, npm, PostgreSQL and Docker.
+Model: Claude Sonnet 5.5.
+
+Asked for: Fix the four points of Diệp's review of PR #36 (Task 21a, see A38-task21a).
+
+Kept: The contract, seed, schema, package files, `docs/api/` and every existing assertion.
+
+Changed:
+- Mistake: the expiry, `activePayment`, late payment, reconciliation and extra capture branches had been checked only with a temporary script outside the repository. Fix: added seven permanent R4 and R8 tests. The `setup` helper in `r8-vnpay-return.test.js` now also returns what the new tests need.
+- Mistake: `loadLatePayments` assumed `provider_paid_at` was never NULL, so such a row made the Admin booking detail answer 500. Fix: `receivedAt` is now `null` in that case.
+- Mistake: replaying a `paid_unapplied` result after the slot was freed answered `slot_conflict: true` with an explanation saying the slot was free. Fix: that case now says the deposit was received but the schedule is not held.
+- Mistake: the bookings router read `new Date()` directly while the payments router accepted an injected payment clock. Fix: `createBookingsRouter` accepts `paymentClock`, defaulting to real time.
+
+Rejected: The review said the replay `explanation` would be `undefined`. It was not: `checkClash` also returns a sentence for a free slot. The defect was the contradicting text, and the fix addresses that.
+
+Checks: Before the code change, the R4 and R8 files ran 18 tests with 16 passing and 2 failing: the replay explanation and `500 !== 200` for the NULL provider time. The five other new tests passed at once because they cover behaviour that already existed. After the change both test files were unchanged and `npm test` passed 179/179 on Node.js 24.15.0 with PostgreSQL 17. The Node.js 22 run and the contract check were not repeated after this change.
+
+Commit evidence: `d041242` is the test commit and `8cb1242` is the fix commit, made by the contributor under their own Git identity with the test first.
