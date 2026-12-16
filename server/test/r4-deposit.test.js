@@ -370,4 +370,73 @@ describe('R4 30% deposit (POST /api/payments/deposit)', () => {
     assert.equal(paid.status, 200);
     assert.equal(paid.body.payment.status, 'paid');
   });
+
+  test('R4 activePayment is shown only to the owner and only until the deadline', async (t) => {
+    const { api, thao, linh, bookingId } = await setup(t);
+    const payment = await startDeposit(api, linh, bookingId);
+
+    const own = await readBooking(api, linh, bookingId);
+    assert.deepEqual(own.activePayment, {
+      transactionId: payment.transactionId,
+      type: 'deposit',
+      amount: 540000,
+      paymentMethod: 'vnpay',
+      expiresAt: payment.expiresAt,
+      redirectUrl: payment.redirectUrl,
+    });
+    const list = await api(linh)('/bookings');
+    assert.deepEqual(list.body.bookings[0].activePayment, own.activePayment);
+    assert.equal((await readBooking(api, thao, bookingId)).activePayment, undefined);
+
+    await pool.query("UPDATE payments SET expires_at = now() - interval '1 minute'");
+    assert.equal((await readBooking(api, linh, bookingId)).activePayment, undefined);
+  });
+
+  test('R4 expired checkout is marked expired and a new one succeeds', async (t) => {
+    const { api, linh, bookingId } = await setup(t);
+    const first = await startDeposit(api, linh, bookingId);
+    await pool.query("UPDATE payments SET expires_at = now() - interval '1 minute'");
+
+    const second = await startDeposit(api, linh, bookingId);
+    assert.notEqual(second.transactionId, first.transactionId);
+    const statuses = Object.fromEntries(
+      (await paymentRows(bookingId)).map((row) => [row.txn_ref, row.status]),
+    );
+    assert.equal(statuses[first.transactionId], 'expired');
+    assert.equal(statuses[second.transactionId], 'pending');
+  });
+
+  test('R4 replay of an unapplied deposit on a freed slot does not call the slot free', async (t) => {
+    const { api, thao, linh, bookingId } = await setup(t);
+    const conversation = await api(linh)('/conversations', {
+      method: 'POST',
+      body: {
+        packageId: 'pkg-tn-premium',
+        preferredDate: SLOT.date,
+        extras: ['ex-makeup'],
+        message: 'Em muốn đặt gói tốt nghiệp ngày 24/10.',
+      },
+    });
+    assert.equal(conversation.status, 201, 'setup: second conversation');
+    const rivalId = await createBooking(api, thao, linh, conversation.body.conversation.id);
+    const winner = await startDeposit(api, linh, bookingId);
+    const loser = await startDeposit(api, linh, rivalId);
+    await sendReturn(api, linh, signedReturn(winner));
+    const loserReturn = signedReturn(loser);
+    assert.equal((await sendReturn(api, linh, loserReturn)).body.payment.status, 'paid_unapplied');
+
+    const cancelled = await api(thao)(`/bookings/${bookingId}`, {
+      method: 'PATCH',
+      body: { status: 'Đã hủy', cancelReason: 'Khách hủy lịch' },
+    });
+    assert.equal(cancelled.status, 200);
+
+    const replay = await sendReturn(api, linh, loserReturn);
+    assert.equal(replay.status, 200);
+    assert.equal(replay.body.already_applied, true);
+    assert.equal(replay.body.slot_conflict, true);
+    assert.deepEqual(replay.body.suggestions, []);
+    assert.match(replay.body.explanation, /studio/iu);
+    assert.doesNotMatch(replay.body.explanation, /trống/iu);
+  });
 });

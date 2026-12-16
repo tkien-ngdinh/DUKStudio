@@ -74,7 +74,17 @@ async function setup(t) {
   assert.equal(deposit.status, 200, 'POST /api/payments/deposit for GS-1024');
 
   const send = (body) => api(linh)('/payments/vnpay/return', { method: 'POST', body });
-  return { send, payment: deposit.body.payment };
+  const tokens = { thao, linh };
+  const read = async (name) => {
+    const response = await api(tokens[name])('/bookings/GS-1024');
+    assert.equal(response.status, 200);
+    return response.body.booking;
+  };
+  const startAgain = async () => (await api(linh)('/payments/deposit', {
+    method: 'POST',
+    body: { bookingId: 'GS-1024', paymentMethod: 'vnpay' },
+  })).body.payment;
+  return { send, payment: deposit.body.payment, read, deposit: startAgain };
 }
 
 async function state() {
@@ -168,5 +178,65 @@ describe('R8 VNPay return (POST /api/payments/vnpay/return)', () => {
     assert.equal(applied.jobs, 2);
     assert.equal(applied.reminders, 1);
     assert.deepEqual(await state(), applied);
+  });
+
+  test('R8 late payment is recorded as received_late and shown to Admin only', async (t) => {
+    const { send, payment, read } = await setup(t);
+    const params = returnParams(payment);
+    await pool.query("UPDATE payments SET expires_at = now() - interval '1 hour'");
+
+    const late = await send(signed(params));
+    assert.equal(late.status, 200);
+    assert.equal(late.body.payment.status, 'received_late');
+    assert.equal((await state()).booking, 'Chờ cọc 30%');
+    assert.equal((await state()).jobs, 0);
+
+    const admin = await read('thao');
+    assert.equal(admin.latePayments.length, 1);
+    assert.equal(admin.latePayments[0].transactionId, payment.transactionId);
+    assert.equal(admin.latePayments[0].amount, 540000);
+    assert.equal((await read('linh')).latePayments, undefined);
+  });
+
+  test('R8 late payment without a provider time does not break the Admin view', async (t) => {
+    const { read } = await setup(t);
+    await pool.query("UPDATE payments SET status = 'received_late', provider_paid_at = NULL");
+
+    const admin = await read('thao');
+    assert.equal(admin.latePayments[0].receivedAt, null);
+  });
+
+  test('R8 result without a pay date waits for reconciliation, then applies once', async (t) => {
+    const { send, payment, read } = await setup(t);
+    const params = returnParams(payment);
+    const undated = { ...params };
+    delete undated.vnp_PayDate;
+
+    const pending = await send(signed(undated));
+    assert.equal(pending.status, 200);
+    assert.equal(pending.body.payment.status, 'reconciliation_pending');
+    assert.equal(pending.body.retryable, false);
+    assert.equal((await send(signed(undated))).body.already_applied, true);
+    assert.equal((await read('linh')).activePayment, undefined);
+    assert.equal((await state()).jobs, 0);
+
+    const resolved = await send(signed(params));
+    assert.equal(resolved.body.already_applied, false);
+    assert.equal(resolved.body.payment.status, 'paid');
+    assert.equal((await state()).jobs, 2);
+  });
+
+  test('R8 second timely capture is recorded as captured_extra', async (t) => {
+    const { send, payment, deposit } = await setup(t);
+    await pool.query("UPDATE payments SET status = 'expired'");
+    const second = await deposit();
+
+    const first = await send(signed(returnParams(payment)));
+    assert.equal(first.body.payment.status, 'paid');
+    const extra = await send(signed(returnParams(second)));
+    assert.equal(extra.status, 200);
+    assert.equal(extra.body.payment.status, 'captured_extra');
+    assert.equal((await state()).jobs, 2);
+    assert.equal((await state()).reminders, 1);
   });
 });
