@@ -2899,3 +2899,31 @@ Rejected: The review said the replay `explanation` would be `undefined`. It was 
 Checks: Before the code change, the R4 and R8 files ran 18 tests with 16 passing and 2 failing: the replay explanation and `500 !== 200` for the NULL provider time. The five other new tests passed at once because they cover behaviour that already existed. After the change both test files were unchanged and `npm test` passed 179/179 on Node.js 24.15.0 with PostgreSQL 17. The Node.js 22 run and the contract check were not repeated after this change.
 
 Commit evidence: `d041242` is the test commit and `8cb1242` is the fix commit, made by the contributor under their own Git identity with the test first.
+
+### A40-task28a - 2026-12-16 - Connect Batch 1 client screens (G1–G6, G10–G11) to the real PA#4 API
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Antigravity, Git, Node.js, npm, Vite, Google Sheets CLI, and Google Docs CLI.
+Model: Gemini 4 Hydrogen (High).
+
+Asked for: Review PA#1–PA#6 project context and the team tracker, plan PA4 tracker task 28a (Batch 1 client integration for G1–G6 and G10–G11), execute all automatable code and build checks, stop with manual instructions for blocked items, and update `brief.md` and `AI-LOG.md`. See `B39-task28a` in `brief.md`.
+
+Kept: Relative `/api/...` routing via Vite proxy in `client/vite.config.js`, Bearer-token `apiFetch` and `401` session-clear/redirect wiring in `client/src/api/client.js`, `client/src/context/AuthContext.jsx`, `client/src/components/ProtectedRoute.jsx`, and `client/src/pages/LoginPage.jsx`, existing `G10` booking management forms (`client/src/components/admin/BookingAdminForms.jsx`), and tracked `client/dist/` (left for Task 29) as well as `server/` and `docs/api/`.
+
+Changed:
+- Branched `kien/pa4-task-28a-client-api` from `origin/main` (`7675834`) after stashing uncommitted PR #24–#29 review-log diffs from `kien/pa4-task-09-10`.
+- `client/src/pages/CustomerChatPage.jsx` and `client/src/components/chat/ChatMessageList.jsx`: fixed `POST /api/conversations/:id/respond-proposal` so `handleRespondProposal` sends the required `proposalId` alongside `decision` (`origin/main` `server/src/routes/conversations.js` rejects `{ decision }` alone with `400`), added `'Đã thay thế'` rendering for `replaced` proposals, routed unmapped `400` `err.fields` into `inquirySubmitError`, and aligned timestamps/dates to `Asia/Ho_Chi_Minh` (`formatDate`).
+- `client/src/pages/admin/AdminConversationsPage.jsx`: replaced the misleading `'Chưa có tin nhắn'` fallback when `GET /api/conversations` omits `messages` (PA#4 list payload returns `request` and `lastMessageAt` without `messages`) with a request-summary or open-thread prompt.
+- `client/src/components/admin/ClashCheckPanel.jsx` and `client/src/components/admin/CreateBookingPanel.jsx`: included `photographerId` and `makeupStaffId` (and `null` for empty `makeup`/`room`) in `POST /api/conversations/:id/propose-time` so `POST /api/bookings` preserves Admin-selected staff instead of defaulting to `u-tuan`, and routed unmapped `400` `err.fields` into form error banners.
+- `client/src/pages/SuperadminSettingsPage.jsx`: tightened `OPENING_HOURS_RE` to 2-digit `HH:MM - HH:MM` and bounded `reminderHoursBefore` to `2147483647` to match `server/src/routes/admin.js`, and routed unmapped `400` `err.fields` to form error banners.
+- `client/src/api/client.js`: replaced stale `"mock server"` wording in the `NETWORK_ERROR` message with `"máy chủ"`.
+
+Rejected:
+- Rebuilding and dirtying tracked `client/dist/` inside Task 28a, because the tracker assigns the `client/dist/` rebuild and commit to Task 29 after Batch 2 (`28b`). Built into an ignored scratch directory instead to verify compilation cleanly.
+
+Checks:
+- Production Vite build (`npx vite build` to an ignored scratch directory, then removed) succeeded on `65` modules (`12.96s`, exit code `0`).
+- Static source scan across `client/src/` found `0` matches for `localhost:3001`, `http://127.0.0.1`, or `MOCK_MODE`, and `git diff --check` returned clean.
+- Live PostgreSQL 17 `npm run seed`, `npm start`, browser G1–G6/G10–G11 verification, `JWT_SECRET` rotation `401` check, and Bích Diệp's PR review remain pending manual execution because PostgreSQL 17 and `server/.env` are absent on this host.
+
+Evidence: Implementation commit `6c62939` (`feat(client): wire Batch 1 screens (G1-G6, G10-G11) to Express API`) plus the separate `log:` commit for `brief.md` (`B39-task28a`) and `AI-LOG.md` (`A40-task28a`) on `kien/pa4-task-28a-client-api` based on `origin/main` (`7675834`), executed by Antigravity under Kiên's verified Git identity with explicit authorization; PR opened for Bích Diệp's review.

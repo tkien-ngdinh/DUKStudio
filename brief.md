@@ -1170,3 +1170,30 @@ Execution decisions: Work on `uyen/task-21a-deposit`. Commit the tests before an
 Acceptance checks: The new tests fail only because the deposit route is missing, then pass unchanged, and the full suite passes. `git diff -- server/test` against the test commit is empty. A run on Node.js 22, a contract check of `06-payments.md`, a real sandbox payment and a review remain outstanding.
 
 Related AI-log entry: A38-task21a. Test commits `faf003f` and `0f8477a` precede implementation commits `c057631` and `ec1a651`.
+
+### B39-task28a - Connect Batch 1 client screens (G1–G6, G10–G11) to the real PA#4 API
+
+Date: 2026-12-16 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Antigravity, Git, Node.js, npm, Vite, Google Sheets CLI, and Google Docs CLI.
+Model: Gemini 4 Hydrogen (High).
+
+PA4 tracker STT 28a (Batch 1 client integration in `Trang tính2` of the team tracker) connects `client/src` for steps G1–G6 and G10–G11 (Auth, Catalog, Chat, Schedule/Clash-check, Bookings, and Superadmin Accounts/Settings) to the merged Express API on `origin/main` (`7675834`), deferring G7–G9 (payments, reminders, staff jobs, and gallery) to STT 28b and `client/dist/` rebuilding to STT 29.
+
+Prompt 1 (context review and Task 28a planning):
+
+~~~text
+Read the project links note, the updated course documents in docs/, the PA1–PA3 context and parent milestone folders, and the team tracker. Prepare an execution plan for PA4 tracker task 28a (Batch 1 client-to-API integration for G1–G6 and G10–G11), identifying which steps can be automated and which steps require manual execution.
+~~~
+
+Prompt 2 (automated execution, authorized commits/push/PR, and log update):
+
+~~~text
+Execute the automatable steps of the Task 28a plan, stop with clear instructions for any step that requires manual execution, record the brief and AI log entries following the AI-evidence logging workflow, and proceed with the Part B commits, push, and PR creation as authorized.
+~~~
+
+Execution decisions: Branch `kien/pa4-task-28a-client-api` from `origin/main` (`7675834`) after stashing uncommitted PR #24–#29 review-log edits that sat on `kien/pa4-task-09-10`. Modify only Batch 1 `client/src` modules; keep `server/`, `docs/api/`, `mock/`, and tracked `client/dist/` untouched. Following the contributor's explicit authorization of Part B, commit `client/src` first (`6c62939`), then commit `brief.md` and `AI-LOG.md` separately, push the branch, and open a PR into `main` for Bích Diệp's review (no self-merge).
+
+Acceptance checks: Relative `/api/...` requests and `Authorization: Bearer` headers throughout; `401` clears stored session and redirects to `/login` with an expiry notice (including after `JWT_SECRET` rotation); Vite production build succeeds with zero hardcoded backend URLs; live PostgreSQL 17 + Express + browser G1–G6/G10–G11 walkthrough, `JWT_SECRET` rotation test, and Bích Diệp's review remain pending manual execution.
+
+Related AI-log entry: A40-task28a. Implementation commit `6c62939` precedes the separate `log:` commit on `kien/pa4-task-28a-client-api`.
