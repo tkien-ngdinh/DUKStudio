@@ -284,3 +284,145 @@ test('R1 clash-check returns 400 field errors for invalid payload', async (t) =>
   assert.equal(unknownPkg.body.error.code, 'BAD_REQUEST');
   assert.equal(unknownPkg.body.error.fields.packageId, 'Unknown package');
 });
+
+test('R1 clash-check rejects NUL bytes in string IDs with 400 BAD_REQUEST', async (t) => {
+  const { api, login } = await startApp(t);
+  const post = api(await login('thao'));
+  const baseBody = {
+    date: seedDay,
+    time: '14:00',
+    packageId: 'pkg-tn-premium',
+    makeupArtistId: 'u-mai',
+    photographerId: 'u-tuan',
+    roomId: 'room-b',
+  };
+
+  for (const field of ['packageId', 'photographerId', 'makeupArtistId', 'roomId', 'ignoreBookingId']) {
+    const res = await post('/schedule/clash-check', {
+      method: 'POST',
+      body: {
+        ...baseBody,
+        [field]: `${baseBody[field] ?? 'GS-1024'}\0`,
+      },
+    });
+    assert.equal(res.status, 400, `Expected 400 for NUL byte in ${field}`);
+    assert.equal(res.body.error.code, 'BAD_REQUEST');
+    assert.equal(typeof res.body.error.fields[field], 'string');
+    assert.ok(res.body.error.fields[field].length > 0);
+  }
+});
+
+test('R1 clash-check rejects non-empty inapplicable makeupArtistId and roomId while allowing empty or null', async (t) => {
+  const { api, login } = await startApp(t);
+  const post = api(await login('thao'));
+
+  const kyYeuInvalid = await post('/schedule/clash-check', {
+    method: 'POST',
+    body: {
+      date: seedDay,
+      time: '09:00',
+      packageId: 'pkg-ky-yeu',
+      makeupArtistId: 'u-tuan',
+      photographerId: 'u-staff3',
+      roomId: 'room-b',
+    },
+  });
+  assert.equal(kyYeuInvalid.status, 400);
+  assert.equal(kyYeuInvalid.body.error.code, 'BAD_REQUEST');
+  assert.equal(typeof kyYeuInvalid.body.error.fields.makeupArtistId, 'string');
+  assert.equal(typeof kyYeuInvalid.body.error.fields.roomId, 'string');
+
+  for (const packageId of ['pkg-tn-co-ban', 'pkg-chan-dung']) {
+    const noMakeupInvalid = await post('/schedule/clash-check', {
+      method: 'POST',
+      body: {
+        date: seedDay,
+        time: '09:00',
+        packageId,
+        makeupArtistId: 'unknown-id',
+        photographerId: 'u-tuan',
+        roomId: 'room-a',
+      },
+    });
+    assert.equal(noMakeupInvalid.status, 400, `Expected 400 for inapplicable makeupArtistId on ${packageId}`);
+    assert.equal(noMakeupInvalid.body.error.code, 'BAD_REQUEST');
+    assert.equal(typeof noMakeupInvalid.body.error.fields.makeupArtistId, 'string');
+  }
+
+  for (const emptyValue of [undefined, null, '']) {
+    const kyYeuBody = {
+      date: seedDay,
+      time: '09:00',
+      packageId: 'pkg-ky-yeu',
+      photographerId: 'u-staff3',
+    };
+    const coBanBody = {
+      date: seedDay,
+      time: '09:00',
+      packageId: 'pkg-tn-co-ban',
+      photographerId: 'u-tuan',
+      roomId: 'room-a',
+    };
+    if (emptyValue !== undefined) {
+      kyYeuBody.makeupArtistId = emptyValue;
+      kyYeuBody.roomId = emptyValue;
+      coBanBody.makeupArtistId = emptyValue;
+    }
+
+    const kyYeuOk = await post('/schedule/clash-check', { method: 'POST', body: kyYeuBody });
+    assert.equal(kyYeuOk.status, 200);
+    assert.equal(kyYeuOk.body.clash, false);
+    assert.equal(kyYeuOk.body.slot.makeup, null);
+    assert.equal(kyYeuOk.body.slot.shoot.roomId, null);
+
+    const coBanOk = await post('/schedule/clash-check', { method: 'POST', body: coBanBody });
+    assert.equal(coBanOk.status, 200);
+    assert.equal(coBanOk.body.clash, false);
+    assert.equal(coBanOk.body.slot.makeup, null);
+  }
+});
+
+test('R1 clash-check route hardening rejects unknown keys, __proto__, non-object arrays, and enforces exact 403 message', async (t) => {
+  const { api, login } = await startApp(t);
+  const [thao, linh, tuan] = await Promise.all([login('thao'), login('linh'), login('tuan')]);
+  const validBody = {
+    date: seedDay,
+    time: '14:00',
+    packageId: 'pkg-tn-premium',
+    makeupArtistId: 'u-mai',
+    photographerId: 'u-tuan',
+    roomId: 'room-b',
+  };
+
+  for (const token of [linh, tuan]) {
+    const forbidden = await api(token)('/schedule/clash-check', { method: 'POST', body: validBody });
+    assert.equal(forbidden.status, 403);
+    assert.equal(forbidden.body.error.code, 'FORBIDDEN');
+    assert.equal(forbidden.body.error.message, 'Access denied. Admin role required');
+  }
+
+  const unknownKey = await api(thao)('/schedule/clash-check', {
+    method: 'POST',
+    body: { ...validBody, undocumentedField: 'hack' },
+  });
+  assert.equal(unknownKey.status, 400);
+  assert.equal(unknownKey.body.error.code, 'BAD_REQUEST');
+  assert.equal(typeof unknownKey.body.error.fields.undocumentedField, 'string');
+
+  const protoRes = await api(thao)('/schedule/clash-check', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(validBody).replace(/\}$/u, ',"__proto__":{"admin":true}}'),
+  });
+  assert.equal(protoRes.status, 400);
+  assert.equal(protoRes.body.error.code, 'BAD_REQUEST');
+  assert.equal(typeof protoRes.body.error.fields.__proto__, 'string');
+
+  const arrayRes = await api(thao)('/schedule/clash-check', {
+    method: 'POST',
+    body: [],
+  });
+  assert.equal(arrayRes.status, 400);
+  assert.equal(arrayRes.body.error.code, 'BAD_REQUEST');
+  assert.equal(typeof arrayRes.body.error.fields.body, 'string');
+});
