@@ -4,7 +4,8 @@ import { EmptyState, ErrorState, LoadingState } from '../components/DataStates.j
 import { useAuth } from '../context/AuthContext.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const OPENING_HOURS_RE = /^([01]?\d|2[0-3]):([0-5]\d)\s*-\s*([01]?\d|2[0-3]):([0-5]\d)$/;
+const OPENING_HOURS_RE = /^([01]\d|2[0-3]):([0-5]\d)\s*-\s*([01]\d|2[0-3]):([0-5]\d)$/;
+const PG_INT4_MAX = 2147483647;
 
 // Deduplicate concurrent GET calls across React 18 StrictMode double-mounts
 const inflightAccountsByToken = new Map();
@@ -70,8 +71,9 @@ function validateSettingsForm({ openingHours, reminderHoursBefore }) {
 
   const rawHours = String(reminderHoursBefore ?? '').trim();
   const parsedHours = Number(rawHours);
-  if (!rawHours || !Number.isInteger(parsedHours) || parsedHours < 1) {
-    errors.reminderHoursBefore = 'Số giờ nhắc lịch trước buổi chụp phải là số nguyên lớn hơn hoặc bằng 1.';
+  if (!rawHours || !Number.isInteger(parsedHours) || parsedHours < 1 || parsedHours > PG_INT4_MAX) {
+    errors.reminderHoursBefore =
+      'Số giờ nhắc lịch trước buổi chụp phải là số nguyên từ 1 đến 2147483647.';
   }
 
   return errors;
@@ -286,12 +288,16 @@ export default function SuperadminSettingsPage() {
           : 'Đã tạo tài khoản Admin thành công.'
       );
     } catch (err) {
-      const { name, email, password } = err?.fields ?? {};
+      const { name, email, password, ...otherFields } = err?.fields ?? {};
+      const otherMessages = Object.values(otherFields).filter(Boolean);
       if (err?.status === 400 && (name || email || password)) {
         setAccountFieldErrors({ name, email, password });
+        if (otherMessages.length > 0) setAccountFormError(otherMessages.join(' '));
       } else {
         setAccountFormError(
-          err?.message || 'Không thể tạo tài khoản Admin. Vui lòng kiểm tra lại thông tin.'
+          otherMessages.join(' ') ||
+            err?.message ||
+            'Không thể tạo tài khoản Admin. Vui lòng kiểm tra lại thông tin.'
         );
       }
     } finally {
@@ -365,12 +371,16 @@ export default function SuperadminSettingsPage() {
         `Đã lưu cấu hình: mở cửa ${updated.openingHours}, nhắc lịch trước ${updated.reminderHoursBefore} giờ.`
       );
     } catch (err) {
-      const { openingHours, reminderHoursBefore } = err?.fields ?? {};
+      const { openingHours, reminderHoursBefore, ...otherFields } = err?.fields ?? {};
+      const otherMessages = Object.values(otherFields).filter(Boolean);
       if (err?.status === 400 && (openingHours || reminderHoursBefore)) {
         setSettingsFieldErrors({ openingHours, reminderHoursBefore });
+        if (otherMessages.length > 0) setSettingsFormError(otherMessages.join(' '));
       } else {
         setSettingsFormError(
-          err?.message || 'Không thể lưu cấu hình hệ thống. Vui lòng kiểm tra lại thông tin.'
+          otherMessages.join(' ') ||
+            err?.message ||
+            'Không thể lưu cấu hình hệ thống. Vui lòng kiểm tra lại thông tin.'
         );
       }
     } finally {

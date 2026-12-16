@@ -1170,3 +1170,51 @@ Execution decisions: Work on `uyen/task-21a-deposit`. Commit the tests before an
 Acceptance checks: The new tests fail only because the deposit route is missing, then pass unchanged, and the full suite passes. `git diff -- server/test` against the test commit is empty. A run on Node.js 22, a contract check of `06-payments.md`, a real sandbox payment and a review remain outstanding.
 
 Related AI-log entry: A38-task21a. Test commits `faf003f` and `0f8477a` precede implementation commits `c057631` and `ec1a651`.
+
+### B39-task28a - Connect Batch 1 client screens (G1–G6, G10–G11) to the real PA#4 API
+
+Date: 2026-12-16 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Antigravity, Git, Node.js, npm, Vite, Google Sheets CLI, and Google Docs CLI.
+Model: Gemini 4 Hydrogen (High).
+
+PA4 tracker STT 28a (Batch 1 client integration in `Trang tính2` of the team tracker) connects `client/src` for steps G1–G6 and G10–G11 (Auth, Catalog, Chat, Schedule/Clash-check, Bookings, and Superadmin Accounts/Settings) to the merged Express API on `origin/main` (`7675834`), deferring G7–G9 (payments, reminders, staff jobs, and gallery) to STT 28b and `client/dist/` rebuilding to STT 29.
+
+Prompt 1 (context review and Task 28a planning):
+
+~~~text
+Read the project links note, the updated course documents in docs/, the PA1–PA3 context and parent milestone folders, and the team tracker. Prepare an execution plan for PA4 tracker task 28a (Batch 1 client-to-API integration for G1–G6 and G10–G11), identifying which steps can be automated and which steps require manual execution.
+~~~
+
+Prompt 2 (automated execution, authorized commits/push/PR, and log update):
+
+~~~text
+Execute the automatable steps of the Task 28a plan, stop with clear instructions for any step that requires manual execution, record the brief and AI log entries following the AI-evidence logging workflow, and proceed with the Part B commits, push, and PR creation as authorized.
+~~~
+
+Execution decisions: Branch `kien/pa4-task-28a-client-api` from `origin/main` (`7675834`) after stashing uncommitted PR #24–#29 review-log edits that sat on `kien/pa4-task-09-10`. Modify only Batch 1 `client/src` modules; keep `server/`, `docs/api/`, `mock/`, and tracked `client/dist/` untouched. Following the contributor's explicit authorization of Part B, commit `client/src` first (`6c62939`), then commit `brief.md` and `AI-LOG.md` separately, push the branch, and open a PR into `main` for Nguyễn Thanh Hạ Uyên's review (no self-merge; updated from the tracker's default `Bích Diệp` entry per the contributor's direction).
+
+Acceptance checks: Relative `/api/...` requests and `Authorization: Bearer` headers throughout; `401` clears stored session and redirects to `/login` with an expiry notice (including after `JWT_SECRET` rotation); Vite production build succeeds with zero hardcoded backend URLs; live PostgreSQL 17.12 + Express + browser G1–G6/G10–G11 walkthrough, `JWT_SECRET` rotation test, and post-restart persistence pass on Node 22.23.5; Nguyễn Thanh Hạ Uyên's review of PR #37 remains pending.
+
+Related AI-log entry: A40-task28a. Implementation commit `6c62939` precedes the `log:` commits on `kien/pa4-task-28a-client-api` (PR #37).
+
+### B40-task28a-review - Verify and address Uyên's PR #37 review
+
+Date: 2026-12-16 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, GitHub CLI, Node.js, npm, Vite, Playwright, and the PA#3 Mock Server.
+Model: GPT-6 (Codex).
+
+Prompt:
+
+~~~text
+Read the updated PA#3–PA#6 documents and project context, verify Nguyễn Thanh Hạ Uyên's review on PR #37 for PA4 tracker task 28a (G1–G6 and G10–G11) against the contract and code, reproduce the reported customer paths where possible, and fix justified findings. After the fix, push the update to the PR and reply asking Uyên to review again. Record the work in brief.md and AI-LOG.md using the write-ai-evidence workflow.
+~~~
+
+Review decision: The blocker is valid. `server/src/app.js` does not mount `GET /api/reminders`, and `MyBookingsPage.jsx` previously awaited `GET /api/bookings` and `GET /api/reminders` in one `Promise.all`, so the reminders `404` sent the entire customer landing page to its error state. Bookings now load independently; the reminders section shows its own error and retry. The G7 payment redirect note is valid but deferred to Task 28b, which owns G7–G9.
+
+Checks: Vite production build passed on Node.js 24.21.0 (65 modules); tracked `client/dist/` output was restored after the build. `git diff --check` passed. Browser walkthrough against the PA#3 mock simulated `GET /api/reminders` returning `404`: Linh signed in, saw her booking list and a retryable reminder-only error, then opened `GS-1024` after it was created through mock proposal/agreement calls. G3 also passed against the mock: Linh submitted a new inquiry (`c-linh-06`) and sent a customer-side message visible in the thread. This did not exercise Express/PostgreSQL; the host has no PostgreSQL service or Docker CLI, and its Node.js is v24 rather than v22.
+
+Execution decision: Preserve the pre-existing untracked `SELF_ASSESSMENT_REPORT.md`. The requester authorized the code and evidence commits, pushing the branch, and replying on PR #37 to request Uyên's review of the new head. No merge was requested. The payment redirect finding belongs to task 28b (G7–G9) and stays deferred from this 28a fix.
+
+Related AI-log entry: A41-task28a-review. Commit evidence: `d8a13a6` (`fix(client): isolate booking load from reminders`) contains the focused source fix. The requester authorized publishing it and asking Uyên to review the updated PR; the AI-log records the completed publication and reply.

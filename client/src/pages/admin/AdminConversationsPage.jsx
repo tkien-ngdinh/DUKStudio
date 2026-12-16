@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/DataStates.jsx';
-import { formatDateTime } from '../../utils/format.js';
+import { formatDate, formatDateTime } from '../../utils/format.js';
 import { getOnce } from '../../utils/requests.js';
 import {
   CONVERSATION_STATUSES as STATUS_TABS,
@@ -138,7 +138,11 @@ export default function AdminConversationsPage() {
                         <span className={`status-badge ${badgeFor(c.status)}`}>{c.status}</span>
                       </span>
                       <span className="admin-convo-last">
-                        {last ? `${last.senderName ? `${last.senderName}: ` : ''}${last.text || ''}` : 'Chưa có tin nhắn'}
+                        {last
+                          ? `${last.senderName ? `${last.senderName}: ` : ''}${last.text || ''}`
+                          : c.request?.preferredDate
+                          ? `Yêu cầu chụp ${formatDate(c.request.preferredDate)}${c.request.preferredTime ? ` · ${c.request.preferredTime}` : ''}`
+                          : 'Mở hội thoại để xem tin nhắn'}
                       </span>
                       <span className="admin-convo-meta">
                         {c.id}
