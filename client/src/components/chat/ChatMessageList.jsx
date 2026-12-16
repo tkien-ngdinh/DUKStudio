@@ -12,7 +12,8 @@ import { formatDate, formatDateTime } from '../../utils/format.js';
 const PROPOSAL_STATUS_LABELS = {
   pending: 'Đang chờ phản hồi',
   agreed: 'Đã đồng ý',
-  declined: 'Đã từ chối'
+  declined: 'Đã từ chối',
+  replaced: 'Đã thay thế'
 };
 
 export function ProposalBox({ proposal }) {

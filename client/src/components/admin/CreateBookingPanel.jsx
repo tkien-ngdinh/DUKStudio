@@ -54,7 +54,9 @@ export default function CreateBookingPanel({ conversation, onCreated, refresh })
       setBooking(data.booking);
       onCreated?.(data.booking);
     } catch (err) {
-      setError(err?.message || 'Không tạo được booking. Vui lòng thử lại.');
+      const fieldMessages = err?.status === 400 && err.fields ? Object.values(err.fields).filter(Boolean) : [];
+      const details = fieldMessages.length > 0 ? fieldMessages.join(' ') : '';
+      setError(details || err?.message || 'Không tạo được booking. Vui lòng thử lại.');
     } finally {
       inFlight.current = false;
       setCreating(false);

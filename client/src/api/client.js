@@ -122,7 +122,7 @@ export async function apiFetch(path, options = {}) {
     throw new ApiError({
       status: 0,
       code: 'NETWORK_ERROR',
-      message: 'Không thể kết nối máy chủ API. Vui lòng kiểm tra mock server và thử lại.'
+      message: 'Không thể kết nối máy chủ API. Vui lòng kiểm tra máy chủ và thử lại.'
     });
   }
 

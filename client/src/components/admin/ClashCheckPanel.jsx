@@ -19,7 +19,15 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const CHECK_FIELDS = ['date', 'time', 'packageId', 'makeupArtistId', 'photographerId', 'roomId'];
 const PROPOSAL_FIELDS = ['date', 'makeup', 'shoot', 'room', 'text'];
-const EMPTY_PROPOSAL = { date: '', makeup: '', shoot: '', room: '', text: '' };
+const EMPTY_PROPOSAL = {
+  date: '',
+  makeup: '',
+  shoot: '',
+  room: '',
+  photographerId: null,
+  makeupStaffId: null,
+  text: ''
+};
 
 const range = (part) => (part ? `${part.start}–${part.end}` : '');
 
@@ -40,6 +48,8 @@ function toProposal(date, slot) {
     makeup: slot.makeup ? `${slot.makeup.start} - ${slot.makeup.end}` : '',
     shoot: slot.shoot ? `${slot.shoot.start} - ${slot.shoot.end}` : '',
     room: slot.shoot?.roomName || '',
+    photographerId: slot.shoot?.staffId || null,
+    makeupStaffId: slot.makeup?.staffId || null,
     text: `Studio đề xuất ngày ${formatDate(date)}: ${describeSlot(slot)}.`
   };
 }
@@ -174,8 +184,16 @@ export default function ClashCheckPanel({ conversationId, request, catalog, onPr
     } catch (err) {
       if (!mounted.current) return;
       if (err?.status === 400 && err.fields && Object.keys(err.fields).length) {
-        setFieldErrors(err.fields);
-        focusFirst(err.fields, 'clash', CHECK_FIELDS);
+        const own = {};
+        const other = [];
+        for (const [key, val] of Object.entries(err.fields)) {
+          if (!val) continue;
+          if (CHECK_FIELDS.includes(key)) own[key] = val;
+          else other.push(val);
+        }
+        setFieldErrors(own);
+        if (other.length > 0) setCheckError(other.join(' '));
+        focusFirst(own, 'clash', CHECK_FIELDS);
       } else {
         setCheckError(err?.message || 'Không kiểm tra được lịch. Vui lòng thử lại.');
       }
@@ -201,7 +219,14 @@ export default function ClashCheckPanel({ conversationId, request, catalog, onPr
       setProposalError('Hãy chọn một giờ trong kết quả kiểm tra bằng nút "Dùng giờ này" trước.');
       return;
     }
-    const body = { date: proposal.date, makeup: proposal.makeup, shoot: proposal.shoot, room: proposal.room };
+    const body = {
+      date: proposal.date,
+      makeup: proposal.makeup || null,
+      shoot: proposal.shoot,
+      room: proposal.room || null
+    };
+    if (proposal.photographerId) body.photographerId = proposal.photographerId;
+    if (proposal.makeupStaffId) body.makeupStaffId = proposal.makeupStaffId;
     if (proposal.text.trim()) body.text = proposal.text.trim();
 
     setProposing(true);
@@ -218,8 +243,16 @@ export default function ClashCheckPanel({ conversationId, request, catalog, onPr
     } catch (err) {
       if (!mounted.current) return;
       if (err?.status === 400 && err.fields && Object.keys(err.fields).length) {
-        setProposalErrors(err.fields);
-        focusFirst(err.fields, 'proposal', PROPOSAL_FIELDS);
+        const own = {};
+        const other = [];
+        for (const [key, val] of Object.entries(err.fields)) {
+          if (!val) continue;
+          if (PROPOSAL_FIELDS.includes(key)) own[key] = val;
+          else other.push(val);
+        }
+        setProposalErrors(own);
+        if (other.length > 0) setProposalError(other.join(' '));
+        focusFirst(own, 'proposal', PROPOSAL_FIELDS);
       } else {
         setProposalError(err?.message || 'Không gửi được đề xuất. Vui lòng thử lại.');
       }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiFetch } from '../api/client.js';
 import { EmptyState, ErrorState, LoadingState } from '../components/DataStates.jsx';
+import { formatDate } from '../utils/format.js';
 
 /**
  * Deduplicate concurrent GET requests across React 18 StrictMode double-mounts
@@ -39,9 +40,17 @@ function formatTime(isoString) {
     const d = new Date(isoString);
     if (isNaN(d.getTime())) return isoString;
     return (
-      d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) +
+      d.toLocaleTimeString('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        hour: '2-digit',
+        minute: '2-digit'
+      }) +
       ' · ' +
-      d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })
+      d.toLocaleDateString('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        day: '2-digit',
+        month: '2-digit'
+      })
     );
   } catch {
     return isoString;
@@ -376,7 +385,20 @@ export default function CustomerChatPage() {
       }
     } catch (err) {
       if (err?.status === 400 && err.fields) {
-        setFormErrors(err.fields);
+        const renderedFields = new Set(['packageId', 'participantCount', 'preferredDate', 'message']);
+        const mappedErrors = {};
+        const unmappedMessages = [];
+        for (const [key, val] of Object.entries(err.fields)) {
+          if (!val) continue;
+          if (renderedFields.has(key)) mappedErrors[key] = val;
+          else unmappedMessages.push(val);
+        }
+        setFormErrors(mappedErrors);
+        if (unmappedMessages.length > 0) {
+          setInquirySubmitError(unmappedMessages.join(' '));
+        } else if (Object.keys(mappedErrors).length === 0) {
+          setInquirySubmitError(err?.message || 'Không thể gửi yêu cầu đặt lịch. Vui lòng thử lại.');
+        }
       } else {
         setInquirySubmitError(err?.message || 'Không thể gửi yêu cầu đặt lịch. Vui lòng thử lại.');
       }
@@ -446,8 +468,13 @@ export default function CustomerChatPage() {
   };
 
   // Respond to shoot schedule proposal (POST /api/conversations/:id/respond-proposal)
-  const handleRespondProposal = async (decision) => {
+  const handleRespondProposal = async (decision, proposalId) => {
     if (!activeConv?.id || !decision || proposalDecisionLockRef.current) return;
+
+    if (!proposalId) {
+      setProposalActionError('Không xác định được mã đề xuất để phản hồi.');
+      return;
+    }
 
     proposalDecisionLockRef.current = true;
     setProposalActionError('');
@@ -457,7 +484,7 @@ export default function CustomerChatPage() {
       // Pass object directly to apiFetch so Content-Type: application/json is set
       const data = await apiFetch(`/api/conversations/${activeConv.id}/respond-proposal`, {
         method: 'POST',
-        body: { decision }
+        body: { proposalId, decision }
       });
 
       if (data) {
@@ -467,7 +494,10 @@ export default function CustomerChatPage() {
           if (!current) return prev;
 
           let updatedMessages = (current.messages || []).map((msg) => {
-            if (msg.proposal && msg.proposal.status === 'pending') {
+            if (
+              msg.proposal &&
+              (msg.proposal.id === proposalId || (!msg.proposal.id && msg.proposal.status === 'pending'))
+            ) {
               return {
                 ...msg,
                 proposal: {
@@ -900,7 +930,7 @@ export default function CustomerChatPage() {
                     <div>
                       <span>Ngày giờ:</span>{' '}
                       <strong>
-                        {activeConv.request.preferredDate}{' '}
+                        {formatDate(activeConv.request.preferredDate)}{' '}
                         {activeConv.request.preferredTime
                           ? `(${activeConv.request.preferredTime})`
                           : ''}
@@ -954,7 +984,7 @@ export default function CustomerChatPage() {
                             </p>
                             <div className="proposal-box-details">
                               <p>
-                                Ngày: <strong>{m.proposal.date}</strong> · Phòng:{' '}
+                                Ngày: <strong>{formatDate(m.proposal.date)}</strong> · Phòng:{' '}
                                 <strong>
                                   {formatRoomName(
                                     m.proposal.room || m.proposal.roomName || m.proposal.roomId
@@ -986,6 +1016,8 @@ export default function CustomerChatPage() {
                                     ? 'Đã đồng ý'
                                     : m.proposal.status === 'declined'
                                     ? 'Đã từ chối'
+                                    : m.proposal.status === 'replaced'
+                                    ? 'Đã thay thế'
                                     : 'Đang chờ phản hồi'}
                                 </strong>
                               </p>
@@ -998,7 +1030,7 @@ export default function CustomerChatPage() {
                                   type="button"
                                   className="btn-proposal-accept"
                                   disabled={submittingProposalDecision}
-                                  onClick={() => handleRespondProposal('accept')}
+                                  onClick={() => handleRespondProposal('accept', m.proposal.id)}
                                 >
                                   {submittingProposalDecision ? 'Đang xử lý...' : 'Đồng ý đề xuất'}
                                 </button>
@@ -1006,7 +1038,7 @@ export default function CustomerChatPage() {
                                   type="button"
                                   className="btn-proposal-decline"
                                   disabled={submittingProposalDecision}
-                                  onClick={() => handleRespondProposal('decline')}
+                                  onClick={() => handleRespondProposal('decline', m.proposal.id)}
                                 >
                                   {submittingProposalDecision ? 'Đang xử lý...' : 'Từ chối đề xuất'}
                                 </button>
