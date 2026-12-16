@@ -9,6 +9,8 @@ const { requireAuth, requireRole } = require('../middleware/auth');
 const { ApiError } = require('../middleware/error');
 const { validate } = require('../middleware/validate');
 const { checkClash } = require('../services/clash');
+const { reminderDueAt } = require('../services/reminder');
+const { toOffsetIso } = require('../services/vnpay');
 
 function isValidCalendarDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false;
@@ -176,11 +178,6 @@ async function lockScheduleResources(client, date, resourceIds) {
   }
 }
 
-function computeReminderDueAt(shootDate, earliestTime, reminderHoursBefore) {
-  const appointmentMs = Date.parse(`${shootDate}T${earliestTime}:00+07:00`);
-  return new Date(appointmentMs - reminderHoursBefore * 3600 * 1000);
-}
-
 function derivePaymentStatus(hasPaidDeposit, hasPaidRemaining) {
   if (hasPaidRemaining) return 'Đã thanh toán đủ';
   if (hasPaidDeposit) return 'Đã cọc 30%';
@@ -238,7 +235,8 @@ function formatBookingRow(row, extras, previews, selectedPhotoIds, includeGaller
   };
 
   if (row.unapplied_txn_ref && (viewerRole === 'customer' || viewerRole === 'admin')) {
-    const receivedAt = row.unapplied_received_at ?? row.unapplied_created_at;
+    const receivedAt = row.unapplied_paid_at ?? row.unapplied_received_at
+      ?? row.unapplied_created_at;
     booking.unappliedDeposit = {
       transactionId: row.unapplied_txn_ref,
       amount: row.unapplied_amount_vnd,
@@ -299,6 +297,7 @@ const BOOKING_BASE_SELECT = `
          up.txn_ref AS unapplied_txn_ref,
          up.amount_vnd AS unapplied_amount_vnd,
          up.processed_at AS unapplied_received_at,
+         up.provider_paid_at AS unapplied_paid_at,
          up.created_at AS unapplied_created_at
   FROM bookings b
   JOIN users cu ON cu.id = b.customer_id
@@ -308,7 +307,7 @@ const BOOKING_BASE_SELECT = `
   LEFT JOIN users mu ON mu.id = b.makeup_staff_id
   LEFT JOIN rooms r ON r.id = b.room_id
   LEFT JOIN LATERAL (
-    SELECT pm.txn_ref, pm.amount_vnd, pm.processed_at, pm.created_at
+    SELECT pm.txn_ref, pm.amount_vnd, pm.processed_at, pm.provider_paid_at, pm.created_at
     FROM payments pm
     WHERE pm.booking_id = b.id AND pm.kind = 'deposit' AND pm.status = 'paid_unapplied'
     ORDER BY pm.created_at DESC, pm.txn_ref DESC
@@ -377,14 +376,67 @@ async function hydrateBookings(client, rows, includeGallery, viewerRole = 'admin
     }
   }
 
-  return rows.map((row) => formatBookingRow(
-    row,
-    extrasMap.get(row.conversation_id) ?? [],
-    previewsMap.get(row.id) ?? [],
-    selectedMap.get(row.id) ?? [],
-    includeGallery,
-    viewerRole,
-  ));
+  const activeMap = viewerRole === 'customer'
+    ? await loadActivePayments(client, bookingIds)
+    : new Map();
+
+  return rows.map((row) => {
+    const booking = formatBookingRow(
+      row,
+      extrasMap.get(row.conversation_id) ?? [],
+      previewsMap.get(row.id) ?? [],
+      selectedMap.get(row.id) ?? [],
+      includeGallery,
+      viewerRole,
+    );
+    if (activeMap.has(row.id)) booking.activePayment = activeMap.get(row.id);
+    return booking;
+  });
+}
+
+// A resumable checkout: pending, not past its real-time deadline, stage not yet settled or held.
+async function loadActivePayments(client, bookingIds) {
+  const { rows } = await client.query(
+    `SELECT pm.booking_id, pm.txn_ref, pm.kind, pm.amount_vnd, pm.payment_method,
+            pm.expires_at, pm.redirect_url
+     FROM payments pm
+     JOIN bookings b ON b.id = pm.booking_id AND b.status <> 'Đã hủy'
+     WHERE pm.booking_id = ANY($1::int[])
+       AND pm.status = 'pending'
+       AND pm.expires_at > $2
+       AND NOT EXISTS (
+         SELECT 1 FROM payments s
+         WHERE s.booking_id = pm.booking_id AND s.kind = pm.kind
+           AND s.status IN ('paid', 'paid_unapplied', 'reconciliation_pending')
+       )
+     ORDER BY pm.created_at ASC`,
+    [bookingIds, new Date()],
+  );
+  return new Map(rows.map((row) => [row.booking_id, {
+    transactionId: row.txn_ref,
+    type: row.kind,
+    amount: row.amount_vnd,
+    paymentMethod: row.payment_method,
+    expiresAt: toOffsetIso(row.expires_at),
+    redirectUrl: row.redirect_url,
+  }]));
+}
+
+async function loadLatePayments(client, bookingId) {
+  const { rows } = await client.query(
+    `SELECT txn_ref, kind, amount_vnd, provider_paid_at, status
+     FROM payments
+     WHERE booking_id = $1 AND status = 'received_late'
+     ORDER BY provider_paid_at ASC, txn_ref ASC`,
+    [bookingId],
+  );
+  return rows.map((row) => ({
+    transactionId: row.txn_ref,
+    type: row.kind,
+    amount: row.amount_vnd,
+    receivedAt: row.provider_paid_at.toISOString(),
+    status: row.status,
+  }));
 }
 
 async function resolveBookingStaff(client, proposal, pkg) {
@@ -442,12 +494,8 @@ async function applyQ2Recovery(client, booking, newDate, slot, now) {
     );
   }
 
-  const settingsRes = await client.query(
-    'SELECT reminder_hours_before FROM studio_settings WHERE id = 1',
-  );
-  const hoursBefore = settingsRes.rows[0].reminder_hours_before;
   const earliestTime = slot.makeup ? slot.makeup.start : slot.shoot.start;
-  const dueAt = computeReminderDueAt(newDate, earliestTime, hoursBefore);
+  const dueAt = await reminderDueAt(client, newDate, earliestTime);
   await client.query(
     `INSERT INTO reminders (booking_id, due_at)
      VALUES ($1, $2)
@@ -461,12 +509,8 @@ async function updatePaidRescheduleArtifacts(client, booking, newDate, slot, now
     'UPDATE staff_jobs SET updated_at = $1 WHERE booking_id = $2',
     [now, booking.id],
   );
-  const settingsRes = await client.query(
-    'SELECT reminder_hours_before FROM studio_settings WHERE id = 1',
-  );
-  const hoursBefore = settingsRes.rows[0].reminder_hours_before;
   const earliestTime = slot.makeup ? slot.makeup.start : slot.shoot.start;
-  const dueAt = computeReminderDueAt(newDate, earliestTime, hoursBefore);
+  const dueAt = await reminderDueAt(client, newDate, earliestTime);
   await client.query(
     'UPDATE reminders SET due_at = $1 WHERE booking_id = $2',
     [dueAt, booking.id],
@@ -655,6 +699,10 @@ function createBookingsRouter() {
           [accessRow.id],
         );
         const [booking] = await hydrateBookings(pool, rows, true, role);
+        if (role === 'admin') {
+          const latePayments = await loadLatePayments(pool, accessRow.id);
+          if (latePayments.length > 0) booking.latePayments = latePayments;
+        }
         return res.status(200).json({ booking });
       } catch (error) {
         return next(error);
