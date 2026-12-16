@@ -42,7 +42,7 @@ POST /api/conversations/c-linh-06/respond-proposal
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"decision":"accept","proposalId":"prop-01"}
+{"decision":"accept","proposalId":"{{proposal:latest}}"}
 ```
 
 ```http
@@ -339,3 +339,6 @@ The customer may replace the saved selection any number of times before the 70% 
 
 - **2026-12-10**:
   - Added same-file fresh-seed setup for `GS-1024`; the runnable selection validation and ownership examples now target that real booking. Kept selection success and receipt flow in a signed-deposit/upload walkthrough because the seed has no jobs or previews.
+
+- **2026-12-16** (Bích Diệp):
+  - Updated the `c-linh-06` fresh-seed setup `respond-proposal` example to use `{{proposal:latest}}` so `tools/contract-check.mjs` forwards the server-generated `proposal.id` returned by `POST /api/conversations/c-linh-06/propose-time`.

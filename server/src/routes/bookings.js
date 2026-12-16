@@ -8,6 +8,12 @@ const pool = require('../db/pool');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { ApiError } = require('../middleware/error');
 const { validate } = require('../middleware/validate');
+const {
+  assertBookingTransition,
+  derivePaymentStatus,
+  derivePhotoStatus,
+  loadBookingTransitionState,
+} = require('../services/booking-state');
 const { checkClash } = require('../services/clash');
 
 function isValidCalendarDate(value) {
@@ -181,20 +187,6 @@ function computeReminderDueAt(shootDate, earliestTime, reminderHoursBefore) {
   return new Date(appointmentMs - reminderHoursBefore * 3600 * 1000);
 }
 
-function derivePaymentStatus(hasPaidDeposit, hasPaidRemaining) {
-  if (hasPaidRemaining) return 'Đã thanh toán đủ';
-  if (hasPaidDeposit) return 'Đã cọc 30%';
-  return 'Chưa cọc';
-}
-
-function derivePhotoStatus(row, hasSelection, previewCount) {
-  if (row.status === 'Hoàn thành' || row.completed_at !== null) return 'Đã nhận ảnh';
-  if (row.final_link !== null) return 'Đã có link ảnh cuối';
-  if (hasSelection) return 'Đã chọn ảnh';
-  if (previewCount > 0) return 'Chờ chọn ảnh';
-  return 'Chưa có ảnh';
-}
-
 function formatBookingRow(row, extras, previews, selectedPhotoIds, includeGallery, viewerRole) {
   const booking = {
     id: row.code,
@@ -294,7 +286,7 @@ const BOOKING_BASE_SELECT = `
            WHERE pm.booking_id = b.id AND pm.kind = 'remaining' AND pm.status = 'paid'
          ) AS has_paid_remaining,
          EXISTS (
-           SELECT 1 FROM photo_selections ps WHERE ps.booking_id = b.id
+           SELECT 1 FROM selected_photos sp WHERE sp.booking_id = b.id
          ) AS has_selection,
          up.txn_ref AS unapplied_txn_ref,
          up.amount_vnd AS unapplied_amount_vnd,
@@ -688,25 +680,22 @@ function createBookingsRouter() {
           throw new ApiError(404, `Booking ${req.params.id} not found`);
         }
         const existing = existingRes.rows[0];
-        if (existing.status === 'Đã hủy') {
-          throw new ApiError(409, 'Cannot update a cancelled booking');
-        }
-        if (existing.status === 'Hoàn thành') {
-          throw new ApiError(409, 'Cannot update a completed booking');
-        }
+        const transitionState = await loadBookingTransitionState(client, existing.id);
 
         if (req.body.status === 'Đã hủy') {
+          const { nextStatus } = assertBookingTransition(transitionState, 'cancel');
           await client.query(
             `UPDATE bookings
-             SET status = 'Đã hủy', cancel_reason = $1
-             WHERE id = $2`,
-            [req.body.cancelReason, existing.id],
+             SET status = $1, cancel_reason = $2
+             WHERE id = $3`,
+            [nextStatus, req.body.cancelReason, existing.id],
           );
           await client.query(
             'DELETE FROM reminders WHERE booking_id = $1 AND sent_at IS NULL',
             [existing.id],
           );
         } else {
+          assertBookingTransition(transitionState, 'reschedule');
           const { date, time } = req.body;
           await lockScheduleResources(client, date, [
             existing.photographer_id,
@@ -753,13 +742,8 @@ function createBookingsRouter() {
           );
 
           const now = clock.now();
-          const unappliedRes = await client.query(
-            `SELECT txn_ref FROM payments
-             WHERE booking_id = $1 AND kind = 'deposit' AND status = 'paid_unapplied'`,
-            [existing.id],
-          );
-
-          if (unappliedRes.rowCount > 0 && existing.status === 'Chờ cọc 30%') {
+          if (transitionState.hasUnappliedDeposit && transitionState.status === 'Chờ cọc 30%') {
+            assertBookingTransition(transitionState, 'q2_recover_deposit');
             await applyQ2Recovery(client, existing, date, slot, now);
             if (existing.conversation_id) {
               await appendSystemMessage(
@@ -769,7 +753,7 @@ function createBookingsRouter() {
                 now,
               );
             }
-          } else if (existing.status === 'Đã đặt lịch') {
+          } else if (transitionState.status === 'Đã đặt lịch') {
             await updatePaidRescheduleArtifacts(client, existing, date, slot, now);
             if (existing.conversation_id) {
               await appendSystemMessage(
@@ -814,37 +798,27 @@ function createBookingsRouter() {
         await client.query('BEGIN');
 
         const lockRes = await client.query(
-          'SELECT id FROM bookings WHERE code = $1 FOR UPDATE',
+          'SELECT id, code FROM bookings WHERE code = $1 FOR UPDATE',
           [req.params.id],
         );
         if (lockRes.rowCount === 0) {
           throw new ApiError(404, `Booking ${req.params.id} not found`);
         }
 
-        const { rows } = await client.query(
-          `${BOOKING_BASE_SELECT} WHERE b.id = $1`,
-          [lockRes.rows[0].id],
-        );
-        const row = rows[0];
-        if (row.status === 'Đã hủy') {
-          throw new ApiError(409, 'Cannot add the final link for a cancelled booking');
-        }
-        const photoStatus = derivePhotoStatus(row, row.has_selection, 0);
-        if (photoStatus !== 'Đã chọn ảnh') {
-          throw new ApiError(409, 'Cannot add the final link: the customer has not chosen photos yet');
-        }
+        const state = await loadBookingTransitionState(client, lockRes.rows[0].id);
+        assertBookingTransition(state, 'attach_final_link');
 
         await client.query(
           'UPDATE bookings SET final_link = $1 WHERE id = $2',
-          [req.body.url, row.id],
+          [req.body.url, state.id],
         );
         await client.query('COMMIT');
 
         return res.status(200).json({
           booking: {
-            id: row.code,
-            status: row.status,
-            paymentStatus: derivePaymentStatus(row.has_paid_deposit, row.has_paid_remaining),
+            id: state.code,
+            status: state.status,
+            paymentStatus: derivePaymentStatus(state.hasPaidDeposit, state.hasPaidRemaining),
             photoStatus: 'Đã có link ảnh cuối',
             finalLink: req.body.url,
           },

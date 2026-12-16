@@ -7,6 +7,7 @@ const { createAuthRouter } = require('./routes/auth');
 const { createBookingsRouter } = require('./routes/bookings');
 const { createConversationsRouter } = require('./routes/conversations');
 const { createCatalogRouter } = require('./routes/catalog');
+const { createGalleryRouter } = require('./routes/gallery');
 const { createJobsRouter } = require('./routes/jobs');
 const { createScheduleRouter } = require('./routes/schedule');
 const { createUploadsRouter } = require('./routes/uploads');
@@ -21,6 +22,7 @@ function createApp(apiRouter = express.Router()) {
   app.use('/api/bookings', createBookingsRouter());
   app.use('/api/conversations', createConversationsRouter());
   app.use('/api/catalog', createCatalogRouter());
+  app.use('/api/gallery', createGalleryRouter());
   app.use('/api/schedule', createScheduleRouter());
   app.use('/api/staff/jobs', createJobsRouter());
   app.use('/api', createUploadsRouter());
