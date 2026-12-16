@@ -1080,3 +1080,54 @@ Execution decisions: Read the review from the pull request. Work in two steps. F
 Acceptance checks: The new tests fail only for the reported defects before the code change and all pass after it. `git diff -- server/test` against the test commit is empty. The full offline suite passes, and `contract-check --only 08-jobs.md` is run in normal and `--strict-values` modes on a freshly seeded server, with the Task 27 failures explained.
 
 Related AI-log entry: A36-task20. Test commit `0c25565` precedes fix commit `ee01137`.
+
+### B37-task21a - R4 and R8 deposit checkout and VNPay return
+
+Date: 2026-12-16 (Asia/Saigon).
+Requester: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, Node.js and PostgreSQL.
+Model: Claude Sonnet 5.5.
+
+PA4 tracker task 21a covers the 30% deposit: rule R4 (the slot is held only after a successful deposit) and rule R8 (the server verifies the VNPay return itself).
+
+Prompt 1 (tests only):
+
+~~~text
+Task 21a (R4 + R8, 30% deposit). Read AGENTS.md, docs/api/06-payments.md, server/src/services/vnpay.js, server/db/schema.sql and server/test/helpers.
+Write ONLY tests, in server/test/r4-deposit.test.js and server/test/r8-vnpay-return.test.js, with these names:
+- R4 deposit success holds the slot
+- R4 slot taken in the meantime stays cho_coc and says why
+- R4 failed payment changes nothing
+- R8 tampered amount is refused
+- R8 missing signature is refused
+- R8 same result twice is applied once
+Also cover: amount comes from the booking, non-owner gets 403, unknown booking 404, missing fields 400, second active deposit 409. Pair every refusal with a successful request.
+Sign test callbacks with a dummy VNP_HASH_SECRET. Do not edit source code, the contract, the seed or existing tests. Do not commit.
+Run the new tests and show that they fail for the right reason (missing behavior, not syntax or setup errors).
+
+Explain in Vietnamese
+~~~
+
+Prompt 2 (foundation):
+
+~~~text
+Make only the shared foundation changes needed for docs/api/06-payments.md:
+- server/db/schema.sql: add the payments columns and statuses the contract requires (expiry, provider pay date, expired, received_late, reconciliation_pending, captured_extra).
+- server/src/config/env.js: expose VNP_TMN_CODE, VNP_HASH_SECRET, VNP_URL and VNP_RETURN_URL. No hardcoded secrets or fallbacks.
+Do not edit tests or routes. Do not commit. Run the existing test suite and report the results.
+~~~
+
+Prompt 3 (implementation):
+
+~~~text
+Implement POST /api/payments/deposit and POST /api/payments/vnpay/return for deposits, following docs/api/06-payments.md, in server/src/routes/payments.js and mount it in app.js.
+Requirements: owner only; amount from the booking; one active checkout per booking and type (409); payment deadlines use real time, not APP_NOW; verify signature, txn_ref and amount before any change; one DB transaction with locking compatible with the reschedule path in bookings.js; on success rerun checkClash, then create jobs and the reminder, or record paid_unapplied with suggestions; replay returns already_applied.
+In bookings.js change only what is needed: return activePayment and latePayments, and move the reminder due-time logic into a shared service.
+Never edit server/test, docs/api or the seed. If a test looks wrong, stop and tell me. Do not commit. Run the full test suite and report.
+~~~
+
+Execution decisions: Work on `uyen/task-21a-deposit`. Commit the tests before any source change. Keep the contract and seed unchanged and change the schema only in `server/db/schema.sql`. The agent does not commit new work. Remaining-balance payment is out of scope.
+
+Acceptance checks: The new tests fail only because the deposit route is missing, then pass unchanged, and the full suite passes. `git diff -- server/test` against the test commit is empty. A run on Node.js 22, a contract check of `06-payments.md`, a real sandbox payment and a review remain outstanding.
+
+Related AI-log entry: A37-task21a. Test commits `faf003f` and `0f8477a` precede implementation commits `c057631` and `ec1a651`.
