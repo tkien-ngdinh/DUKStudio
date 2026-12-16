@@ -2817,13 +2817,48 @@ Checks: With the test file committed and no source change, `node --test test/s5-
 
 Commit evidence: `0c25565` is the test commit and `ee01137` is the fix commit, made by the contributor with a real commit between the two prompts. The agent made no commit. The paired brief entry is B36-task20.
 
-### A37-task21a - 2026-12-16 - Implement the R4 and R8 deposit checkout and VNPay return
+### A37-task18 - 2026-12-16 - Implement and verify R5 photo selection and R6 centralized booking state machine
+
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity, Git, GitHub CLI, Node.js, npm, PostgreSQL, and `tools/contract-check.mjs`.
+Model: Gemini 4 Neon.
+
+Asked for: Check `origin/main` readiness, confirm Task 18 can proceed ahead of Task 21 to break the circular dependency, and implement PA4 tracker STT 18 (R5 gallery photo selection and R6 single booking state-transition table in `server/src/services/booking-state.js` plus `POST /api/gallery/:id/select` and `POST /api/gallery/:id/receive`) using strict test-first commits spaced 5–7 minutes apart, iterative self-review/hardening, evidence logs, push, and a PR for Nguyễn Đình Trung Kiên to review. See `B37-task18` in `brief.md`.
+
+Kept: `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, `server/package-lock.json`, `server/.env`, `server/src/routes/uploads.js`, `client/`, all existing committed tests, and all existing API response shapes outside the `{{proposal:latest}}` setup placeholder fix in `docs/api/09-gallery.md`.
+
+Changed:
+- Contract (`00c0b76`): Updated `docs/api/09-gallery.md` line 45 from `"proposalId":"prop-01"` to `"proposalId":"{{proposal:latest}}"` and added a `2026-12-16` entry under `## Changes` before any test or server code.
+- R5 tests (`6f0ae89`): Added `server/test/r5-gallery-select.test.js` (4 real-HTTP tests verifying `401` unauthenticated, `403` pre-read ownership against `customer2` and non-customer roles, per-booking preview scoping including a second booking `GS-1026` owned by Linh, package `maxSelect` enforcement for `30` and `10`, payload/`__proto__`/duplicate/NUL validation, and replacing selections before 70% payment).
+- R5 implementation (`0668158`): Created initial `server/src/services/booking-state.js` (`select_photos`, derived status helpers, `loadBookingTransitionState`), created `server/src/routes/gallery.js` (`POST /api/gallery/:id/select`), and mounted `/api/gallery` in `server/src/app.js`.
+- R6 tests (`f5e9e75`): Added `server/test/r6-booking-state.test.js` (6 tests pairing illegal `409` status jumps with `200` valid steps: `Chờ cọc 30% -> Hoàn thành`, `Nhận ảnh` without `finalLink`, `Nhận ảnh` without 70% payment, `Nhận ảnh` without selection, concurrent `receive`, `select`/`final-link`/`reschedule`/`cancel` across lifecycle states, and `BOOKING_TRANSITIONS` verification for all 10 actions including the 70% payment preconditions).
+- R6 implementation (`0dc9a22`): Completed `BOOKING_TRANSITIONS` in `server/src/services/booking-state.js` (`initiate_deposit`, `confirm_deposit`, `q2_recover_deposit`, `select_photos`, `initiate_remaining`, `confirm_remaining`, `attach_final_link`, `receive_photos`, `reschedule`, `cancel`), implemented `POST /api/gallery/:id/receive` in `server/src/routes/gallery.js` (atomically completing both booking and linked conversation via `clock.now()`), and refactored `server/src/routes/bookings.js` to import `derivePaymentStatus`, `derivePhotoStatus`, `loadBookingTransitionState`, `assertBookingTransition`, and use `selected_photos` presence.
+- Self-review tests & fixes (`f2caede` -> `051f896`): Added `server/test/r5-r6-review.test.js` (4 tests) and hardened non-JSON non-empty body rejection on `POST /api/gallery/:id/receive`, added NUL-byte `:id` `404` guards across `bookings.js` (`GET /:id`, `PATCH /:id`, `POST /:id/final-link`), and added a null-state `404` guard in `assertBookingTransition`.
+
+Rejected / Assistant got wrong:
+- Defect 1 (caught in self-review): `POST /api/gallery/:id/receive` initially treated `req.body === undefined` as `{}` and missed requests with `Content-Type: text/plain` carrying a body (`{"bypassPayment":true}`). Even on the first fix attempt, `r5-r6-review.test.js` still caught `200 !== 400` because Express 4's `express.json()` (`body-parser`) initializes `req.body = {}` before skipping non-JSON content types. Replaced the `body === undefined` check with `content-length` / `transfer-encoding` + `!req.is('json')`, after which `r5-r6-review.test.js` passed 4/4.
+- Defect 2 (caught in self-review): `GET /api/bookings/GS-1024%00`, `PATCH /api/bookings/GS-1024%00`, and `POST /api/bookings/GS-1024%00/final-link` on `origin/main` returned `500` from PostgreSQL UTF-8 NUL rejection instead of `404`. Added NUL-byte checks before querying. Note: an intermediate multi-edit accidentally inserted the `:id` guard into `POST /api/bookings` (`POST /` has no `:id`), caught immediately on diff inspection and reverted before running tests.
+- Defect 3 (caught in self-review): `assertBookingTransition(null, 'receive_photos')` threw `TypeError` (`Cannot read properties of null`) instead of `ApiError(404, 'Booking not found')`. Added an explicit `!state` guard.
+- Rejected adding `hasPaidDeposit` as a precondition inside `attach_final_link` or adding a `409` status check inside `routes/uploads.js`, because doing so would conflict with `s4-ownership.test.js` (PR #33) and `s5-upload.test.js` (PR #32). Left live HTTP `POST /api/payments/remaining` R6 integration tests for follow-up once Task 21 (`routes/payments.js`) merges.
+
+Checks:
+- Red runs: `test/r5-gallery-select.test.js` failed 4/4 (`404` unmounted route) before `0668158`; `test/r6-booking-state.test.js` failed 6/6 (`404` on `/receive` and missing `BOOKING_TRANSITIONS` keys) before `0dc9a22`; `test/r5-r6-review.test.js` failed 3/4 (`200 !== 400`, `500 !== 404`, `TypeError`) before `051f896`.
+- Unchanged test verification: `git diff 6f0ae89 -- server/test/r5-gallery-select.test.js`, `git diff f5e9e75 -- server/test/r6-booking-state.test.js`, and `git diff f2caede -- server/test/r5-r6-review.test.js` were all empty; grep for `.skip`, `.only`, and `todo` across `server/test/*.test.js` returned zero matches.
+- Clean install & offline suite: Removed `server/node_modules` and ran `npm ci --ignore-scripts` (103 packages installed, 0 vulnerabilities, Node `v24.21.0`). Ran full `npm test` after final code edits (`135/135` passed across 13 suites in ~99.4s, 0 failures, 0 skipped).
+- Seed idempotency: Ran `npm run seed` twice back-to-back and verified identical row counts across all 23 tables.
+- Contract checker (`tools/contract-check.mjs` against freshly seeded `127.0.0.1:3101`):
+  - `09-gallery.md`: `11/11` passed (`0` failures) in normal mode; `9/11` passed with `--strict-values` (all 8 gallery endpoint examples passed `--strict-values`; the 2 strict-value diffs are upstream `conversations.js` runtime `prop-z-...` proposal IDs).
+  - `05-bookings.md`: `17/17` passed (`0` failures) in normal mode; `9/17` passed with `--strict-values` (`PATCH` 409 and `final-link` 409/400 passed strictly; the 8 strict-value diffs are upstream `proposal.id`, `createdAt`, and generic `403` message values).
+
+Commit evidence: `00c0b76` (`docs(api)`), `6f0ae89` (`test(R5)`), `0668158` (`feat(R5)`), `f5e9e75` (`test(R6)`), `0dc9a22` (`feat(R6)`), `f2caede` (`test(R5,R6)`), `051f896` (`fix(R5,R6)`), `41d9b26` (`docs(brief)`), plus this `log:` commit, all committed with explicit authorization from Bích Diệp, pushed to `origin/diep/r5-r6-gallery-state`, and opened for Trung Kiên's review (`Diệp -> Kiên`; not merged). The paired brief entry is `B37-task18`.
+
+### A38-task21a - 2026-12-16 - Implement the R4 and R8 deposit checkout and VNPay return
 
 Contributor: Nguyễn Thanh Hạ Uyên (24120243).
 Tool: Claude Code, Git, Node.js, npm, PostgreSQL and Docker.
 Model: Claude Sonnet 5.5.
 
-Asked for: Implement PA4 tracker task 21a (R4 and R8, 30% deposit) from `docs/api/06-payments.md` in three steps: tests only, shown failing for the right reason; the shared schema and env foundation; then the deposit and VNPay return routes. See B37-task21a in `brief.md`.
+Asked for: Implement PA4 tracker task 21a (R4 and R8, 30% deposit) from `docs/api/06-payments.md` in three steps: tests only, shown failing for the right reason; the shared schema and env foundation; then the deposit and VNPay return routes. See B38-task21a in `brief.md`.
 
 Kept: The PA4 contract, seed, package files, `docs/api/` and every test that existed before. The committed R4 and R8 tests were not changed after their test commits.
 
@@ -2841,4 +2876,4 @@ Checks: With the database running, the 11 new tests all failed with `404 !== 200
 
 Known gap: `checkClash` uses the package durations, not the times stored on the booking, so a proposal longer than the package is not fully checked. The reschedule path uses the same check.
 
-Commit evidence: `faf003f` and `0f8477a` are the test commits. `f7cff26` and `ff13b15` are the foundation commits. `c057631` and `ec1a651` are the implementation commits. The contributor made them under their own Git identity. The paired brief entry is B37-task21a.
+Commit evidence: `faf003f` and `0f8477a` are the test commits. `f7cff26` and `ff13b15` are the foundation commits. `c057631` and `ec1a651` are the implementation commits. The contributor made them under their own Git identity. The paired brief entry is B38-task21a.

@@ -72,6 +72,8 @@ async function validateAndLoadContext(input, db = pool) {
   let pkg = null;
   if (typeof packageId !== 'string' || !packageId.trim()) {
     fields.packageId = 'packageId is required';
+  } else if (packageId.includes('\0')) {
+    fields.packageId = 'Unknown package';
   } else {
     const pkgResult = await db.query(
       `SELECT p.id, p.name, p.default_room_id, p.makeup_minutes, p.shoot_minutes,
@@ -91,6 +93,8 @@ async function validateAndLoadContext(input, db = pool) {
   let photographer = null;
   if (typeof photographerId !== 'string' || !photographerId.trim()) {
     fields.photographerId = 'photographerId is required';
+  } else if (photographerId.includes('\0')) {
+    fields.photographerId = 'Unknown photographer';
   } else {
     const photoResult = await db.query(
       `SELECT u.id, u.name, s.specialty
@@ -110,32 +114,54 @@ async function validateAndLoadContext(input, db = pool) {
 
   let makeupArtist = null;
   const needsMakeup = pkg ? pkg.makeup_minutes > 0 : Boolean(makeupArtistId);
-  if (pkg && pkg.makeup_minutes > 0) {
+  if (pkg && pkg.makeup_minutes === 0) {
+    if (
+      makeupArtistId !== undefined
+      && makeupArtistId !== null
+      && (typeof makeupArtistId !== 'string' || makeupArtistId.trim().length > 0)
+    ) {
+      fields.makeupArtistId = 'This package does not include make-up';
+    }
+  } else if (pkg && pkg.makeup_minutes > 0) {
     if (typeof makeupArtistId !== 'string' || !makeupArtistId.trim()) {
       fields.makeupArtistId = 'makeupArtistId is required';
     }
   }
   if (needsMakeup && typeof makeupArtistId === 'string' && makeupArtistId.trim()) {
-    const makeupResult = await db.query(
-      `SELECT u.id, u.name, s.specialty
-       FROM users u
-       LEFT JOIN staff s ON s.user_id = u.id
-       WHERE u.id = $1`,
-      [makeupArtistId],
-    );
-    if (makeupResult.rows.length === 0 || !makeupResult.rows[0].specialty) {
+    if (makeupArtistId.includes('\0')) {
       fields.makeupArtistId = 'Unknown make-up artist';
-    } else if (makeupResult.rows[0].specialty !== 'makeup') {
-      fields.makeupArtistId = `Staff ${makeupArtistId} is not a make-up artist`;
     } else {
-      makeupArtist = makeupResult.rows[0];
+      const makeupResult = await db.query(
+        `SELECT u.id, u.name, s.specialty
+         FROM users u
+         LEFT JOIN staff s ON s.user_id = u.id
+         WHERE u.id = $1`,
+        [makeupArtistId],
+      );
+      if (makeupResult.rows.length === 0 || !makeupResult.rows[0].specialty) {
+        fields.makeupArtistId = 'Unknown make-up artist';
+      } else if (makeupResult.rows[0].specialty !== 'makeup') {
+        fields.makeupArtistId = `Staff ${makeupArtistId} is not a make-up artist`;
+      } else {
+        makeupArtist = makeupResult.rows[0];
+      }
     }
   }
 
   let room = null;
-  if (pkg && pkg.default_room_id) {
+  if (pkg && !pkg.default_room_id) {
+    if (
+      roomId !== undefined
+      && roomId !== null
+      && (typeof roomId !== 'string' || roomId.trim().length > 0)
+    ) {
+      fields.roomId = 'This package does not use a studio room';
+    }
+  } else if (pkg && pkg.default_room_id) {
     if (typeof roomId !== 'string' || !roomId.trim()) {
       fields.roomId = 'roomId is required';
+    } else if (roomId.includes('\0')) {
+      fields.roomId = 'Unknown room';
     } else {
       const roomResult = await db.query(
         'SELECT id, name FROM rooms WHERE id = $1',
@@ -153,7 +179,7 @@ async function validateAndLoadContext(input, db = pool) {
 
   let normalizedIgnoreCode = null;
   if (ignoreBookingId !== undefined) {
-    if (typeof ignoreBookingId !== 'string' || !ignoreBookingId.trim()) {
+    if (typeof ignoreBookingId !== 'string' || !ignoreBookingId.trim() || ignoreBookingId.includes('\0')) {
       fields.ignoreBookingId = 'Unknown booking';
     } else {
       const bookingResult = await db.query(

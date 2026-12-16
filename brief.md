@@ -1081,7 +1081,46 @@ Acceptance checks: The new tests fail only for the reported defects before the c
 
 Related AI-log entry: A36-task20. Test commit `0c25565` precedes fix commit `ee01137`.
 
-### B37-task21a - R4 and R8 deposit checkout and VNPay return
+### B37-task18 - Implement R5 gallery photo selection and R6 centralized booking state machine
+
+Date: 2026-12-16 (Asia/Saigon).
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity, Git, GitHub CLI, Node.js, npm, PostgreSQL, and `tools/contract-check.mjs`.
+Model: Gemini 4 Neon.
+
+PA4 tracker STT 18 covers R5 (`POST /api/gallery/:id/select`) and R6 (single booking state-transition table in `server/src/services/booking-state.js` and `POST /api/gallery/:id/receive`). Although the tracker places Task 18 after Gate G3, Tasks 18 and 21 (`routes/payments.js`) had a circular dependency, so Diệp confirmed executing Task 18 first on a clean branch from `origin/main` (`505d269`) while leaving only the live `POST /api/payments/remaining` HTTP assertions for after Task 21 mounts payment routes.
+
+Prompt 1 (readiness check & execution plan):
+
+~~~text
+Read AGENTS.md first, verify whether current origin/main is ready for Task 18 (R5 gallery photo selection and R6 single booking state-transition table in services/booking-state.js with POST /api/gallery/:id/select and POST /api/gallery/:id/receive, testing illegal status jumps paired with valid steps), and prepare a plan.
+~~~
+
+Prompt 2 (clarifying circular dependency with Task 21):
+
+~~~text
+Tasks were re-sequenced because Task 18 and Task 21 depend on each other; confirm whether Task 18 can be completed before Task 21.
+~~~
+
+Prompt 3 (strict TDD execution, iterative self-review, and authorized commits):
+
+~~~text
+Execute the plan step by step. Commit after each step, self-review test completeness, contract compliance, security, naming, and business logic; add regression tests before fixing any found issue; follow AGENTS.md strictly with test-first commits and 5-7 minute spacing between test and code commits; prepare a final report and manual testing guide.
+~~~
+
+Prompt 4 (authorized push and PR creation):
+
+~~~text
+After checks finish, push the branch and create a PR with a detailed description for Kiên to review.
+~~~
+
+Execution decisions: Branch `diep/r5-r6-gallery-state` from `origin/main` (`505d269`). Update `docs/api/09-gallery.md` (`{{proposal:latest}}` in fresh-seed setup) first in a dedicated contract commit. Run strict test-first cycles with real HTTP assertions and empty `git diff -- server/test` checks after each implementation step: (1) R5 tests -> `POST /api/gallery/:id/select` + initial `services/booking-state.js`; (2) R6 tests -> full `BOOKING_TRANSITIONS` table in `services/booking-state.js`, `POST /api/gallery/:id/receive`, and `routes/bookings.js` refactor; (3) iterative self-review regression tests (`r5-r6-review.test.js`) -> hardening fixes (`fix(R5,R6)`). Keep existing committed tests, schema, seed, `server/.env`, and `routes/uploads.js` unchanged, and keep all documentation, comments, commit messages, and responses in English per `AGENTS.md`. Diệp explicitly authorized the commits, push, and PR for Trung Kiên's review (no self-merge).
+
+Acceptance checks: Every test file fails red before its implementation commit and passes unchanged afterward. Full `npm test` (`135/135`) passes offline after a clean `npm ci --ignore-scripts`, double `npm run seed` produces identical row counts across all 23 tables, `tools/contract-check.mjs` passes on `09-gallery.md` (`11/11`) and `05-bookings.md` (`17/17`), and no test contains `.skip`, `.only`, or `todo`.
+
+Related AI-log entry: A37-task18. Contract commit `00c0b76`; R5 test `6f0ae89` -> R5 impl `0668158`; R6 test `f5e9e75` -> R6 impl `0dc9a22`; review test `f2caede` -> review fix `051f896`.
+
+### B38-task21a - R4 and R8 deposit checkout and VNPay return
 
 Date: 2026-12-16 (Asia/Saigon).
 Requester: Nguyễn Thanh Hạ Uyên (24120243).
@@ -1130,4 +1169,4 @@ Execution decisions: Work on `uyen/task-21a-deposit`. Commit the tests before an
 
 Acceptance checks: The new tests fail only because the deposit route is missing, then pass unchanged, and the full suite passes. `git diff -- server/test` against the test commit is empty. A run on Node.js 22, a contract check of `06-payments.md`, a real sandbox payment and a review remain outstanding.
 
-Related AI-log entry: A37-task21a. Test commits `faf003f` and `0f8477a` precede implementation commits `c057631` and `ec1a651`.
+Related AI-log entry: A38-task21a. Test commits `faf003f` and `0f8477a` precede implementation commits `c057631` and `ec1a651`.
