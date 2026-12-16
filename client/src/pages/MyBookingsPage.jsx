@@ -11,50 +11,72 @@ export default function MyBookingsPage() {
     phase: 'loading',
     bookings: [],
     reminders: [],
-    message: ''
+    message: '',
+    remindersPhase: 'loading',
+    remindersMessage: ''
   });
   const requestId = useRef(0);
+  const remindersRequestId = useRef(0);
 
   useEffect(() => {
     document.title = `DUKStudio — ${PAGE_TITLE}`;
+  }, []);
+
+  const loadReminders = useCallback(async () => {
+    const id = ++remindersRequestId.current;
+    setState((prev) => ({ ...prev, remindersPhase: 'loading', remindersMessage: '' }));
+    try {
+      const remindersRes = await getOnce('/api/reminders');
+      if (id !== remindersRequestId.current) return;
+      setState((prev) => ({
+        ...prev,
+        reminders: Array.isArray(remindersRes?.reminders) ? remindersRes.reminders : [],
+        remindersPhase: 'ready',
+        remindersMessage: ''
+      }));
+    } catch (err) {
+      if (id !== remindersRequestId.current) return;
+      setState((prev) => ({
+        ...prev,
+        remindersPhase: 'error',
+        remindersMessage: err?.message || 'Không thể tải danh sách nhắc lịch.'
+      }));
+    }
   }, []);
 
   const load = useCallback(async () => {
     const id = ++requestId.current;
     setState((prev) => ({ ...prev, phase: 'loading', message: '' }));
     try {
-      const [bookingsRes, remindersRes] = await Promise.all([
-        getOnce('/api/bookings'),
-        getOnce('/api/reminders')
-      ]);
-
+      const bookingsRes = await getOnce('/api/bookings');
       if (id !== requestId.current) return;
-
-      setState({
+      setState((prev) => ({
+        ...prev,
         phase: 'ready',
         bookings: Array.isArray(bookingsRes?.bookings) ? bookingsRes.bookings : [],
-        reminders: Array.isArray(remindersRes?.reminders) ? remindersRes.reminders : [],
         message: ''
-      });
+      }));
     } catch (err) {
       if (id !== requestId.current) return;
-      setState({
+      setState((prev) => ({
+        ...prev,
         phase: 'error',
         bookings: [],
-        reminders: [],
-        message: err?.message || 'Không thể tải danh sách lịch chụp và lời nhắc.'
-      });
+        message: err?.message || 'Không thể tải danh sách lịch chụp.'
+      }));
     }
   }, []);
 
   useEffect(() => {
     load();
+    loadReminders();
     return () => {
       requestId.current += 1;
+      remindersRequestId.current += 1;
     };
-  }, [load]);
+  }, [load, loadReminders]);
 
-  const { phase, bookings, reminders, message } = state;
+  const { phase, bookings, reminders, message, remindersPhase, remindersMessage } = state;
   const ready = phase === 'ready';
 
   const getStatusBadgeClass = (status) => {
@@ -226,12 +248,26 @@ export default function MyBookingsPage() {
               Thông báo nhắc lịch tự động gửi qua email và ứng dụng 24 giờ trước thời gian hẹn.
             </p>
 
-            {reminders.length === 0 ? (
+            {remindersPhase === 'loading' && (
+              <LoadingState label="Đang tải danh sách nhắc lịch..." />
+            )}
+
+            {remindersPhase === 'error' && (
+              <ErrorState
+                title="Không thể tải danh sách nhắc lịch"
+                message={remindersMessage || 'Đã xảy ra lỗi khi tải nhắc lịch. Vui lòng thử lại.'}
+                onRetry={loadReminders}
+              />
+            )}
+
+            {remindersPhase === 'ready' && reminders.length === 0 && (
               <EmptyState
                 title="Chưa có thông báo nhắc lịch"
                 description="Khi bạn có lịch hẹn sắp tới, các nhắc lịch tự động gửi qua email và thông báo sẽ được lưu tại đây."
               />
-            ) : (
+            )}
+
+            {remindersPhase === 'ready' && reminders.length > 0 && (
               <ul className="reminders-list" aria-labelledby="my-reminders-heading">
                 {reminders.map((r) => {
                   const isSent = r.emailStatus === 'Đã gửi';
