@@ -2816,3 +2816,25 @@ Rejected: The review asked for a test with a NUL byte in `UPLOAD_DIR`. Node does
 Checks: With the test file committed and no source change, `node --test test/s5-upload-review.test.js` passed 14 and failed 2. The failures were `UPLOAD_DIR=./src` exiting 0 instead of 1 and a NUL byte in an id answering `500 !== 404`. The five other new tests protect behavior that was already correct. After the code change the same file passed 16/16. `git diff -- server/test` against the test commit was empty and no test contains `.skip`, `.only` or `todo`. `npm test` passed 121/121. `node tools/contract-check.mjs --base http://localhost:3001 --only 08-jobs.md` on a freshly seeded server passed 3/5 and passed 2/5 with `--strict-values`. The two upload and download not-found examples passed in both runs. The two `GET /api/staff/jobs` examples fail because Task 27 has no route. The `PATCH /api/staff/jobs/job-999` example passes in the normal run only because the generic "Route not found." 404 matches its status and shape, and it fails with `--strict-values` for the same reason.
 
 Commit evidence: `0c25565` is the test commit and `ee01137` is the fix commit, made by the contributor with a real commit between the two prompts. The agent made no commit. The paired brief entry is B36-task20.
+
+### A37-task17-r7-s4 - 2026-12-15 to 2026-12-16 - Implement and verify R7 reschedule/cancel rules, clash-check route, S4 pre-read ownership guards, and staff jobs API
+
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4.
+
+Asked for: Plan, implement, and verify Task 17 (`R7` reschedule/cancel/clash-check and `S4` ownership/role enforcement across bookings, conversations, and staff jobs) using strict test-first commits, merge `origin/main`, and verify/fix Kiên's PR #33 review findings. See B37-task17-r7-s4 in `brief.md`.
+
+Kept: Preserved `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, `server/package-lock.json`, and all existing test suites untouched.
+
+Changed:
+- R7 tests & implementation (`edc167d`, `ee88e4b`, `3690733`, `04fb6b8`): Added `server/test/r7-reschedule-cancel.test.js` (6 tests) covering Admin reschedule re-running R1 clash detection with conflict reasons, cancellation freeing staff/room slots and cancelling pending reminders, terminal-state booking guards in `server/src/routes/bookings.js`, and `POST /api/schedule/clash-check` in `server/src/routes/schedule.js` (including cleanly rejecting `__proto__` keys in clash-check input).
+- S4 tests & implementation (`a2ba4a3`, `d206364`, `3e40297`): Added `server/test/s4-ownership.test.js` (8 tests) and enforced pre-read / in-query ownership and role checks across `server/src/routes/bookings.js` and `server/src/routes/conversations.js`, plus implemented and mounted `server/src/routes/jobs.js` in `server/src/app.js` so `customer2`, `linh`, `staff3`, and unauthenticated callers receive the contract-defined `401`/`403`/`404` responses and scoped lists.
+- Mainline sync (`92181b0`): Merged `origin/main` (PR #32 S5 uploads) into `diep/r7-s4-bookings` with clean integration.
+- PR #33 review fix (`34dba6e`, `7884737`): Added NUL-byte (`%00`) `:id` regression tests in `server/test/s4-ownership.test.js` and added early `404` guards before PostgreSQL queries in `server/src/routes/bookings.js`, `server/src/routes/conversations.js`, and `server/src/routes/jobs.js` so malformed IDs with NUL bytes return `404` instead of PostgreSQL `500` errors.
+
+Rejected: Editing `schema.sql`, `seed.js`, `docs/api/`, or relaxing any existing test assertions. During review verification, I caught and fixed two real defects before merging: (1) unknown-key validation in `schedule.js` mishandling `__proto__` (`04fb6b8`), and (2) NUL bytes (`%00`) in `:id` route parameters reaching PostgreSQL and causing `500` instead of `404` (`7884737`).
+
+Checks: Every test commit (`edc167d`, `3690733`, `a2ba4a3`, `3e40297`, `34dba6e`) was verified against the codebase before its paired implementation/fix commit (`ee88e4b`, `04fb6b8`, `d206364`, `7884737`). After the final fix (`7884737`), `server/test/r7-reschedule-cancel.test.js` (6 tests) and `server/test/s4-ownership.test.js` (8 tests) passed, and PR #33 was merged into `origin/main` at `cbe8d93`.
+
+Commit evidence: I reviewed each diff and authorized the commits under my verified Git identity (`edc167d`, `ee88e4b`, `3690733`, `04fb6b8`, `a2ba4a3`, `d206364`, `3e40297`, `92181b0`, `34dba6e`, `7884737`, merged at `cbe8d93`). The paired brief entry is B37-task17-r7-s4.

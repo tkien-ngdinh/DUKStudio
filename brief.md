@@ -89,6 +89,7 @@ The request index follows the start of each work item. Related review rounds are
 | B32-task13 | Verify compatibility with the booking PR | A32-task13 | 4361636, ad15009, 4c114a1 |
 | B23-task16-tests | Write Task 16 chat and conversation tests first (TDD) | A23-task16-tests | `4de9f65` |
 | B24-task16-impl | Implement Task 16 chat and conversation routes | A24-task16-impl | `e96e2dd` |
+| B37-task17-r7-s4 | Plan, implement, and verify R7 (reschedule/cancel/clash-check) and S4 (ownership, role, and staff jobs API) and address PR #33 review findings | A37-task17-r7-s4 | `edc167d`, `ee88e4b`, `3690733`, `04fb6b8`, `a2ba4a3`, `d206364`, `3e40297`, `92181b0`, `34dba6e`, `7884737` (merged in `cbe8d93`) |
 
 ### B1 - Read the requirements and prepare the plan
 
@@ -1080,3 +1081,26 @@ Execution decisions: Read the review from the pull request. Work in two steps. F
 Acceptance checks: The new tests fail only for the reported defects before the code change and all pass after it. `git diff -- server/test` against the test commit is empty. The full offline suite passes, and `contract-check --only 08-jobs.md` is run in normal and `--strict-values` modes on a freshly seeded server, with the Task 27 failures explained.
 
 Related AI-log entry: A36-task20. Test commit `0c25565` precedes fix commit `ee01137`.
+
+### B37-task17-r7-s4 - Implement and verify R7 reschedule/cancel rules, S4 ownership guards, and PR #33 review fixes
+
+Date: 2026-12-15 to 2026-12-16 (Asia/Saigon).
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4.
+
+Prompt:
+
+~~~text
+1. Pull origin/main, read AGENTS.md and the API contracts, and implement R7 (Admin reschedules booking -> run R1 at the new time, clash rejected with reason; cancelling a booking frees staff and room) and S4 across every booking endpoint: customer2 cannot read, refund deposit, or select photos of GS-1024; linh cannot create/reschedule/cancel a booking or add a file link; staff3 cannot update job GS-1024; missing token -> 401; lists only return what the caller is allowed to view. Ownership checks must be inside the query or before reading data (record in AI-LOG).
+
+2. Follow AGENTS.md (write tests first, then implement), verify test completeness against the contracts, security, naming conventions, and business rules, and summarize what changed, what was fixed, and manual testing instructions.
+
+3. Pull the latest main, verify Kiên's PR #33 review findings, decide which issues to fix, implement the fixes following AGENTS.md, and re-verify.
+~~~
+
+Execution decisions: Follow strict TDD with failing test commits preceding implementation/fix commits (`edc167d` -> `ee88e4b`, `3690733` -> `04fb6b8`, `a2ba4a3` -> `d206364`, `34dba6e` -> `7884737`). Enforce ownership and role checks inside SQL queries or before reading target records (`bookings`, `conversations`, `jobs`). Keep `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, and existing tests unchanged. Merge `origin/main` (PR #32) into `diep/r7-s4-bookings` (`92181b0`) and address valid PR #33 review findings.
+
+Acceptance checks: Both `server/test/r7-reschedule-cancel.test.js` (6 tests) and `server/test/s4-ownership.test.js` (8 tests) pass after the final fix, covering terminal booking reschedule/cancel guards, reminder cancellation, `POST /api/schedule/clash-check`, `__proto__` input rejection, pre-read ownership/role isolation, staff jobs API, and NUL-byte (`%00`) `404` handling.
+
+Related AI-log entry: A37-task17-r7-s4. Test commits `edc167d`, `3690733`, `a2ba4a3`, `3e40297`, `34dba6e` precede fix/feature commits `ee88e4b`, `04fb6b8`, `d206364`, `7884737` (merged into `main` at `cbe8d93`).
