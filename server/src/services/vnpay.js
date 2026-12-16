@@ -110,4 +110,4 @@ function verifyReturn(params, config) {
   return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
 }
 
-module.exports = { buildPaymentUrl, verifyReturn };
+module.exports = { buildPaymentUrl, toOffsetIso, verifyReturn };

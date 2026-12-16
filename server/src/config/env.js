@@ -2,7 +2,17 @@
 
 const path = require('node:path');
 
-const { APP_NOW, DATABASE_URL, JWT_SECRET, PORT = '3001', UPLOAD_DIR } = process.env;
+const {
+  APP_NOW,
+  DATABASE_URL,
+  JWT_SECRET,
+  PORT = '3001',
+  UPLOAD_DIR,
+  VNP_HASH_SECRET,
+  VNP_RETURN_URL,
+  VNP_TMN_CODE,
+  VNP_URL,
+} = process.env;
 
 if (!JWT_SECRET?.trim()) {
   console.error('JWT_SECRET is required. Set it before starting the server.');
@@ -31,4 +41,8 @@ module.exports = Object.freeze({
   JWT_SECRET,
   PORT: port,
   UPLOAD_DIR: uploadDir,
+  VNP_HASH_SECRET,
+  VNP_RETURN_URL,
+  VNP_TMN_CODE,
+  VNP_URL,
 });

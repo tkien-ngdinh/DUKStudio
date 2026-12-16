@@ -2851,3 +2851,51 @@ Checks:
   - `05-bookings.md`: `17/17` passed (`0` failures) in normal mode; `9/17` passed with `--strict-values` (`PATCH` 409 and `final-link` 409/400 passed strictly; the 8 strict-value diffs are upstream `proposal.id`, `createdAt`, and generic `403` message values).
 
 Commit evidence: `00c0b76` (`docs(api)`), `6f0ae89` (`test(R5)`), `0668158` (`feat(R5)`), `f5e9e75` (`test(R6)`), `0dc9a22` (`feat(R6)`), `f2caede` (`test(R5,R6)`), `051f896` (`fix(R5,R6)`), `41d9b26` (`docs(brief)`), plus this `log:` commit, all committed with explicit authorization from Bích Diệp, pushed to `origin/diep/r5-r6-gallery-state`, and opened for Trung Kiên's review (`Diệp -> Kiên`; not merged). The paired brief entry is `B37-task18`.
+
+### A38-task21a - 2026-12-16 - Implement the R4 and R8 deposit checkout and VNPay return
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, Node.js, npm, PostgreSQL and Docker.
+Model: Claude Sonnet 5.5.
+
+Asked for: Implement PA4 tracker task 21a (R4 and R8, 30% deposit) from `docs/api/06-payments.md` in three steps: tests only, shown failing for the right reason; the shared schema and env foundation; then the deposit and VNPay return routes. See B38-task21a in `brief.md`.
+
+Kept: The PA4 contract, seed, package files, `docs/api/` and every test that existed before. The committed R4 and R8 tests were not changed after their test commits.
+
+Changed:
+- Step 1, tests only: added `server/test/r4-deposit.test.js` with eight R4 tests and `server/test/r8-vnpay-return.test.js` with three R8 tests. Callbacks are signed with a dummy `VNP_HASH_SECRET`, and every refusal is paired with a successful request.
+- Step 2, foundation: `server/db/schema.sql` gained the payment statuses `expired`, `received_late`, `reconciliation_pending` and `captured_extra`, the columns `payment_method`, `redirect_url`, `expires_at` and `provider_paid_at`, and a check that `paid_unapplied` applies to deposits only. `server/src/config/env.js` now exposes the four `VNP_*` values with no fallback.
+- Step 3, implementation: added `server/src/routes/payments.js` with `POST /api/payments/deposit` and `POST /api/payments/vnpay/return`, mounted in `app.js`. Payment deadlines use real time, not `APP_NOW`. The routes lock the booking row and then the schedule resources, the same order as the reschedule path, rerun `checkClash`, then create jobs and the reminder or record `paid_unapplied` with suggestions. Reminder timing moved to `server/src/services/reminder.js`. `bookings.js` returns `activePayment` and `latePayments` and reports the provider payment time in `unappliedDeposit.receivedAt`.
+
+Rejected: The first red run of the R4 and R8 tests failed on `ECONNREFUSED` because Docker was stopped. That was the wrong reason, so it was discarded and Docker Desktop and `dukstudio-pg` were started before the red run counted. Not built: the 70% remaining payment, the Admin `reconciliationPayments` field that the contract requires for `captured_extra` and `reconciliation_pending`, and the VNPay provider lookup.
+
+Assistant got wrong:
+- It added `lockScheduleResources` to the `bookings.js` exports although it was already exported. The diff check caught the duplicate, it was removed and the full suite was run again before the commit.
+
+Checks: With the database running, the 11 new tests all failed with `404 !== 200` on the missing deposit route, so the VNPay return assertions were not reached in the red run. After the foundation change `npm test` ran 146 tests with 135 passing and only those 11 failing. After the implementation `npm test` passed 146/146. `git diff 0f8477a -- server/test` was empty and no test contains `.skip`, `.only` or `todo`. A temporary two-test script outside the repository also passed for expiry, `activePayment`, late and unresolved results, extra captures, replay of `paid_unapplied` and concurrent callbacks. Those runs used Node.js 24.15.0 with PostgreSQL 17.12. A later run in a `node:22` container against a temporary database, on Node.js 22.24.0, showed that `npm ci --ignore-scripts` and `npm test` (146/146) passed, two runs of `npm run seed` on an empty database gave the same data apart from password hashes and timestamps, `npm start` listened on port 3001, and no locked package has an install script. `npm run reminders` failed with `Missing script`. `node tools/contract-check.mjs` over all files passed 97/121. The failures were in `03-chat.md` (4), `06-payments.md` (8), `07-reminders.md` (3) and `09-gallery.md` (9). Run alone on a fresh seed, `06-payments.md` passed 8/17, because the contract accepts `proposalId` `prop-01` and the server issues another id, so `GS-1024` is never created. After creating `GS-1024` with the real id, it passed 10/17: every deposit and VNPay return example passed, and the failures were the three setup examples that had already run and four examples of the unbuilt remaining-payment route. The `BACKEND.md` checks, a real VNPay sandbox payment, review and merge are still pending; `BACKEND.md` is not in the repository.
+
+Known gap: `checkClash` uses the package durations, not the times stored on the booking, so a proposal longer than the package is not fully checked. The reschedule path uses the same check.
+
+Commit evidence: `faf003f` and `0f8477a` are the test commits. `f7cff26` and `ff13b15` are the foundation commits. `c057631` and `ec1a651` are the implementation commits. The contributor made them under their own Git identity. The paired brief entry is B38-task21a.
+
+### A39-task21a - 2026-12-16 - Fix the PR #36 review of the deposit checkout and VNPay return
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, GitHub CLI, Node.js, npm, PostgreSQL and Docker.
+Model: Claude Sonnet 5.5.
+
+Asked for: Fix the four points of Diệp's review of PR #36 (Task 21a, see A38-task21a).
+
+Kept: The contract, seed, schema, package files, `docs/api/` and every existing assertion.
+
+Changed:
+- Mistake: the expiry, `activePayment`, late payment, reconciliation and extra capture branches had been checked only with a temporary script outside the repository. Fix: added seven permanent R4 and R8 tests. The `setup` helper in `r8-vnpay-return.test.js` now also returns what the new tests need.
+- Mistake: `loadLatePayments` assumed `provider_paid_at` was never NULL, so such a row made the Admin booking detail answer 500. Fix: `receivedAt` is now `null` in that case.
+- Mistake: replaying a `paid_unapplied` result after the slot was freed answered `slot_conflict: true` with an explanation saying the slot was free. Fix: that case now says the deposit was received but the schedule is not held.
+- Mistake: the bookings router read `new Date()` directly while the payments router accepted an injected payment clock. Fix: `createBookingsRouter` accepts `paymentClock`, defaulting to real time.
+
+Rejected: The review said the replay `explanation` would be `undefined`. It was not: `checkClash` also returns a sentence for a free slot. The defect was the contradicting text, and the fix addresses that.
+
+Checks: Before the code change, the R4 and R8 files ran 18 tests with 16 passing and 2 failing: the replay explanation and `500 !== 200` for the NULL provider time. The five other new tests passed at once because they cover behaviour that already existed. After the change both test files were unchanged and `npm test` passed 179/179 on Node.js 24.15.0 with PostgreSQL 17. The Node.js 22 run and the contract check were not repeated after this change.
+
+Commit evidence: `d041242` is the test commit and `8cb1242` is the fix commit, made by the contributor under their own Git identity with the test first.

@@ -184,9 +184,17 @@ CREATE TABLE payments (
   kind text NOT NULL CHECK (kind IN ('deposit', 'remaining')),
   amount_vnd integer NOT NULL CHECK (amount_vnd > 0),
   status text NOT NULL DEFAULT 'pending'
-    CHECK (status IN ('pending', 'failed', 'paid', 'paid_unapplied')),
+    CHECK (status IN ('pending', 'failed', 'expired', 'paid', 'paid_unapplied',
+                      'received_late', 'reconciliation_pending', 'captured_extra')),
+  payment_method text CHECK (payment_method IN ('bank_transfer', 'vnpay', 'momo')),
+  redirect_url text,
+  expires_at timestamptz,
+  -- Signed vnp_PayDate; NULL when the provider sent no valid timestamp.
+  provider_paid_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  processed_at timestamptz
+  -- When the server received the verified return.
+  processed_at timestamptz,
+  CHECK (status <> 'paid_unapplied' OR kind = 'deposit')
 );
 
 CREATE UNIQUE INDEX payments_one_paid_per_kind
