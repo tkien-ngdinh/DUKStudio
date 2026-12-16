@@ -334,12 +334,24 @@ async function listConversations(req, res, next) {
 
 async function getConversation(req, res, next) {
   try {
+    if (req.params.id.includes('\0')) {
+      return next(new ApiError(404, `Conversation ${req.params.id} not found`));
+    }
+    // Check conversation ownership before fetching messages and proposals.
+    const accessRes = await pool.query(
+      'SELECT id, customer_id FROM conversations WHERE id = $1',
+      [req.params.id],
+    );
+    if (accessRes.rowCount === 0) {
+      return next(new ApiError(404, `Conversation ${req.params.id} not found`));
+    }
+    if (req.auth.role === 'customer' && accessRes.rows[0].customer_id !== req.auth.userId) {
+      return next(new ApiError(403, 'Access denied. You are not authorized to view this conversation'));
+    }
+
     const conversation = await fetchConversationDetail(pool, req.params.id);
     if (!conversation) {
       return next(new ApiError(404, `Conversation ${req.params.id} not found`));
-    }
-    if (req.auth.role === 'customer' && conversation.customerId !== req.auth.userId) {
-      return next(new ApiError(403, 'Access denied. You are not authorized to view this conversation'));
     }
 
     return res.json({ conversation });
@@ -477,6 +489,9 @@ async function createConversation(req, res, next) {
 }
 
 async function sendMessage(req, res, next) {
+  if (req.params.id.includes('\0')) {
+    return next(new ApiError(404, `Conversation ${req.params.id} not found`));
+  }
   let client;
   try {
     client = await pool.connect();
@@ -559,6 +574,9 @@ async function sendMessage(req, res, next) {
 }
 
 async function proposeTime(req, res, next) {
+  if (req.params.id.includes('\0')) {
+    return next(new ApiError(404, `Conversation ${req.params.id} not found`));
+  }
   let client;
   try {
     client = await pool.connect();
@@ -745,6 +763,9 @@ async function proposeTime(req, res, next) {
 }
 
 async function respondProposal(req, res, next) {
+  if (req.params.id.includes('\0')) {
+    return next(new ApiError(404, `Conversation ${req.params.id} not found`));
+  }
   let client;
   try {
     client = await pool.connect();
