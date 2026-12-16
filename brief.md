@@ -1197,3 +1197,24 @@ Execution decisions: Branch `kien/pa4-task-28a-client-api` from `origin/main` (`
 Acceptance checks: Relative `/api/...` requests and `Authorization: Bearer` headers throughout; `401` clears stored session and redirects to `/login` with an expiry notice (including after `JWT_SECRET` rotation); Vite production build succeeds with zero hardcoded backend URLs; live PostgreSQL 17.12 + Express + browser G1–G6/G10–G11 walkthrough, `JWT_SECRET` rotation test, and post-restart persistence pass on Node 22.23.5; Nguyễn Thanh Hạ Uyên's review of PR #37 remains pending.
 
 Related AI-log entry: A40-task28a. Implementation commit `6c62939` precedes the `log:` commits on `kien/pa4-task-28a-client-api` (PR #37).
+
+### B40-task28a-review - Verify and address Uyên's PR #37 review
+
+Date: 2026-12-16 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, GitHub CLI, Node.js, npm, Vite, Playwright, and the PA#3 Mock Server.
+Model: GPT-6 (Codex).
+
+Prompt:
+
+~~~text
+Read the updated PA#3–PA#6 documents and project context, verify Nguyễn Thanh Hạ Uyên's review on PR #37 for PA4 tracker task 28a (G1–G6 and G10–G11) against the contract and code, reproduce the reported customer paths where possible, and fix justified findings. After the fix, push the update to the PR and reply asking Uyên to review again. Record the work in brief.md and AI-LOG.md using the write-ai-evidence workflow.
+~~~
+
+Review decision: The blocker is valid. `server/src/app.js` does not mount `GET /api/reminders`, and `MyBookingsPage.jsx` previously awaited `GET /api/bookings` and `GET /api/reminders` in one `Promise.all`, so the reminders `404` sent the entire customer landing page to its error state. Bookings now load independently; the reminders section shows its own error and retry. The G7 payment redirect note is valid but deferred to Task 28b, which owns G7–G9.
+
+Checks: Vite production build passed on Node.js 24.21.0 (65 modules); tracked `client/dist/` output was restored after the build. `git diff --check` passed. Browser walkthrough against the PA#3 mock simulated `GET /api/reminders` returning `404`: Linh signed in, saw her booking list and a retryable reminder-only error, then opened `GS-1024` after it was created through mock proposal/agreement calls. G3 also passed against the mock: Linh submitted a new inquiry (`c-linh-06`) and sent a customer-side message visible in the thread. This did not exercise Express/PostgreSQL; the host has no PostgreSQL service or Docker CLI, and its Node.js is v24 rather than v22.
+
+Execution decision: Preserve the pre-existing untracked `SELF_ASSESSMENT_REPORT.md`. The requester authorized the code and evidence commits, pushing the branch, and replying on PR #37 to request Uyên's review of the new head. No merge was requested. The payment redirect finding belongs to task 28b (G7–G9) and stays deferred from this 28a fix.
+
+Related AI-log entry: A41-task28a-review. Commit evidence: `d8a13a6` (`fix(client): isolate booking load from reminders`) contains the focused source fix. The requester authorized publishing it and asking Uyên to review the updated PR; the AI-log records the completed publication and reply.
