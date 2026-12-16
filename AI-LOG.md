@@ -2851,3 +2851,32 @@ Checks:
   - `05-bookings.md`: `17/17` passed (`0` failures) in normal mode; `9/17` passed with `--strict-values` (`PATCH` 409 and `final-link` 409/400 passed strictly; the 8 strict-value diffs are upstream `proposal.id`, `createdAt`, and generic `403` message values).
 
 Commit evidence: `00c0b76` (`docs(api)`), `6f0ae89` (`test(R5)`), `0668158` (`feat(R5)`), `f5e9e75` (`test(R6)`), `0dc9a22` (`feat(R6)`), `f2caede` (`test(R5,R6)`), `051f896` (`fix(R5,R6)`), `41d9b26` (`docs(brief)`), plus this `log:` commit, all committed with explicit authorization from Bích Diệp, pushed to `origin/diep/r5-r6-gallery-state`, and opened for Trung Kiên's review (`Diệp -> Kiên`; not merged). The paired brief entry is `B37-task18`.
+
+### A38-task18-review - 2026-12-16 - Integrate origin/main (PR #33) and add S4 gallery and preview ownership tests
+
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen.
+
+Asked for: (1) Triage Trung Kiên's PR #35 review items (`CHANGES_REQUESTED` plus the earlier non-blocking Task 21 note), verify which architectural layer each belongs to — Express router/route integration (`server/src/app.js`, `server/src/routes/bookings.js`), HTTP integration tests (`server/test/s4-gallery-ownership.test.js`), schedule/clash scope boundary (`server/src/routes/schedule.js`, `server/src/services/clash.js`, `server/test/s4-ownership.test.js`), and payment routes (`routes/payments.js`) — and confirm which should be fixed in PR #35; (2) Execute the clean, scoped fix decision applying only the in-scope merge resolution and `S4` gallery/preview ownership tests while keeping PR #34 and Task 21 out of scope. See `B38-task18-review` in `brief.md`.
+
+Kept: `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, `server/package-lock.json`, `server/.env`, `docs/api/`, all prior R5/R6 test files (`r5-gallery-select.test.js` from `6f0ae89`, `r6-booking-state.test.js` from `f5e9e75`, `r5-r6-review.test.js` from `f2caede`), and PR #34 files (`server/src/routes/schedule.js`, `server/src/services/clash.js`, `server/test/s4-ownership.test.js`) unchanged relative to `origin/main`.
+
+Changed:
+- Merge commit (`e355b2a`, `git merge --no-commit --no-ff origin/main` from `cbe8d93`):
+  - `server/src/app.js`: Kept both `createGalleryRouter` (`/api/gallery`) from PR #35 and `createJobsRouter` (`/api/staff/jobs`) from `origin/main` (PR #33).
+  - `server/src/routes/bookings.js`: Kept PR #33's `\0` check, minimal pre-read authorization query (`SELECT id, customer_id, photographer_id, makeup_staff_id FROM bookings WHERE code = $1`), and role-specific `403` messages in `GET /:id`, combined with PR #35's `services/booking-state.js` integration (`assertBookingTransition`, `loadBookingTransitionState`, `derivePaymentStatus`, `derivePhotoStatus`, `selected_photos` `has_selection`, single `DELETE FROM reminders WHERE booking_id = $1 AND sent_at IS NULL` on cancel, and `\0` checks in `PATCH /:id` and `POST /:id/final-link`).
+- S4 gallery/preview ownership tests (`50ec91f`): Added `server/test/s4-gallery-ownership.test.js` (`368` lines, `4` real-HTTP tests with `S4` prefix) covering `401` invalid/missing tokens, `403` ownership/role denials, and `200`/`201` positive controls for `POST /api/gallery/:id/select`, `POST /api/gallery/:id/receive`, `POST /api/staff/jobs/:id/previews`, and `GET /api/previews/:id`.
+
+Rejected / Assistant got wrong:
+- Layer triage decision: Rejected touching Task 21's payment route layer (`routes/payments.js` handoff note from initial review `PRR_kwDOVkqwRc8AAAABezLF_g`) and PR #34's schedule/clash/ownership files inside PR #35, keeping PR #35 strictly scoped to resolving the `app.js` / `bookings.js` route-layer merge and adding `s4-gallery-ownership.test.js` at the HTTP test layer.
+- During merge conflict resolution in `server/src/routes/bookings.js`, both conflict sides included `DELETE FROM reminders WHERE booking_id = $1 AND sent_at IS NULL` on booking cancel; kept a single delete statement inside the transaction instead of duplicating it.
+- In `server/test/s4-gallery-ownership.test.js`, `startApp(t)` automatically prepends `/api`, so requesting `uploadRes.body.preview.url` (`/api/previews/<id>`) directly would resolve to `/api/api/previews/...`; asserted `uploadRes.body.preview.url === "/api/previews/${uploadRes.body.preview.id}"` and called `api(...)(/previews/${uploadRes.body.preview.id})` before staging.
+
+Checks:
+- `node --env-file-if-exists=.env --test test/s4-gallery-ownership.test.js`: `4/4` passed (`0` failures).
+- Full `npm test`: `153/153` passed across `16` suites (`0` failed, `0` skipped, `0` todo), verified both right after writing `s4-gallery-ownership.test.js` and after commit `50ec91f`.
+- `tools/contract-check.mjs --base http://127.0.0.1:3101` against freshly seeded servers: `09-gallery.md` `11/11` passed normal (`9/11` passed `--strict-values`; all 8 gallery endpoint examples passed strictly; the 2 strict diffs are upstream `conversations.js` runtime `prop-z-...` IDs), `05-bookings.md` `17/17` passed normal, and `08-jobs.md` `5/5` passed normal.
+- Hygiene & isolation: `git diff --check` clean (no conflict markers), grep for `.skip`, `.only`, and `todo` across `server/test/*.test.js` returned zero matches, prior R5/R6 test diffs remained empty, and `server/src/routes/schedule.js`, `server/src/services/clash.js`, and `server/test/s4-ownership.test.js` had zero diff against `origin/main`.
+
+Commit evidence: Merge commit `e355b2a` and S4 gallery ownership test commit `50ec91f`. The paired brief entry is `B38-task18-review`.
