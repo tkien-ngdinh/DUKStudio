@@ -307,7 +307,13 @@ const BOOKING_BASE_SELECT = `
   ) up ON TRUE
 `;
 
-async function hydrateBookings(client, rows, includeGallery, viewerRole = 'admin') {
+async function hydrateBookings(
+  client,
+  rows,
+  includeGallery,
+  viewerRole = 'admin',
+  paymentNow = new Date(),
+) {
   if (rows.length === 0) return [];
 
   const bookingIds = rows.map((r) => r.id);
@@ -369,7 +375,7 @@ async function hydrateBookings(client, rows, includeGallery, viewerRole = 'admin
   }
 
   const activeMap = viewerRole === 'customer'
-    ? await loadActivePayments(client, bookingIds)
+    ? await loadActivePayments(client, bookingIds, paymentNow)
     : new Map();
 
   return rows.map((row) => {
@@ -387,7 +393,7 @@ async function hydrateBookings(client, rows, includeGallery, viewerRole = 'admin
 }
 
 // A resumable checkout: pending, not past its real-time deadline, stage not yet settled or held.
-async function loadActivePayments(client, bookingIds) {
+async function loadActivePayments(client, bookingIds, now) {
   const { rows } = await client.query(
     `SELECT pm.booking_id, pm.txn_ref, pm.kind, pm.amount_vnd, pm.payment_method,
             pm.expires_at, pm.redirect_url
@@ -402,7 +408,7 @@ async function loadActivePayments(client, bookingIds) {
            AND s.status IN ('paid', 'paid_unapplied', 'reconciliation_pending')
        )
      ORDER BY pm.created_at ASC`,
-    [bookingIds, new Date()],
+    [bookingIds, now],
   );
   return new Map(rows.map((row) => [row.booking_id, {
     transactionId: row.txn_ref,
@@ -426,7 +432,7 @@ async function loadLatePayments(client, bookingId) {
     transactionId: row.txn_ref,
     type: row.kind,
     amount: row.amount_vnd,
-    receivedAt: row.provider_paid_at.toISOString(),
+    receivedAt: row.provider_paid_at?.toISOString() ?? null,
     status: row.status,
   }));
 }
@@ -509,7 +515,7 @@ async function updatePaidRescheduleArtifacts(client, booking, newDate, slot, now
   );
 }
 
-function createBookingsRouter() {
+function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
   const router = Router();
 
   router.post(
@@ -642,7 +648,7 @@ function createBookingsRouter() {
           : `${BOOKING_BASE_SELECT} ORDER BY b.id ASC`;
         const params = isCustomer ? [req.auth.userId] : [];
         const { rows } = await pool.query(query, params);
-        const bookings = await hydrateBookings(pool, rows, false, req.auth.role);
+        const bookings = await hydrateBookings(pool, rows, false, req.auth.role, paymentClock());
         return res.status(200).json({ bookings });
       } catch (error) {
         return next(error);
@@ -690,7 +696,7 @@ function createBookingsRouter() {
           `${BOOKING_BASE_SELECT} WHERE b.id = $1`,
           [accessRow.id],
         );
-        const [booking] = await hydrateBookings(pool, rows, true, role);
+        const [booking] = await hydrateBookings(pool, rows, true, role, paymentClock());
         if (role === 'admin') {
           const latePayments = await loadLatePayments(pool, accessRow.id);
           if (latePayments.length > 0) booking.latePayments = latePayments;

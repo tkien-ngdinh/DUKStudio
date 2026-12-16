@@ -269,9 +269,10 @@ async function describeResult(client, bookingId, payment, alreadyApplied) {
       amount: payment.amount_vnd,
       receivedAt: payment.provider_paid_at?.toISOString() ?? null,
     };
-    result.explanation = slot.invalid
-      ? 'Khung giờ của booking không còn hợp lệ, studio sẽ liên hệ đổi giờ.'
-      : slot.explanation;
+    // The slot may be free again by the time of a replay; the deposit is still unapplied.
+    result.explanation = slot.clash
+      ? slot.explanation
+      : 'Đã nhận tiền cọc nhưng lịch chưa được giữ, studio sẽ liên hệ để đổi giờ hoặc xác nhận lại.';
     result.suggestions = slot.suggestions ?? [];
   }
   return result;
