@@ -1218,3 +1218,36 @@ Checks: Vite production build passed on Node.js 24.21.0 (65 modules); tracked `c
 Execution decision: Preserve the pre-existing untracked `SELF_ASSESSMENT_REPORT.md`. The requester authorized the code and evidence commits, pushing the branch, and replying on PR #37 to request Uyên's review of the new head. No merge was requested. The payment redirect finding belongs to task 28b (G7–G9) and stays deferred from this 28a fix.
 
 Related AI-log entry: A41-task28a-review. Commit evidence: `d8a13a6` (`fix(client): isolate booking load from reminders`) contains the focused source fix. The requester authorized publishing it and asking Uyên to review the updated PR; the AI-log records the completed publication and reply.
+
+### B41-g5-clash-check - Implement and harden G5 POST /api/schedule/clash-check (R1)
+
+Date: 2026-12-16 (Asia/Saigon).
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen.
+
+Task G5 wires `POST /api/schedule/clash-check` to the R1 clash service (`server/src/services/clash.js`, merged in PR #24), validates `ignoreBookingId` self-exclusion, and enforces `docs/api/04-schedule.md` and `AGENTS.md` security and validation rules. After PR #33 (`diep/r7-s4-bookings`) merged into `origin/main` (`cbe8d93`), Trung Kiên's PR #34 review and follow-up confirmed that `origin/main`'s `server/src/routes/schedule.js` already resolved the route overlap, unknown-field allowlist (`CLASH_CHECK_ALLOWED_FIELDS`), and strict `403` message, leaving NUL-byte (`\0`) and inapplicable-field (`makeupArtistId` / `roomId`) validation in `server/src/services/clash.js` plus HTTP regression coverage in `server/test/r1-schedule-clash.test.js`.
+
+Prompt 1 (readiness check and implementation planning):
+
+~~~text
+Read AGENTS.md first, then inspect origin/main and confirm whether the repository is ready to implement Task G5 (POST /api/schedule/clash-check calling services/clash.js from PR #24, including the seeded Mai 09:00 clash and ignoreBookingId self-exclusion). Provide a concrete step-by-step plan covering branch setup, red-first R1 HTTP tests, route wiring in server/src/routes/schedule.js, contract verification, and cross-review expectations.
+~~~
+
+Prompt 2 (TDD implementation, self-review, and verification):
+
+~~~text
+Execute Task G5 step by step in strict accordance with AGENTS.md: branch from origin/main, write HTTP integration tests in server/test/r1-schedule-clash.test.js covering 401/403 RBAC, the seeded 09:00 Mai clash and open slot suggestions, free slots including packages without make-up or room, ignoreBookingId self-exclusion and unknown booking 400s, and 400 field validation errors. Verify the tests fail red with 404 before implementing POST /api/schedule/clash-check in server/src/routes/schedule.js, then self-review against docs/api/04-schedule.md, security rules, variable naming, and business logic, and verify with npm test, double npm run seed, and tools/contract-check.mjs. Leave AI-LOG.md and brief.md untouched for a separate log pass.
+~~~
+
+Prompt 3 (PR #34 review triage, layer verification, and clash.js hardening):
+
+~~~text
+Inspect Trung Kiên's PR #34 review and post-PR-#33 follow-up comment on GitHub, verify every finding against AGENTS.md, docs/api/04-schedule.md, the PA4 rubric, and origin/main (cbe8d93), and identify which architectural layer each issue belongs to and whether it should be fixed. Then rebase diep/g5-clash-check onto origin/main keeping origin/main's server/src/routes/schedule.js, write red-first tests in server/test/r1-schedule-clash.test.js for NUL bytes (\0) in string IDs, non-empty inapplicable makeupArtistId/roomId rejection paired with undefined/null/"" positive controls, unknown body keys, __proto__, non-object arrays, and exact 403 message parity, and fix server/src/services/clash.js while keeping PR #34 strictly isolated from PR #35.
+~~~
+
+Execution decisions: Initial implementation created `server/test/r1-schedule-clash.test.js` (`baca168`) and `POST /clash-check` in `server/src/routes/schedule.js` (`db8579f`, matching `'Invalid clash check payload'` from `04-schedule.md`). After PR #33 merged into `origin/main` (`cbe8d93`), rebased `diep/g5-clash-check` onto `cbe8d93` keeping `origin/main`'s `server/src/routes/schedule.js`, committed red-first regression tests (`c1116e3`), and hardened `validateAndLoadContext` in `server/src/services/clash.js` (`129a0a9`) to reject `\0` before `db.query` and reject non-empty inapplicable `makeupArtistId` / `roomId` while preserving `undefined`, `null`, and `""` for `ClashCheckPanel.jsx` and `PATCH /api/bookings/:id`. Kept `AI-LOG.md`, `brief.md`, `schema.sql`, `seed.js`, and PR #35 files untouched during PR #34.
+
+Acceptance checks: Red runs failed as intended before each implementation (`5/5` `404` before `db8579f`; `2/8` `500 !== 400` and `200 !== 400` before `129a0a9`). Final `npm test` passed `143/143` across `12` suites (`11/11` in `r1-clash.test.js` and `r1-schedule-clash.test.js`, `0` skipped, `0` todo); `npm run seed` succeeded twice consecutively; `tools/contract-check.mjs --only 04-schedule.md` passed `9/9` normal and `8/9` `--strict-values` (`403` strictly matched; shared `401` message in `auth.js` unchanged); `git diff --stat origin/main..HEAD` at `129a0a9` touched only `server/src/services/clash.js` and `server/test/r1-schedule-clash.test.js`.
+
+Related AI-log entry: A42-g5-clash-check. Pre-rebase `baca168` / `db8579f`; rebased PR #34 commits `b08930c`, `c1116e3`, and `129a0a9`, merged into `main` via `047deb0`.
