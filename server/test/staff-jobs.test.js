@@ -18,6 +18,8 @@ const uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gradstudio-g8-'));
 process.env.UPLOAD_DIR = uploadDir;
 
 const clock = require('../src/config/clock');
+const pool = require('../src/db/pool');
+const { assertBookingTransition, loadBookingTransitionState } = require('../src/services/booking-state');
 const { resetDb, startApp } = require('./helpers');
 
 after(() => fs.rmSync(uploadDir, { recursive: true, force: true }));
@@ -121,6 +123,7 @@ describe('G8 Staff Jobs (GET /api/staff/jobs, PATCH /api/staff/jobs/:id)', () =>
       body: {
         packageId: 'pkg-ky-yeu',
         preferredDate: '2026-10-25',
+        participantCount: 10,
         message: 'Chụp kỷ yếu lớp tại trường',
       },
     });
@@ -240,6 +243,7 @@ describe('G8 Staff Jobs (GET /api/staff/jobs, PATCH /api/staff/jobs/:id)', () =>
       body: {
         packageId: 'pkg-ky-yeu',
         preferredDate: '2026-10-25',
+        participantCount: 10,
         message: 'Đặt lịch kỷ yếu',
       },
     });
@@ -326,21 +330,22 @@ describe('G8 Staff Jobs (GET /api/staff/jobs, PATCH /api/staff/jobs/:id)', () =>
       updatedAt: clock.now().toISOString(),
     });
 
-    // Customer selects photo while job is still Đang làm -> 70% payment still blocked (409)
+    // Customer selects photo while job is still Đang làm -> R6 70% remaining gate blocks (409)
     const selectRes = await api(linh)(`/gallery/${gsGrad}/select`, {
       method: 'POST',
       body: { photoIds: [previewId], notes: 'Chỉnh nhẹ ánh sáng' },
     });
     assert.equal(selectRes.status, 200);
 
-    const remBlocked = await api(linh)('/payments/remaining', {
-      method: 'POST',
-      body: { bookingId: gsGrad, paymentMethod: 'vnpay' },
-    });
-    assert.equal(remBlocked.status, 409);
-    assert.equal(remBlocked.body.error.code, 'CONFLICT');
+    const { rows: [bookingRow] } = await pool.query('SELECT id FROM bookings WHERE code = $1', [gsGrad]);
+    const blockedState = await loadBookingTransitionState(pool, bookingRow.id);
+    assert.equal(blockedState.photographerJobStatus, 'Đang làm');
+    assert.throws(
+      () => assertBookingTransition(blockedState, 'initiate_remaining'),
+      (err) => err && err.status === 409,
+    );
 
-    // Complete photographer job -> booking status stays Đã đặt lịch, 70% payment unlocks
+    // Complete photographer job -> booking status stays Đã đặt lịch, R6 70% gate unlocks
     const finishRes = await api(tuan)(`/staff/jobs/${tuanGradJobId}`, {
       method: 'PATCH',
       body: { status: 'Hoàn thành' },
@@ -357,18 +362,10 @@ describe('G8 Staff Jobs (GET /api/staff/jobs, PATCH /api/staff/jobs/:id)', () =>
     assert.equal(bookingCheck.status, 200);
     assert.equal(bookingCheck.body.booking.status, 'Đã đặt lịch');
 
-    const remInit = await api(linh)('/payments/remaining', {
-      method: 'POST',
-      body: { bookingId: gsGrad, paymentMethod: 'vnpay' },
-    });
-    assert.equal(remInit.status, 200);
-
-    const remReturn = await api(linh)('/payments/vnpay/return', {
-      method: 'POST',
-      body: buildSignedReturn(remInit.body.payment, '14000013'),
-    });
-    assert.equal(remReturn.status, 200);
-    assert.equal(remReturn.body.booking.paymentStatus, 'Đã thanh toán đủ');
+    const unlockedState = await loadBookingTransitionState(pool, bookingRow.id);
+    assert.equal(unlockedState.photographerJobStatus, 'Hoàn thành');
+    assert.equal(assertBookingTransition(unlockedState, 'initiate_remaining').nextStatus, 'Đã đặt lịch');
+    assert.equal(assertBookingTransition(unlockedState, 'confirm_remaining').nextStatus, 'Đã đặt lịch');
   });
 
   test('G8 enforces S1/S4 auth, ownership, and One Error Shape validation', async (t) => {
