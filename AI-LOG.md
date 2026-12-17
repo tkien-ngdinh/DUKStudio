@@ -2949,3 +2949,29 @@ Rejected / deferred: Uyên's non-blocking `redirectUrl` note is valid for the G7
 Checks: `npm run build` passed on Node.js 24.21.0 (Vite 6.4.6, 65 modules); the generated tracked `client/dist/` changes were restored. `git diff --check` passed. In a browser using Vite and the PA#3 mock, a simulated reminders `404` left Linh's `/my-bookings` list visible and showed a retryable error only in the reminders section. A new G3 request as Linh created `c-linh-06`, and a customer follow-up message appeared in that conversation. After a mock proposal and customer agreement, `GS-1024` appeared in Linh's list and its detail page opened. These browser checks used the mock, not Express. A local PostgreSQL service and Docker CLI were unavailable, and the installed Node.js was 24 rather than the PA#4 Node 22 target, so no live Express/PostgreSQL run was made.
 
 Commit evidence: `d8a13a6` (`fix(client): isolate booking load from reminders`) is the focused source fix and `d51ca5d` (`docs(brief): record PR 37 review follow-up`) is the separate brief commit. Both were pushed to PR #37 on `kien/pa4-task-28a-client-api`; the published head at that push was `d51ca5ddc1f7fa09b179508fa4a065ad52bc2939`. The PR reply asking Uyên to review again is [here](https://github.com/tkien-ngdinh/DUKStudio/pull/37#issuecomment-7766890276). This entry is being committed separately; the requester authorized the push and review reply, and no merge was requested.
+
+### A43-task22 - 2026-12-17 - Implement R9 reminders (npm run reminders and GET /api/reminders)
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, Node.js, npm and PostgreSQL.
+Model: Claude Sonnet 5.5.
+
+Asked for: Implement PA4 tracker task 22 (R9) in two steps: tests only, shown failing for the right reason; then `npm run reminders` and `GET /api/reminders`. See B42-task22 in `brief.md`.
+
+Kept: The PA4 contract, seed, schema, `docs/api/` and every test that existed before, apart from the one skeleton test named below. The committed R9 tests were not changed after their test commit.
+
+Changed:
+- Step 1, tests only: added `server/test/r9-reminders.test.js` with six R9 tests. They run `scripts/reminders.js` as its own process, as `npm run reminders` does, and pass `APP_NOW` and the SMTP settings through the environment. A local SMTP server captures the mail, so no real mail is sent. Each refusal (not due, cancelled, mail failure) is paired with a request that sends.
+- Retired the skeleton test `R9 reminders skeleton accepts argv and exits with code 0` from `server/test/mail.test.js`, in its own commit. It asserted that the placeholder script returned 0 synchronously. The real dispatcher needs the database and is asynchronous, and exit code 0 is now asserted by every case in the new file.
+- Step 2, implementation: `dispatchDueReminders` in `server/src/services/reminder.js` locks one due reminder per transaction with `FOR UPDATE SKIP LOCKED`, sends the mail through `services/mail.js` and sets `sent_at` only afterwards, so a failed mail is retried and a rerun or a concurrent run cannot send twice. Only a booking in the state `Đã đặt lịch` is reminded. `server/scripts/reminders.js` uses `clock.now()` and exits 1 when a mail failed or the SMTP settings are missing. `server/src/routes/reminders.js` adds `GET /api/reminders`, customer only, with the owner and the cancelled filter inside the query. `server/src/config/env.js` exposes the SMTP values and `package.json` gained the `reminders` script.
+
+Rejected: Nothing from the agent was reverted. Not built: reminders for a rescheduled booking beyond what R7 already updates, and in-app delivery other than the list endpoint.
+
+Assistant got wrong:
+- Its first concurrency probe reported 0 reminders and 0 mails because the full suite had reset the database before the probe ran, so it proved nothing. It was repeated after a fresh R9 run and then showed one send for three parallel runs. No defect in the shipped code was caught by this.
+
+Checks: Before the implementation the six new tests all failed for the intended reasons: `0 !== 1` mails for the four dispatch tests and `404 !== 200` for `GET /api/reminders`. After the implementation the same file, unchanged, passed 6/6 and `npm test` passed 184/184 with no skipped or todo tests. `git diff -- server/test docs` was empty for the implementation. A temporary script outside the repository ran three dispatch runs in parallel against one due reminder with a 300 ms mail delay: the mail was sent once. These runs used Node.js 24.15.0 with PostgreSQL 17.12. `npm run reminders` with the local `.env` stops with a clear message because `SMTP_*` is not set; a real send through Mailpit, the Node.js 22 run, the contract check of `07-reminders.md` and review are still pending.
+
+Known gap: if the process dies after the mail was accepted and before the commit, that reminder is sent again on the next run. This favours a repeated reminder over a lost one. The `sendAt` example in `docs/api/07-reminders.md` (`12:00:00Z`) disagrees with R4 (`06:00:00Z`) and was reported to the contract owner, not changed here.
+
+Commit evidence: `99f413c` is the test commit. `cf8f760` retires the skeleton test. `a2c17a2` is the implementation commit. The contributor made them under their own Git identity. The paired brief entry is B42-task22.
