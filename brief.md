@@ -1218,3 +1218,45 @@ Checks: Vite production build passed on Node.js 24.21.0 (65 modules); tracked `c
 Execution decision: Preserve the pre-existing untracked `SELF_ASSESSMENT_REPORT.md`. The requester authorized the code and evidence commits, pushing the branch, and replying on PR #37 to request Uyên's review of the new head. No merge was requested. The payment redirect finding belongs to task 28b (G7–G9) and stays deferred from this 28a fix.
 
 Related AI-log entry: A41-task28a-review. Commit evidence: `d8a13a6` (`fix(client): isolate booking load from reminders`) contains the focused source fix. The requester authorized publishing it and asking Uyên to review the updated PR; the AI-log records the completed publication and reply.
+
+### B41-task21b - R4 and R8 70% remaining payment and its VNPay return
+
+Date: 2026-12-17 (Asia/Saigon).
+Requester: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, Node.js and PostgreSQL.
+Model: Claude Sonnet 5.5.
+
+PA4 tracker task 21b covers the 70% remaining payment: rule R4 (the amount comes from the booking), rule R6 (the balance can be paid only after the shoot is done and photos are selected) and rule R8 (the server verifies the VNPay return itself).
+
+Prompt 1 (tests only):
+
+~~~text
+Task 21b (R8 + R4, part 2: 70% remaining payment). Write ONLY tests in server/test/r4-remaining.test.js. Do not touch server/src, docs/api, the seed or the schema, and do not run git commit.
+Read docs/api/06-payments.md, server/src/routes/payments.js, server/src/services/booking-state.js, server/test/r4-deposit.test.js, server/test/r8-vnpay-return.test.js and server/test/helpers first.
+Every test name starts with "R4" or "R8". Each refusal test is paired with a correct request, so it cannot pass just because of a 404.
+Cover these cases:
+1. POST /api/payments/remaining on a booking that is shot and has photos selected returns a VNPay URL, and the amount is computed by the server (1.260.000 VND for GS-1024).
+2. R6 guard: remaining payment before the shoot is done returns 409, and before photos are selected returns 409. Each case is paired with the valid step.
+3. A booking in Chờ cọc 30% or already fully paid returns 409.
+4. A request body that carries an amount or a status is ignored or rejected.
+5. Only the booking's customer can pay (customer2 gets 403 or 404, no token gets 401).
+6. The vnpay/return with a valid signature, correct amount and txn_ref for the remaining payment marks the booking as fully paid.
+7. A tampered amount or a missing signature is refused and changes nothing.
+8. The same return delivered twice is applied once, and the second call is not a 500.
+9. A failed or cancelled return changes nothing.
+Run the tests and show me that they fail for the right reason (the endpoint is missing, not a syntax error). No .skip, .only or todo.
+
+explain in Vietnamese
+~~~
+
+Prompt 2 (implementation):
+
+~~~text
+The Task 21b tests in server/test/r4-remaining.test.js are committed. Implement POST /api/payments/remaining in server/src/routes/payments.js. Reuse the existing VNPay return and idempotency flow from the deposit payment. Call the R6 check in services/booking-state.js before creating the transaction, with no duplicated transition rules. The amount comes from the booking, as integer VND. Use query parameters only. Do NOT edit anything under server/test or docs/api. Run the same tests unchanged until they pass, then run the full npm test. Do not run git commit.
+~~~
+
+Execution decisions: Work on `uyen/task-21b-remaining`. Commit the tests before any source change. Change only `server/src/routes/payments.js` for the implementation, and keep the contract, seed and schema unchanged. The agent does not commit new work. A test error found after the implementation was reported first, and the requester then asked for the fix as a separate test commit.
+
+Acceptance checks: The new tests fail only because the remaining route is missing, then pass, and the full suite passes. No test contains `.skip`, `.only` or `todo`. A run on Node.js 22, the contract check of `06-payments.md`, a real sandbox payment, the Admin `reconciliationPayments` field and review remain outstanding.
+
+Related AI-log entry: A42-task21b. Test commit `4c64354` precedes the test fix `c6402ef` and the implementation commit `8cfeeda`.
