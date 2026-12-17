@@ -2949,3 +2949,28 @@ Rejected / deferred: Uyên's non-blocking `redirectUrl` note is valid for the G7
 Checks: `npm run build` passed on Node.js 24.21.0 (Vite 6.4.6, 65 modules); the generated tracked `client/dist/` changes were restored. `git diff --check` passed. In a browser using Vite and the PA#3 mock, a simulated reminders `404` left Linh's `/my-bookings` list visible and showed a retryable error only in the reminders section. A new G3 request as Linh created `c-linh-06`, and a customer follow-up message appeared in that conversation. After a mock proposal and customer agreement, `GS-1024` appeared in Linh's list and its detail page opened. These browser checks used the mock, not Express. A local PostgreSQL service and Docker CLI were unavailable, and the installed Node.js was 24 rather than the PA#4 Node 22 target, so no live Express/PostgreSQL run was made.
 
 Commit evidence: `d8a13a6` (`fix(client): isolate booking load from reminders`) is the focused source fix and `d51ca5d` (`docs(brief): record PR 37 review follow-up`) is the separate brief commit. Both were pushed to PR #37 on `kien/pa4-task-28a-client-api`; the published head at that push was `d51ca5ddc1f7fa09b179508fa4a065ad52bc2939`. The PR reply asking Uyên to review again is [here](https://github.com/tkien-ngdinh/DUKStudio/pull/37#issuecomment-7766890276). This entry is being committed separately; the requester authorized the push and review reply, and no merge was requested.
+
+### A42-task21b - 2026-12-17 - Implement the R4 and R8 70% remaining payment and its VNPay return
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, Node.js, npm, PostgreSQL and Docker.
+Model: Claude Sonnet 5.5.
+
+Asked for: Implement PA4 tracker task 21b (R4, R6 and R8, 70% remaining payment) from `docs/api/06-payments.md` in two steps: tests only, shown failing for the right reason, then the route. See B41-task21b in `brief.md`.
+
+Kept: The PA4 contract, seed, schema, package files, `docs/api/`, `server/src/services/booking-state.js` and every test that existed before. The `r4-deposit` and `r8-vnpay-return` tests were not changed.
+
+Changed:
+- Step 1, tests only: added `server/test/r4-remaining.test.js` with 12 R4 tests and 5 R8 tests. Callbacks are signed with a dummy `VNP_HASH_SECRET`, the shoot and the photo selection are set up with SQL, and every refusal is paired with a successful request. The tests cover the server-computed amount, the R6 order of checks (deposit, shoot, selection), a body carrying `amount` or `status`, ownership, validation, a second active checkout, an already paid booking, a signed return that marks the booking fully paid and locks the selection, a tampered amount, a missing signature, a replayed return and a failed return that allows a retry.
+- Step 2, implementation in `server/src/routes/payments.js`: `createDeposit` became `createCheckout(kind)` so both payment types share the lookup, ownership, active-checkout and signing steps, and `POST /api/payments/remaining` was added. The remaining route calls `loadBookingTransitionState` and `assertBookingTransition(state, 'initiate_remaining')` before creating the transaction, so no transition rule is repeated. The amount is `bookings.remaining_vnd`. The VNPay return no longer refuses the remaining type: after the shared signature, amount, replay and deadline checks it calls `assertBookingTransition(state, 'confirm_remaining')`, and a 409 there is recorded as `captured_extra`. A paid remaining result reports `selectionLocked: true`. Unknown body keys are stripped by the schema.
+
+Rejected: The first red run failed on `ECONNREFUSED` because no database was running. That was the wrong reason, so it was discarded and the red run was repeated once the database was started. Not built: the Admin `reconciliationPayments` field, the VNPay provider lookup and any Node.js 22 run.
+
+Assistant got wrong:
+- One committed test queried `SELECT kind, status FROM payments p JOIN bookings b`, and `status` exists in both tables, so the query failed with `column reference "status" is ambiguous`. It was reported first, not changed, because the requester had forbidden edits under `server/test`. The requester then asked for the fix: the columns were qualified as `p.kind` and `p.status`, and no assertion was changed. It is a separate test commit.
+
+Checks: With the database running, the 17 new tests all failed with `Route not found.` (`404`) on the missing remaining route, so the VNPay return assertions were not reached in the red run. After the route was added the unchanged tests passed 16 of 17, and the only failure was the ambiguous column in the test itself. After the test fix `npm test` passed 196/196 with 0 skipped and 0 todo. `git diff 4c64354 HEAD -- server/test` shows only the four-line SQL qualification, and no test contains `.skip`, `.only` or `todo`. These runs used Node.js 24.15.0 with PostgreSQL 17 in the `dukstudio-pg` container. The Node.js 22 run, `npm ci --ignore-scripts`, two seed runs, `node tools/contract-check.mjs`, the `BACKEND.md` checks, a real VNPay sandbox payment, review and merge are still pending.
+
+Known gap: A timely remaining capture that the transition table refuses is recorded as `captured_extra` without an Admin view, because the Admin `reconciliationPayments` field is not built.
+
+Commit evidence: `4c64354` is the test commit, `c6402ef` is the test fix and `8cfeeda` is the implementation commit, made by the contributor under their own Git identity with the tests first. This entry is committed separately.
