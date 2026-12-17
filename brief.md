@@ -1218,3 +1218,40 @@ Checks: Vite production build passed on Node.js 24.21.0 (65 modules); tracked `c
 Execution decision: Preserve the pre-existing untracked `SELF_ASSESSMENT_REPORT.md`. The requester authorized the code and evidence commits, pushing the branch, and replying on PR #37 to request Uyên's review of the new head. No merge was requested. The payment redirect finding belongs to task 28b (G7–G9) and stays deferred from this 28a fix.
 
 Related AI-log entry: A41-task28a-review. Commit evidence: `d8a13a6` (`fix(client): isolate booking load from reminders`) contains the focused source fix. The requester authorized publishing it and asking Uyên to review the updated PR; the AI-log records the completed publication and reply.
+
+### B42-task22 - R9 reminders (npm run reminders and GET /api/reminders)
+
+Date: 2026-12-17 (Asia/Saigon).
+Requester: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, Node.js and PostgreSQL.
+Model: Claude Sonnet 5.5.
+
+PA4 tracker task 22 covers rule R9: `npm run reminders` sends the reminders that are due at `APP_NOW`, sets `sent_at` so a rerun does not send again, skips cancelled bookings, and the customer sees the same reminders in `GET /api/reminders`.
+
+Prompt 1 (tests only):
+
+~~~text
+Task 22 (R9 reminders). Write ONLY tests in server/test/r9-reminders.test.js. Do not touch server/src, docs/api, the seed or the schema, and do not run git commit.
+Read docs/api/07-reminders.md, server/scripts/reminders.js, server/src/services/reminder.js, server/src/services/mail.js, server/test/mail.test.js and server/test/helpers first.
+Every test name starts with "R9". Do not send real mail. Use a stub transport or a local capture, as mail.test.js does.
+Cover these cases:
+1. R9 running reminders sends the due reminder once. The mail names the booking code, the time and the place, and sent_at is set.
+2. R9 running reminders twice sends once.
+3. R9 a reminder that is not due yet, judged by APP_NOW and not by Date.now(), is not sent.
+4. R9 cancelled booking gets none.
+5. R9 GET /api/reminders shows the customer the same reminder. customer2 does not see Linh's reminder, and no token gets 401.
+6. A mail failure leaves sent_at unset, so the reminder is retried and not lost.
+Run the tests and show me that they fail for the right reason. No .skip, .only or todo.
+~~~
+
+Prompt 2 (implementation):
+
+~~~text
+The Task 22 tests in server/test/r9-reminders.test.js are committed. Implement R9. Make `npm run reminders` select due reminders by APP_NOW through config/clock.js, send mail through services/mail.js, and set sent_at atomically so a rerun or a concurrent run cannot double-send. Add GET /api/reminders with ownership checked inside the query, following docs/api/07-reminders.md. Do NOT edit server/test or docs/api. Run the same tests unchanged until they pass, then the full npm test. Do not run git commit.
+~~~
+
+Execution decisions: Work on `uyen/task-22-reminders`, created from `main`, because task 22 does not depend on the unmerged task 21b. Commit the tests before any source change. Keep the contract and seed unchanged. The test run uses a local SMTP server, so no real mail is sent. The agent does not commit.
+
+Acceptance checks: The new tests fail only because the dispatcher and the route are missing, then pass unchanged, and the full suite passes. `git diff -- server/test docs` is empty for the implementation commit. A real send through Mailpit, a run on Node.js 22, the contract check of `07-reminders.md` and review remain outstanding.
+
+Related AI-log entry: A43-task22. Test commit `99f413c` precedes implementation commit `a2c17a2`.
