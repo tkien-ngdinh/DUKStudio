@@ -481,8 +481,8 @@ describe('R8 VNPay return for the 70% remaining payment', () => {
     assert.deepEqual(booking.selectedPhotoIds, [PREVIEW_ID]);
 
     const { rows } = await pool.query(
-      `SELECT kind, status FROM payments p JOIN bookings b ON b.id = p.booking_id
-       WHERE b.code = 'GS-1024' ORDER BY kind`,
+      `SELECT p.kind, p.status FROM payments p JOIN bookings b ON b.id = p.booking_id
+       WHERE b.code = 'GS-1024' ORDER BY p.kind`,
     );
     assert.deepEqual(rows, [
       { kind: 'deposit', status: 'paid' },
