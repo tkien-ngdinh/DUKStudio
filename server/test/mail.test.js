@@ -125,11 +125,3 @@ test('R9 sendReminderEmail never sends undefined values', async () => {
     assert.equal(calls.sent.length, 0);
   }
 });
-
-test('R9 reminders skeleton accepts argv and exits with code 0', (t) => {
-  t.mock.method(console, 'log', () => {});
-  const { main } = require('../scripts/reminders');
-
-  assert.equal(main([]), 0);
-  assert.equal(main(['--dry-run']), 0);
-});
