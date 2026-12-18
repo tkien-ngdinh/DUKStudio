@@ -561,6 +561,73 @@ describe('R8 VNPay return for the 70% remaining payment', () => {
     assert.deepEqual(await snapshot(), applied);
   });
 
+  test('R8 second timely remaining capture is recorded as captured_extra', async (t) => {
+    const { ctx, payment: first } = await startPayable(t);
+    // The first checkout stops blocking, so a second one can start for the same balance.
+    await pool.query("UPDATE payments SET status = 'expired' WHERE kind = 'remaining'");
+    const second = await startRemaining(ctx);
+    assert.notEqual(second.transactionId, first.transactionId);
+
+    const applied = await ctx.sendReturn(signed(returnParams(first)));
+    assert.equal(applied.status, 200);
+    assert.equal(applied.body.payment.status, 'paid');
+    const afterFirst = await snapshot();
+
+    const extra = await ctx.sendReturn(signed(returnParams(second)));
+    assert.equal(extra.status, 200);
+    assert.equal(extra.body.already_applied, false);
+    assert.equal(extra.body.payment.transactionId, second.transactionId);
+    assert.equal(extra.body.payment.type, 'remaining');
+    assert.equal(extra.body.payment.status, 'captured_extra');
+    assert.equal(extra.body.booking.paymentStatus, 'Đã thanh toán đủ');
+    assert.equal(extra.body.booking.selectionLocked, true);
+
+    const statuses = Object.fromEntries(
+      (await remainingRows()).map((row) => [row.txn_ref, row.status]),
+    );
+    assert.deepEqual(statuses, {
+      [first.transactionId]: 'paid',
+      [second.transactionId]: 'captured_extra',
+    });
+    // The extra capture is kept for Admin but changes nothing else.
+    const after = await snapshot();
+    const others = (rows) => rows.filter((row) => row.txn_ref !== second.transactionId);
+    assert.deepEqual(others(after.payments), others(afterFirst.payments));
+    assert.equal(after.booking, afterFirst.booking);
+    assert.deepEqual(after.jobs, afterFirst.jobs);
+    assert.deepEqual(after.selected, afterFirst.selected);
+    assert.equal((await ctx.readBooking()).paymentStatus, 'Đã thanh toán đủ');
+  });
+
+  test('R8 late remaining payment is recorded as received_late and allows a new attempt', async (t) => {
+    const { ctx, payment } = await startPayable(t);
+    await pool.query(
+      "UPDATE payments SET expires_at = now() - interval '1 hour' WHERE kind = 'remaining'",
+    );
+
+    const late = await ctx.sendReturn(signed(returnParams(payment)));
+    assert.equal(late.status, 200);
+    assert.equal(late.body.already_applied, false);
+    assert.equal(late.body.payment.type, 'remaining');
+    assert.equal(late.body.payment.status, 'received_late');
+    assert.equal(late.body.booking.status, 'Đã đặt lịch');
+    assert.equal(late.body.booking.paymentStatus, 'Đã cọc 30%');
+    assert.equal(late.body.booking.selectionLocked, undefined);
+
+    const booking = await ctx.readBooking();
+    assert.equal(booking.paymentStatus, 'Đã cọc 30%');
+    assert.deepEqual(booking.selectedPhotoIds, [PREVIEW_ID]);
+    assert.deepEqual((await remainingRows()).map((row) => row.status), ['received_late']);
+
+    // The balance is still owed: a new attempt starts at once and succeeds.
+    const retry = await startRemaining(ctx);
+    assert.notEqual(retry.transactionId, payment.transactionId);
+    const paid = await ctx.sendReturn(signed(returnParams(retry)));
+    assert.equal(paid.status, 200);
+    assert.equal(paid.body.payment.status, 'paid');
+    assert.equal((await ctx.readBooking()).paymentStatus, 'Đã thanh toán đủ');
+  });
+
   test('R8 failed remaining return changes nothing and allows a retry', async (t) => {
     const { ctx, payment } = await startPayable(t);
     const bookingBefore = await ctx.readBooking();
