@@ -374,6 +374,24 @@ describe('R9 appointment reminders (npm run reminders)', () => {
     assert.equal(anonymous.body.error.code, 'UNAUTHORIZED');
   });
 
+  test('R9 an SMTP port outside 1-65535 is refused even when nothing is due', async (t) => {
+    await bookAndPayDeposit(t);
+    const smtp = await startSmtp(t);
+
+    // A valid port with nothing due is a clean run.
+    const clean = await runReminders({ appNow: NOT_YET_DUE, smtpPort: smtp.port });
+    assert.equal(clean.code, 0, clean.stderr);
+
+    for (const badPort of [0, 65536, 70000]) {
+      const run = await runReminders({ appNow: NOT_YET_DUE, smtpPort: badPort });
+
+      assert.equal(run.code, 1, `SMTP_PORT=${badPort} must be refused`);
+      assert.match(run.stderr, /SMTP_PORT/u);
+    }
+    assert.equal(smtp.messages.length, 0);
+    assert.equal((await reminderRow()).sent_at, null);
+  });
+
   test('R9 a mail failure leaves sent_at unset so the reminder is retried', async (t) => {
     await bookAndPayDeposit(t);
     const rejecting = await startSmtp(t, { rejectMessages: true });
