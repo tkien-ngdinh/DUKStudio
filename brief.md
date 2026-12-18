@@ -1259,4 +1259,6 @@ Execution decisions: Work on `uyen/task-21b-remaining`. Commit the tests before 
 
 Acceptance checks: The new tests fail only because the remaining route is missing, then pass, and the full suite passes. No test contains `.skip`, `.only` or `todo`. A run on Node.js 22, the contract check of `06-payments.md`, a real sandbox payment, the Admin `reconciliationPayments` field and review remain outstanding.
 
-Related AI-log entry: A42-task21b. Test commit `4c64354` precedes the test fix `c6402ef` and the implementation commit `8cfeeda`.
+Review round (2026-12-18): Dương Thị Bích Diệp's review of PR #39 asked for no blocking change. The requester had the follow-up about direct tests for the `captured_extra` and `received_late` outcomes of a remaining payment handled with tests only and no source change; the requester's prompts for this round are not reproduced here.
+
+Related AI-log entry: A42-task21b. Test commit `4c64354` precedes the test fix `c6402ef` and the implementation commit `8cfeeda`; the review-round test commit is `4876ea4`.
