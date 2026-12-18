@@ -2980,3 +2980,65 @@ Review round, 2026-12-18: Dương Thị Bích Diệp's review of PR #39 at `02d7
 The assistant got one thing wrong in the new test: it compared a payment snapshot that still held the pending second checkout with one that did not, so the first run failed 197 of 198 on that comparison, not on the code. The comparison now leaves out the second checkout on both sides; no assertion was weakened. The requester asked that the code not be broken to show a red run, so none was made; both tests exercise behavior that already existed and passed once the comparison was fixed. With the database running, `npm test` passed 198/198 with 0 skipped and 0 todo on Node.js 24.15.0 and PostgreSQL 17, and no test contains `.skip`, `.only` or `todo`. The review's other two follow-ups, the Admin `reconciliationPayments` field with the provider lookup and the pending acceptance checks (Node.js 22, `npm ci --ignore-scripts`, two seed runs, `contract-check`, a real sandbox payment), stay pending.
 
 Commit evidence: `4c64354` is the test commit, `c6402ef` is the test fix and `8cfeeda` is the implementation commit, made by the contributor under their own Git identity with the tests first. `4876ea4` is the review-round test commit. This entry is committed separately.
+
+### A44-g8-staff-jobs - 2026-12-17 - Verify and test G8 Staff Jobs (`GET /api/staff/jobs`, `PATCH /api/staff/jobs/:id`)
+
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen (Medium).
+
+Asked for: I asked the assistant to inspect `origin/main` readiness for G8 (`GET /api/staff/jobs`, `PATCH /api/staff/jobs/:id`), write dedicated end-to-end integration and validation tests in `server/test/staff-jobs.test.js`, and verify against fresh-seed `08-jobs.md` contract checks and a live `/staff/jobs` UI walkthrough using a real deposited booking (STT 15 + STT 21) plus S4 and R6 coordination. See `B43-g8-staff-jobs` in `brief.md`.
+
+Kept: `server/src/routes/jobs.js` (already merged on `origin/main` in `d206364` and `7884737`), `server/test/s4-ownership.test.js`, `server/db/schema.sql`, `server/scripts/seed.js`, `docs/api/`, and `client/src/pages/StaffJobsPage.jsx`.
+
+Changed:
+- I branched `diep/g8-staff-jobs` from `origin/main` (`1737391`, later rebased onto `f15fff0`).
+- The assistant drafted `server/test/staff-jobs.test.js` (`9cbd296`) with three tests covering:
+  1. End-to-end job creation via STT 15 + STT 21 (`POST /api/bookings` + `POST /api/payments/deposit` + signed `POST /api/payments/vnpay/return`), chronological `GET /api/staff/jobs` listing, `makeup` (`Khu trang điểm, tầng 1`) vs `photographer` (`Phòng B` / `Tại chỗ`) fields, and empty list for `staff3`.
+  2. Preview upload `previewsCount` increment, R7 reschedule/cancel reflection (`409` on `PATCH` for cancelled booking), `clock.js` `updatedAt`, unchanged booking status, and R6 70% remaining-payment gate.
+  3. S4 `401`/`403`/`404` (`job-999`, `%00` NUL byte) and `400` `One Error Shape` validation (invalid/missing `status`, array body, malformed JSON, unknown fields, `__proto__`).
+- Updated `server/test/staff-jobs.test.js` (`472a714`) to pass `participantCount: 10` for per-person package `pkg-ky-yeu` in `POST /api/conversations` and to verify the R6 70% gate via `loadBookingTransitionState` and `assertBookingTransition` (`server/src/services/booking-state.js`).
+
+Rejected:
+- Editing `client/src/pages/StaffJobsPage.jsx` inside G8: the client upload-picker mismatch (`10MB` / `JPEG+PNG` vs `5 MiB` / `JPEG+PNG+WebP` in `docs/api/08-jobs.md`) belongs to Task 28b (Batch 2 client integration) per `AGENTS.md` file ownership; I recorded it as a handoff note only.
+- Adding an uncontracted `409` refusal when `PATCH /api/staff/jobs/:id` targets a `Hoàn thành` booking without a prior `docs/api/08-jobs.md` `## Changes` commit.
+
+Assistant got wrong:
+1. Initial `server/test/staff-jobs.test.js` (`9cbd296`) omitted `participantCount` when creating a `pkg-ky-yeu` (`price_unit = 'người'`) conversation and attempted `POST /api/payments/remaining`, which was not yet merged when `9cbd296` was drafted.
+2. Initial local test run failed with `ECONNREFUSED 127.0.0.1:5432` because PostgreSQL was not running yet, and the first live deposit walkthrough hit `500` because `server/.env` lacked `VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_URL`, and `VNP_RETURN_URL`.
+
+Which check caught it:
+1. Running `node --env-file=.env --test test/staff-jobs.test.js` after starting PostgreSQL failed on `POST /api/conversations` (`400 !== 201` at lines 127 and 246) and `POST /api/payments/remaining` (`404 !== 409` at line 342).
+2. Live `POST /api/payments/deposit` returned `500` (`VNP_TMN_CODE, VNP_HASH_SECRET, VNP_URL and VNP_RETURN_URL must be set.`).
+
+What I told it / fix:
+- I had the assistant update `server/test/staff-jobs.test.js` (`472a714`) to supply `participantCount: 10` for `pkg-ky-yeu` and assert the R6 70% gate directly via `loadBookingTransitionState` + `assertBookingTransition`, then re-ran `npm test`.
+- I started PostgreSQL and provided sandbox `VNP_*` values in the server process environment for the live walkthrough without modifying `.env`.
+
+Checks:
+- `npm run seed` run twice consecutively in `server/`: both exited `0` (`GradStudio seed complete.`).
+- `npm test` in `server/`: passed `182/182` across `19` suites (`3/3` in `staff-jobs.test.js`, `0` fail, `0` skipped, `0` todo, `0` cancelled).
+- `node --dns-result-order=ipv4first tools/contract-check.mjs --base http://localhost:3001 --only 08-jobs.md --strict-values`: passed `5/5` examples (`0` FAIL).
+- Live UI walkthrough on `http://localhost:5173/staff/jobs` (proxying `/api` to `http://localhost:3001` on freshly seeded PostgreSQL): unauthenticated access redirected to `/login`; after creating `GS-1024` (STT 15) and completing signed VNPay deposit (STT 21), both `tuan` (`job-GS-1024-photographer`) and `mai` (`job-GS-1024-makeup`) updated `Chưa bắt đầu` -> `Đang làm` -> `Hoàn thành` (`200`), persisted across page reload, with zero console or failed network requests (`>= 400`).
+
+Commit evidence: `9cbd296` (`test(G8): add end-to-end staff jobs integration and validation tests`) and `472a714` (`test(G8): pass participantCount for pkg-ky-yeu and verify R6 gate via booking-state`) on `diep/g8-staff-jobs`.
+
+### A45-g8-pr38-review-fix - 2026-12-18 - Address PR #38 review findings on `diep/g8-staff-jobs`
+
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen (Medium).
+
+Asked for: I asked the assistant to check Kiên's review findings on PR #38 (`6404301651` and `6404661601`) against `AGENTS.md` and the codebase, assess whether they affected the PA#4 rubric, and apply the confirmed test and rebase/evidence fixes.
+
+Kept: `server/src/routes/jobs.js`, `server/test/s4-ownership.test.js`, `client/`, `docs/api/`, `server/db/schema.sql`, and `server/scripts/seed.js`.
+
+Changed:
+- I had the assistant update `server/test/staff-jobs.test.js` (`19a4d30`) to add real S1 SQL-injection probes (`' OR '1'='1`, `'; DROP TABLE users; --`) on `GET /api/staff/jobs?status=...` (`200` scoped to caller) and `PATCH /api/staff/jobs/:id` (`404 NOT_FOUND`) followed by a positive control `PATCH` (`200`), and to harden the `__proto__` assertion (`error.fields` + `({}).polluted === undefined`) plus JSON `null` and `Content-Type: text/plain` (`400 BAD_REQUEST`) checks.
+- I rebased `diep/g8-staff-jobs` onto `origin/main` (`f15fff0`), preserved PR #39's `A42-task21b`/`B41-task21b`, and renumbered PR #38's entries sequentially to `A44-g8-staff-jobs`/`A45-g8-pr38-review-fix` in `AI-LOG.md` and `B43-g8-staff-jobs`/`B44-g8-pr38-review-fix` in `brief.md`.
+
+Checks:
+- I inspected `git diff -- server/test` before finalizing `19a4d30`.
+- Local `npm test` after `19a4d30` had `38` passed / `144` failed (`ECONNREFUSED 127.0.0.1:5432`) because PostgreSQL 17 was offline locally; Kiên's Round 2 verification on PostgreSQL `17.12` (`2a0b40e` and `f15fff0`) passed `182/182` across `19` suites (`3/3` in `staff-jobs.test.js`), `5/5` on `08-jobs.md` (`--strict-values`), and `22/22` across `staff-jobs.test.js` + `r4-remaining.test.js` on `origin/main` (`f15fff0`).
+
+Commit evidence: `19a4d30` (`test(G8): add S1 SQLi probes and harden payload validation assertions`) and this separate `log:` commit on `diep/g8-staff-jobs`.
