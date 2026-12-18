@@ -2975,3 +2975,25 @@ Checks: Before the implementation the six new tests all failed for the intended 
 Known gap: if the process dies after the mail was accepted and before the commit, that reminder is sent again on the next run. This favours a repeated reminder over a lost one. The `sendAt` example in `docs/api/07-reminders.md` (`12:00:00Z`) disagrees with R4 (`06:00:00Z`) and was reported to the contract owner, not changed here.
 
 Commit evidence: `99f413c` is the test commit. `cf8f760` retires the skeleton test. `a2c17a2` is the implementation commit. The contributor made them under their own Git identity. The paired brief entry is B42-task22.
+
+### A44-task22 - 2026-12-18 - Address the PR #40 review of the R9 reminders
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, GitHub CLI, Node.js, npm, PostgreSQL and Docker.
+Model: Claude Sonnet 5.5.
+
+Asked for: Fix the review of PR #40 (Task 22, see A43-task22). Bích Diệp approved the PR and left one non-blocking note: `scripts/reminders.js` accepted `SMTP_PORT` values of 0 and above 65535, so a run with no due reminder exited 0 on a broken configuration.
+
+Kept: The contract, seed, schema, `docs/api/`, the mail service and the six R9 tests from A43-task22, which were not changed.
+
+Changed:
+- Test first: added `R9 an SMTP port outside 1-65535 is refused even when nothing is due` to `server/test/r9-reminders.test.js`. It runs the command with a valid port and nothing due (exit 0), then with ports 0, 65536 and 70000 (exit 1, message names `SMTP_PORT`, no mail sent, `sent_at` unchanged).
+- Fix: `server/scripts/reminders.js` now requires an integer port from 1 to 65535 before it connects to the database or the SMTP server, and the message says `SMTP_PORT (1-65535)`.
+
+Rejected: Nothing from the agent was reverted. The review's other points (the `sendAt` example in `docs/api/07-reminders.md`, the merge conflict with PR #39 at the end of `AI-LOG.md` and `brief.md`, Node.js 22 and the `BACKEND.md` row) are outside this fix and stay open.
+
+Assistant got wrong:
+- Mistake: the original port check in A43-task22 used `Number.isInteger` alone, so 0 and 70000 passed until the mail service rejected them, and only when a reminder was due. The reviewer found it. Fix: the range check above, with a test that fails on the old code.
+- Mistake: the first red run of the new test failed with `ECONNREFUSED` because Docker Desktop and the `dukstudio-pg` container were stopped. That was the wrong reason, so the run was discarded. Docker Desktop and the container were started and the test was run again before the red result counted.
+
+Checks: With the database running, the new test failed with `SMTP_PORT=0 must be refused: 0 !== 1`, so the missing range check was the cause. After the fix `r9-reminders.test.js` passed 7/7 and `npm test` passed 185/185 with no skipped or todo tests, on Node.js 24.15.0 with PostgreSQL 17. The six earlier R9 tests were unchanged, so the test diff is the added test only. A Node.js 22 run, the contract check of `07-reminders.md` and the merge with `main` are not done yet.
