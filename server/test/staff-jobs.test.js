@@ -496,5 +496,47 @@ describe('G8 Staff Jobs (GET /api/staff/jobs, PATCH /api/staff/jobs/:id)', () =>
     });
     assert.equal(protoField.status, 400);
     assert.equal(protoField.body.error.code, 'BAD_REQUEST');
+    assert.ok(protoField.body.error.fields);
+    assert.equal(({}).polluted, undefined);
+
+    const nullBody = await api(tuan)(`/staff/jobs/${tuanJobId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: 'null',
+    });
+    assert.equal(nullBody.status, 400);
+    assert.equal(nullBody.body.error.code, 'BAD_REQUEST');
+    assert.ok(nullBody.body.error.fields);
+
+    const textPlainBody = await api(tuan)(`/staff/jobs/${tuanJobId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'text/plain' },
+      body: '{"status":"Đang làm"}',
+    });
+    assert.equal(textPlainBody.status, 400);
+    assert.equal(textPlainBody.body.error.code, 'BAD_REQUEST');
+
+    // S1 SQL-injection probes must never leak rows or cause 500
+    for (const injection of ["' OR '1'='1", "'; DROP TABLE users; --"]) {
+      const encoded = encodeURIComponent(injection);
+      const getSqli = await api(tuan)(`/staff/jobs?status=${encoded}`);
+      assert.equal(getSqli.status, 200);
+      assert.deepEqual(getSqli.body.jobs.map((j) => j.id), [tuanJobId]);
+
+      const patchSqli = await api(tuan)(`/staff/jobs/${encoded}`, {
+        method: 'PATCH',
+        body: { status: 'Đang làm' },
+      });
+      assert.equal(patchSqli.status, 404);
+      assert.equal(patchSqli.body.error.code, 'NOT_FOUND');
+    }
+
+    // Positive control still succeeds after S1 probes
+    const okAfterProbes = await api(tuan)(`/staff/jobs/${tuanJobId}`, {
+      method: 'PATCH',
+      body: { status: 'Đang làm' },
+    });
+    assert.equal(okAfterProbes.status, 200);
+    assert.equal(okAfterProbes.body.job.status, 'Đang làm');
   });
 });
