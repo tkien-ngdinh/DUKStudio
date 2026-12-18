@@ -1262,3 +1262,78 @@ Acceptance checks: The new tests fail only because the remaining route is missin
 Review round (2026-12-18): Dương Thị Bích Diệp's review of PR #39 asked for no blocking change. The requester had the follow-up about direct tests for the `captured_extra` and `received_late` outcomes of a remaining payment handled with tests only and no source change; the requester's prompts for this round are not reproduced here.
 
 Related AI-log entry: A42-task21b. Test commit `4c64354` precedes the test fix `c6402ef` and the implementation commit `8cfeeda`; the review-round test commit is `4876ea4`.
+
+### B43-g8-staff-jobs - Verify and test G8 Staff Jobs (`GET /api/staff/jobs`, `PATCH /api/staff/jobs/:id`)
+
+Date: 2026-12-17 (Asia/Saigon).
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen (Medium).
+
+Task G8 verifies `GET /api/staff/jobs` and `PATCH /api/staff/jobs/:id` (`server/src/routes/jobs.js`, already merged on `origin/main` from S4 commits `d206364` and `7884737`), adds dedicated end-to-end integration and validation tests in `server/test/staff-jobs.test.js`, and runs fresh-seed contract and live UI walkthrough checks against `docs/api/08-jobs.md`, S4, and R6.
+
+Prompt 1 (readiness and gap audit against `AGENTS.md` and `origin/main`):
+
+~~~text
+Read AGENTS.md, docs/api/README.md, and docs/api/08-jobs.md first, then inspect origin/main:
+- server/src/routes/jobs.js and server/src/app.js
+- server/src/routes/payments.js (confirmSlot job creation)
+- server/src/services/booking-state.js (R6 interaction with staff_jobs)
+- server/test/s4-ownership.test.js and client/src/pages/StaffJobsPage.jsx
+
+Confirm what is already implemented for G8 (GET /api/staff/jobs, PATCH /api/staff/jobs/:id) and list any remaining gaps against docs/api/08-jobs.md, R6, S4, and the tracker requirement (`staff-jobs*.test.js`, contract check, and real UI walkthrough). Do not edit any files or run git commit yet.
+~~~
+
+Prompt 2 (end-to-end G8 test suite in `server/test/staff-jobs.test.js`):
+
+~~~text
+Inspect `git status` first (do not disturb any uncommitted local `AI-LOG.md` or `brief.md` changes, or stash/keep them separate), create a focused branch `diep/g8-staff-jobs` from `origin/main`, and write `server/test/staff-jobs.test.js` without modifying or weakening `server/test/s4-ownership.test.js`, `client/`, `docs/api/`, `server/db/schema.sql`, or `server/scripts/seed.js`:
+
+1. End-to-end G8 flow via real API calls (no manual SQL `INSERT INTO staff_jobs`):
+   - Propose & agree time -> `POST /api/bookings` -> `POST /api/payments/deposit` -> signed `POST /api/payments/vnpay/return` (STT 15 + STT 21).
+   - Verify `GET /api/staff/jobs` returns the created `photographer` job for `tuan` and `makeup` job for `mai` with exact contract fields (`id`, `bookingId`, `role`, `service`, `customerName`, `date`, `time`, `location` = `'Khu trang điểm, tầng 1'` for makeup / room name or `'Tại chỗ'` for photographer, `status`, `previewsCount`), sorted chronologically.
+2. Cross-feature integration & R6/R7 rules:
+   - Upload a valid preview (`POST /api/staff/jobs/:id/previews`) and verify `previewsCount` increments in `GET /api/staff/jobs`.
+   - Reschedule the booking via `PATCH /api/bookings/:id` (R7) and verify `GET /api/staff/jobs` reflects the updated date/time/location; cancel a booking and verify its jobs are excluded from `GET /api/staff/jobs` and return `409` on `PATCH /api/staff/jobs/:id`.
+   - Verify `PATCH /api/staff/jobs/:id` updates `status` (`Chưa bắt đầu` -> `Đang làm` -> `Hoàn thành`) using `clock.js` (`updatedAt` ISO timestamp), does not mutate booking status, and unlocks R6 70% remaining payment flow when combined with photo selection.
+3. Security & validation parity (S1/S4/One Error Shape):
+   - `401` without token, `403` for non-staff and other staff (`staff3`, `mai` on `tuan`'s job and vice versa), `404` for unknown `:id` and NUL-byte `:id`, `400` with `error.fields` for invalid status, missing `status`, non-object body, malformed JSON, unknown fields, and `__proto__`.
+
+Run `npm test` in `server/` and inspect `git diff -- server/test`. Report exact test counts and any discrepancy in `server/src/routes/jobs.js` before editing production code. Do not touch `AI-LOG.md`, `brief.md`, or `client/src/pages/StaffJobsPage.jsx`, and do not run `git commit`.
+~~~
+
+Prompt 2b (fix `staff-jobs.test.js` after starting PostgreSQL):
+
+~~~text
+PostgreSQL is now running; re-check `server/test/staff-jobs.test.js`, double `npm run seed`, and the full `npm test` suite. Fix the test payloads in `server/test/staff-jobs.test.js` to match `origin/main` (`participantCount: 10` for per-person `pkg-ky-yeu` in `POST /api/conversations`, and checking the R6 70% remaining-payment gate via `loadBookingTransitionState` and `assertBookingTransition` in `server/src/services/booking-state.js` since `POST /api/payments/remaining` is not mounted on `origin/main` yet), then commit the test fix.
+~~~
+
+Prompt 3 (fresh-seed contract check and live UI walkthrough on `/staff/jobs`):
+
+~~~text
+Continue on branch `diep/g8-staff-jobs` (HEAD `7d5c168`). Do not modify `server/src/routes/jobs.js`, `server/test/`, `client/`, `docs/api/`, `AI-LOG.md`, or `brief.md`, and do not run `git commit`.
+
+1. Start the Express server in `server/` on port 3001 against the freshly seeded PostgreSQL 17 database (`npm run seed` twice, then `npm start`).
+2. From the repo root, run:
+   `node --dns-result-order=ipv4first tools/contract-check.mjs --base http://localhost:3001 --only 08-jobs.md`
+   (and `--strict-values` if supported by the script) and record the exact pass/fail lines.
+3. Verify G8 through the live UI on `/staff/jobs` (starting Vite dev or preview with `/api` proxied to `localhost:3001`):
+   - Create a real booking from `c-linh-06` (STT 15) and complete a sandbox VNPay deposit (STT 21) so `job-GS-1024-photographer` (`tuan`) and `job-GS-1024-makeup` (`mai`) exist in PostgreSQL.
+   - Sign in as `tuan` and `mai`, open `/staff/jobs`, update job status (`Chưa bắt đầu` -> `Đang làm` -> `Hoàn thành`), reload the page to confirm persistence in PostgreSQL, and verify zero console/network errors.
+4. Report only directly observed outputs, counts, and any discrepancies (note any Task 28b client upload-picker mismatch separately without editing `client/`).
+~~~
+
+Execution decisions: I branched `diep/g8-staff-jobs` from `origin/main` (`1737391`, later rebased onto `f15fff0`) and kept `server/src/routes/jobs.js`, `server/test/s4-ownership.test.js`, `client/src/pages/StaffJobsPage.jsx` (deferring upload-picker alignment to Task 28b), `docs/api/`, `schema.sql`, and `seed.js` untouched. The assistant wrote `server/test/staff-jobs.test.js`, which I verified and recorded in `9cbd296` and `472a714`.
+
+Acceptance checks: `npm run seed` succeeded twice consecutively; `npm test` passed `182/182` across `19` suites (`3/3` in `staff-jobs.test.js`, `0` skipped, `0` todo); `node --dns-result-order=ipv4first tools/contract-check.mjs --base http://localhost:3001 --only 08-jobs.md --strict-values` passed `5/5` (`0` FAIL); live browser walkthrough on `/staff/jobs` for `tuan` and `mai` after creating `GS-1024` (STT 15) and paying the sandbox deposit (STT 21) persisted `Chưa bắt đầu` -> `Đang làm` -> `Hoàn thành` across reloads with zero console or network errors.
+
+Related AI-log entry: A44-g8-staff-jobs. Test commits `9cbd296` and `472a714` on `diep/g8-staff-jobs`.
+
+### B44-g8-pr38-review-fix - Address PR #38 review findings on `diep/g8-staff-jobs`
+
+Date: 2026-12-18 (Asia/Saigon).
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen (Medium).
+
+Review follow-up: I worked with the assistant to review Kiên's PR #38 feedback (`6404301651` and `6404661601`) and address the confirmed test, rebase, and evidence gaps. The assistant added S1 SQL-injection probes, `__proto__` `error.fields` / prototype-pollution assertions, and JSON `null` / `text/plain` payload checks to `server/test/staff-jobs.test.js` (`19a4d30`). I rebased `diep/g8-staff-jobs` onto `origin/main` (`f15fff0`), preserved PR #39's `A42-task21b`/`B41-task21b`, and renumbered PR #38's entries to `A44`/`A45` (`AI-LOG.md`) and `B43`/`B44` (`brief.md`). Local `npm test` ran `182` tests (`38` passed, `144` failed with `ECONNREFUSED 127.0.0.1:5432` while PostgreSQL 17 was offline); Kiên's Round 2 verification on PostgreSQL `17.12` passed `182/182`, `5/5` on `08-jobs.md` (`--strict-values`), and `22/22` across `staff-jobs.test.js` + `r4-remaining.test.js` on `f15fff0`. Related AI-log entry: A45-g8-pr38-review-fix.
