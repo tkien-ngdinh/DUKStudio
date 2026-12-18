@@ -18,8 +18,9 @@ function smtpConfig() {
 
 async function main() {
   const config = smtpConfig();
-  if (!config.host?.trim() || !Number.isInteger(config.port) || !config.from?.trim()) {
-    console.error('SMTP_HOST, SMTP_PORT and MAIL_FROM are required to send reminders.');
+  const validPort = Number.isInteger(config.port) && config.port >= 1 && config.port <= 65535;
+  if (!config.host?.trim() || !validPort || !config.from?.trim()) {
+    console.error('SMTP_HOST, SMTP_PORT (1-65535) and MAIL_FROM are required to send reminders.');
     return 1;
   }
 
