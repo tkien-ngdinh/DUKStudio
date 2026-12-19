@@ -3147,3 +3147,21 @@ Changed: Prepared four reproducible rows with enforcement files, test names, con
 Rejected: An initial documentation assumption that Express echoes a configured CORS_ORIGIN. The direct request returned no such header. Source inspection confirmed that the app uses the same-origin Vite proxy, and the handoff now describes the observed behavior.
 
 Checks: The unchanged JWT and S1–S3 subset passed 18/18 on Node 22.24.0 and PostgreSQL 17.12. The S3 pair passed 2/2 with the variable set for the probe. The reachable-history filename scan found only `server/.env.example`. A targeted history search printed 24 commit and path lines without matched values. Same-origin sign-in and requested API access passed through Vite preview. The combined Task 33 documentation remains for integration under Task 32.
+
+### A50-task29 - 2026-12-19 - Rebuild and verify the production preview
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, PowerShell, Git, Node.js, PostgreSQL, Vite and Playwright.
+Model: GPT-6 (Codex).
+
+Asked for: Build `client/dist/` after Task 28b and verify the production preview with all seven demo accounts. See `B46-task28b-task33-task29` in `brief.md`.
+
+Kept: Relative API proxying to Express and the existing locked dependencies.
+
+Changed: Rebuilt the production bundle. The browser walkthrough combines UI interactions with real API setup and assertions. Its first checkout assertion lost the response body during navigation. Capturing the actual response before navigation fixed the test harness, and the final bundle completed the run.
+
+Rejected: Counting local test-only payment returns as real sandbox transactions. The requester confirmed that merchant configuration is unavailable.
+
+Checks: Node 22.24.0 and PostgreSQL 17.12. Clean offline npm installs with scripts disabled passed in both folders. Vite compiled 67 modules. Production preview covered G1–G11 and the seven demo accounts with external browser requests blocked. Booking, payment, jobs, reminders, preview, gallery completion and settings persisted after restarting Express without a seed. Two seed runs yielded 26 identical table and sequence records after excluding randomized password hashes. npm start responded in about six seconds. npm run reminders exited 0 on a seed with no due appointments. Full npm test reported 207/207 passing and 0 failures in 576.3 seconds. This local run exceeded the five-minute marking target while other verification processes were active.
+
+Evidence: `client/dist/index.html` and its generated assets. The source, handoff and production output are local. Real sandbox checkout, independent review and a fully green contract check remain pending.
