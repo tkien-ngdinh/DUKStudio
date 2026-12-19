@@ -3208,3 +3208,21 @@ Rejected: Using a live banking app for the QR flow. This sandbox merchant expose
 Checks: The URL control permitted both supported sandbox hosts and rejected four unsafe variants. The production client opened a real VNPay sandbox checkout. A genuine 30% cancellation returned through the browser and Express verified it, leaving the booking unpaid and retryable. A separate 70% sandbox cancellation used a locally prepared paid deposit and photo selection. Express verified the real 70% return and preserved the deposit and selection. The G1–G11 production regression passed with local payment fixtures, all seven demo accounts, and an Express restart without reseeding. Two runs of `npm run reminders` delivered exactly one message to a loopback test mail catcher, and the customer status changed to sent.
 
 Evidence: `client/src/utils/payments.js` and the generated `client/dist/` output. A successful live 30% deposit and successful live 70% payment still require an eligible sandbox payment method.
+
+### A53-task29-live-payments - 2026-12-19 - Verify successful VNPay payments and the production flow
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, PowerShell, Node.js, PostgreSQL, Vite and Playwright.
+Model: GPT-6 (Codex).
+
+Asked for: Finish the successful 30% and 70% sandbox tests, rerun the production flow, and after verification commit the work in separate parts, push, and open a draft pull request for Diệp. See `B47-task29-live-vnpay` in `brief.md`.
+
+Kept: The existing checkout configuration, server-generated redirect URLs, payment verification, seed, contract and committed tests.
+
+Changed: The local browser test used the gateway's visible masked input and confirmation step. The production build was regenerated from the verified client sources. The first local production regression raced the blocked external navigation. Routing the local fixture to a deterministic landing page let the harness finish without changing application code.
+
+Rejected: Treating an unavailable visible test control or an interrupted browser harness as an application payment failure. Repeated both browser checks before commit.
+
+Checks: Node 22.24.0 and PostgreSQL 17.12. The 30% and 70% flows each used a real VNPay sandbox browser return and returned HTTP 200 with payment status paid. The deposit return replay left one reminder and the jobs in place. The 70% return locked the selection, and receipt completed the booking. Both payments and the completed booking persisted after restarting Express without reseeding. The rebuilt Vite preview covered G1–G11 through browser and API checkpoints and all seven seeded role landings. Two reminder dispatches delivered one local test email. No backend test or contract file appears in the implementation diff.
+
+Evidence: `82170a1` customer checkout and gallery, `3a87c5a` staff preview upload, and `b2d6a57` generated bundle. Kiên authorized Codex to execute the local commits, push the branch, and request Diệp's review on a draft PR.
