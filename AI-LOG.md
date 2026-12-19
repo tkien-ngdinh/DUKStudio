@@ -3226,3 +3226,21 @@ Rejected: Treating an unavailable visible test control or an interrupted browser
 Checks: Node 22.24.0 and PostgreSQL 17.12. The 30% and 70% flows each used a real VNPay sandbox browser return and returned HTTP 200 with payment status paid. The deposit return replay left one reminder and the jobs in place. The 70% return locked the selection, and receipt completed the booking. Both payments and the completed booking persisted after restarting Express without reseeding. The rebuilt Vite preview covered G1–G11 through browser and API checkpoints and all seven seeded role landings. Two reminder dispatches delivered one local test email. No backend test or contract file appears in the implementation diff.
 
 Evidence: `82170a1` customer checkout and gallery, `3a87c5a` staff preview upload, and `b2d6a57` generated bundle. Kiên authorized Codex to execute the local commits, push the branch, and request Diệp's review on a draft PR.
+
+### A54-pa4-review-handoff - 2026-12-19 - Align draft PR #41 and the PA4 tracker
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub CLI, and Google Sheets.
+Model: GPT-6 (Codex).
+
+Asked for: Present all three task scopes in the draft PR, update the sheet to match the review state, and commit and push the evidence in the same round. See `B48-task28b-task29-task33-review`.
+
+Kept: The existing draft PR, Diệp's formal review request, tested source and build commits, and the ownership of the combined `BACKEND.md`.
+
+Changed: Expanded draft PR #41 into separate Task 28b, Task 29, and Task 33 sections. The description now matches G7–G9 requirements to evidence, lists the G1–G11 production checks and seven account landings, and gives Uyên the four JWT/S1–S3 rows with enforcement paths, tests, example requests, and S2 history commands. On the tracker tab `Trang tính2`, selected `Đang feedback` in E32 and E33 and `Đang làm` in E37. Appended dated review and handoff notes in H32, H33, and H37.
+
+Rejected: Marking the shared Task 33 complete before the other contributors' evidence and Uyên's integration are confirmed.
+
+Checks: Re-read all three tracker rows and verified the status values, original dropdown options, appended notes, and unchanged dependency formulas. Task 29's dependency cell still reads `Chờ STT: 28b` because it is tied to formal completion in the sheet. GitHub confirmed PR #41 was open, in draft, and requested review from `bicdiep`. The updated description cites the previous live checkout, production walkthrough, and security checks. This was a review and tracker update.
+
+Evidence: [Draft PR #41](https://github.com/tkien-ngdinh/DUKStudio/pull/41), [PA4 tracker rows 32–37](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E32:J37), source commits `82170a1` and `3a87c5a`, and bundle commit `b2d6a57`. Kiên authorized the evidence commits and branch push. Diệp's review and Uyên's shared documentation integration remain pending.
