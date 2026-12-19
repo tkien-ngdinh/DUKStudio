@@ -1,16 +1,14 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { apiFetch } from '../api/client.js';
 import { getOnce } from '../utils/requests.js';
 import { LoadingState, ErrorState, EmptyState } from '../components/DataStates.jsx';
-import { formatMoney } from '../utils/format.js';
-
-const PENDING_STORAGE_KEY = 'dukstudio_pending_tx';
-const LAST_TERMINAL_KEY = 'dukstudio_last_terminal_tx';
+import { formatDateTime, formatMoney } from '../utils/format.js';
+import { getActivePayment, goToSandbox } from '../utils/payments.js';
+import BookingPreview from '../components/BookingPreview.jsx';
 
 export default function CustomerGalleryPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
 
   const requestIdRef = useRef(0);
   const [reloadTrigger, setReloadTrigger] = useState(0);
@@ -30,7 +28,6 @@ export default function CustomerGalleryPage() {
   const [paymentMethod, setPaymentMethod] = useState('bank_transfer');
   const [payingRemaining, setPayingRemaining] = useState(false);
   const [paymentError, setPaymentError] = useState(null);
-  const [jobIncompleteError, setJobIncompleteError] = useState(false);
 
   // Receive deliverables state
   const [receiving, setReceiving] = useState(false);
@@ -69,14 +66,6 @@ export default function CustomerGalleryPage() {
       setNotes('');
     }
 
-    // Load persisted job-incomplete block specifically for this booking ID
-    try {
-      const isBlocked = sessionStorage.getItem(`dukstudio_job_incomplete_${id}`) === 'true';
-      setJobIncompleteError(isBlocked);
-    } catch {
-      setJobIncompleteError(false);
-    }
-
     // 2. Fetch booking using getOnce to coalesce StrictMode duplicate GETs
     getOnce(`/api/bookings/${encodeURIComponent(id)}`)
       .then((data) => {
@@ -101,16 +90,6 @@ export default function CustomerGalleryPage() {
           }
         }
 
-        // Reliable evidence from API data that final payment or completion is reached:
-        // Clear persisted incomplete block
-        if (b?.hasFinalPayment || b?.paymentStatus === 'Đã thanh toán đủ' || b?.status === 'Hoàn thành') {
-          try {
-            sessionStorage.removeItem(`dukstudio_job_incomplete_${id}`);
-          } catch {
-            // ignore
-          }
-          setJobIncompleteError(false);
-        }
       })
       .catch((err) => {
         if (isCancelled || requestIdRef.current !== currentRequestId) return;
@@ -139,6 +118,7 @@ export default function CustomerGalleryPage() {
   const maxSelect = Math.min(30, Number.isInteger(booking?.maxSelect) ? booking.maxSelect : 30);
   const previews = Array.isArray(booking?.previews) ? booking.previews : [];
   const isSelectionLocked = Boolean(
+    booking?.selectionLocked ||
     booking?.hasFinalPayment ||
     booking?.paymentStatus === 'Đã thanh toán đủ' ||
     booking?.status === 'Hoàn thành'
@@ -211,77 +191,38 @@ export default function CustomerGalleryPage() {
     }
   };
 
-  // Check conditions for 70% remaining balance payment
-  const hasDepositSettled = Boolean(
-    booking?.hasDeposit ||
-    booking?.paymentStatus === 'Đã cọc 30%' ||
-    booking?.paymentStatus === 'Đã thanh toán đủ'
-  );
+  const hasDepositSettled = ['Đã cọc 30%', 'Đã thanh toán đủ'].includes(booking?.paymentStatus);
+  const hasSavedSelection = Boolean(booking?.selectedPhotoIds?.length);
+  const isRemainingUnpaid = booking?.paymentStatus !== 'Đã thanh toán đủ';
+  const activeRemaining = getActivePayment(booking, 'remaining');
+  const canRequestCheckout = hasDepositSettled && hasSavedSelection &&
+    isRemainingUnpaid && booking?.status === 'Đã đặt lịch';
+  const checkoutBlock = !hasDepositSettled
+    ? 'Khoản cọc 30% chưa được thanh toán.'
+    : !hasSavedSelection
+      ? 'Hãy lưu ít nhất một ảnh đã chọn trước khi kiểm tra điều kiện thanh toán.'
+      : booking?.status !== 'Đã đặt lịch'
+        ? 'Booking chưa ở trạng thái Đã đặt lịch.'
+        : null;
 
-  // Condition 2: Photographer job complete
-  // From customer-readable booking data:
-  // - Previews must be present
-  // - photoStatus must be active beyond 'Chưa có ảnh' (e.g. 'Chờ chọn ảnh', 'Đã chọn ảnh', etc.)
-  // - And not flagged as incomplete by server response (409 CONFLICT)
-  const isPhotoStatusReady = Boolean(
-    booking?.photoStatus &&
-    booking?.photoStatus !== 'Chưa có ảnh'
-  );
-  const isPhotographyJobComplete = Boolean(
-    previews.length > 0 &&
-    isPhotoStatusReady &&
-    !jobIncompleteError
-  );
-
-  const hasSavedSelection = Array.isArray(booking?.selectedPhotoIds) && booking.selectedPhotoIds.length > 0;
-  const isRemainingUnpaid = !(booking?.hasFinalPayment || booking?.paymentStatus === 'Đã thanh toán đủ');
-  const isBookingConfirmed = booking?.status === 'Đã đặt lịch';
-
-  const canPayRemaining =
-    hasDepositSettled &&
-    isPhotographyJobComplete &&
-    hasSavedSelection &&
-    isRemainingUnpaid &&
-    isBookingConfirmed;
-
-  // After a prior 409, let the customer explicitly recheck with the authoritative server.
-  const canRecheckRemainingPayment = Boolean(
-    jobIncompleteError && hasDepositSettled && hasSavedSelection && isRemainingUnpaid && isBookingConfirmed
-  );
-  const canInitiateRemainingPayment = canPayRemaining || canRecheckRemainingPayment;
-
-  // Initiate 70% remaining payment -> redirect to /payment/test
   const handleInitiateRemainingPayment = async () => {
-    if (payingRemaining || !canInitiateRemainingPayment || !booking || booking.id !== id) return;
-    const bookingId = id;
+    if (payingRemaining || !canRequestCheckout || booking?.id !== id) return;
     const requestId = requestIdRef.current;
     setPayingRemaining(true);
     setPaymentError(null);
     try {
-      const res = await apiFetch('/api/payments/remaining', {
-        method: 'POST', body: { bookingId, paymentMethod }
-      });
-      const payment = res?.payment;
-      if (!payment?.transactionId) throw new Error('Máy chủ không trả về thông tin giao dịch thanh toán.');
-      const txWithMethod = { ...payment, paymentMethod };
-      try {
-        sessionStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify(txWithMethod));
-        sessionStorage.removeItem(LAST_TERMINAL_KEY);
-        sessionStorage.removeItem('dukstudio_job_incomplete_' + bookingId);
-      } catch { /* router state still carries the transaction */ }
-      if (requestIdRef.current === requestId) setJobIncompleteError(false);
-      // Finish the exact checkout the customer explicitly initiated.
-      navigate('/payment/test', { state: { transaction: txWithMethod } });
-    } catch (err) {
-      const isPrerequisiteConflict = err?.code === 'CONFLICT' &&
-        (err?.message?.includes('photography job') || err?.message?.includes('photo selections'));
-      if (isPrerequisiteConflict) {
-        try { sessionStorage.setItem('dukstudio_job_incomplete_' + bookingId, 'true'); } catch { /* ignore */ }
+      const payment = getActivePayment(booking, 'remaining') ?? (await apiFetch('/api/payments/remaining', {
+        method: 'POST', body: { bookingId: id, paymentMethod }
+      }))?.payment;
+      if (requestIdRef.current === requestId) goToSandbox(payment?.redirectUrl);
+    } catch (error) {
+      if (requestIdRef.current !== requestId) return;
+      if (error.status === 409 || activeRemaining) {
+        const latest = await getOnce('/api/bookings/' + encodeURIComponent(id)).catch(() => null);
+        if (requestIdRef.current !== requestId) return;
+        if (latest?.booking) setBooking(latest.booking);
       }
-      if (requestIdRef.current === requestId) {
-        if (isPrerequisiteConflict) setJobIncompleteError(true);
-        setPaymentError(err?.message || 'Không thể khởi tạo giao dịch thanh toán 70% còn lại.');
-      }
+      setPaymentError(Object.values(error.fields ?? {}).join(' ') || error.message);
     } finally {
       if (requestIdRef.current === requestId) setPayingRemaining(false);
     }
@@ -445,19 +386,7 @@ export default function CustomerGalleryPage() {
                         className={`gallery-photo-card ${isSelected ? 'is-selected' : ''}`}
                       >
                         <div className="gallery-thumbnail-wrap">
-                          <img
-                            src={photo.url}
-                            alt={photo.alt || photo.filename || `Ảnh xem trước ${idx + 1}`}
-                            className="gallery-thumbnail"
-                            loading="lazy"
-                            onError={(e) => {
-                              e.currentTarget.onerror = null;
-                              e.currentTarget.src = `data:image/svg+xml;utf8,${encodeURIComponent(
-                                `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f1f5f9"/><text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="20" fill="#64748b">DUKStudio</text><text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#94a3b8">Ảnh xem trước #${idx + 1}</text></svg>`
-                              )}`;
-                            }}
-                          />
-                          <div className="gallery-watermark">DUKStudio</div>
+                          <BookingPreview id={photo.id} alt={photo.alt || photo.filename || `Ảnh xem trước ${idx + 1}`} />
                         </div>
 
                         <div className="gallery-photo-footer">
@@ -546,112 +475,51 @@ export default function CustomerGalleryPage() {
               </strong>
             </p>
 
-            <div style={{ marginTop: 'var(--space-2)' }}>
-              <p style={{ margin: '0 0 var(--space-1)', fontWeight: 600 }}>Điều kiện để thanh toán 70% còn lại:</p>
-              <ul className="conditions-checklist">
-                <li className={`checklist-item ${hasDepositSettled ? 'checklist-item--met' : 'checklist-item--pending'}`}>
-                  <span className="checklist-icon">{hasDepositSettled ? '✓' : '✗'}</span>
-                  <span>1. Đã thanh toán cọc 30% ({hasDepositSettled ? 'Đã hoàn tất' : 'Chưa hoàn tất'})</span>
-                </li>
-                <li className={`checklist-item ${isPhotographyJobComplete ? 'checklist-item--met' : 'checklist-item--pending'}`}>
-                  <span className="checklist-icon">{isPhotographyJobComplete ? '✓' : '✗'}</span>
-                  <span>
-                    2. Công việc nhiếp ảnh (Photographer):{' '}
-                    {isPhotographyJobComplete
-                      ? 'Đã có ảnh xem trước (Chờ xác thực máy chủ khi thanh toán)'
-                      : jobIncompleteError
-                        ? 'Chưa hoàn thành (Máy chủ xác nhận studio chưa hoàn tất)'
-                        : previews.length === 0 || !isPhotoStatusReady
-                          ? 'Chưa hoàn thành (Studio chưa phát hành ảnh xem trước)'
-                          : 'Chưa hoàn thành'}
-                  </span>
-                </li>
-                <li className={`checklist-item ${hasSavedSelection ? 'checklist-item--met' : 'checklist-item--pending'}`}>
-                  <span className="checklist-icon">{hasSavedSelection ? '✓' : '✗'}</span>
-                  <span>3. Đã lưu ít nhất 1 ảnh chọn chỉnh sửa ({hasSavedSelection ? `Đã lưu ${booking.selectedPhotoIds.length} ảnh` : 'Chưa lưu lựa chọn'})</span>
-                </li>
-                <li className={`checklist-item ${isRemainingUnpaid ? 'checklist-item--met' : 'checklist-item--pending'}`}>
-                  <span className="checklist-icon">{isRemainingUnpaid ? '✓' : '★'}</span>
-                  <span>4. Trạng thái thanh toán 70%: {isRemainingUnpaid ? 'Chưa thanh toán' : 'Đã thanh toán đủ'}</span>
-                </li>
-              </ul>
-            </div>
-
-            {paymentError && (
-              <div className="form-banner-error" role="alert">
-                {paymentError}
-              </div>
-            )}
+            {paymentError && <div className="form-banner-error" role="alert">{paymentError}</div>}
 
             {!isRemainingUnpaid ? (
-              <div className="form-banner-success" role="alert">
-                ✓ Bạn đã thanh toán đủ 100% hợp đồng dịch vụ ({formatMoney(booking.price?.total || 0)}). Không còn khoản nợ nào cần thanh toán.
+              <div className="form-banner-success" role="status">
+                Bạn đã thanh toán đủ {formatMoney(booking.price?.total)}.
               </div>
             ) : (
-              <div>
-                {!canPayRemaining && (
-                  <div style={{ margin: 'var(--space-2) 0' }}>
-                    <p style={{ color: '#b91c1c', fontSize: '1rem', fontWeight: 600, margin: 'var(--space-1) 0' }}>
-                      Chưa đủ điều kiện thanh toán 70%. Bạn cần hoàn thành tất cả các điều kiện được đánh dấu [✗] ở trên:
-                    </p>
-                    <ul style={{ margin: 'var(--space-1) 0', paddingLeft: 'var(--space-4)', color: '#b91c1c', fontSize: '1rem' }}>
-                      {!hasDepositSettled && <li>1. Khoản cọc 30% chưa được thanh toán.</li>}
-                      {!isPhotographyJobComplete && (
-                        <li>
-                          2.{' '}
-                          {jobIncompleteError
-                            ? 'Công việc của nhiếp ảnh gia chưa ở trạng thái "Hoàn thành" trên hệ thống. Vui lòng liên hệ studio để cập nhật tiến độ.'
-                            : 'Buổi chụp ảnh chưa hoàn tất hoặc ảnh xem trước chưa được studio tải lên.'}
-                        </li>
-                      )}
-                      {!hasSavedSelection && <li>3. Bạn chưa lưu danh sách ảnh chọn cần chỉnh sửa (tối thiểu 1 ảnh).</li>}
-                      {!isRemainingUnpaid && <li>4. Hợp đồng đã hoàn tất thanh toán 70%.</li>}
-                      {!isBookingConfirmed && <li>Booking chưa ở trạng thái &quot;Đã đặt lịch&quot;.</li>}
-                    </ul>
+              <>
+                {checkoutBlock && <p role="status">{checkoutBlock}</p>}
+                {!checkoutBlock && !activeRemaining && (
+                  <p>Máy chủ sẽ kiểm tra công việc nhiếp ảnh đã hoàn thành trước khi mở cổng thanh toán.</p>
+                )}
+                {activeRemaining ? (
+                  <p>Giao dịch đang chờ thanh toán đến {formatDateTime(activeRemaining.expiresAt)}.</p>
+                ) : (
+                  <div className="booking-field-group" style={{ maxWidth: 360, marginTop: 'var(--space-2)' }}>
+                    <label htmlFor="payment-method-select" className="booking-field-label">
+                      Phương thức thanh toán
+                    </label>
+                    <select
+                      id="payment-method-select"
+                      className="booking-select"
+                      value={paymentMethod}
+                      onChange={(event) => setPaymentMethod(event.target.value)}
+                      disabled={!canRequestCheckout || payingRemaining}
+                    >
+                      <option value="bank_transfer">Chuyển khoản ngân hàng</option>
+                      <option value="vnpay">Cổng VNPAY</option>
+                      <option value="momo">Ví điện tử MoMo</option>
+                    </select>
                   </div>
                 )}
-
-                <div className="booking-field-group" style={{ maxWidth: 360, marginTop: 'var(--space-2)' }}>
-                  <label htmlFor="payment-method-select" className="booking-field-label">
-                    Phương thức thanh toán
-                  </label>
-                  <select
-                    id="payment-method-select"
-                    className="booking-select"
-                    value={paymentMethod}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                    disabled={!canPayRemaining || payingRemaining}
-                  >
-                    <option value="bank_transfer">Chuyển khoản ngân hàng</option>
-                    <option value="vnpay">Cổng thanh toán VNPAY</option>
-                    <option value="momo">Ví điện tử MoMo</option>
-                  </select>
-                </div>
-
-                <div style={{ marginTop: 'var(--space-3)' }}>
-                  <button
-                    type="button"
-                    className="pink-cta"
-                    onClick={handleInitiateRemainingPayment}
-                    disabled={!canPayRemaining || payingRemaining}
-                  >
-                    {payingRemaining
-                      ? 'Đang khởi tạo thanh toán...'
-                      : `Thanh toán 70% còn lại (${formatMoney(booking.price?.remaining || 0)})`}
-                  </button>
-                  {jobIncompleteError && canRecheckRemainingPayment && (
-                    <button
-                      type="button"
-                      className="blue-cta"
-                      onClick={handleInitiateRemainingPayment}
-                      disabled={payingRemaining}
-                      style={{ marginTop: 'var(--space-2)', width: '100%' }}
-                    >
-                      {payingRemaining ? '\u0110ang ki\u1ec3m tra \u0111i\u1ec1u ki\u1ec7n v\u1edbi m\u00e1y ch\u1ee7...' : 'Ki\u1ec3m tra l\u1ea1i \u0111i\u1ec1u ki\u1ec7n thanh to\u00e1n'}
-                    </button>
-                  )}
-                </div>
-              </div>
+                <button
+                  type="button"
+                  className="pink-cta"
+                  onClick={handleInitiateRemainingPayment}
+                  disabled={!canRequestCheckout || payingRemaining}
+                >
+                  {payingRemaining
+                    ? 'Đang kiểm tra giao dịch...'
+                    : activeRemaining
+                      ? 'Tiếp tục thanh toán 70%'
+                      : 'Kiểm tra điều kiện và thanh toán 70%'}
+                </button>
+              </>
             )}
           </section>
 

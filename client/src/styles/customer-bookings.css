@@ -391,7 +391,7 @@
 }
 
 /* ==========================================================================
-   3. Test Payment Sandbox Page (/payment/test)
+   3. VNPay payment result page
    ========================================================================== */
 .test-payment-container {
   max-width: 48rem;
