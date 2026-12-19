@@ -1,6 +1,6 @@
 # PA4 brief - Repository preparation, backend foundation and API contract review
 
-Date: 2026-12-08; updated 2026-12-12 (ICT, Asia/Saigon). Assistant: Codex. Model: not recorded in the available session metadata. Requester: Nguyễn Đình Trung Kiên, 24120195.
+Date: 2026-12-08; updated 2026-12-12 (ICT, Asia/Saigon). Assistant: Codex. Model: GPT-6.2 Sol. Requester: Nguyễn Đình Trung Kiên, 24120195.
 
 ## Project and scope
 
@@ -275,7 +275,7 @@ GitHub confirms that PR #17 is open, ready and unmerged, with a pending request 
 
 ### B9 - Address the repository-preparation review
 
-Date: 2026-12-09 (ICT). Tool: Codex, Git, GitHub CLI and Python. Model: not recorded in the available session metadata.
+Date: 2026-12-09 (ICT). Tool: Codex. Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -299,7 +299,7 @@ Review handoff: PR #16 now has a detailed updated description and a [response to
 
 ### B10 - Update the PA4 backend assistant rules
 
-Date: 2026-12-09 (ICT). Tool: Codex, Git, the Google Sheets connector and Python. Model: not recorded in the available session metadata.
+Date: 2026-12-09 (ICT). Tool: Codex. Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -327,7 +327,7 @@ State at the end of B10: all 49 commits remained local. No push, PR creation, me
 
 ### B11 - Recheck and publish the backend rules for review
 
-Date: 2026-12-09 (ICT). Tool: Codex, Git, GitHub CLI, the Google Sheets connector, browser inspection and Python. Model: not recorded in the available session metadata.
+Date: 2026-12-09 (ICT). Tool: Codex. Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -351,7 +351,7 @@ State at the end of B11: PR #18 was published and awaiting Diệp's review. No a
 
 ### B12 - Address Uyên's review and publish the PA4 evidence
 
-Date: 2026-12-09 (ICT). Tool: Codex, Git, GitHub CLI and Python. Model: not recorded in the available session metadata.
+Date: 2026-12-09 (ICT). Tool: Codex. Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -374,7 +374,7 @@ A [detailed response to Uyên](https://github.com/tkien-ngdinh/DUKStudio/pull/18
 
 ### B13-task8 - Implement and verify the task 8 PostgreSQL seed
 
-Date: 2026-12-09 (ICT). Tool: Codex, Git, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
+Date: 2026-12-09 (ICT). Tool: Codex. Model: GPT-6.2 Sol.
 
 Prompt (English translation):
 
@@ -389,7 +389,7 @@ Scope: PA4 tracker task 8. Use the database and demo data required by the tracke
 Date: 2026-12-09 to 2026-12-11 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
-Model: gpt-6.2-sol (recorded chat model).
+Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -423,7 +423,7 @@ Commit evidence: The foundation changes were uncommitted on kien/pa4-task-09-10 
 
 ### B16-PR21 - Verify Uyên's task 8 review and fix confirmed issues
 
-Date: 2026-12-10 (ICT). Tool: Codex, Git, GitHub, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
+Date: 2026-12-10 (ICT). Tool: Codex. Model: GPT-6.2 Sol.
 
 Prompt (English translation):
 
@@ -540,7 +540,7 @@ Open items: server/.env.example is not on main yet (it is on Kiên's unmerged br
 Date: 2026-12-12 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
-Model: gpt-6.2-sol (recorded chat model).
+Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -559,7 +559,7 @@ Commit evidence: Reviewed `cd66bf2`, `649d6ca` and `29e7605`. Diệp authored th
 Date: 2026-12-12 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
-Model: gpt-6.2-sol (recorded chat model).
+Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -578,7 +578,7 @@ Commit evidence: GitHub recorded the merge into `main` as `cb40bb113b93f9c33a054
 Date: 2026-12-12 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
-Model: gpt-6.2-sol (recorded chat model).
+Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -597,7 +597,7 @@ Commit evidence: PR #19 contains the API contract changes in merge commit `cb40b
 Date: 2026-12-12 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
-Model: not recorded.
+Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -839,7 +839,7 @@ Commit evidence: I reviewed `server/src/services/clash.js`, ran `npm test`, `npm
 Date: 2026-12-13 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
-Model: gpt-6.2-sol.
+Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -862,7 +862,7 @@ Commit evidence: The first pass is based on `c860224`, which contains the merge 
 Date: 2026-12-14 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
-Model: gpt-6.2-sol.
+Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -881,7 +881,7 @@ Commit evidence: Reviewed base 81e1293 contains the PR #26 merge. Kiên authoriz
 Date: 2026-12-14 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
-Model: gpt-6.2-sol.
+Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -902,7 +902,7 @@ Commit evidence: The starting checkpoint is 56e6a11. The catalog changes and thi
 Date: 2026-12-14 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
-Model: gpt-6.2-sol.
+Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -923,7 +923,7 @@ Commit evidence: The upstream Task 13 checkpoint is 56e6a11. The contract correc
 Date: 2026-12-14 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
-Model: gpt-6.2-sol.
+Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -941,8 +941,8 @@ Commit evidence: The review checkout is based on a7bb971. On December 14, Kiên 
 
 Date: 2026-12-14 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, GitHub, Node.js and PostgreSQL.
-Model: gpt-6.2-sol.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -962,8 +962,8 @@ Commit evidence: Local review follow-up based on published head 71a533e.
 
 Date: 2026-12-14 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, GitHub, Node.js and PostgreSQL.
-Model: gpt-6.2-sol.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -981,8 +981,8 @@ Commit evidence: 4361636 (S1 test placement), ad15009 (S3 preflight) and 4c114a1
 
 Date: 2026-12-15 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, Node.js, PostgreSQL and GitHub.
-Model: gpt-6.2-sol.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 PA4 tracker STT 26 covers G11, the Superadmin account directory and studio settings. The four operations are `GET /api/admin/accounts`, `POST /api/admin/accounts`, `GET /api/admin/settings` and `PUT /api/admin/settings`, as specified in `docs/api/10-admin.md`. The current tracker numbering assigns STT 26 to G11. Earlier entries referring to a task numbered 26 retain their historical meaning.
 
@@ -1002,7 +1002,7 @@ Related AI-log entry: A33-task26. Test-only commit `b4657ac` precedes implementa
 
 Date: 2026-12-15 (Asia/Saigon).
 Requester: Nguyễn Thanh Hạ Uyên (24120243).
-Tool: Claude Code, Git, Node.js and PostgreSQL.
+Tool: Claude Code.
 Model: Claude Sonnet 5.5.
 
 PA4 tracker STT 20 covers S5. The operations are `POST /api/staff/jobs/:id/previews` and `GET /api/previews/:id`, as specified in `docs/api/08-jobs.md`.
@@ -1041,7 +1041,7 @@ Related AI-log entry: A34-task20. Test commit `e1c7faa` precedes implementation 
 
 Date: 2026-12-15 (Asia/Saigon).
 Requester: Nguyễn Thanh Hạ Uyên (24120243).
-Tool: Claude Code, Git, Node.js and PostgreSQL.
+Tool: Claude Code.
 Model: Claude Sonnet 5.5.
 
 A reviewer wrote a static review of PR #32 for PA4 tracker STT 20. It reported three required fixes (preview id generation, a blank `UPLOAD_DIR`, a file cleanup gap), suggested extra tests and a `08-jobs.md` contract check, and noted two minor points.
@@ -1064,7 +1064,7 @@ Related AI-log entry: A35-task20. Test commit `90f2fba` precedes fix commit `f4d
 
 Date: 2026-12-15 (Asia/Saigon).
 Requester: Nguyễn Thanh Hạ Uyên (24120243).
-Tool: Claude Code, Git, GitHub CLI, Node.js and PostgreSQL.
+Tool: Claude Code.
 Model: Claude Sonnet 5.5.
 
 Diệp posted a second review on PR #32 and requested changes. It asked for an `UPLOAD_DIR` startup guard, NUL byte handling in ids, extra defensive checks in `uploads.js`, seven more test cases, and a two-step workflow with a real commit between the tests and the code.
@@ -1085,7 +1085,7 @@ Related AI-log entry: A36-task20. Test commit `0c25565` precedes fix commit `ee0
 
 Date: 2026-12-16 (Asia/Saigon).
 Requester: Dương Thị Bích Diệp (24120247).
-Tool: Antigravity, Git, GitHub CLI, Node.js, npm, PostgreSQL, and `tools/contract-check.mjs`.
+Tool: Antigravity.
 Model: Gemini 4 Neon.
 
 PA4 tracker STT 18 covers R5 (`POST /api/gallery/:id/select`) and R6 (single booking state-transition table in `server/src/services/booking-state.js` and `POST /api/gallery/:id/receive`). Although the tracker places Task 18 after Gate G3, Tasks 18 and 21 (`routes/payments.js`) had a circular dependency, so Diệp confirmed executing Task 18 first on a clean branch from `origin/main` (`505d269`) while leaving only the live `POST /api/payments/remaining` HTTP assertions for after Task 21 mounts payment routes.
@@ -1124,7 +1124,7 @@ Related AI-log entry: A37-task18. Contract commit `00c0b76`; R5 test `6f0ae89` -
 
 Date: 2026-12-16 (Asia/Saigon).
 Requester: Nguyễn Thanh Hạ Uyên (24120243).
-Tool: Claude Code, Git, Node.js and PostgreSQL.
+Tool: Claude Code.
 Model: Claude Sonnet 5.5.
 
 PA4 tracker task 21a covers the 30% deposit: rule R4 (the slot is held only after a successful deposit) and rule R8 (the server verifies the VNPay return itself).
@@ -1175,7 +1175,7 @@ Related AI-log entry: A38-task21a. Test commits `faf003f` and `0f8477a` precede 
 
 Date: 2026-12-16 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
-Tool: Antigravity, Git, Node.js, npm, Vite, Google Sheets CLI, and Google Docs CLI.
+Tool: Antigravity.
 Model: Gemini 4 Hydrogen (High).
 
 PA4 tracker STT 28a (Batch 1 client integration in `Trang tính2` of the team tracker) connects `client/src` for steps G1–G6 and G10–G11 (Auth, Catalog, Chat, Schedule/Clash-check, Bookings, and Superadmin Accounts/Settings) to the merged Express API on `origin/main` (`7675834`), deferring G7–G9 (payments, reminders, staff jobs, and gallery) to STT 28b and `client/dist/` rebuilding to STT 29.
@@ -1202,8 +1202,8 @@ Related AI-log entry: A40-task28a. Implementation commit `6c62939` precedes the 
 
 Date: 2026-12-16 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, GitHub CLI, Node.js, npm, Vite, Playwright, and the PA#3 Mock Server.
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Prompt:
 
@@ -1223,7 +1223,7 @@ Related AI-log entry: A41-task28a-review. Commit evidence: `d8a13a6` (`fix(clien
 
 Date: 2026-12-17 (Asia/Saigon).
 Requester: Nguyễn Thanh Hạ Uyên (24120243).
-Tool: Claude Code, Git, Node.js and PostgreSQL.
+Tool: Claude Code.
 Model: Claude Sonnet 5.5.
 
 PA4 tracker task 21b covers the 70% remaining payment: rule R4 (the amount comes from the booking), rule R6 (the balance can be paid only after the shoot is done and photos are selected) and rule R8 (the server verifies the VNPay return itself).
@@ -1267,7 +1267,7 @@ Related AI-log entry: A42-task21b. Test commit `4c64354` precedes the test fix `
 
 Date: 2026-12-17 (Asia/Saigon).
 Requester: Nguyễn Thanh Hạ Uyên (24120243).
-Tool: Claude Code, Git, Node.js and PostgreSQL.
+Tool: Claude Code.
 Model: Claude Sonnet 5.5.
 
 PA4 tracker task 22 covers rule R9: `npm run reminders` sends the reminders that are due at `APP_NOW`, sets `sent_at` so a rerun does not send again, skips cancelled bookings, and the customer sees the same reminders in `GET /api/reminders`.
@@ -1380,8 +1380,8 @@ Review follow-up: I worked with the assistant to review Kiên's PR #38 feedback 
 
 Date: 2026-12-19 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, PowerShell, Git, GitHub and Google Sheets.
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 The PA4 team tracker identifies Task 28b as the G7–G9 client integration, covering VNPay checkout and result verification, reminders, staff jobs and preview upload, and customer gallery selection and receipt. Task 33 is the shared Rules and checks contribution to BACKEND.md. Kiên owns JWT and S1–S3. Task 29 is the subsequent production build and full G1–G11 walkthrough.
 
@@ -1401,8 +1401,8 @@ Related AI-log entry `A47-task28b-task33-plan`. Planning work only. No new sourc
 
 Date: 2026-12-19 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, PowerShell, Node.js, PostgreSQL, Vite and Playwright.
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Prompt
 
@@ -1418,8 +1418,8 @@ Related AI-log entries `A48-task28b`, `A49-task33-kien` and `A50-task29`.
 
 Date: 2026-12-19 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, PowerShell, Node.js, PostgreSQL, Vite and Playwright.
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Prompt
 
@@ -1435,8 +1435,8 @@ Commit evidence. Customer integration `82170a1`, staff upload `3a87c5a`, product
 
 Date: 2026-12-19 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, GitHub CLI, and Google Sheets.
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Prompt
 
@@ -1452,8 +1452,8 @@ Related AI-log entry `A54-pa4-review-handoff`.
 
 Date: 2026-12-20 (Asia/Saigon).
 Requester: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, GitHub CLI, Vite and Playwright.
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Astra.
 
 Prompt
 

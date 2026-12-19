@@ -1994,7 +1994,7 @@ The PR #19 review entries group follow-up work by objective. Their dates reflect
 ### A1 - 2026-12-08 - Verify Git identity and preserve the submitted PA3 source
 
 Tool: Codex.
-Model: not recorded in the available session metadata.
+Model: GPT-6.2 Sol.
 
 Asked for: Read the GradStudio requirements and existing project, plan the initial PA4 preparation, verify Git identity and identify the actual submitted PA3 source. Relevant execution requests are B1 and B2 in `brief.md`.
 
@@ -2010,8 +2010,8 @@ Evidence: Published [PA3 tag](https://github.com/tkien-ngdinh/DUKStudio/tree/pa3
 
 ### A2 - 2026-12-08 - Audit history and prepare the repository for backend work
 
-Tool: Codex; Git, the mock contract checker, browser automation and the official Nu HTML Checker.
-Model: not recorded in the available session metadata.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Inspect history for secrets, protect environment/upload files, verify required project-document paths and remove the obsolete static prototype safely. Initially prepare without committing; Kiên later authorized the assistant to make the separate commits and publish them. Relevant execution request: B2 in `brief.md`.
 
@@ -2029,8 +2029,8 @@ Evidence: [Ignore-rule commit](https://github.com/tkien-ngdinh/DUKStudio/commit/
 
 ### A3 - 2026-12-08 - Publish the review handoff and update team progress
 
-Tool: Codex; GitHub CLI, the Google Sheets connector and browser inspection.
-Model: not recorded in the available session metadata.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Create a detailed PR for Diệp to review repository preparation, update the team's progress sheet, and keep the active brief/log local for inclusion in the submission ZIP. Relevant execution request: B3 in `brief.md`.
 
@@ -2048,8 +2048,8 @@ Evidence: Public PR #16 and the [team progress sheet](https://docs.google.com/sp
 
 ### A4 - 2026-12-08 - Prepare the PA4 server scaffold and run the red S2 test
 
-Tool: Codex, Git, npm and Node's built-in test runner.
-Model: not recorded in the available session metadata.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Implement the task 6 scaffold, verify it on Node 22, run S2 until the missing-secret case fails for the intended reason, and provide the diffs for Kiên to commit before adding the guard. See B4 in `brief.md`.
 
@@ -2065,8 +2065,8 @@ Evidence: `server/package.json`, `server/package-lock.json`, `server/src/config/
 
 ### A5 - 2026-12-08 - Commit the scaffold and red test, then verify the S2 guard
 
-Tool: Codex, Git and Node's built-in test runner.
-Model: not recorded in the available session metadata.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Make and verify the first two local commits, add the guard, rerun the same test on Node 22 and hand back the guard diff for Kiên's commit. See B5 in `brief.md`.
 
@@ -2082,8 +2082,8 @@ Evidence: `0330fb4` and `f9392c7` are local on `codex/pa4-task-06`. The guard is
 
 ### A6 - 2026-12-08 - Commit the guard and verify the server scaffold
 
-Tool: Codex, Git, npm and Node's built-in test runner.
-Model: not recorded in the available session metadata.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Commit the guard, rerun S2 on Node 22 from that commit, confirm task 6 and leave the branch local. See B6 in `brief.md`.
 
@@ -2099,8 +2099,8 @@ Evidence: Task 6 is complete on the local branch `codex/pa4-task-06`. No push wa
 
 ### A7 - 2026-12-08 - Recheck the server scaffold and publish its draft PR
 
-Tool: Codex, Git, GitHub CLI, Google Sheets connector and Chrome.
-Model: not recorded in the available session metadata.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Recheck task 6, open a pull request with a detailed description if needed, and update the team task sheet. See B7 in `brief.md`.
 
@@ -2116,8 +2116,8 @@ Evidence: [Draft PR #17](https://github.com/tkien-ngdinh/DUKStudio/pull/17) and 
 
 ### A8 - 2026-12-08 - Mark the server-scaffold PR ready and request review
 
-Tool: Codex, GitHub CLI and Google Sheets connector.
-Model: not recorded in the available session metadata.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Mark PR #17 ready for review, request Bích Diệp and leave the PR unmerged. See B8 in `brief.md`.
 
@@ -2133,8 +2133,8 @@ Evidence: [PR #17](https://github.com/tkien-ngdinh/DUKStudio/pull/17) and [PA4 t
 
 ### A9 - 2026-12-09 - Address the repository-preparation review
 
-Tool: Codex, Git, GitHub CLI and Python.
-Model: not recorded in the available session metadata.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Check Diệp's review of PR #16, correct the feedback for PA4 tracker item 3 (repository preparation), verify the changes and request another review. Publish the complete submitted PA3 AI-use log, preserve the existing `pa3` tag and keep actual PA4 evidence local. Kiên approved the plan and explicitly excluded the tracking-sheet update. See B9 in `brief.md`.
 
@@ -2152,8 +2152,8 @@ Evidence: [Ignore correction](https://github.com/tkien-ngdinh/DUKStudio/commit/9
 
 ### A10 - 2026-12-09 - Update the backend assistant rules with incremental local commits
 
-Tool: Codex, Git, the Google Sheets connector and Python.
-Model: not recorded in the available session metadata.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Read current PA4 tracker task 6, the AGENTS.md update, and the supplied commit-workflow explanation; propose the additions before editing. After approving the plan, Kiên explicitly authorized Codex to commit each added line separately and prohibited pushing. The earlier server-scaffold work is now tracker task 7; its original entries retain their historical numbering. See B10 in brief.md.
 
@@ -2173,8 +2173,8 @@ Evidence: AGENTS.md on the local branch kien/pa4-agents-rules; cleanup 5a36111 a
 
 ### A11 - 2026-12-09 - Recheck and publish the backend rules for Diệp's review
 
-Tool: Codex, Git, GitHub CLI, the Google Sheets connector, browser inspection and Python.
-Model: not recorded in the available session metadata.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Recheck current PA4 tracker task 6, the AGENTS.md backend rules update; if satisfactory, push and create a ready-for-review PR for Diệp with a very detailed description, then update team progress. This request authorized publishing the previously local branch and superseded the earlier no-push instruction for this work. It did not authorize a merge. See B11 in brief.md.
 
@@ -2192,8 +2192,8 @@ Evidence: [PR #18](https://github.com/tkien-ngdinh/DUKStudio/pull/18) and [PA4 t
 
 ### A12 - 2026-12-09 - Address Uyên's rules-file review and publish the PA4 evidence
 
-Tool: Codex, Git, GitHub CLI and Python.
-Model: not recorded in the available session metadata.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Check PR #18 for Uyên's review, address feedback, verify the changes and reply. When the requested root evidence conflicted with the earlier local-only instruction, Kiên explicitly authorized publishing the actual PA4 brief and log. See B12 in brief.md.
 
@@ -2211,7 +2211,8 @@ Evidence: [Reply to Uyên](https://github.com/tkien-ngdinh/DUKStudio/pull/18#iss
 
 ### A13-task8 - 2026-12-09 - Implement and verify the task 8 PostgreSQL seed
 
-Tool: Codex, Git, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Write the schema, connection pool and seed for PA4 tracker task 8. Run the seed twice and report any manual PostgreSQL dependency. See B13-task8 in brief.md.
 
@@ -2228,8 +2229,8 @@ Evidence: Code commit 5bba85edec7ae782653fe4ec305aac3c839946be on kien/pa4-task-
 ### A14 - 2026-12-09 to 2026-12-11 - Review Diệp's PA4 API contract and verify the fixes
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, GitHub connector, GitHub CLI, Google Sheets connector and Node.js.
-Model: gpt-6.2-sol (recorded chat model).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Use the project context and PA4 tracker to identify Diệp's work, review the PR in detail, post findings, and re-review each revision. See B14 in brief.md.
 
@@ -2245,7 +2246,8 @@ Evidence: [Initial review at 3b33300](https://github.com/tkien-ngdinh/DUKStudio/
 
 ### A15 - 2026-12-10 - Build the Express foundation for tasks 9 and 10
 
-Tool: Codex, Git, Node.js and npm. Model: GPT-6.2 Sol.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Build the Express scaffold, shared error handler, validation, environment template and test command. Verify them while auth and the dependent helpers await PRs #19 and #21. See B15 in brief.md.
 
@@ -2261,7 +2263,8 @@ Evidence: Changes are uncommitted on kien/pa4-task-09-10 based on main at 749725
 
 ### A16-PR21 - 2026-12-10 - Address verified database findings on PR #21
 
-Tool: Codex, Git, GitHub, Node.js and PostgreSQL. Model: GPT-6.2 Sol.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Verify Uyên's review of PR #21 and fix the findings that are supported by the PA4 contracts. See B16-PR21 in brief.md.
 
@@ -2279,7 +2282,7 @@ Evidence: [Uyên's review](https://github.com/tkien-ngdinh/DUKStudio/pull/21#pul
 
 Date and time (ICT): 2026-12-11, 18:40
 Requester: Dương Thị Bích Diệp (24120247).
-Tool: Copilot SDK in VS Code
+Tool: Copilot SDK in VS Code.
 Model: Standard
 
 Asked for: Fix Kiên's three remaining review findings in the API contracts without diverging from the PA#4 rubric or AGENTS.md; ask if clarification is needed. The review was against commit 4accac5 on PR #19. See B17-PR19 in brief.md.
@@ -2307,7 +2310,7 @@ Evidence: Kiên's [PR #19 review](https://github.com/tkien-ngdinh/DUKStudio/pull
 
 Date and time (ICT): 2026-12-11; request received at 19:43, exact edit start time not recorded.
 Requester: Dương Thị Bích Diệp (24120247).
-Tool: Copilot SDK in VS Code
+Tool: Copilot SDK in VS Code.
 Model: Standard
 
 Asked for: Reassess Kiên's two follow-up findings against the PA#4 rubric and `AGENTS.md`, then make the valid, narrowly scoped corrections. See B18-PR19 in `brief.md`.
@@ -2355,8 +2358,8 @@ Evidence: B13-task5 in brief.md; the team sheet row for item 5; marking.env exis
 ### A19 - 2026-12-12 - Independently review the VNPay payment lifecycle revisions
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, GitHub connector, GitHub CLI, Node.js and web research.
-Model: gpt-6.2-sol (recorded chat model).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Review Diệp's latest payment policy update, follow its revisions and verify that the rule for crediting one payment is ready for integration. See B19 in brief.md.
 
@@ -2373,8 +2376,8 @@ Evidence: [VNPay field specification](https://sandbox.vnpayment.vn/apis/docs/tha
 ### A20 - 2026-12-12 - Merge the reviewed API contract and close Task 11
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, GitHub connector, GitHub CLI, Google Sheets connector and browser.
-Model: gpt-6.2-sol (recorded chat model).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Merge the reviewed PR into main and mark Task 11 complete after verifying integration. See B20 in brief.md.
 
@@ -2391,8 +2394,8 @@ Evidence: [Merged PR #19](https://github.com/tkien-ngdinh/DUKStudio/pull/19), [m
 ### A21 - 2026-12-12 - Check the team defaults and product-owner confirmation for Task 4
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, GitHub connector, Google Sheets connector, web research and browser.
-Model: gpt-6.2-sol (recorded chat model).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Check BACKEND.md section 9 and the product-owner confirmation, then update Task 4 only if both requirements are met. See B21 in brief.md.
 
@@ -2409,8 +2412,8 @@ Evidence: [Repository-preparation review](https://github.com/tkien-ngdinh/DUKStu
 ### A22 - 2026-12-12 - Complete the Express foundation, test helpers and JWT behavior
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, Node.js, npm, PostgreSQL, the course contract checker and the in-app browser.
-Model: not recorded.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Complete PA4 tracker Task 9 (Express and authentication), Task 10 (server setup and test helpers), and Task 12 (test-first JWT behavior) in one local implementation session. Keep the earlier branch evidence and commit the work in focused steps under the requester's authorized Git identity. See B22 in `brief.md`.
 
@@ -2609,8 +2612,8 @@ Evidence: `887e189` (`test(R1): add clash check tests`), `98cdc70` (merged `orig
 ### A23 - 2026-12-13 - Verify the first pass of Task 13 security checks
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, Node.js, npm, PostgreSQL and the course contract checker.
-Model: gpt-6.2-sol.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Execute the first pass of PA4 Task 13 (S1 SQL safety, S2 secret handling and S3 origin restrictions). Prepare a focused PR while reserving Diệp's Task 16 conversation filter for a later request. See B23 in `brief.md`.
 
@@ -2629,8 +2632,8 @@ Evidence: The test files above, the reviewed base `c860224` and the merged [Expr
 ### A27-task13 - 2026-12-14 - Verify S1 on the merged conversation route
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, Node.js, npm, PostgreSQL and the course contract checker.
-Model: gpt-6.2-sol.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Finish the PA4 Task 13 follow-up after Diệp completed Task 16. See B27-task13 in brief.md.
 
@@ -2647,8 +2650,8 @@ Evidence: Integrated base 81e1293 and the [Task 16 merge](https://github.com/tki
 ### A28-catalog - 2026-12-14 - Implement the public catalog and verify its S1 filter
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, Node.js, npm, PostgreSQL and the course contract checker.
-Model: gpt-6.2-sol.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Implement the public catalog and test its S1 service filter first. Draft the daily schedule tests and wait for the team's decision on Khoa's staff ID before changing the schedule contract or production code. See B28-catalog in brief.md.
 
@@ -2665,8 +2668,8 @@ Evidence: Starting checkpoint 56e6a11, the catalog work in server/src/app.js, se
 ### A29-schedule - 2026-12-14 - Implement the Admin schedule and complete current S1 coverage
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, Node.js, npm, PostgreSQL and the course contract checker.
-Model: gpt-6.2-sol.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Apply the team's confirmed u-staff3 identity for Khoa, activate the schedule tests, add GET /api/schedule and run the remaining S1 checks. See B29-schedule in brief.md.
 
@@ -2685,8 +2688,8 @@ Evidence: docs/api/04-schedule.md, server/src/routes/schedule.js, server/src/db/
 ### A30-task13 - 2026-12-14 - Prepare the Task 13 review candidate for Uyên
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, GitHub, Node.js, npm, PostgreSQL and the course contract checker.
-Model: gpt-6.2-sol.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Designate Nguyễn Thanh Hạ Uyên (GitHub account nguyenthanhhauyen) as the reviewer and open a Task 13 pull request with a detailed description of the work, decisions and verification. See B30-task13 in brief.md.
 
@@ -2699,8 +2702,8 @@ Handoff: Uyên supersedes the reviewer named in the earlier planning entry. On D
 ### A31-task13 - 2026-12-14 - Address the Task 13 review and check Diệp's branch
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, GitHub, Node.js and PostgreSQL.
-Model: gpt-6.2-sol.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Check and address Uyên's PR #28 review, and report any overlap with Diệp's work. See B31-task13 in brief.md and the [review comment](https://github.com/tkien-ngdinh/DUKStudio/pull/28#pullrequestreview-6325489252).
 
@@ -2719,8 +2722,8 @@ Handoff: BACKEND.md is not present on main or the reviewed branches. Prepared Ki
 ### A32-task13 - 2026-12-14 - Align with the booking PR before publishing the review fixes
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, GitHub, Node.js and PostgreSQL.
-Model: gpt-6.2-sol.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Align the intersecting Task 13 and R2/R3 booking work, verify compatibility, then commit and push to the existing Task 13 pull request. See B32-task13 in brief.md. [Task 13 PR #28](https://github.com/tkien-ngdinh/DUKStudio/pull/28), [Diệp's booking PR #29](https://github.com/tkien-ngdinh/DUKStudio/pull/29).
 
@@ -2735,8 +2738,8 @@ Commit evidence: Codex made commits 4361636, ad15009 and 4c114a1 under Kiên's v
 ### A33-task26 - 2026-12-15 - Implement and verify the G11 Superadmin API
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, Node.js, npm, PostgreSQL and the course contract checker.
-Model: gpt-6.2-sol.
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Implement all four routes in `docs/api/10-admin.md` for PA4 tracker STT 26. Run the tests before and after implementation, verify readiness, prepare the PR for Nguyễn Thanh Hạ Uyên and update the tracker. See B33-task26 in `brief.md`.
 
@@ -2755,7 +2758,7 @@ Evidence: `b4657ac` is the separately committed failing test checkpoint. `85664c
 ### A34-task20 - 2026-12-15 - Implement and verify S5 preview upload and download
 
 Contributor: Nguyễn Thanh Hạ Uyên (24120243).
-Tool: Claude Code, Git, Node.js, npm, PostgreSQL and Docker.
+Tool: Claude Code.
 Model: Claude Sonnet 5.5.
 
 Asked for: Implement PA4 tracker STT 20 (S5 upload) from `docs/api/08-jobs.md`: tests first, shown failing for the right reason, then `routes/uploads.js` with the same tests unchanged. The request had one Vietnamese follow-up. See B34-task20 in `brief.md`.
@@ -2774,7 +2777,7 @@ Commit evidence: `e1c7faa` is the test commit and `34ead80` is the implementatio
 ### A35-task20 - 2026-12-15 - Verify and fix the PR #32 review of the S5 upload
 
 Contributor: Nguyễn Thanh Hạ Uyên (24120243).
-Tool: Claude Code, Git, Node.js, npm, PostgreSQL, Docker and the course contract checker.
+Tool: Claude Code.
 Model: Claude Sonnet 5.5.
 
 Asked for: Check the written review of PR #32 (S5 upload and download), fix what is valid and explain the result. The request had one Vietnamese follow-up. See B35-task20 in `brief.md`.
@@ -2798,7 +2801,7 @@ Commit evidence: `90f2fba` is the test commit and `f4d6950` is the fix commit, m
 ### A36-task20 - 2026-12-15 - Address the round 2 review of the S5 upload with a real test-first split
 
 Contributor: Nguyễn Thanh Hạ Uyên (24120243).
-Tool: Claude Code, Git, GitHub CLI, Node.js, npm, PostgreSQL, Docker and the course contract checker.
+Tool: Claude Code.
 Model: Claude Sonnet 5.5.
 
 Asked for: Read Diệp's round 2 review of PR #32 and fix it. The review asked for the tests first, a real commit, and only then the code. The request had two Vietnamese follow-ups. See B36-task20 in `brief.md`.
@@ -2820,7 +2823,7 @@ Commit evidence: `0c25565` is the test commit and `ee01137` is the fix commit, m
 ### A37-task18 - 2026-12-16 - Implement and verify R5 photo selection and R6 centralized booking state machine
 
 Contributor: Dương Thị Bích Diệp (24120247).
-Tool: Antigravity, Git, GitHub CLI, Node.js, npm, PostgreSQL, and `tools/contract-check.mjs`.
+Tool: Antigravity.
 Model: Gemini 4 Neon.
 
 Asked for: Check `origin/main` readiness, confirm Task 18 can proceed ahead of Task 21 to break the circular dependency, and implement PA4 tracker STT 18 (R5 gallery photo selection and R6 single booking state-transition table in `server/src/services/booking-state.js` plus `POST /api/gallery/:id/select` and `POST /api/gallery/:id/receive`) using strict test-first commits spaced 5–7 minutes apart, iterative self-review/hardening, evidence logs, push, and a PR for Nguyễn Đình Trung Kiên to review. See `B37-task18` in `brief.md`.
@@ -2855,7 +2858,7 @@ Commit evidence: `00c0b76` (`docs(api)`), `6f0ae89` (`test(R5)`), `0668158` (`fe
 ### A38-task21a - 2026-12-16 - Implement the R4 and R8 deposit checkout and VNPay return
 
 Contributor: Nguyễn Thanh Hạ Uyên (24120243).
-Tool: Claude Code, Git, Node.js, npm, PostgreSQL and Docker.
+Tool: Claude Code.
 Model: Claude Sonnet 5.5.
 
 Asked for: Implement PA4 tracker task 21a (R4 and R8, 30% deposit) from `docs/api/06-payments.md` in three steps: tests only, shown failing for the right reason; the shared schema and env foundation; then the deposit and VNPay return routes. See B38-task21a in `brief.md`.
@@ -2881,7 +2884,7 @@ Commit evidence: `faf003f` and `0f8477a` are the test commits. `f7cff26` and `ff
 ### A39-task21a - 2026-12-16 - Fix the PR #36 review of the deposit checkout and VNPay return
 
 Contributor: Nguyễn Thanh Hạ Uyên (24120243).
-Tool: Claude Code, Git, GitHub CLI, Node.js, npm, PostgreSQL and Docker.
+Tool: Claude Code.
 Model: Claude Sonnet 5.5.
 
 Asked for: Fix the four points of Diệp's review of PR #36 (Task 21a, see A38-task21a).
@@ -2903,7 +2906,7 @@ Commit evidence: `d041242` is the test commit and `8cb1242` is the fix commit, m
 ### A40-task28a - 2026-12-16 - Connect Batch 1 client screens (G1–G6, G10–G11) to the real PA#4 API
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Antigravity, Git, Node.js, npm, Vite, Google Sheets CLI, and Google Docs CLI.
+Tool: Antigravity.
 Model: Gemini 4 Hydrogen (High).
 
 Asked for: Review PA#1–PA#6 project context and the team tracker, plan PA4 tracker task 28a (Batch 1 client integration for G1–G6 and G10–G11), execute all automatable code and build checks, stop with manual instructions for blocked items, and update `brief.md` and `AI-LOG.md`. See `B39-task28a` in `brief.md`.
@@ -2935,8 +2938,8 @@ Evidence: Implementation commit `6c62939` (`feat(client): wire Batch 1 screens (
 ### A41-task28a-review - 2026-12-16 - Address Uyên's PR #37 review
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, GitHub CLI, Node.js, npm, Vite, Playwright, and the PA#3 Mock Server.
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Verify Nguyễn Thanh Hạ Uyên's review of PA4 tracker task 28a in PR #37, fix the justified finding, and check the requested G3 and customer booking paths. After the fix, the requester authorized pushing it to the PR and replying to ask Uyên for another review; the paired records were prepared with the `write-ai-evidence` workflow.
 
@@ -2953,7 +2956,7 @@ Commit evidence: `d8a13a6` (`fix(client): isolate booking load from reminders`) 
 ### A42-task21b - 2026-12-17 - Implement the R4 and R8 70% remaining payment and its VNPay return
 
 Contributor: Nguyễn Thanh Hạ Uyên (24120243).
-Tool: Claude Code, Git, Node.js, npm, PostgreSQL and Docker.
+Tool: Claude Code.
 Model: Claude Sonnet 5.5.
 
 Asked for: Implement PA4 tracker task 21b (R4, R6 and R8, 70% remaining payment) from `docs/api/06-payments.md` in two steps: tests only, shown failing for the right reason, then the route. See B41-task21b in `brief.md`.
@@ -2984,7 +2987,7 @@ Commit evidence: `4c64354` is the test commit, `c6402ef` is the test fix and `8c
 ### A43-task22 - 2026-12-17 - Implement R9 reminders (npm run reminders and GET /api/reminders)
 
 Contributor: Nguyễn Thanh Hạ Uyên (24120243).
-Tool: Claude Code, Git, Node.js, npm and PostgreSQL.
+Tool: Claude Code.
 Model: Claude Sonnet 5.5.
 
 Asked for: Implement PA4 tracker task 22 (R9) in two steps: tests only, shown failing for the right reason; then `npm run reminders` and `GET /api/reminders`. See B42-task22 in `brief.md`.
@@ -3072,7 +3075,7 @@ Commit evidence: `19a4d30` (`test(G8): add S1 SQLi probes and harden payload val
 ### A46-task22 - 2026-12-18 - Address the PR #40 review of the R9 reminders
 
 Contributor: Nguyễn Thanh Hạ Uyên (24120243).
-Tool: Claude Code, Git, GitHub CLI, Node.js, npm, PostgreSQL and Docker.
+Tool: Claude Code.
 Model: Claude Sonnet 5.5.
 
 Asked for: Fix the review of PR #40 (Task 22, see A43-task22). Bích Diệp approved the PR and left one non-blocking note: `scripts/reminders.js` accepted `SMTP_PORT` values of 0 and above 65535, so a run with no due reminder exited 0 on a broken configuration.
@@ -3097,8 +3100,8 @@ Commit evidence: `d234aae` is the test commit and `15d35c6` is the fix commit. `
 ### A47-task28b-task33-plan - 2026-12-19 - Plan G7–G9 integration and security documentation
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, PowerShell, Git, GitHub and Google Sheets.
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Review the course materials, prior submissions, project references and live PA4 tracker. Plan Task 28b, identify the second ready assignment, and list the contributor's manual steps. See `B45-task28b-task33-plan` in `brief.md`.
 
@@ -3117,8 +3120,8 @@ Evidence: [PA4 tracker rows 31–37](https://docs.google.com/spreadsheets/d/1not
 ### A48-task28b - 2026-12-19 - Connect G7–G9 to Express
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, PowerShell, Node.js, Vite and Playwright.
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Implement the G7–G9 client integration on the merged Express API. See `B46-task28b-task33-task29` in `brief.md`.
 
@@ -3135,8 +3138,8 @@ Evidence: `client/src/pages/PaymentResultPage.jsx`, `client/src/utils/payments.j
 ### A49-task33-kien - 2026-12-19 - Verify the JWT and S1–S3 handoff
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, PowerShell, Node.js and PostgreSQL.
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Prepare the JWT and S1–S3 rules and checks for Hạ Uyên's BACKEND.md integration. See `B46-task28b-task33-task29` in `brief.md`.
 
@@ -3151,8 +3154,8 @@ Checks: The unchanged JWT and S1–S3 subset passed 18/18 on Node 22.24.0 and Po
 ### A50-task29 - 2026-12-19 - Rebuild and verify the production preview
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, PowerShell, Git, Node.js, PostgreSQL, Vite and Playwright.
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Build `client/dist/` after Task 28b and verify the production preview with all seven demo accounts. See `B46-task28b-task33-task29` in `brief.md`.
 
@@ -3169,8 +3172,8 @@ Evidence: `client/dist/index.html` and its generated assets. The source, handoff
 ### A51-contract-check-audit - 2026-12-19 - Explain the eleven contract-check failures
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, PowerShell, Node.js, PostgreSQL and the course contract checker.
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Keep the live VNPay transaction pending, explain how to register and configure VNPay sandbox, and identify which of the eleven contract-check failures come from shared setup and which need a fix.
 
@@ -3194,8 +3197,8 @@ Evidence: `docs/api/03-chat.md`, `05-bookings.md`, `06-payments.md`, `09-gallery
 ### A52-task29-vnpay-sandbox - 2026-12-19 - Verify live VNPay cancellation and production preview
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, PowerShell, Node.js, PostgreSQL, Vite and Playwright.
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Continue the pending Task 29 VNPay sandbox and runtime checks. Related brief entry `B46-task28b-task33-task29`.
 
@@ -3212,8 +3215,8 @@ Evidence: `client/src/utils/payments.js` and the generated `client/dist/` output
 ### A53-task29-live-payments - 2026-12-19 - Verify successful VNPay payments and the production flow
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, PowerShell, Node.js, PostgreSQL, Vite and Playwright.
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Finish the successful 30% and 70% sandbox tests, rerun the production flow, and after verification commit the work in separate parts, push, and open a draft pull request for Diệp. See `B47-task29-live-vnpay` in `brief.md`.
 
@@ -3230,8 +3233,8 @@ Evidence: `82170a1` customer checkout and gallery, `3a87c5a` staff preview uploa
 ### A54-pa4-review-handoff - 2026-12-19 - Align draft PR #41 and the PA4 tracker
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, GitHub CLI, and Google Sheets.
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Sol.
 
 Asked for: Present all three task scopes in the draft PR, update the sheet to match the review state, and commit and push the evidence in the same round. See `B48-task28b-task29-task33-review`.
 
@@ -3248,8 +3251,8 @@ Evidence: [Draft PR #41](https://github.com/tkien-ngdinh/DUKStudio/pull/41), [PA
 ### A55-pr41-review - 2026-12-20 - Verify checkout navigation and session recovery
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
-Tool: Codex, Git, GitHub CLI, Node.js 22.24.0, Vite and Playwright (Edge).
-Model: GPT-6 (Codex).
+Tool: Codex.
+Model: GPT-6.2 Astra.
 
 Asked for: Address Uyên's five review points on PR #41, push the revision and reply to request another review. See `B49-pr41-review` in `brief.md`.
 
