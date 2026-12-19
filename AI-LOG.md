@@ -3165,3 +3165,28 @@ Rejected: Counting local test-only payment returns as real sandbox transactions.
 Checks: Node 22.24.0 and PostgreSQL 17.12. Clean offline npm installs with scripts disabled passed in both folders. Vite compiled 67 modules. Production preview covered G1–G11 and the seven demo accounts with external browser requests blocked. Booking, payment, jobs, reminders, preview, gallery completion and settings persisted after restarting Express without a seed. Two seed runs yielded 26 identical table and sequence records after excluding randomized password hashes. npm start responded in about six seconds. npm run reminders exited 0 on a seed with no due appointments. Full npm test reported 207/207 passing and 0 failures in 576.3 seconds. This local run exceeded the five-minute marking target while other verification processes were active.
 
 Evidence: `client/dist/index.html` and its generated assets. The source, handoff and production output are local. Real sandbox checkout, independent review and a fully green contract check remain pending.
+
+### A51-contract-check-audit - 2026-12-19 - Explain the eleven contract-check failures
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, PowerShell, Node.js, PostgreSQL and the course contract checker.
+Model: GPT-6 (Codex).
+
+Asked for: Keep the live VNPay transaction pending, explain how to register and configure VNPay sandbox, and identify which of the eleven contract-check failures come from shared setup and which need a fix.
+
+Kept: The tracked request and response examples, server routes, seed, tests, and checker at baseline `16321ed`. The diagnostic edits used private copies passed through `--repo`.
+
+Changed: Reproduced `110/121` using `node tools/contract-check.mjs --base http://localhost:3001`. Ran the original chat, bookings, payments and gallery files separately with a seed and Express restart before each file, as specified by the rubric. Tested the existing proposal-capture placeholders in copied request examples. The following groups account for all eleven failures in the original combined run.
+
+| Combined example lines | Cause | Evidence and next action |
+| --- | --- | --- |
+| `03-chat.md:565, 629, 667, 705` | Four runnable requests send old fixed proposal IDs even though Express generates new IDs. | Fresh chat reproduced all four failures at 37/41. Capturing the actual latest ID for each successful response made the copied file pass 41/41. The stale-proposal control uses the actual previous ID and still returns 409. The tracked request examples need the contract owner's review and correction. |
+| `06-payments.md:11, 41, 107` | Combined-run carryover. The booking examples already used and cancelled the same conversation's booking. Propose-time, create-booking and initial checkout refuse the reused state. | Fresh bookings passed 17/17, including the final cancel. With an isolated seed and a captured proposal ID, payments passed all 17 examples in the copied file. Preserve the backend refusals and isolate the files for rubric checks. |
+| `06-payments.md:26` | Both causes apply. The combined run begins from a conversation already used for a booking, and the accept request uses the fixed `prop-01` even on a fresh seed. | Fresh payments reproduced this root failure plus five cascading failures at lines 41, 107, 128, 219 and 270, because no booking was created. Capturing the real ID made the isolated payments run 17/17. The copied full run still refused this sequence on reused state. Correct the tracked request example and run it on a fresh seed. |
+| `09-gallery.md:25, 40, 55` | Combined-run carryover. Gallery tries to create the same proposal and booking after the bookings file has consumed the conversation. | The original gallery file passed 11/11 on a fresh seed. Run it independently for marking. |
+
+Rejected: Treating these eleven failures as evidence of a server implementation defect or weakening the server's state checks. A full run using the copied chat and payment requests improved to 114/121, leaving exactly seven shared-state failures. For the eleven audited failures, the isolated candidate runs did not require a server code change.
+
+Checks: Node 22.24.0 and local PostgreSQL 17.12. Sequential combined run and fresh `--only` runs against Express on port 3001. Read the official VNPay test registration and payment setup documentation. No gateway transaction was made. The tracked API files, checker, seed and test files have no new diff.
+
+Evidence: `docs/api/03-chat.md`, `05-bookings.md`, `06-payments.md`, `09-gallery.md`, and `tools/contract-check.mjs` at baseline `16321ed`. Live sandbox confirmation and reviewed contract example fixes remain pending.
