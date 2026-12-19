@@ -1430,3 +1430,20 @@ Finish the live 30% deposit and 70% balance payment tests and verify the flow fr
 Checks. The production client completed both VNPay sandbox checkouts through the gateway's NCB method. Express returned HTTP 200 and recorded both payments as paid. Replaying the deposit return preserved a single reminder. The remaining payment locked photo selection. The gallery completed after receipt, and the booking remained fully paid and completed after restarting Express without reseeding. The G1–G11 production regression passed with all seven demo accounts and included reminder idempotency through a loopback mail catcher.
 
 Commit evidence. Customer integration `82170a1`, staff upload `3a87c5a`, production bundle `b2d6a57`. See AI-log entry `A53-task29-live-payments`.
+
+### B48-task28b-task29-task33-review - Align the draft review and tracker with the task requirements
+
+Date: 2026-12-19 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub CLI, and Google Sheets.
+Model: GPT-6 (Codex).
+
+Prompt
+
+~~~text
+Make the existing draft pull request reflect the requirements and evidence for Tasks 28b and 29 and my JWT/S1–S3 contribution to Task 33. Update the team tracker to show the current review and handoff state. Record the work with write-ai-evidence and push the evidence in the same round.
+~~~
+
+Execution decisions. Keep the existing draft and Diệp's review request. For Task 28b, explain G7–G9 client requirements and evidence. For Task 29, show the production build, seven-account walkthrough, live sandbox payments, and restart persistence. For Task 33, include Kiên's four reproducible Rules and checks rows for Uyên's `BACKEND.md` integration. Track Tasks 28b and 29 as awaiting feedback and the shared Task 33 as in progress.
+
+Related AI-log entry `A54-pa4-review-handoff`.
