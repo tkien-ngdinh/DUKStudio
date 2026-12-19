@@ -3190,3 +3190,21 @@ Rejected: Treating these eleven failures as evidence of a server implementation 
 Checks: Node 22.24.0 and local PostgreSQL 17.12. Sequential combined run and fresh `--only` runs against Express on port 3001. Read the official VNPay test registration and payment setup documentation. No gateway transaction was made. The tracked API files, checker, seed and test files have no new diff.
 
 Evidence: `docs/api/03-chat.md`, `05-bookings.md`, `06-payments.md`, `09-gallery.md`, and `tools/contract-check.mjs` at baseline `16321ed`. Live sandbox confirmation and reviewed contract example fixes remain pending.
+
+### A52-task29-vnpay-sandbox - 2026-12-19 - Verify live VNPay cancellation and production preview
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, PowerShell, Node.js, PostgreSQL, Vite and Playwright.
+Model: GPT-6 (Codex).
+
+Asked for: Continue the pending Task 29 VNPay sandbox and runtime checks. Related brief entry `B46-task28b-task33-task29`.
+
+Kept: The existing server payment logic and contracts. GradStudio continues to verify provider results in Express.
+
+Changed: Added the HTTPS VNPay test hostname to the exact checkout destination allowlist and restricted external navigation to the documented checkout path. Rebuilt the production bundle.
+
+Rejected: Using a live banking app for the QR flow. This sandbox merchant exposed QR, wallet and cross-border choices. The domestic NCB test-card choice was unavailable in the observed checkout.
+
+Checks: The URL control permitted both supported sandbox hosts and rejected four unsafe variants. The production client opened a real VNPay sandbox checkout. A genuine 30% cancellation returned through the browser and Express verified it, leaving the booking unpaid and retryable. A separate 70% sandbox cancellation used a locally prepared paid deposit and photo selection. Express verified the real 70% return and preserved the deposit and selection. The G1–G11 production regression passed with local payment fixtures, all seven demo accounts, and an Express restart without reseeding. Two runs of `npm run reminders` delivered exactly one message to a loopback test mail catcher, and the customer status changed to sent.
+
+Evidence: `client/src/utils/payments.js` and the generated `client/dist/` output. A successful live 30% deposit and successful live 70% payment still require an eligible sandbox payment method.
