@@ -3131,3 +3131,19 @@ Rejected: Inferring photographer job completion from preview uploads. The custom
 Checks: Production walkthrough verified local signed deposit cancellation, success and replay, reminder visibility, protected previews, gallery selection, refusal of early remaining payment, remaining payment success and receipt. The stable full contract run on port 3001 passed 110/121. Fresh per-file runs passed payments 11/17, reminders 3/3, jobs 5/5 and gallery 11/11. Chat and payment examples use fixed proposal IDs while Express returns generated IDs. Several combined-run failures also involve state left by prior files. The contracts, seed and existing server tests were preserved.
 
 Evidence: `client/src/pages/PaymentResultPage.jsx`, `client/src/utils/payments.js`, `client/src/components/BookingPreview.jsx`, and the local diff from `16321ed`. Real VNPay checkout and independent review are pending.
+
+### A49-task33-kien - 2026-12-19 - Verify the JWT and S1–S3 handoff
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, PowerShell, Node.js and PostgreSQL.
+Model: GPT-6 (Codex).
+
+Asked for: Prepare the JWT and S1–S3 rules and checks for Hạ Uyên's BACKEND.md integration. See `B46-task28b-task33-task29` in `brief.md`.
+
+Kept: Existing tests and Uyên's ownership of the combined BACKEND.md.
+
+Changed: Prepared four reproducible rows with enforcement files, test names, controls and redacted history check commands.
+
+Rejected: An initial documentation assumption that Express echoes a configured CORS_ORIGIN. The direct request returned no such header. Source inspection confirmed that the app uses the same-origin Vite proxy, and the handoff now describes the observed behavior.
+
+Checks: The unchanged JWT and S1–S3 subset passed 18/18 on Node 22.24.0 and PostgreSQL 17.12. The S3 pair passed 2/2 with the variable set for the probe. The reachable-history filename scan found only `server/.env.example`. A targeted history search printed 24 commit and path lines without matched values. Same-origin sign-in and requested API access passed through Vite preview. The combined Task 33 documentation remains for integration under Task 32.
