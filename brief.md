@@ -1447,3 +1447,18 @@ Make the existing draft pull request reflect the requirements and evidence for T
 Execution decisions. Keep the existing draft and Diệp's review request. For Task 28b, explain G7–G9 client requirements and evidence. For Task 29, show the production build, seven-account walkthrough, live sandbox payments, and restart persistence. For Task 33, include Kiên's four reproducible Rules and checks rows for Uyên's `BACKEND.md` integration. Track Tasks 28b and 29 as awaiting feedback and the shared Task 33 as in progress.
 
 Related AI-log entry `A54-pa4-review-handoff`.
+
+### B49-pr41-review - Address the checkout review and return PR #41 to Uyên
+
+Date: 2026-12-20 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub CLI, Vite and Playwright.
+Model: GPT-6 (Codex).
+
+Prompt
+
+~~~text
+Use Uyên as the sole reviewer on the ready-for-review PR. Address her feedback on the Task 28b customer checkout and the Task 29 production build. Update the branch, reply to her review, and ask her to check the changes.
+~~~
+
+Uyên requested a locked button during both checkout redirects, preservation of the VNPay return query across login, backend notes on the photographer-job prerequisite and the three sandbox payment choices, and a check of the evidence chronology. Her contract-check and suite-duration observations belong to tracker Tasks 30 and 36 respectively. See `A55-pr41-review` in `AI-LOG.md`.
