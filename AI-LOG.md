@@ -3113,3 +3113,21 @@ Rejected: Mixing the generated Task 29 files into the Task 28b source change. Th
 Checks: Read PA4 tracker rows 31–37 and verified Tasks 28b and 33 were ready and Task 29 depended on 28b. `git ls-remote origin refs/heads/main` returned `16321ed`; GitHub showed the payment, jobs and reminders pull requests merged and no BACKEND.md in that tree. Inspected the relative API wrapper, the remaining mock payment action, the 10 MB JPEG/PNG picker, the reminders response fields and the existing JWT/S1–S3 tests. The official local deadline differs from later dates in the tracker, and the signed-in Classroom deadline could not be verified.
 
 Evidence: [PA4 tracker rows 31–37](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=B31:J37), [verified upstream revision](https://github.com/tkien-ngdinh/DUKStudio/tree/16321ede05e4728c892e577f6a3e05313302e0af), and `docs/api/06-payments.md` through `docs/api/09-gallery.md`. Planning and source inspection only. Runtime checks, implementation, review and publication are pending. The evidence edits are local and uncommitted.
+
+### A48-task28b - 2026-12-19 - Connect G7–G9 to Express
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, PowerShell, Node.js, Vite and Playwright.
+Model: GPT-6 (Codex).
+
+Asked for: Implement the G7–G9 client integration on the merged Express API. See `B46-task28b-task33-task29` in `brief.md`.
+
+Kept: Independent bookings and reminders loading, relative API URLs, existing Bearer sessions, and the server's validation and ownership checks.
+
+Changed: Replaced the mock checkout with the protected VNPay return and server-verified outcomes. Added checkout continuation and protected binary previews. Aligned staff upload to JPEG, PNG and WebP up to 5 MiB. Scoped shared in-flight reads to the active session.
+
+Rejected: Inferring photographer job completion from preview uploads. The customer booking response lacks job status. The current screen checks the visible prerequisites and displays the Express decision. Disabling checkout in advance for an unfinished job needs a reviewed readiness field.
+
+Checks: Production walkthrough verified local signed deposit cancellation, success and replay, reminder visibility, protected previews, gallery selection, refusal of early remaining payment, remaining payment success and receipt. The stable full contract run on port 3001 passed 110/121. Fresh per-file runs passed payments 11/17, reminders 3/3, jobs 5/5 and gallery 11/11. Chat and payment examples use fixed proposal IDs while Express returns generated IDs. Several combined-run failures also involve state left by prior files. The contracts, seed and existing server tests were preserved.
+
+Evidence: `client/src/pages/PaymentResultPage.jsx`, `client/src/utils/payments.js`, `client/src/components/BookingPreview.jsx`, and the local diff from `16321ed`. Real VNPay checkout and independent review are pending.
