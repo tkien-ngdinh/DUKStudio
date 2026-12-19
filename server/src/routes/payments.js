@@ -7,19 +7,22 @@ const pool = require('../db/pool');
 const { requireAuth } = require('../middleware/auth');
 const { ApiError } = require('../middleware/error');
 const { validate } = require('../middleware/validate');
+const { assertBookingTransition, loadBookingTransitionState } = require('../services/booking-state');
 const { checkClash } = require('../services/clash');
 const { reminderDueAt } = require('../services/reminder');
 const { buildPaymentUrl, toOffsetIso, verifyReturn } = require('../services/vnpay');
 const { lockScheduleResources } = require('./bookings');
 
 const DEPOSIT_PERCENTAGE = 30;
+const REMAINING_PERCENTAGE = 70;
 const PAYMENT_METHODS = ['bank_transfer', 'vnpay', 'momo'];
 
 function requiredString(message) {
   return z.string({ error: message }).min(1, message);
 }
 
-const depositSchema = z.object({
+// Unknown keys (amount, status, ...) are stripped: the server never reads them.
+const paymentSchema = z.object({
   bookingId: requiredString('Booking ID is required'),
   paymentMethod: requiredString('Payment method is required').refine(
     (value) => value === '' || PAYMENT_METHODS.includes(value),
@@ -74,7 +77,7 @@ async function withTransaction(work) {
 // (booking row, then schedule advisory locks), so the two paths cannot deadlock.
 async function lockBooking(client, column, value) {
   const { rows } = await client.query(
-    `SELECT id, code, customer_id, package_id, status, deposit_vnd,
+    `SELECT id, code, customer_id, package_id, status, deposit_vnd, remaining_vnd,
             to_char(shoot_date, 'YYYY-MM-DD') AS shoot_date,
             to_char(shoot_start, 'HH24:MI') AS shoot_start,
             to_char(makeup_start, 'HH24:MI') AS makeup_start,
@@ -93,55 +96,62 @@ function assertOwner(auth, customerId) {
   }
 }
 
-async function createDeposit(client, req, now) {
+// Deposit and remaining checkouts share the lookup, ownership, active-transaction and signing steps.
+async function createCheckout(client, req, now, kind) {
   const { bookingId, paymentMethod } = req.body;
   const booking = bookingId.includes('\0') ? undefined : await lockBooking(client, 'code', bookingId);
   if (!booking) throw new ApiError(404, `Booking ${bookingId} not found`);
   assertOwner(req.auth, booking.customer_id);
-  if (booking.status !== 'Chờ cọc 30%') {
-    throw new ApiError(409, 'This booking is not waiting for a deposit');
+
+  if (kind === 'deposit') {
+    if (booking.status !== 'Chờ cọc 30%') {
+      throw new ApiError(409, 'This booking is not waiting for a deposit');
+    }
+  } else {
+    // R6: the single transition table decides whether the balance can be paid yet.
+    assertBookingTransition(await loadBookingTransitionState(client, booking.id), 'initiate_remaining');
   }
 
   await client.query(
     `UPDATE payments SET status = 'expired'
-     WHERE booking_id = $1 AND kind = 'deposit' AND status = 'pending' AND expires_at <= $2`,
-    [booking.id, now],
+     WHERE booking_id = $1 AND kind = $2 AND status = 'pending' AND expires_at <= $3`,
+    [booking.id, kind, now],
   );
   const { rows: blocking } = await client.query(
     `SELECT status, expires_at FROM payments
-     WHERE booking_id = $1 AND kind = 'deposit'
+     WHERE booking_id = $1 AND kind = $2
        AND status IN ('pending', 'paid', 'paid_unapplied', 'reconciliation_pending')`,
-    [booking.id],
+    [booking.id, kind],
   );
   if (blocking.length > 0) {
     const pending = blocking.find((row) => row.status === 'pending' && row.expires_at);
     if (pending) {
-      throw new ApiError(409, `A deposit payment is already pending until ${toOffsetIso(pending.expires_at)}. Continue the existing payment.`);
+      throw new ApiError(409, `A ${kind} payment is already pending until ${toOffsetIso(pending.expires_at)}. Continue the existing payment.`);
     }
-    throw new ApiError(409, 'A deposit payment for this booking has already been received or is being checked');
+    throw new ApiError(409, `A ${kind} payment for this booking has already been received or is being checked`);
   }
 
-  const amount = booking.deposit_vnd;
+  const amount = kind === 'deposit' ? booking.deposit_vnd : booking.remaining_vnd;
   const checkout = buildPaymentUrl({
     config: gatewayConfig(),
     clock: () => now,
     amountVnd: amount,
-    orderInfo: `Deposit ${booking.code}`,
+    orderInfo: `${kind === 'deposit' ? 'Deposit' : 'Remaining'} ${booking.code}`,
     ipAddr: req.ip || '127.0.0.1',
   });
   await client.query(
     `INSERT INTO payments
        (txn_ref, booking_id, kind, amount_vnd, payment_method, redirect_url, expires_at, created_at)
-     VALUES ($1, $2, 'deposit', $3, $4, $5, $6, $7)`,
-    [checkout.txnRef, booking.id, amount, paymentMethod, checkout.url, checkout.expiresAt, now],
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [checkout.txnRef, booking.id, kind, amount, paymentMethod, checkout.url, checkout.expiresAt, now],
   );
 
   return {
     transactionId: checkout.txnRef,
     bookingId: booking.code,
-    type: 'deposit',
+    type: kind,
     amount,
-    percentage: DEPOSIT_PERCENTAGE,
+    percentage: kind === 'deposit' ? DEPOSIT_PERCENTAGE : REMAINING_PERCENTAGE,
     status: 'pending',
     expiresAt: checkout.expiresAt,
     redirectUrl: checkout.url,
@@ -211,6 +221,25 @@ async function resolveOutcome(client, booking, payment, params, now) {
   if (!paidAt) return 'reconciliation_pending';
   if (paidAt > payment.expires_at) return 'received_late';
 
+  return payment.kind === 'remaining'
+    ? resolveRemaining(client, booking)
+    : resolveDeposit(client, booking, now);
+}
+
+// A timely remaining capture applies only when the R6 table still allows it;
+// anything else (already settled, cancelled) is kept as an extra capture.
+async function resolveRemaining(client, booking) {
+  const state = await loadBookingTransitionState(client, booking.id);
+  try {
+    assertBookingTransition(state, 'confirm_remaining');
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) return 'captured_extra';
+    throw error;
+  }
+  return 'paid';
+}
+
+async function resolveDeposit(client, booking, now) {
   const { rows: captured } = await client.query(
     `SELECT 1 FROM payments
      WHERE booking_id = $1 AND kind = 'deposit' AND status IN ('paid', 'paid_unapplied')`,
@@ -253,6 +282,7 @@ async function describeResult(client, bookingId, payment, alreadyApplied) {
     booking: { id: booking.code, status: booking.status, paymentStatus },
   };
   if (alreadyApplied) result.booking.date = booking.shoot_date;
+  if (paid.has('remaining')) result.booking.selectionLocked = true;
 
   if (payment.status === 'failed') {
     result.message = 'Payment cancelled or failed; you can retry.';
@@ -298,10 +328,6 @@ async function applyReturn(client, req, now) {
       vnp_Amount: 'Amount does not match expected booking amount',
     });
   }
-  if (payment.kind !== 'deposit') {
-    throw new ApiError(409, 'Remaining balance payments are not available yet');
-  }
-
   // Expired and unresolved checkouts can still receive their first conclusive result.
   if (!['pending', 'expired', 'reconciliation_pending'].includes(payment.status)) {
     return describeResult(client, booking.id, payment, true);
@@ -326,10 +352,24 @@ function createPaymentsRouter({ paymentClock = () => new Date() } = {}) {
   router.post(
     '/deposit',
     requireAuth,
-    validate(depositSchema, 'body', 'Invalid payment payload'),
+    validate(paymentSchema, 'body', 'Invalid payment payload'),
     async (req, res, next) => {
       try {
-        const payment = await withTransaction((client) => createDeposit(client, req, paymentClock()));
+        const payment = await withTransaction((client) => createCheckout(client, req, paymentClock(), 'deposit'));
+        return res.status(200).json({ payment });
+      } catch (error) {
+        return next(error);
+      }
+    },
+  );
+
+  router.post(
+    '/remaining',
+    requireAuth,
+    validate(paymentSchema, 'body', 'Invalid payment payload'),
+    async (req, res, next) => {
+      try {
+        const payment = await withTransaction((client) => createCheckout(client, req, paymentClock(), 'remaining'));
         return res.status(200).json({ payment });
       } catch (error) {
         return next(error);

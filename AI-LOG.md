@@ -2950,6 +2950,37 @@ Checks: `npm run build` passed on Node.js 24.21.0 (Vite 6.4.6, 65 modules); the 
 
 Commit evidence: `d8a13a6` (`fix(client): isolate booking load from reminders`) is the focused source fix and `d51ca5d` (`docs(brief): record PR 37 review follow-up`) is the separate brief commit. Both were pushed to PR #37 on `kien/pa4-task-28a-client-api`; the published head at that push was `d51ca5ddc1f7fa09b179508fa4a065ad52bc2939`. The PR reply asking Uyên to review again is [here](https://github.com/tkien-ngdinh/DUKStudio/pull/37#issuecomment-7766890276). This entry is being committed separately; the requester authorized the push and review reply, and no merge was requested.
 
+### A42-task21b - 2026-12-17 - Implement the R4 and R8 70% remaining payment and its VNPay return
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, Node.js, npm, PostgreSQL and Docker.
+Model: Claude Sonnet 5.5.
+
+Asked for: Implement PA4 tracker task 21b (R4, R6 and R8, 70% remaining payment) from `docs/api/06-payments.md` in two steps: tests only, shown failing for the right reason, then the route. See B41-task21b in `brief.md`.
+
+Kept: The PA4 contract, seed, schema, package files, `docs/api/`, `server/src/services/booking-state.js` and every test that existed before. The `r4-deposit` and `r8-vnpay-return` tests were not changed.
+
+Changed:
+- Step 1, tests only: added `server/test/r4-remaining.test.js` with 12 R4 tests and 5 R8 tests. Callbacks are signed with a dummy `VNP_HASH_SECRET`, the shoot and the photo selection are set up with SQL, and every refusal is paired with a successful request. The tests cover the server-computed amount, the R6 order of checks (deposit, shoot, selection), a body carrying `amount` or `status`, ownership, validation, a second active checkout, an already paid booking, a signed return that marks the booking fully paid and locks the selection, a tampered amount, a missing signature, a replayed return and a failed return that allows a retry.
+- Step 2, implementation in `server/src/routes/payments.js`: `createDeposit` became `createCheckout(kind)` so both payment types share the lookup, ownership, active-checkout and signing steps, and `POST /api/payments/remaining` was added. The remaining route calls `loadBookingTransitionState` and `assertBookingTransition(state, 'initiate_remaining')` before creating the transaction, so no transition rule is repeated. The amount is `bookings.remaining_vnd`. The VNPay return no longer refuses the remaining type: after the shared signature, amount, replay and deadline checks it calls `assertBookingTransition(state, 'confirm_remaining')`, and a 409 there is recorded as `captured_extra`. A paid remaining result reports `selectionLocked: true`. Unknown body keys are stripped by the schema.
+
+Rejected: The first red run failed on `ECONNREFUSED` because no database was running. That was the wrong reason, so it was discarded and the red run was repeated once the database was started. Not built: the Admin `reconciliationPayments` field, the VNPay provider lookup and any Node.js 22 run.
+
+Assistant got wrong:
+- One committed test queried `SELECT kind, status FROM payments p JOIN bookings b`, and `status` exists in both tables, so the query failed with `column reference "status" is ambiguous`. It was reported first, not changed, because the requester had forbidden edits under `server/test`. The requester then asked for the fix: the columns were qualified as `p.kind` and `p.status`, and no assertion was changed. It is a separate test commit.
+
+Checks: With the database running, the 17 new tests all failed with `Route not found.` (`404`) on the missing remaining route, so the VNPay return assertions were not reached in the red run. After the route was added the unchanged tests passed 16 of 17, and the only failure was the ambiguous column in the test itself. After the test fix `npm test` passed 196/196 with 0 skipped and 0 todo. `git diff 4c64354 HEAD -- server/test` shows only the four-line SQL qualification, and no test contains `.skip`, `.only` or `todo`. These runs used Node.js 24.15.0 with PostgreSQL 17 in the `dukstudio-pg` container. The Node.js 22 run, `npm ci --ignore-scripts`, two seed runs, `node tools/contract-check.mjs`, the `BACKEND.md` checks, a real VNPay sandbox payment, review and merge are still pending.
+
+Known gap: A timely remaining capture that the transition table refuses is recorded as `captured_extra` without an Admin view, because the Admin `reconciliationPayments` field is not built.
+
+Review round, 2026-12-18: Dương Thị Bích Diệp's review of PR #39 at `02d72e4` had the state `CHANGES_REQUESTED` but listed no blocking finding. Her first non-blocking follow-up was valid: the `409` to `captured_extra` branch in `resolveRemaining` and the `received_late` outcome for a remaining payment had no direct test. Two R8 tests were added to `server/test/r4-remaining.test.js` and no source file changed:
+- `R8 second timely remaining capture is recorded as captured_extra`: a second checkout is captured after the first is `paid`, and the booking, the other payments, the jobs and the selection stay as they were.
+- `R8 late remaining payment is recorded as received_late and allows a new attempt`: a late result changes nothing and a new attempt then succeeds.
+
+The assistant got one thing wrong in the new test: it compared a payment snapshot that still held the pending second checkout with one that did not, so the first run failed 197 of 198 on that comparison, not on the code. The comparison now leaves out the second checkout on both sides; no assertion was weakened. The requester asked that the code not be broken to show a red run, so none was made; both tests exercise behavior that already existed and passed once the comparison was fixed. With the database running, `npm test` passed 198/198 with 0 skipped and 0 todo on Node.js 24.15.0 and PostgreSQL 17, and no test contains `.skip`, `.only` or `todo`. The review's other two follow-ups, the Admin `reconciliationPayments` field with the provider lookup and the pending acceptance checks (Node.js 22, `npm ci --ignore-scripts`, two seed runs, `contract-check`, a real sandbox payment), stay pending.
+
+Commit evidence: `4c64354` is the test commit, `c6402ef` is the test fix and `8cfeeda` is the implementation commit, made by the contributor under their own Git identity with the tests first. `4876ea4` is the review-round test commit. This entry is committed separately.
+
 ### A43-task22 - 2026-12-17 - Implement R9 reminders (npm run reminders and GET /api/reminders)
 
 Contributor: Nguyễn Thanh Hạ Uyên (24120243).
@@ -2976,7 +3007,69 @@ Known gap: if the process dies after the mail was accepted and before the commit
 
 Commit evidence: `99f413c` is the test commit. `cf8f760` retires the skeleton test. `a2c17a2` is the implementation commit. The contributor made them under their own Git identity. The paired brief entry is B42-task22.
 
-### A44-task22 - 2026-12-18 - Address the PR #40 review of the R9 reminders
+### A44-g8-staff-jobs - 2026-12-17 - Verify and test G8 Staff Jobs (`GET /api/staff/jobs`, `PATCH /api/staff/jobs/:id`)
+
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen (Medium).
+
+Asked for: I asked the assistant to inspect `origin/main` readiness for G8 (`GET /api/staff/jobs`, `PATCH /api/staff/jobs/:id`), write dedicated end-to-end integration and validation tests in `server/test/staff-jobs.test.js`, and verify against fresh-seed `08-jobs.md` contract checks and a live `/staff/jobs` UI walkthrough using a real deposited booking (STT 15 + STT 21) plus S4 and R6 coordination. See `B43-g8-staff-jobs` in `brief.md`.
+
+Kept: `server/src/routes/jobs.js` (already merged on `origin/main` in `d206364` and `7884737`), `server/test/s4-ownership.test.js`, `server/db/schema.sql`, `server/scripts/seed.js`, `docs/api/`, and `client/src/pages/StaffJobsPage.jsx`.
+
+Changed:
+- I branched `diep/g8-staff-jobs` from `origin/main` (`1737391`, later rebased onto `f15fff0`).
+- The assistant drafted `server/test/staff-jobs.test.js` (`9cbd296`) with three tests covering:
+  1. End-to-end job creation via STT 15 + STT 21 (`POST /api/bookings` + `POST /api/payments/deposit` + signed `POST /api/payments/vnpay/return`), chronological `GET /api/staff/jobs` listing, `makeup` (`Khu trang điểm, tầng 1`) vs `photographer` (`Phòng B` / `Tại chỗ`) fields, and empty list for `staff3`.
+  2. Preview upload `previewsCount` increment, R7 reschedule/cancel reflection (`409` on `PATCH` for cancelled booking), `clock.js` `updatedAt`, unchanged booking status, and R6 70% remaining-payment gate.
+  3. S4 `401`/`403`/`404` (`job-999`, `%00` NUL byte) and `400` `One Error Shape` validation (invalid/missing `status`, array body, malformed JSON, unknown fields, `__proto__`).
+- Updated `server/test/staff-jobs.test.js` (`472a714`) to pass `participantCount: 10` for per-person package `pkg-ky-yeu` in `POST /api/conversations` and to verify the R6 70% gate via `loadBookingTransitionState` and `assertBookingTransition` (`server/src/services/booking-state.js`).
+
+Rejected:
+- Editing `client/src/pages/StaffJobsPage.jsx` inside G8: the client upload-picker mismatch (`10MB` / `JPEG+PNG` vs `5 MiB` / `JPEG+PNG+WebP` in `docs/api/08-jobs.md`) belongs to Task 28b (Batch 2 client integration) per `AGENTS.md` file ownership; I recorded it as a handoff note only.
+- Adding an uncontracted `409` refusal when `PATCH /api/staff/jobs/:id` targets a `Hoàn thành` booking without a prior `docs/api/08-jobs.md` `## Changes` commit.
+
+Assistant got wrong:
+1. Initial `server/test/staff-jobs.test.js` (`9cbd296`) omitted `participantCount` when creating a `pkg-ky-yeu` (`price_unit = 'người'`) conversation and attempted `POST /api/payments/remaining`, which was not yet merged when `9cbd296` was drafted.
+2. Initial local test run failed with `ECONNREFUSED 127.0.0.1:5432` because PostgreSQL was not running yet, and the first live deposit walkthrough hit `500` because `server/.env` lacked `VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_URL`, and `VNP_RETURN_URL`.
+
+Which check caught it:
+1. Running `node --env-file=.env --test test/staff-jobs.test.js` after starting PostgreSQL failed on `POST /api/conversations` (`400 !== 201` at lines 127 and 246) and `POST /api/payments/remaining` (`404 !== 409` at line 342).
+2. Live `POST /api/payments/deposit` returned `500` (`VNP_TMN_CODE, VNP_HASH_SECRET, VNP_URL and VNP_RETURN_URL must be set.`).
+
+What I told it / fix:
+- I had the assistant update `server/test/staff-jobs.test.js` (`472a714`) to supply `participantCount: 10` for `pkg-ky-yeu` and assert the R6 70% gate directly via `loadBookingTransitionState` + `assertBookingTransition`, then re-ran `npm test`.
+- I started PostgreSQL and provided sandbox `VNP_*` values in the server process environment for the live walkthrough without modifying `.env`.
+
+Checks:
+- `npm run seed` run twice consecutively in `server/`: both exited `0` (`GradStudio seed complete.`).
+- `npm test` in `server/`: passed `182/182` across `19` suites (`3/3` in `staff-jobs.test.js`, `0` fail, `0` skipped, `0` todo, `0` cancelled).
+- `node --dns-result-order=ipv4first tools/contract-check.mjs --base http://localhost:3001 --only 08-jobs.md --strict-values`: passed `5/5` examples (`0` FAIL).
+- Live UI walkthrough on `http://localhost:5173/staff/jobs` (proxying `/api` to `http://localhost:3001` on freshly seeded PostgreSQL): unauthenticated access redirected to `/login`; after creating `GS-1024` (STT 15) and completing signed VNPay deposit (STT 21), both `tuan` (`job-GS-1024-photographer`) and `mai` (`job-GS-1024-makeup`) updated `Chưa bắt đầu` -> `Đang làm` -> `Hoàn thành` (`200`), persisted across page reload, with zero console or failed network requests (`>= 400`).
+
+Commit evidence: `9cbd296` (`test(G8): add end-to-end staff jobs integration and validation tests`) and `472a714` (`test(G8): pass participantCount for pkg-ky-yeu and verify R6 gate via booking-state`) on `diep/g8-staff-jobs`.
+
+### A45-g8-pr38-review-fix - 2026-12-18 - Address PR #38 review findings on `diep/g8-staff-jobs`
+
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen (Medium).
+
+Asked for: I asked the assistant to check Kiên's review findings on PR #38 (`6404301651` and `6404661601`) against `AGENTS.md` and the codebase, assess whether they affected the PA#4 rubric, and apply the confirmed test and rebase/evidence fixes.
+
+Kept: `server/src/routes/jobs.js`, `server/test/s4-ownership.test.js`, `client/`, `docs/api/`, `server/db/schema.sql`, and `server/scripts/seed.js`.
+
+Changed:
+- I had the assistant update `server/test/staff-jobs.test.js` (`19a4d30`) to add real S1 SQL-injection probes (`' OR '1'='1`, `'; DROP TABLE users; --`) on `GET /api/staff/jobs?status=...` (`200` scoped to caller) and `PATCH /api/staff/jobs/:id` (`404 NOT_FOUND`) followed by a positive control `PATCH` (`200`), and to harden the `__proto__` assertion (`error.fields` + `({}).polluted === undefined`) plus JSON `null` and `Content-Type: text/plain` (`400 BAD_REQUEST`) checks.
+- I rebased `diep/g8-staff-jobs` onto `origin/main` (`f15fff0`), preserved PR #39's `A42-task21b`/`B41-task21b`, and renumbered PR #38's entries sequentially to `A44-g8-staff-jobs`/`A45-g8-pr38-review-fix` in `AI-LOG.md` and `B43-g8-staff-jobs`/`B44-g8-pr38-review-fix` in `brief.md`.
+
+Checks:
+- I inspected `git diff -- server/test` before finalizing `19a4d30`.
+- Local `npm test` after `19a4d30` had `38` passed / `144` failed (`ECONNREFUSED 127.0.0.1:5432`) because PostgreSQL 17 was offline locally; Kiên's Round 2 verification on PostgreSQL `17.12` (`2a0b40e` and `f15fff0`) passed `182/182` across `19` suites (`3/3` in `staff-jobs.test.js`), `5/5` on `08-jobs.md` (`--strict-values`), and `22/22` across `staff-jobs.test.js` + `r4-remaining.test.js` on `origin/main` (`f15fff0`).
+
+Commit evidence: `19a4d30` (`test(G8): add S1 SQLi probes and harden payload validation assertions`) and this separate `log:` commit on `diep/g8-staff-jobs`.
+
+### A46-task22 - 2026-12-18 - Address the PR #40 review of the R9 reminders
 
 Contributor: Nguyễn Thanh Hạ Uyên (24120243).
 Tool: Claude Code, Git, GitHub CLI, Node.js, npm, PostgreSQL and Docker.
