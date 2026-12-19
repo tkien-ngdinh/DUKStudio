@@ -3244,3 +3244,21 @@ Rejected: Marking the shared Task 33 complete before the other contributors' evi
 Checks: Re-read all three tracker rows and verified the status values, original dropdown options, appended notes, and unchanged dependency formulas. Task 29's dependency cell still reads `Chờ STT: 28b` because it is tied to formal completion in the sheet. GitHub confirmed PR #41 was open, in draft, and requested review from `bicdiep`. The updated description cites the previous live checkout, production walkthrough, and security checks. This was a review and tracker update.
 
 Evidence: [Draft PR #41](https://github.com/tkien-ngdinh/DUKStudio/pull/41), [PA4 tracker rows 32–37](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E32:J37), source commits `82170a1` and `3a87c5a`, and bundle commit `b2d6a57`. Kiên authorized the evidence commits and branch push. Diệp's review and Uyên's shared documentation integration remain pending.
+
+### A55-pr41-review - 2026-12-20 - Verify checkout navigation and session recovery
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub CLI, Node.js 22.24.0, Vite and Playwright (Edge).
+Model: GPT-6 (Codex).
+
+Asked for: Address Uyên's five review points on PR #41, push the revision and reply to request another review. See `B49-pr41-review` in `brief.md`.
+
+Kept: The existing login and protected-route code retains the full VNPay return URL in router history state. Express verifies the callback after login. Uyên is the sole requested reviewer on the open, ready-for-review PR and owns the combined Task 33 documentation.
+
+Changed: The deposit and balance buttons stay disabled once sandbox navigation starts. A checkout failure allows a retry. Back navigation to a cached checkout reloads the current booking. Rebuilt the production bundle and added the common sandbox destination and the proposed PA5 `jobCompleted` booking field to `BACKEND.md`.
+
+Rejected: Releasing the checkout controls in `finally`. A browser check on the previous production build held the gateway navigation open and observed both buttons enabled again.
+
+Checks: Built 67 modules with Vite and ran the same four Playwright scenarios against Vite preview with controlled API and gateway responses. Both checkout pages allowed retry after HTTP 409, kept the button disabled during navigation, and recovered after Back. A 401 on session verification and a separate 401 on the payment return each led to login. After refreshing the login page and signing in, the original encoded query was restored and one callback with the expected values and new session reached the verification endpoint. All four scenarios passed.
+
+Evidence: Source `a1c73c0`, build `d59f4e6`, and backend notes `4168b9e`. A48 and A50 describe the earlier local stage. A53 records successful live NCB payments for both amounts, and A54 records the initial draft handoff. Kiên subsequently selected Uyên for review. The earlier full suite took 576.3 seconds (Task 36), and the contract checker passed 110/121 (Task 30). These figures are from the earlier acceptance run. [Uyên's review](https://github.com/tkien-ngdinh/DUKStudio/pull/41#issuecomment-7869503548)
