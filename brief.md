@@ -1374,3 +1374,59 @@ Tool: Antigravity.
 Model: Gemini 4 Hydrogen (Medium).
 
 Review follow-up: I worked with the assistant to review Kiên's PR #38 feedback (`6404301651` and `6404661601`) and address the confirmed test, rebase, and evidence gaps. The assistant added S1 SQL-injection probes, `__proto__` `error.fields` / prototype-pollution assertions, and JSON `null` / `text/plain` payload checks to `server/test/staff-jobs.test.js` (`19a4d30`). I rebased `diep/g8-staff-jobs` onto `origin/main` (`f15fff0`), preserved PR #39's `A42-task21b`/`B41-task21b`, and renumbered PR #38's entries to `A44`/`A45` (`AI-LOG.md`) and `B43`/`B44` (`brief.md`). Local `npm test` ran `182` tests (`38` passed, `144` failed with `ECONNREFUSED 127.0.0.1:5432` while PostgreSQL 17 was offline); Kiên's Round 2 verification on PostgreSQL `17.12` passed `182/182`, `5/5` on `08-jobs.md` (`--strict-values`), and `22/22` across `staff-jobs.test.js` + `r4-remaining.test.js` on `f15fff0`. Related AI-log entry: A45-g8-pr38-review-fix.
+
+
+### B45-task28b-task33-plan - Plan Batch 2 integration and the backend security documentation handoff
+
+Date: 2026-12-19 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, PowerShell, Git, GitHub and Google Sheets.
+Model: GPT-6 (Codex).
+
+The PA4 team tracker identifies Task 28b as the G7–G9 client integration, covering VNPay checkout and result verification, reminders, staff jobs and preview upload, and customer gallery selection and receipt. Task 33 is the shared Rules and checks contribution to BACKEND.md. Kiên owns JWT and S1–S3. Task 29 is the subsequent production build and full G1–G11 walkthrough.
+
+Prompt
+
+~~~text
+Review the project links, the updated course materials and API contracts, and the previous milestone artifacts in the parent workspace. Prepare a plan Codex can execute for the next ready assignment, PA4 Task 28b, with a detailed list of the actions I must perform myself. Check my other ready task in the team tracker and determine whether both can be completed in one session.
+~~~
+
+Planning decision. Run Task 28b and Kiên's portion of Task 33 in one execution session. Keep the client changes reviewable and give Uyên reproducible JWT and S1–S3 evidence for the BACKEND.md integration she owns under Task 32. Verify the real API on Node 22 and local PostgreSQL 17, with protected preview access, separate reminder errors, server-verified payment results, and persistence after a restart without reseeding. Keep reviewer approval, interactive sandbox steps and submission evidence explicit.
+
+Follow-up. Include Task 29 in the same session after Task 28b passes its implementation checks. Generate `client/dist/` as a separate change and run the seven-account G1–G11 walkthrough in Vite preview against Express, with offline local checks and a real VNPay sandbox pass. Reopen the same data after restarting Express without a seed. If the reviewed source changes, rebuild the affected candidate and repeat the relevant production checks.
+
+Related AI-log entry `A47-task28b-task33-plan`. Planning work only. No new source commit.
+
+### B46-task28b-task33-task29 - Execute Batch 2 integration, document security checks and build the production client
+
+Date: 2026-12-19 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, PowerShell, Node.js, PostgreSQL, Vite and Playwright.
+Model: GPT-6 (Codex).
+
+Prompt
+
+~~~text
+Execute PA4 Task 28b, my JWT and S1–S3 contribution to Task 33, and Task 29 in the same session. Carry out the automatable work, tell me what requires my participation and record the results using write-ai-evidence.
+~~~
+
+Execution decisions. Work from integrated upstream `16321ed` in a separate Kiên worktree after checkpointing the planning diff. Wire the client to the existing Express contracts. Prepare the four security rows for Uyên and build the production client separately from the source change. Verify the production build on Express and PostgreSQL, including all seven role landings and a restart without reseeding. The requester confirmed the team's VNPay merchant configuration is unavailable, so the real gateway transaction stays pending. Use isolated test-only credentials for local verification.
+
+Related AI-log entries `A48-task28b`, `A49-task33-kien` and `A50-task29`.
+
+### B47-task29-live-vnpay - Finish live payment and production acceptance
+
+Date: 2026-12-19 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, PowerShell, Node.js, PostgreSQL, Vite and Playwright.
+Model: GPT-6 (Codex).
+
+Prompt
+
+~~~text
+Finish the live 30% deposit and 70% balance payment tests and verify the flow from the built client. After the checks pass, commit the work in separate parts, push the branch, and open a draft pull request for Diệp to review. Leave the pull request unmerged.
+~~~
+
+Checks. The production client completed both VNPay sandbox checkouts through the gateway's NCB method. Express returned HTTP 200 and recorded both payments as paid. Replaying the deposit return preserved a single reminder. The remaining payment locked photo selection. The gallery completed after receipt, and the booking remained fully paid and completed after restarting Express without reseeding. The G1–G11 production regression passed with all seven demo accounts and included reminder idempotency through a loopback mail catcher.
+
+Commit evidence. Customer integration `82170a1`, staff upload `3a87c5a`, production bundle `b2d6a57`. See AI-log entry `A53-task29-live-payments`.
