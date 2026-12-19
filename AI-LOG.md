@@ -3092,3 +3092,24 @@ Assistant got wrong:
 Checks: With the database running, the new test failed with `SMTP_PORT=0 must be refused: 0 !== 1`, so the missing range check was the cause. After the fix `r9-reminders.test.js` passed 7/7 and `npm test` passed 185/185 with no skipped or todo tests, on Node.js 24.15.0 with PostgreSQL 17. The six earlier R9 tests were unchanged, so the test diff is the added test only. A Node.js 22 run, the contract check of `07-reminders.md` and the merge with `main` are not done yet.
 
 Commit evidence: `d234aae` is the test commit and `15d35c6` is the fix commit. `5c2e60a` is the first log commit for this entry, and `933fcb0` merges `main` into the branch, which moved this entry from A44-task22 to A46-task22 because A44 was already used by the G8 entry. The contributor made the commits under their own Git identity with the test first. The paired entry for the original work is A43-task22.
+
+
+### A47-task28b-task33-plan - 2026-12-19 - Plan G7–G9 integration and security documentation
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, PowerShell, Git, GitHub and Google Sheets.
+Model: GPT-6 (Codex).
+
+Asked for: Review the course materials, prior submissions, project references and live PA4 tracker. Plan Task 28b, identify the second ready assignment, and list the contributor's manual steps. See `B45-task28b-task33-plan` in `brief.md`.
+
+Kept: The merged Task 28a client integration as the starting point for G7–G9 and the team's section ownership in BACKEND.md.
+
+Changed: Prepared a single execution plan for Task 28b, the G7–G9 client integration, and Kiên's Task 33 contribution, the JWT and S1–S3 Rules and checks rows. The plan calls for an isolated checkout based on the latest upstream main, an Express/PostgreSQL browser walkthrough, and a separate handoff of the security rows to Uyên for Task 32. It records the human review, sandbox interaction, and submission steps.
+
+Changed after follow-up: Kiên asked to include Task 29. The plan now goes directly from the verified Task 28b source to a tracked production rebuild and seven-account G1–G11 walkthrough in the same session. Task 33 still supplies the four security rows to Uyên.
+
+Rejected: Mixing the generated Task 29 files into the Task 28b source change. The tracker dependency controls the build order, and the production build receives its own change and verification evidence.
+
+Checks: Read PA4 tracker rows 31–37 and verified Tasks 28b and 33 were ready and Task 29 depended on 28b. `git ls-remote origin refs/heads/main` returned `16321ed`; GitHub showed the payment, jobs and reminders pull requests merged and no BACKEND.md in that tree. Inspected the relative API wrapper, the remaining mock payment action, the 10 MB JPEG/PNG picker, the reminders response fields and the existing JWT/S1–S3 tests. The official local deadline differs from later dates in the tracker, and the signed-in Classroom deadline could not be verified.
+
+Evidence: [PA4 tracker rows 31–37](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=B31:J37), [verified upstream revision](https://github.com/tkien-ngdinh/DUKStudio/tree/16321ede05e4728c892e577f6a3e05313302e0af), and `docs/api/06-payments.md` through `docs/api/09-gallery.md`. Planning and source inspection only. Runtime checks, implementation, review and publication are pending. The evidence edits are local and uncommitted.
