@@ -2981,6 +2981,32 @@ The assistant got one thing wrong in the new test: it compared a payment snapsho
 
 Commit evidence: `4c64354` is the test commit, `c6402ef` is the test fix and `8cfeeda` is the implementation commit, made by the contributor under their own Git identity with the tests first. `4876ea4` is the review-round test commit. This entry is committed separately.
 
+### A43-task22 - 2026-12-17 - Implement R9 reminders (npm run reminders and GET /api/reminders)
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, Node.js, npm and PostgreSQL.
+Model: Claude Sonnet 5.5.
+
+Asked for: Implement PA4 tracker task 22 (R9) in two steps: tests only, shown failing for the right reason; then `npm run reminders` and `GET /api/reminders`. See B42-task22 in `brief.md`.
+
+Kept: The PA4 contract, seed, schema, `docs/api/` and every test that existed before, apart from the one skeleton test named below. The committed R9 tests were not changed after their test commit.
+
+Changed:
+- Step 1, tests only: added `server/test/r9-reminders.test.js` with six R9 tests. They run `scripts/reminders.js` as its own process, as `npm run reminders` does, and pass `APP_NOW` and the SMTP settings through the environment. A local SMTP server captures the mail, so no real mail is sent. Each refusal (not due, cancelled, mail failure) is paired with a request that sends.
+- Retired the skeleton test `R9 reminders skeleton accepts argv and exits with code 0` from `server/test/mail.test.js`, in its own commit. It asserted that the placeholder script returned 0 synchronously. The real dispatcher needs the database and is asynchronous, and exit code 0 is now asserted by every case in the new file.
+- Step 2, implementation: `dispatchDueReminders` in `server/src/services/reminder.js` locks one due reminder per transaction with `FOR UPDATE SKIP LOCKED`, sends the mail through `services/mail.js` and sets `sent_at` only afterwards, so a failed mail is retried and a rerun or a concurrent run cannot send twice. Only a booking in the state `Đã đặt lịch` is reminded. `server/scripts/reminders.js` uses `clock.now()` and exits 1 when a mail failed or the SMTP settings are missing. `server/src/routes/reminders.js` adds `GET /api/reminders`, customer only, with the owner and the cancelled filter inside the query. `server/src/config/env.js` exposes the SMTP values and `package.json` gained the `reminders` script.
+
+Rejected: Nothing from the agent was reverted. Not built: reminders for a rescheduled booking beyond what R7 already updates, and in-app delivery other than the list endpoint.
+
+Assistant got wrong:
+- Its first concurrency probe reported 0 reminders and 0 mails because the full suite had reset the database before the probe ran, so it proved nothing. It was repeated after a fresh R9 run and then showed one send for three parallel runs. No defect in the shipped code was caught by this.
+
+Checks: Before the implementation the six new tests all failed for the intended reasons: `0 !== 1` mails for the four dispatch tests and `404 !== 200` for `GET /api/reminders`. After the implementation the same file, unchanged, passed 6/6 and `npm test` passed 184/184 with no skipped or todo tests. `git diff -- server/test docs` was empty for the implementation. A temporary script outside the repository ran three dispatch runs in parallel against one due reminder with a 300 ms mail delay: the mail was sent once. These runs used Node.js 24.15.0 with PostgreSQL 17.12. `npm run reminders` with the local `.env` stops with a clear message because `SMTP_*` is not set; a real send through Mailpit, the Node.js 22 run, the contract check of `07-reminders.md` and review are still pending.
+
+Known gap: if the process dies after the mail was accepted and before the commit, that reminder is sent again on the next run. This favours a repeated reminder over a lost one. The `sendAt` example in `docs/api/07-reminders.md` (`12:00:00Z`) disagrees with R4 (`06:00:00Z`) and was reported to the contract owner, not changed here.
+
+Commit evidence: `99f413c` is the test commit. `cf8f760` retires the skeleton test. `a2c17a2` is the implementation commit. The contributor made them under their own Git identity. The paired brief entry is B42-task22.
+
 ### A44-g8-staff-jobs - 2026-12-17 - Verify and test G8 Staff Jobs (`GET /api/staff/jobs`, `PATCH /api/staff/jobs/:id`)
 
 Contributor: Dương Thị Bích Diệp (24120247).
@@ -3042,3 +3068,27 @@ Checks:
 - Local `npm test` after `19a4d30` had `38` passed / `144` failed (`ECONNREFUSED 127.0.0.1:5432`) because PostgreSQL 17 was offline locally; Kiên's Round 2 verification on PostgreSQL `17.12` (`2a0b40e` and `f15fff0`) passed `182/182` across `19` suites (`3/3` in `staff-jobs.test.js`), `5/5` on `08-jobs.md` (`--strict-values`), and `22/22` across `staff-jobs.test.js` + `r4-remaining.test.js` on `origin/main` (`f15fff0`).
 
 Commit evidence: `19a4d30` (`test(G8): add S1 SQLi probes and harden payload validation assertions`) and this separate `log:` commit on `diep/g8-staff-jobs`.
+
+### A46-task22 - 2026-12-18 - Address the PR #40 review of the R9 reminders
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code, Git, GitHub CLI, Node.js, npm, PostgreSQL and Docker.
+Model: Claude Sonnet 5.5.
+
+Asked for: Fix the review of PR #40 (Task 22, see A43-task22). Bích Diệp approved the PR and left one non-blocking note: `scripts/reminders.js` accepted `SMTP_PORT` values of 0 and above 65535, so a run with no due reminder exited 0 on a broken configuration.
+
+Kept: The contract, seed, schema, `docs/api/`, the mail service and the six R9 tests from A43-task22, which were not changed.
+
+Changed:
+- Test first: added `R9 an SMTP port outside 1-65535 is refused even when nothing is due` to `server/test/r9-reminders.test.js`. It runs the command with a valid port and nothing due (exit 0), then with ports 0, 65536 and 70000 (exit 1, message names `SMTP_PORT`, no mail sent, `sent_at` unchanged).
+- Fix: `server/scripts/reminders.js` now requires an integer port from 1 to 65535 before it connects to the database or the SMTP server, and the message says `SMTP_PORT (1-65535)`.
+
+Rejected: Nothing from the agent was reverted. The review's other points (the `sendAt` example in `docs/api/07-reminders.md`, the merge conflict with PR #39 at the end of `AI-LOG.md` and `brief.md`, Node.js 22 and the `BACKEND.md` row) are outside this fix and stay open.
+
+Assistant got wrong:
+- Mistake: the original port check in A43-task22 used `Number.isInteger` alone, so 0 and 70000 passed until the mail service rejected them, and only when a reminder was due. The reviewer found it. Fix: the range check above, with a test that fails on the old code.
+- Mistake: the first red run of the new test failed with `ECONNREFUSED` because Docker Desktop and the `dukstudio-pg` container were stopped. That was the wrong reason, so the run was discarded. Docker Desktop and the container were started and the test was run again before the red result counted.
+
+Checks: With the database running, the new test failed with `SMTP_PORT=0 must be refused: 0 !== 1`, so the missing range check was the cause. After the fix `r9-reminders.test.js` passed 7/7 and `npm test` passed 185/185 with no skipped or todo tests, on Node.js 24.15.0 with PostgreSQL 17. The six earlier R9 tests were unchanged, so the test diff is the added test only. A Node.js 22 run, the contract check of `07-reminders.md` and the merge with `main` are not done yet.
+
+Commit evidence: `d234aae` is the test commit and `15d35c6` is the fix commit. `5c2e60a` is the first log commit for this entry, and `933fcb0` merges `main` into the branch, which moved this entry from A44-task22 to A46-task22 because A44 was already used by the G8 entry. The contributor made the commits under their own Git identity with the test first. The paired entry for the original work is A43-task22.

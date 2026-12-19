@@ -6,7 +6,12 @@ const {
   APP_NOW,
   DATABASE_URL,
   JWT_SECRET,
+  MAIL_FROM,
   PORT = '3001',
+  SMTP_HOST,
+  SMTP_PASS,
+  SMTP_PORT,
+  SMTP_USER,
   UPLOAD_DIR,
   VNP_HASH_SECRET,
   VNP_RETURN_URL,
@@ -35,11 +40,19 @@ if (uploadDir.includes('\0') || !outsideSource) {
   process.exit(1);
 }
 
+// SMTP settings are optional for the API and required only by `npm run reminders`.
+const smtpPort = SMTP_PORT?.trim() ? Number(SMTP_PORT) : undefined;
+
 module.exports = Object.freeze({
   APP_NOW,
   DATABASE_URL,
   JWT_SECRET,
+  MAIL_FROM,
   PORT: port,
+  SMTP_HOST,
+  SMTP_PASS,
+  SMTP_PORT: smtpPort,
+  SMTP_USER,
   UPLOAD_DIR: uploadDir,
   VNP_HASH_SECRET,
   VNP_RETURN_URL,
