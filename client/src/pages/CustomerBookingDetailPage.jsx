@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { apiFetch } from '../api/client.js';
 import { EmptyState, ErrorState, LoadingState } from '../components/DataStates.jsx';
-import { formatDate, formatMoney } from '../utils/format.js';
+import { formatDate, formatDateTime, formatMoney } from '../utils/format.js';
+import { getActivePayment, goToSandbox } from '../utils/payments.js';
 import { getOnce } from '../utils/requests.js';
 
 export default function CustomerBookingDetailPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
 
   const [bookingState, setBookingState] = useState({
     phase: 'loading',
@@ -26,11 +26,11 @@ export default function CustomerBookingDetailPage() {
     document.title = `DUKStudio — Chi tiết booking ${id || ''}`;
   }, [id]);
 
-  const loadBooking = useCallback(async () => {
+  const loadBooking = useCallback(async ({ keepPaymentError = false } = {}) => {
     if (!id) return;
     const reqId = ++requestId.current;
     setBookingState((prev) => ({ ...prev, phase: 'loading', notFound: false, message: '' }));
-    setDepositError(null);
+    if (!keepPaymentError) setDepositError(null);
 
     try {
       const data = await getOnce(`/api/bookings/${encodeURIComponent(id)}`);
@@ -79,48 +79,30 @@ export default function CustomerBookingDetailPage() {
     };
   }, [loadBooking]);
 
-  const handleInitiateDeposit = async (e) => {
-    e.preventDefault();
-    if (depositSubmitting || !bookingState.booking) return;
+  const { phase, booking, notFound, message } = bookingState;
+  const activeDeposit = getActivePayment(booking, 'deposit');
+
+  const handleInitiateDeposit = async (event) => {
+    event.preventDefault();
+    if (depositSubmitting || booking?.id !== id || booking.unappliedDeposit) return;
 
     setDepositSubmitting(true);
     setDepositError(null);
-
+    const pendingId = requestId.current;
     try {
-      const res = await apiFetch('/api/payments/deposit', {
+      const payment = getActivePayment(booking, 'deposit') ?? (await apiFetch('/api/payments/deposit', {
         method: 'POST',
-        body: {
-          bookingId: bookingState.booking.id,
-          paymentMethod
-        }
-      });
-
-      const payment = res?.payment;
-      if (payment && payment.redirectUrl) {
-        const txPayload = {
-          ...payment,
-          paymentMethod
-        };
-        try {
-          sessionStorage.setItem('dukstudio_pending_tx', JSON.stringify(txPayload));
-          sessionStorage.removeItem('dukstudio_last_terminal_tx');
-        } catch {
-          // ignore storage failure
-        }
-        navigate(payment.redirectUrl, {
-          state: { transaction: txPayload }
-        });
-      } else {
-        throw new Error('Máy chủ không trả về địa chỉ chuyển hướng thanh toán.');
-      }
-    } catch (err) {
-      setDepositError(err?.message || 'Không thể khởi tạo giao dịch thanh toán cọc.');
+        body: { bookingId: booking.id, paymentMethod }
+      }))?.payment;
+      if (requestId.current === pendingId) goToSandbox(payment?.redirectUrl);
+    } catch (error) {
+      if (requestId.current !== pendingId) return;
+      setDepositError(Object.values(error.fields ?? {}).join(' ') || error.message);
+      if (error.status === 409 || activeDeposit) await loadBooking({ keepPaymentError: true });
+    } finally {
       setDepositSubmitting(false);
     }
   };
-
-  const { phase, booking, notFound, message } = bookingState;
-
   return (
     <div className="page-main">
       <nav className="booking-detail-nav" aria-label="Điều hướng">
@@ -219,63 +201,33 @@ export default function CustomerBookingDetailPage() {
             </div>
 
             <div className="booking-package-bottom package-bottom">
-              {booking.status === 'Chờ cọc 30%' ? (
+              {depositError && <div className="form-banner-error" role="alert">{depositError}</div>}
+              {booking.unappliedDeposit ? (
+                <p role="status">
+                  Đã nhận cọc {formatMoney(booking.unappliedDeposit.amount)} nhưng lịch vừa bị trùng, studio sẽ liên hệ đổi giờ.
+                </p>
+              ) : booking.status === 'Đã hủy' ? (
+                <p role="status">{booking.cancelReason || 'Booking đã hủy.'}</p>
+              ) : booking.status === 'Chờ cọc 30%' ? (
                 <>
                   <p className="booking-hold-warning">
                     <strong>Lịch chưa được giữ.</strong> Studio chỉ giữ lịch sau khi bạn đặt cọc 30% thành công và studio kiểm tra lại nhân sự, phòng chụp.
                   </p>
 
                   <form className="booking-detail-actions" onSubmit={handleInitiateDeposit}>
-                    <fieldset className="payment-method-fieldset">
-                      <legend className="payment-method-legend">Chọn phương thức thanh toán</legend>
-                      <div className="payment-methods-options">
-                        <label className="payment-method-option" htmlFor="method-bank">
-                          <input
-                            type="radio"
-                            id="method-bank"
-                            name="paymentMethod"
-                            value="bank_transfer"
-                            checked={paymentMethod === 'bank_transfer'}
-                            onChange={(e) => setPaymentMethod(e.target.value)}
-                            disabled={depositSubmitting}
-                          />
-                          <span className="payment-method-label">Chuyển khoản ngân hàng</span>
-                        </label>
-
-                        <label className="payment-method-option" htmlFor="method-vnpay">
-                          <input
-                            type="radio"
-                            id="method-vnpay"
-                            name="paymentMethod"
-                            value="vnpay"
-                            checked={paymentMethod === 'vnpay'}
-                            onChange={(e) => setPaymentMethod(e.target.value)}
-                            disabled={depositSubmitting}
-                          />
-                          <span className="payment-method-label">Cổng VNPAY</span>
-                        </label>
-
-                        <label className="payment-method-option" htmlFor="method-momo">
-                          <input
-                            type="radio"
-                            id="method-momo"
-                            name="paymentMethod"
-                            value="momo"
-                            checked={paymentMethod === 'momo'}
-                            onChange={(e) => setPaymentMethod(e.target.value)}
-                            disabled={depositSubmitting}
-                          />
-                          <span className="payment-method-label">Ví MoMo</span>
-                        </label>
-                      </div>
-                    </fieldset>
-
-                    {depositError && (
-                      <div className="form-banner-error" role="alert">
-                        {depositError}
+                    {activeDeposit ? (
+                      <p>Giao dịch đang chờ thanh toán đến {formatDateTime(activeDeposit.expiresAt)}.</p>
+                    ) : (
+                      <div className="booking-field-group">
+                        <label htmlFor="deposit-method">Phương thức thanh toán</label>
+                        <select id="deposit-method" value={paymentMethod} disabled={depositSubmitting}
+                          onChange={(event) => setPaymentMethod(event.target.value)}>
+                          <option value="bank_transfer">Chuyển khoản ngân hàng</option>
+                          <option value="vnpay">Cổng VNPAY</option>
+                          <option value="momo">Ví điện tử MoMo</option>
+                        </select>
                       </div>
                     )}
-
                     <div className="deposit-action">
                       <button
                         type="submit"
@@ -283,7 +235,7 @@ export default function CustomerBookingDetailPage() {
                         disabled={depositSubmitting}
                         style={{ width: '100%' }}
                       >
-                        {depositSubmitting ? 'Đang chuyển tới cổng thanh toán...' : 'Thanh toán cọc 30%'}
+                        {depositSubmitting ? 'Đang chuyển tới cổng thanh toán...' : activeDeposit ? 'Tiếp tục đặt cọc' : 'Thanh toán cọc 30%'}
                       </button>
                     </div>
                   </form>
@@ -306,7 +258,7 @@ export default function CustomerBookingDetailPage() {
               )}
 
               <p className="booking-reminder">
-                Sau khi đặt lịch, bạn sẽ nhận nhắc lịch qua email và trong tài khoản 24 giờ trước mốc sớm nhất.
+                Sau khi đặt lịch, bạn sẽ nhận nhắc lịch qua email và trong tài khoản trước mốc hẹn sớm nhất.
               </p>
             </div>
           </section>

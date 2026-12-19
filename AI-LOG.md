@@ -3092,3 +3092,155 @@ Assistant got wrong:
 Checks: With the database running, the new test failed with `SMTP_PORT=0 must be refused: 0 !== 1`, so the missing range check was the cause. After the fix `r9-reminders.test.js` passed 7/7 and `npm test` passed 185/185 with no skipped or todo tests, on Node.js 24.15.0 with PostgreSQL 17. The six earlier R9 tests were unchanged, so the test diff is the added test only. A Node.js 22 run, the contract check of `07-reminders.md` and the merge with `main` are not done yet.
 
 Commit evidence: `d234aae` is the test commit and `15d35c6` is the fix commit. `5c2e60a` is the first log commit for this entry, and `933fcb0` merges `main` into the branch, which moved this entry from A44-task22 to A46-task22 because A44 was already used by the G8 entry. The contributor made the commits under their own Git identity with the test first. The paired entry for the original work is A43-task22.
+
+
+### A47-task28b-task33-plan - 2026-12-19 - Plan G7–G9 integration and security documentation
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, PowerShell, Git, GitHub and Google Sheets.
+Model: GPT-6 (Codex).
+
+Asked for: Review the course materials, prior submissions, project references and live PA4 tracker. Plan Task 28b, identify the second ready assignment, and list the contributor's manual steps. See `B45-task28b-task33-plan` in `brief.md`.
+
+Kept: The merged Task 28a client integration as the starting point for G7–G9 and the team's section ownership in BACKEND.md.
+
+Changed: Prepared a single execution plan for Task 28b, the G7–G9 client integration, and Kiên's Task 33 contribution, the JWT and S1–S3 Rules and checks rows. The plan calls for an isolated checkout based on the latest upstream main, an Express/PostgreSQL browser walkthrough, and a separate handoff of the security rows to Uyên for Task 32. It records the human review, sandbox interaction, and submission steps.
+
+Changed after follow-up: Kiên asked to include Task 29. The plan now goes directly from the verified Task 28b source to a tracked production rebuild and seven-account G1–G11 walkthrough in the same session. Task 33 still supplies the four security rows to Uyên.
+
+Rejected: Mixing the generated Task 29 files into the Task 28b source change. The tracker dependency controls the build order, and the production build receives its own change and verification evidence.
+
+Checks: Read PA4 tracker rows 31–37 and verified Tasks 28b and 33 were ready and Task 29 depended on 28b. `git ls-remote origin refs/heads/main` returned `16321ed`; GitHub showed the payment, jobs and reminders pull requests merged and no BACKEND.md in that tree. Inspected the relative API wrapper, the remaining mock payment action, the 10 MB JPEG/PNG picker, the reminders response fields and the existing JWT/S1–S3 tests. The official local deadline differs from later dates in the tracker, and the signed-in Classroom deadline could not be verified.
+
+Evidence: [PA4 tracker rows 31–37](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=B31:J37), [verified upstream revision](https://github.com/tkien-ngdinh/DUKStudio/tree/16321ede05e4728c892e577f6a3e05313302e0af), and `docs/api/06-payments.md` through `docs/api/09-gallery.md`. Planning and source inspection only. Runtime checks, implementation, review and publication are pending. The evidence edits are local and uncommitted.
+
+### A48-task28b - 2026-12-19 - Connect G7–G9 to Express
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, PowerShell, Node.js, Vite and Playwright.
+Model: GPT-6 (Codex).
+
+Asked for: Implement the G7–G9 client integration on the merged Express API. See `B46-task28b-task33-task29` in `brief.md`.
+
+Kept: Independent bookings and reminders loading, relative API URLs, existing Bearer sessions, and the server's validation and ownership checks.
+
+Changed: Replaced the mock checkout with the protected VNPay return and server-verified outcomes. Added checkout continuation and protected binary previews. Aligned staff upload to JPEG, PNG and WebP up to 5 MiB. Scoped shared in-flight reads to the active session.
+
+Rejected: Inferring photographer job completion from preview uploads. The customer booking response lacks job status. The current screen checks the visible prerequisites and displays the Express decision. Disabling checkout in advance for an unfinished job needs a reviewed readiness field.
+
+Checks: Production walkthrough verified local signed deposit cancellation, success and replay, reminder visibility, protected previews, gallery selection, refusal of early remaining payment, remaining payment success and receipt. The stable full contract run on port 3001 passed 110/121. Fresh per-file runs passed payments 11/17, reminders 3/3, jobs 5/5 and gallery 11/11. Chat and payment examples use fixed proposal IDs while Express returns generated IDs. Several combined-run failures also involve state left by prior files. The contracts, seed and existing server tests were preserved.
+
+Evidence: `client/src/pages/PaymentResultPage.jsx`, `client/src/utils/payments.js`, `client/src/components/BookingPreview.jsx`, and the local diff from `16321ed`. Real VNPay checkout and independent review are pending.
+
+### A49-task33-kien - 2026-12-19 - Verify the JWT and S1–S3 handoff
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, PowerShell, Node.js and PostgreSQL.
+Model: GPT-6 (Codex).
+
+Asked for: Prepare the JWT and S1–S3 rules and checks for Hạ Uyên's BACKEND.md integration. See `B46-task28b-task33-task29` in `brief.md`.
+
+Kept: Existing tests and Uyên's ownership of the combined BACKEND.md.
+
+Changed: Prepared four reproducible rows with enforcement files, test names, controls and redacted history check commands.
+
+Rejected: An initial documentation assumption that Express echoes a configured CORS_ORIGIN. The direct request returned no such header. Source inspection confirmed that the app uses the same-origin Vite proxy, and the handoff now describes the observed behavior.
+
+Checks: The unchanged JWT and S1–S3 subset passed 18/18 on Node 22.24.0 and PostgreSQL 17.12. The S3 pair passed 2/2 with the variable set for the probe. The reachable-history filename scan found only `server/.env.example`. A targeted history search printed 24 commit and path lines without matched values. Same-origin sign-in and requested API access passed through Vite preview. The combined Task 33 documentation remains for integration under Task 32.
+
+### A50-task29 - 2026-12-19 - Rebuild and verify the production preview
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, PowerShell, Git, Node.js, PostgreSQL, Vite and Playwright.
+Model: GPT-6 (Codex).
+
+Asked for: Build `client/dist/` after Task 28b and verify the production preview with all seven demo accounts. See `B46-task28b-task33-task29` in `brief.md`.
+
+Kept: Relative API proxying to Express and the existing locked dependencies.
+
+Changed: Rebuilt the production bundle. The browser walkthrough combines UI interactions with real API setup and assertions. Its first checkout assertion lost the response body during navigation. Capturing the actual response before navigation fixed the test harness, and the final bundle completed the run.
+
+Rejected: Counting local test-only payment returns as real sandbox transactions. The requester confirmed that merchant configuration is unavailable.
+
+Checks: Node 22.24.0 and PostgreSQL 17.12. Clean offline npm installs with scripts disabled passed in both folders. Vite compiled 67 modules. Production preview covered G1–G11 and the seven demo accounts with external browser requests blocked. Booking, payment, jobs, reminders, preview, gallery completion and settings persisted after restarting Express without a seed. Two seed runs yielded 26 identical table and sequence records after excluding randomized password hashes. npm start responded in about six seconds. npm run reminders exited 0 on a seed with no due appointments. Full npm test reported 207/207 passing and 0 failures in 576.3 seconds. This local run exceeded the five-minute marking target while other verification processes were active.
+
+Evidence: `client/dist/index.html` and its generated assets. The source, handoff and production output are local. Real sandbox checkout, independent review and a fully green contract check remain pending.
+
+### A51-contract-check-audit - 2026-12-19 - Explain the eleven contract-check failures
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, PowerShell, Node.js, PostgreSQL and the course contract checker.
+Model: GPT-6 (Codex).
+
+Asked for: Keep the live VNPay transaction pending, explain how to register and configure VNPay sandbox, and identify which of the eleven contract-check failures come from shared setup and which need a fix.
+
+Kept: The tracked request and response examples, server routes, seed, tests, and checker at baseline `16321ed`. The diagnostic edits used private copies passed through `--repo`.
+
+Changed: Reproduced `110/121` using `node tools/contract-check.mjs --base http://localhost:3001`. Ran the original chat, bookings, payments and gallery files separately with a seed and Express restart before each file, as specified by the rubric. Tested the existing proposal-capture placeholders in copied request examples. The following groups account for all eleven failures in the original combined run.
+
+| Combined example lines | Cause | Evidence and next action |
+| --- | --- | --- |
+| `03-chat.md:565, 629, 667, 705` | Four runnable requests send old fixed proposal IDs even though Express generates new IDs. | Fresh chat reproduced all four failures at 37/41. Capturing the actual latest ID for each successful response made the copied file pass 41/41. The stale-proposal control uses the actual previous ID and still returns 409. The tracked request examples need the contract owner's review and correction. |
+| `06-payments.md:11, 41, 107` | Combined-run carryover. The booking examples already used and cancelled the same conversation's booking. Propose-time, create-booking and initial checkout refuse the reused state. | Fresh bookings passed 17/17, including the final cancel. With an isolated seed and a captured proposal ID, payments passed all 17 examples in the copied file. Preserve the backend refusals and isolate the files for rubric checks. |
+| `06-payments.md:26` | Both causes apply. The combined run begins from a conversation already used for a booking, and the accept request uses the fixed `prop-01` even on a fresh seed. | Fresh payments reproduced this root failure plus five cascading failures at lines 41, 107, 128, 219 and 270, because no booking was created. Capturing the real ID made the isolated payments run 17/17. The copied full run still refused this sequence on reused state. Correct the tracked request example and run it on a fresh seed. |
+| `09-gallery.md:25, 40, 55` | Combined-run carryover. Gallery tries to create the same proposal and booking after the bookings file has consumed the conversation. | The original gallery file passed 11/11 on a fresh seed. Run it independently for marking. |
+
+Rejected: Treating these eleven failures as evidence of a server implementation defect or weakening the server's state checks. A full run using the copied chat and payment requests improved to 114/121, leaving exactly seven shared-state failures. For the eleven audited failures, the isolated candidate runs did not require a server code change.
+
+Checks: Node 22.24.0 and local PostgreSQL 17.12. Sequential combined run and fresh `--only` runs against Express on port 3001. Read the official VNPay test registration and payment setup documentation. No gateway transaction was made. The tracked API files, checker, seed and test files have no new diff.
+
+Evidence: `docs/api/03-chat.md`, `05-bookings.md`, `06-payments.md`, `09-gallery.md`, and `tools/contract-check.mjs` at baseline `16321ed`. Live sandbox confirmation and reviewed contract example fixes remain pending.
+
+### A52-task29-vnpay-sandbox - 2026-12-19 - Verify live VNPay cancellation and production preview
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, PowerShell, Node.js, PostgreSQL, Vite and Playwright.
+Model: GPT-6 (Codex).
+
+Asked for: Continue the pending Task 29 VNPay sandbox and runtime checks. Related brief entry `B46-task28b-task33-task29`.
+
+Kept: The existing server payment logic and contracts. GradStudio continues to verify provider results in Express.
+
+Changed: Added the HTTPS VNPay test hostname to the exact checkout destination allowlist and restricted external navigation to the documented checkout path. Rebuilt the production bundle.
+
+Rejected: Using a live banking app for the QR flow. This sandbox merchant exposed QR, wallet and cross-border choices. The domestic NCB test-card choice was unavailable in the observed checkout.
+
+Checks: The URL control permitted both supported sandbox hosts and rejected four unsafe variants. The production client opened a real VNPay sandbox checkout. A genuine 30% cancellation returned through the browser and Express verified it, leaving the booking unpaid and retryable. A separate 70% sandbox cancellation used a locally prepared paid deposit and photo selection. Express verified the real 70% return and preserved the deposit and selection. The G1–G11 production regression passed with local payment fixtures, all seven demo accounts, and an Express restart without reseeding. Two runs of `npm run reminders` delivered exactly one message to a loopback test mail catcher, and the customer status changed to sent.
+
+Evidence: `client/src/utils/payments.js` and the generated `client/dist/` output. A successful live 30% deposit and successful live 70% payment still require an eligible sandbox payment method.
+
+### A53-task29-live-payments - 2026-12-19 - Verify successful VNPay payments and the production flow
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, PowerShell, Node.js, PostgreSQL, Vite and Playwright.
+Model: GPT-6 (Codex).
+
+Asked for: Finish the successful 30% and 70% sandbox tests, rerun the production flow, and after verification commit the work in separate parts, push, and open a draft pull request for Diệp. See `B47-task29-live-vnpay` in `brief.md`.
+
+Kept: The existing checkout configuration, server-generated redirect URLs, payment verification, seed, contract and committed tests.
+
+Changed: The local browser test used the gateway's visible masked input and confirmation step. The production build was regenerated from the verified client sources. The first local production regression raced the blocked external navigation. Routing the local fixture to a deterministic landing page let the harness finish without changing application code.
+
+Rejected: Treating an unavailable visible test control or an interrupted browser harness as an application payment failure. Repeated both browser checks before commit.
+
+Checks: Node 22.24.0 and PostgreSQL 17.12. The 30% and 70% flows each used a real VNPay sandbox browser return and returned HTTP 200 with payment status paid. The deposit return replay left one reminder and the jobs in place. The 70% return locked the selection, and receipt completed the booking. Both payments and the completed booking persisted after restarting Express without reseeding. The rebuilt Vite preview covered G1–G11 through browser and API checkpoints and all seven seeded role landings. Two reminder dispatches delivered one local test email. No backend test or contract file appears in the implementation diff.
+
+Evidence: `82170a1` customer checkout and gallery, `3a87c5a` staff preview upload, and `b2d6a57` generated bundle. Kiên authorized Codex to execute the local commits, push the branch, and request Diệp's review on a draft PR.
+
+### A54-pa4-review-handoff - 2026-12-19 - Align draft PR #41 and the PA4 tracker
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex, Git, GitHub CLI, and Google Sheets.
+Model: GPT-6 (Codex).
+
+Asked for: Present all three task scopes in the draft PR, update the sheet to match the review state, and commit and push the evidence in the same round. See `B48-task28b-task29-task33-review`.
+
+Kept: The existing draft PR, Diệp's formal review request, tested source and build commits, and the ownership of the combined `BACKEND.md`.
+
+Changed: Expanded draft PR #41 into separate Task 28b, Task 29, and Task 33 sections. The description now matches G7–G9 requirements to evidence, lists the G1–G11 production checks and seven account landings, and gives Uyên the four JWT/S1–S3 rows with enforcement paths, tests, example requests, and S2 history commands. On the tracker tab `Trang tính2`, selected `Đang feedback` in E32 and E33 and `Đang làm` in E37. Appended dated review and handoff notes in H32, H33, and H37.
+
+Rejected: Marking the shared Task 33 complete before the other contributors' evidence and Uyên's integration are confirmed.
+
+Checks: Re-read all three tracker rows and verified the status values, original dropdown options, appended notes, and unchanged dependency formulas. Task 29's dependency cell still reads `Chờ STT: 28b` because it is tied to formal completion in the sheet. GitHub confirmed PR #41 was open, in draft, and requested review from `bicdiep`. The updated description cites the previous live checkout, production walkthrough, and security checks. This was a review and tracker update.
+
+Evidence: [Draft PR #41](https://github.com/tkien-ngdinh/DUKStudio/pull/41), [PA4 tracker rows 32–37](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E32:J37), source commits `82170a1` and `3a87c5a`, and bundle commit `b2d6a57`. Kiên authorized the evidence commits and branch push. Diệp's review and Uyên's shared documentation integration remain pending.
