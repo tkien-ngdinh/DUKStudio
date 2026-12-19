@@ -223,8 +223,7 @@ export default function CustomerGalleryPage() {
         if (latest?.booking) setBooking(latest.booking);
       }
       setPaymentError(Object.values(error.fields ?? {}).join(' ') || error.message);
-    } finally {
-      if (requestIdRef.current === requestId) setPayingRemaining(false);
+      setPayingRemaining(false);
     }
   };
 

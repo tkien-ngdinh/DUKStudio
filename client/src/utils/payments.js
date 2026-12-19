@@ -12,6 +12,10 @@ export function goToSandbox(redirectUrl) {
     throw new Error('Địa chỉ thanh toán không thuộc cổng thử nghiệm VNPAY.');
   }
   window.location.assign(url.href);
+  // A cached page restored with Back needs the current payment state from Express.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) window.location.reload();
+  }, { once: true });
 }
 
 export function getActivePayment(booking, type) {

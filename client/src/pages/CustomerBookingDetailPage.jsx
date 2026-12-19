@@ -73,6 +73,7 @@ export default function CustomerBookingDetailPage() {
   }, [id]);
 
   useEffect(() => {
+    setDepositSubmitting(false);
     loadBooking();
     return () => {
       requestId.current += 1;
@@ -98,9 +99,8 @@ export default function CustomerBookingDetailPage() {
     } catch (error) {
       if (requestId.current !== pendingId) return;
       setDepositError(Object.values(error.fields ?? {}).join(' ') || error.message);
-      if (error.status === 409 || activeDeposit) await loadBooking({ keepPaymentError: true });
-    } finally {
       setDepositSubmitting(false);
+      if (error.status === 409 || activeDeposit) await loadBooking({ keepPaymentError: true });
     }
   };
   return (
