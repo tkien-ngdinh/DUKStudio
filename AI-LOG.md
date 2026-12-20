@@ -3265,3 +3265,35 @@ Rejected: Releasing the checkout controls in `finally`. A browser check on the p
 Checks: Built 67 modules with Vite and ran the same four Playwright scenarios against Vite preview with controlled API and gateway responses. Both checkout pages allowed retry after HTTP 409, kept the button disabled during navigation, and recovered after Back. A 401 on session verification and a separate 401 on the payment return each led to login. After refreshing the login page and signing in, the original encoded query was restored and one callback with the expected values and new session reached the verification endpoint. All four scenarios passed.
 
 Evidence: Source `a1c73c0`, build `d59f4e6`, and backend notes `4168b9e`. A48 and A50 describe the earlier local stage. A53 records successful live NCB payments for both amounts, and A54 records the initial draft handoff. Kiên subsequently selected Uyên for review. The earlier full suite took 576.3 seconds (Task 36), and the contract checker passed 110/121 (Task 30). These figures are from the earlier acceptance run. [Uyên's review](https://github.com/tkien-ngdinh/DUKStudio/pull/41#issuecomment-7869503548)
+
+### A56-task25-contract-check - 2026-12-20 - Fresh-seed `docs/api/` verification and unmodified `contract-check.mjs` alignment
+
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini Helium (Medium).
+
+Asked for: Check out latest `origin/main` (`16321ed`), run every `docs/api/` file one by one on a fresh seed (stop server, re-run `npm run seed`, restart server between files), run validation probes (missing fields, wrong types, out-of-range/invalid formats, malformed JSON, nonexistent IDs), align the repo with the official PA#4 rubric and unmodified course `contract-check.mjs` (plus the lecturer's R8 ruling on signed return URLs), restore `tools/contract-check.mjs` on `diep/contract-check-docs-api`, and merge the latest `origin/main` (`b1e0e42`, PR #41).
+
+Kept: `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, `server/package-lock.json`, `server/.env.example`, and all existing tests under `server/test/`.
+
+Changed:
+- Contracts (`57c0522`): updated `docs/api/03-chat.md`, `docs/api/05-bookings.md`, `docs/api/06-payments.md`, and `docs/api/09-gallery.md` (with `## Changes` entries dated `2026-12-20`) to use deterministic sequential proposal IDs (`prop-01`..`prop-05`) and removed all `{{proposal:...}}` placeholders, since the official course `contract-check.mjs` only substitutes `{{token:...}}`. Also noted the `VNP_*` sandbox env prerequisite in `06-payments.md`.
+- Server (`b97b772`): updated `nextProposalId` in `server/src/routes/conversations.js` to return globally sequential IDs (`prop-01`, `prop-02`, ...) using parameterized SQL and `pg_advisory_xact_lock(hashtext('gradstudio.proposals.id'))`, preserving S1 and S4 checks.
+- Tooling (`d3d967f`): restored `tools/contract-check.mjs` to the unmodified course version (`1d873cb^`) via a new commit without rewriting git history.
+- Sync (`18e5748`): merged `origin/main` (`b1e0e42`, PR #41) cleanly into `diep/contract-check-docs-api` and renumbered this entry from `A47`/`B45` to `A56`/`B50` after `A55-pr41-review`/`B49-pr41-review`. PR #41 modified only `client/`, `BACKEND.md`, `brief.md`, and `AI-LOG.md` (no changes to `server/`, `docs/api/`, or `tools/contract-check.mjs`).
+
+Rejected:
+- Rejected the first draft change that replaced `prop-01`..`prop-05` with `{{proposal:latest}}` / `{{proposal:prev}}` in `03-chat.md` and `06-payments.md`, because it only passed with the team's modified `tools/contract-check.mjs` (`1d873cb`) and would fail with `409 Conflict` under the grader's unmodified `contract-check.mjs`.
+
+Assistant got wrong:
+- Mistake: on the first pass, the assistant relied on the repo's modified `tools/contract-check.mjs` (`1d873cb`, which added `fillProposals`) and switched `03-chat.md` and `06-payments.md` to `{{proposal:latest}}` / `{{proposal:prev}}`. Reading the official `contract-check.mjs` PDF supplied by the user caught that the grader's script does not support `{{proposal:...}}`. Fix: aligned `03-chat.md`, `05-bookings.md`, `06-payments.md`, and `09-gallery.md` to deterministic `prop-01`..`prop-05` (`57c0522`), changed `nextProposalId` with an advisory lock (`b97b772`), and restored the unmodified `tools/contract-check.mjs` (`d3d967f`).
+- Initial baseline run on `06-payments.md:557` returned `500` because local `server/.env` lacked `VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_URL`, and `VNP_RETURN_URL`; supplying sandbox `VNP_*` values in the server process environment resolved it to the expected `400 BAD_REQUEST` without modifying `.env`.
+
+Checks:
+- Initial run with repo `tools/contract-check.mjs` on fresh seeds (`16321ed`, without `VNP_*`): `01-auth.md` (`6/6`), `02-catalog.md` (`3/3`), `04-schedule.md` (`9/9`), `05-bookings.md` (`17/17`), `07-reminders.md` (`3/3`), `08-jobs.md` (`5/5`), `09-gallery.md` (`11/11`), `10-admin.md` (`9/9`) passed; `03-chat.md` failed `4/41` (`prop-01`..`prop-05` mismatch) and `06-payments.md` failed `7/17` (`prop-01` cascade + missing `VNP_*` env `500`), matching the 11 failures previously audited in `A51-contract-check-audit`.
+- Validation probes against a fresh-seeded server (with process-env sandbox `VNP_*`): `62/63` passed (malformed JSON, missing fields, wrong types, out-of-range/invalid formats, nonexistent IDs, One Error Shape, no stack traces). The single non-`400` result was `POST /api/conversations/c-linh-06/propose-time` returning `409 Conflict` because the probe setup had already created a booking on `c-linh-06`.
+- Final per-file run using the unmodified course `contract-check.mjs` (`1d873cb^`) on fresh seeds (stop, seed, restart between files; sandbox `VNP_*` in process env) passed **`121/121` (`0` FAIL)** across all 10 files: `01-auth.md` (`6/6`), `02-catalog.md` (`3/3`), `03-chat.md` (`41/41`), `04-schedule.md` (`9/9`), `05-bookings.md` (`17/17`), `06-payments.md` (`17/17`), `07-reminders.md` (`3/3`), `08-jobs.md` (`5/5`), `09-gallery.md` (`11/11`), `10-admin.md` (`9/9`).
+- `npm test` in `server/` on Node.js `v24.21.0` with PostgreSQL 17 (`gradstudio-pg17`): **`207/207` passed across `22` suites (`0` fail, `0` skipped, `0` todo)**.
+- `server/test/` was untouched (`git diff -- server/test` empty). Note: Node.js 22 / `npm ci --ignore-scripts` and `README.md` full-suite coverage check (without `--only`) were not run in this session.
+
+Commit evidence: `57c0522` (`docs(api): align proposal IDs with unmodified contract-check runner`), `b97b772` (`fix(chat): generate deterministic sequential proposal IDs with advisory lock`), `d3d967f` (`chore(tools): restore original course contract-check.mjs`), and merge `18e5748` on `diep/contract-check-docs-api`. Paired brief entry: `B50-task25-contract-check`.

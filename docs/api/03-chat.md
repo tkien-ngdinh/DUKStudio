@@ -878,3 +878,6 @@ Content-Type: application/json
   - Clarified that a customer message sent to a completed (`Hoàn thành`) conversation starts a new question-only conversation (`status: "Chưa trả lời"`, `request: null`, `201 Created` returning `{"conversation": {...}}`) while leaving the completed thread unchanged.
   - Reconciled `POST /api/conversations/:id/propose-time` with `04-schedule.md` and `05-bookings.md`: `makeup` and `room` may be `""` or `null` when the conversation's package does not require make-up (`makeup_minutes = 0`) or a studio room (`default_room_id IS NULL`), while packages that require them (such as `pkg-tn-premium`) continue to reject empty values with `400`.
   - Added optional `photographerId` and `makeupStaffId` fields on `POST /api/conversations/:id/propose-time` (stored in `proposals.photographer_id` / `proposals.makeup_staff_id`) so selected staff carry from G5 clash check through G6 proposal acceptance to Task 15 booking creation, and documented `409 Conflict` when proposing on a booked or completed conversation.
+
+- **2026-12-20** (Diệp):
+  - Standardized sequential proposal IDs (`prop-01`, `prop-02`, ...) so executable `respond-proposal` examples work with the course's unmodified `contract-check.mjs` (which only substitutes `{{token:...}}` and not `{{proposal:...}}`) on a fresh PA#4 seed.

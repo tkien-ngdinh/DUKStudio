@@ -1462,3 +1462,48 @@ Use Uyên as the sole reviewer on the ready-for-review PR. Address her feedback 
 ~~~
 
 Uyên requested a locked button during both checkout redirects, preservation of the VNPay return query across login, backend notes on the photographer-job prerequisite and the three sandbox payment choices, and a check of the evidence chronology. Her contract-check and suite-duration observations belong to tracker Tasks 30 and 36 respectively. See `A55-pr41-review` in `AI-LOG.md`.
+
+### B50-task25-contract-check - Fresh-seed `docs/api/` contract verification and unmodified runner alignment
+
+Date: 2026-12-20 (Asia/Saigon).
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini Helium (Medium).
+
+Prompt 1 (sync latest `main`, per-file fresh-seed `contract-check`, and validation probes):
+
+~~~text
+Sync to the latest origin/main and run every file in docs/api/ one by one against a local PostgreSQL 17 database (reached only through DATABASE_URL; no cloud DB, no committed DB file, no new dependencies or install scripts). Use APP_NOW via server/src/config/clock.js for scheduling time and integer VND for money.
+
+Between each file: stop the server, re-run `npm run seed`, restart the server, and run `node tools/contract-check.mjs --base http://127.0.0.1:3001 --only <file.md>`. Also verify `npm run seed` works cleanly on both an empty and an already-seeded database.
+
+Run validation probes against the real API for: missing required fields, wrong types, out-of-range/invalid formats, malformed JSON, and nonexistent IDs, checking the One Error Shape (400 with `fields`, 404 for missing IDs, no stack traces).
+
+Do not edit schema.sql, seed.js, existing tests, or .env files. Do not commit or push automatically. Report per-file results, root causes of any failures, environment prerequisites (e.g. VNP_* sandbox variables), and any gaps relative to Node.js 22.
+~~~
+
+Prompt 2 (audit against official PA#4 rubric, unmodified `contract-check.mjs`, and R8 ruling):
+
+~~~text
+Compare our repository's tools/contract-check.mjs and docs/api/*.md against the official PA#4 rubric and the unmodified course contract-check.mjs (which supports only `{{token:...}}` placeholders).
+
+Identify any local tool extensions or contract placeholders (such as `{{proposal:...}}`) that the grader's script does not support, and confirm which files rely on state not present in the fresh seed (each must create its state via initial requests and note it under `## Changes`).
+
+Verify our payment flow against the lecturer's R8 ruling and S1–S5 rules: signed return URL verification, amount check against the server-computed booking price, idempotent replay returning 200 or 409 without 500 or side effects, failed/cancelled payments changing nothing, `VNP_RETURN_URL=http://localhost:4173/thanh-toan/ket-qua` in server/.env.example (placeholders only), and marking.env kept outside git and the submission ZIP.
+~~~
+
+Prompt 3 (align contracts, server proposal IDs, and restore original course `contract-check.mjs`):
+
+~~~text
+On a new `diep/...` branch, follow AGENTS.md and the PA#4 rubric strictly:
+1. Update docs/api/ contracts (03-chat.md, 05-bookings.md, 06-payments.md, 09-gallery.md) and their `## Changes` sections first to use deterministic sequential proposal IDs (`prop-01`, `prop-02`, ...), removing all `{{proposal:...}}` placeholders.
+2. Update `nextProposalId` in server/src/routes/conversations.js to generate deterministic sequential IDs (`prop-01`, `prop-02`, ...) using parameterized SQL (S1) and a PostgreSQL advisory transaction lock, preserving all ownership checks (S4). Do not modify schema.sql, seed.js, or package.json; do not add dependencies or install scripts.
+3. Never edit, skip, or weaken existing tests to make them pass (check `git diff -- server/test`). No `.skip`, `.only`, or `todo` tests allowed.
+4. Restore tools/contract-check.mjs to the unmodified course version (`1d873cb^`) without rewriting git history.
+5. Verify done with: the unmodified contract-check.mjs run per file on fresh seeds (stop, seed, restart between files), and `npm test` offline in server/ against DATABASE_URL (also note Node.js 22 / `npm ci --ignore-scripts` if not run on Node 22).
+6. Never commit secrets, .env, or marking.env. Do not run git commit, push, or merge automatically; leave all changes unstaged for my review and cross-review (Kiên -> Diệp -> Uyên -> Kiên), and give me the exact commit order: `docs(api): ...` first, then `fix(chat): ...`, then `chore(tools): ...`, followed by a separate same-day `log: ...` entry in AI-LOG.md recording tool, model, actual checks, mistakes caught, and commit evidence.
+~~~
+
+Acceptance checks: With `gradstudio-pg17` (PostgreSQL 17) running on Node.js `v24.21.0`, every file in `docs/api/` passed standalone on a fresh seed with the unmodified course `contract-check.mjs` (`121/121` PASS, `0` FAIL across all 10 files, passing sandbox `VNP_*` values in process env for `06-payments.md`), validation probes passed `62/63` (the remaining case was `POST /api/conversations/c-linh-06/propose-time` returning `409 Conflict` after a booking had already been created on `c-linh-06`), and `npm test` in `server/` passed `207/207` across `22` suites (`0` failed, `0` skipped, `0` todo). A Node.js 22 / `npm ci --ignore-scripts` run remains pending. Merged `origin/main` (`b1e0e42`, PR #41) cleanly via `18e5748` — PR #41 touched only `client/`, `BACKEND.md`, `brief.md`, and `AI-LOG.md`, so no re-run of backend contract checks was required.
+
+Related AI-log entry: A56-task25-contract-check. Commits `57c0522`, `b97b772`, `d3d967f`, and merge `18e5748` on `diep/contract-check-docs-api`.

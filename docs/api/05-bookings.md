@@ -105,7 +105,7 @@ POST /api/conversations/c-linh-06/respond-proposal
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"decision":"accept","proposalId":"{{proposal:latest}}"}
+{"decision":"accept","proposalId":"prop-01"}
 ```
 
 ```http
@@ -502,3 +502,6 @@ Content-Type: application/json
 
 - **2026-12-14** (Diệp):
   - Updated the `c-linh-06` booking setup `respond-proposal` example to use `{{proposal:latest}}` so `tools/contract-check.mjs` forwards the server-generated `proposal.id` returned by `POST /api/conversations/c-linh-06/propose-time`.
+
+- **2026-12-20** (Diệp):
+  - Restored `"proposalId":"prop-01"` in the fresh-seed setup example to match deterministic sequential proposal IDs (`prop-01`, `prop-02`, ...) so this file runs standalone with the course's unmodified `contract-check.mjs`.

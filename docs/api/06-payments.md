@@ -620,3 +620,6 @@ Content-Type: application/json
   - Made the first eligible, timely capture to commit under the booking/payment-type lock final; later captures cannot replace it, regardless of earlier provider payment time. Added both callback orders for deposit and remaining payment.
   - Added `reconciliation_pending`, `captured_extra`, suspicious/unfinished VNPay outcomes, and missing `vnp_PayDate` reconciliation paths.
   - Clarified provider `receivedAt` versus server `observedAt` timestamps in Admin reconciliation responses.
+
+- **2026-12-20** (Diệp):
+  - Kept `"proposalId":"prop-01"` in the Section 0 fresh-seed setup to match deterministic sequential proposal IDs (`prop-01`, `prop-02`, ...) so `06-payments.md` runs standalone with the course's unmodified `contract-check.mjs`. (Running the payment initiation and invalid-signature examples requires `VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_URL`, and `VNP_RETURN_URL` configured for the sandbox environment.)
