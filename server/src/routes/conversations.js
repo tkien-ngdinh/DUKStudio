@@ -135,13 +135,14 @@ async function nextMessageId(client, conversationId) {
   return `m-z-${seq}-${randomUUID().slice(0, 8)}`;
 }
 
-async function nextProposalId(client, conversationId) {
+async function nextProposalId(client) {
+  await client.query("SELECT pg_advisory_xact_lock(hashtext('gradstudio.proposals.id'))");
   const { rows } = await client.query(
-    'SELECT count(*)::int AS count FROM proposals WHERE conversation_id = $1',
-    [conversationId],
+    `SELECT COALESCE(MAX(substring(id FROM '^prop-([0-9]+)$')::int), 0) AS max_seq
+     FROM proposals`,
   );
-  const seq = String(rows[0].count + 1).padStart(6, '0');
-  return `prop-z-${seq}-${randomUUID().slice(0, 8)}`;
+  const seq = rows[0].max_seq + 1;
+  return `prop-${String(seq).padStart(2, '0')}`;
 }
 
 function formatProposal(row) {
@@ -687,7 +688,7 @@ async function proposeTime(req, res, next) {
       [req.params.id],
     );
 
-    const proposalId = await nextProposalId(client, req.params.id);
+    const proposalId = await nextProposalId(client);
     await client.query(
       `INSERT INTO proposals (
          id, conversation_id, shoot_date, shoot_start, shoot_end,
