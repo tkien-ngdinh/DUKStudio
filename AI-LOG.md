@@ -3297,3 +3297,35 @@ Checks:
 - `server/test/` was untouched (`git diff -- server/test` empty). Note: Node.js 22 / `npm ci --ignore-scripts` and `README.md` full-suite coverage check (without `--only`) were not run in this session.
 
 Commit evidence: `57c0522` (`docs(api): align proposal IDs with unmodified contract-check runner`), `b97b772` (`fix(chat): generate deterministic sequential proposal IDs with advisory lock`), `d3d967f` (`chore(tools): restore original course contract-check.mjs`), and merge `18e5748` on `diep/contract-check-docs-api`. Paired brief entry: `B50-task25-contract-check`.
+
+### A57-task31-tdd-audit - 2026-12-20 - Read-only audit that PA#4 rules were developed test-first and no test was weakened
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code.
+Model: Claude Sonnet 5.5.
+
+Asked for: A read-only audit (no tracked file edited, no `git commit`, every checkout in a scratchpad `git worktree`, removed at the end) of R1-R9 and S1-S5. (a) Red phase: find the commit that first added each rule's test file, check whether it also touched `server/src`, and run test-only commits alone. (b) Run each file's first-commit version, copied under a temporary name, against the final code and explain every failure; review each later commit that removed or changed an assertion. (c) `grep -rnE '\.skip|\.only|todo' server/test`. Also report tests that pass only because an endpoint returns 404. Then check commit `cf8f760`: no remaining test calls `main([])` or `main(['--dry-run'])`, `--dry-run` appears nowhere in the repo, and `r9-reminders` covers the no-argument exit code 0. Finally run the full `npm test` in `server/` on `main` and report the pass count and duration. See `B51-task31-tdd-audit` in `brief.md`.
+
+Kept: All tracked files, including `server/test/`, `docs/api/`, `server/db/schema.sql` and the seed. Nothing was fixed.
+
+Changed: Nothing in the repository. `git status` stayed clean and all worktrees were removed.
+
+Rejected: Running the two mixed commits (`c8104e9` for `s1-catalog` and `catalog`, and `0d63487` for `schedule.test.js`) in the red phase, as instructed. They are reported as "test and code in the same commit".
+
+Assistant got wrong:
+- The local PostgreSQL 17 container `dukstudio-pg` had stopped (exit 137), so the first batch of red and green runs failed with `ECONNREFUSED` at the seed step. Those results were discarded, the container was restarted with `docker start dukstudio-pg`, and every run was repeated. The cause of the stop was not investigated.
+- The first `npm test` in the scratchpad worktree failed 27 of 59 tests in 16 seconds because the untracked `server/.env` is absent from a worktree (`JWT_SECRET` missing). The environment was loaded into the shell from `server/.env` without printing any value, and the suite was repeated.
+
+Checks: Environment: Node.js `v22.24.0`, `npm ci --ignore-scripts` once in the worktree of `main` (`12c0288`), `DATABASE_URL` from `server/.env` (a test database, value not printed).
+- Red phase, 24 test-only first commits run one file at a time. 17 files failed as intended, with `404 !== 401`, `404 !== 201`, `404 !== 200`, `404 !== 409`, `0 !== 1` (no mail sent) or `Cannot find module '../src/services/...'`: `r1-clash`, `r2-booking`, `r3-pricing`, `r4-deposit`, `r4-remaining`, `r5-gallery-select`, `r5-r6-review` (3 of 4 tests), `r6-booking-state`, `r7-reschedule-cancel`, `r8-vnpay-return`, `vnpay`, `r9-reminders`, `mail`, `s2-env` (1 of 2), `s4-ownership` (4 of 6), `s5-upload` (7 of 8) and `s5-upload-review` (3 of 9).
+- Seven files PASSED at their first commit, so they have no red phase: `r1-schedule-clash` (`b08930c`), `s1-login` and `s1-conversation-filter` (`ff31b84`), `s1-schedule` (`4361636`, a test moved out of `schedule.test.js`), `s2-startup` (`9a0d070`), `s3-origin` (`ab44671`) and `s4-gallery-ownership` (`50ec91f`). The code they test already existed in `server/src` at those commits. Six tests of `s5-upload-review` and one of `r5-r6-review` also passed at once because they are review follow-ups written after the code.
+- Green with final code: the first-commit version of each of the 24 files was run against `main`. 23 passed. One test of `r4-remaining` (`R8 signed remaining return marks the booking fully paid and locks the selection`) failed with `column reference "status" is ambiguous`. That is a SQL error inside the test itself, fixed by `c6402ef` (`p.kind, p.status`) and already recorded in `A42-task21b`; it is not a contract change.
+- History review: every later commit on the 24 files was inspected for removed lines. No assertion was removed or weakened. The only removed lines are the SQL qualification in `c6402ef`, an expanded helper return in `d041242`, an import line in `90f2fba`, and the removed `R9 reminders skeleton accepts argv and exits with code 0` test in `cf8f760`, which is recorded in `A43-task22`. No `## Changes` entry in `docs/api/` was needed.
+- `grep -rnE '\.skip|\.only|todo' server/test` returned nothing.
+- 404-only passes: none found. Tests with only failure-path status codes were reviewed by hand (`R4 non-owner gets 403 while the owner succeeds`, the `r1-schedule-clash` authentication tests, `S5 an HTML file named photo.jpg ...`) and each is paired with a successful request in the same test, through a helper, or in a sibling test. This was a regex scan plus manual reading, not a proof.
+- Commit `cf8f760`: no test under `server/test` calls `main(`; `--dry-run` appears in no tracked file, including `AI-LOG.md` and `brief.md`; `server/scripts/reminders.js` now takes no arguments. `r9-reminders` runs `node scripts/reminders.js` with no arguments through `execFile` and asserts exit code 0 on the success paths (lines 250, 261, 268, 280, 287, 318, 327, 350, 383, 411) and exit code 1 for a bad `SMTP_PORT` (line 388). The success cases use a local fake SMTP server; a no-argument run that needs no SMTP at all is not tested separately.
+- Full suite: `npm test` in `server/` on `main` passed **207/207** across 22 suites (0 fail, 0 skipped, 0 todo) in **268.5 seconds**, under the 5-minute target by about 30 seconds. The network was not disabled, so "works offline" was not verified.
+
+Findings for the team: seven tests have no red phase and `c8104e9` mixes tests and code (these must not be described as test-first); the removal of the `main([])` and `main(['--dry-run'])` skeleton test in `cf8f760` needs a reviewer to confirm that dropping `--dry-run` was intended; the suite leaves little time margin and offline operation is unverified. Git history was not rewritten and no commit was manufactured.
+
+Commit evidence: None. No commit was made for this audit; the only repository change is this entry and `B51-task31-tdd-audit` in `brief.md`, left uncommitted for the contributor. Paired brief entry: `B51-task31-tdd-audit`.
