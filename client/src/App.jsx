@@ -8,7 +8,7 @@ import CustomerChatPage from './pages/CustomerChatPage.jsx';
 import MyBookingsPage from './pages/MyBookingsPage.jsx';
 import CustomerBookingDetailPage from './pages/CustomerBookingDetailPage.jsx';
 import CustomerGalleryPage from './pages/CustomerGalleryPage.jsx';
-import TestPaymentPage from './pages/TestPaymentPage.jsx';
+import PaymentResultPage from './pages/PaymentResultPage.jsx';
 import AdminConversationsPage from './pages/admin/AdminConversationsPage.jsx';
 import AdminConversationDetailPage from './pages/admin/AdminConversationDetailPage.jsx';
 import AdminBookingsPage from './pages/admin/AdminBookingsPage.jsx';
@@ -56,10 +56,10 @@ export default function App() {
         />
 
         <Route
-          path="/payment/test"
+          path="/thanh-toan/ket-qua"
           element={
             <ProtectedRoute allowedRoles={['customer']}>
-              <TestPaymentPage />
+              <PaymentResultPage />
             </ProtectedRoute>
           }
         />
