@@ -87,7 +87,8 @@ export async function apiFetch(path, options = {}) {
     headers: customHeaders = {},
     token: explicitToken,
     skipAuth = false,
-    signal
+    signal,
+    responseType = 'json'
   } = options;
 
   const headers = { ...customHeaders };
@@ -113,7 +114,7 @@ export async function apiFetch(path, options = {}) {
       method,
       headers,
       body: payload,
-      signal
+      signal,
     });
   } catch (err) {
     if (err && err.name === 'AbortError') {
@@ -125,6 +126,8 @@ export async function apiFetch(path, options = {}) {
       message: 'Không thể kết nối máy chủ API. Vui lòng kiểm tra máy chủ và thử lại.'
     });
   }
+
+  if (response.ok && responseType === 'blob') return response.blob();
 
   const text = await response.text();
   let data = null;

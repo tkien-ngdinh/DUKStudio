@@ -4,10 +4,10 @@ import { EmptyState, ErrorState, LoadingState } from '../components/DataStates.j
 import { useAuth } from '../context/AuthContext.jsx';
 
 const ALLOWED_JOB_STATUSES = ['Chưa bắt đầu', 'Đang làm', 'Hoàn thành'];
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10MB per docs/api/08-jobs.md
-const UPLOAD_SIZE_ERROR = 'Dung lượng tệp vượt quá giới hạn tối đa 10MB.';
-const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png']);
-const ALLOWED_EXTENSION_RE = /\.(jpe?g|png)$/i;
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const UPLOAD_SIZE_ERROR = 'Dung lượng tệp vượt quá giới hạn tối đa 5 MiB.';
+const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_EXTENSION_RE = /\.(jpe?g|png|webp)$/i;
 
 const ROLE_LABELS = {
   photographer: 'Nhiếp ảnh (Photographer)',
@@ -48,12 +48,12 @@ function formatBytes(bytes) {
 
 function validatePreviewFile(file) {
   if (!file) {
-    return 'Vui lòng chọn tệp ảnh JPEG hoặc PNG trước khi tải lên.';
+    return 'Vui lòng chọn tệp ảnh JPEG, PNG hoặc WebP trước khi tải lên.';
   }
   const hasValidMime = ALLOWED_MIME_TYPES.has(file.type);
   const hasValidExtension = ALLOWED_EXTENSION_RE.test(file.name || '');
   if (!hasValidMime && !(file.type === '' && hasValidExtension)) {
-    return 'Định dạng không hợp lệ. Chỉ chấp nhận tệp ảnh JPEG hoặc PNG.';
+    return 'Định dạng không hợp lệ. Chỉ chấp nhận tệp ảnh JPEG, PNG hoặc WebP.';
   }
   if (file.size > MAX_UPLOAD_BYTES) {
     return UPLOAD_SIZE_ERROR;
@@ -303,7 +303,7 @@ export default function StaffJobsPage() {
           <div className="section-bar">
             <h2 id="jobs-list-heading">Danh sách lịch làm việc ({jobs.length})</h2>
             <p className="section-note">
-              Cập nhật trạng thái từng đầu việc và tải ảnh xem trước (JPEG/PNG, tối đa 10MB).
+              Cập nhật trạng thái từng đầu việc và tải ảnh xem trước (JPEG/PNG/WebP, tối đa 5 MiB).
             </p>
           </div>
 
@@ -420,7 +420,7 @@ export default function StaffJobsPage() {
                     >
                       <div className="form-group">
                         <label className="form-label" htmlFor={fileInputId}>
-                          Tải ảnh xem trước (JPEG/PNG, tối đa 10MB)
+                          Tải ảnh xem trước (JPEG/PNG/WebP, tối đa 5 MiB)
                         </label>
                         <input
                           ref={(el) => {
@@ -430,7 +430,7 @@ export default function StaffJobsPage() {
                           name="file"
                           type="file"
                           disabled={isUploading}
-                          accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                           className="form-input form-input--file"
                           onChange={(e) => handleFileChange(job.id, e)}
                           aria-invalid={Boolean(fileErrors[job.id])}
@@ -441,7 +441,7 @@ export default function StaffJobsPage() {
                         <p id={fileHelpId} className="field-hint">
                           {currentFile
                             ? `Đã chọn: ${currentFile.name} (${formatBytes(currentFile.size)})`
-                            : 'Chọn ảnh có watermark định dạng .jpg/.jpeg hoặc .png, không quá 10MB.'}
+                            : 'Chọn ảnh có watermark định dạng .jpg/.jpeg / .png / .webp, không quá 5 MiB.'}
                         </p>
                         {fileErrors[job.id] && (
                           <p id={fileErrorId} className="field-error">
