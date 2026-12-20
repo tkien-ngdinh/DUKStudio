@@ -1507,3 +1507,36 @@ On a new `diep/...` branch, follow AGENTS.md and the PA#4 rubric strictly:
 Acceptance checks: With `gradstudio-pg17` (PostgreSQL 17) running on Node.js `v24.21.0`, every file in `docs/api/` passed standalone on a fresh seed with the unmodified course `contract-check.mjs` (`121/121` PASS, `0` FAIL across all 10 files, passing sandbox `VNP_*` values in process env for `06-payments.md`), validation probes passed `62/63` (the remaining case was `POST /api/conversations/c-linh-06/propose-time` returning `409 Conflict` after a booking had already been created on `c-linh-06`), and `npm test` in `server/` passed `207/207` across `22` suites (`0` failed, `0` skipped, `0` todo). A Node.js 22 / `npm ci --ignore-scripts` run remains pending. Merged `origin/main` (`b1e0e42`, PR #41) cleanly via `18e5748` — PR #41 touched only `client/`, `BACKEND.md`, `brief.md`, and `AI-LOG.md`, so no re-run of backend contract checks was required.
 
 Related AI-log entry: A56-task25-contract-check. Commits `57c0522`, `b97b772`, `d3d967f`, and merge `18e5748` on `diep/contract-check-docs-api`.
+
+### B51-task31-tdd-audit - Read-only audit of test-first development and test integrity for R1-R9 and S1-S5
+
+Date: 2026-12-20 (Asia/Saigon).
+Requester: Nguyễn Thanh Hạ Uyên (24120243).
+Tool: Claude Code.
+Model: Claude Sonnet 5.5.
+
+Prompt 1 (cross-check test-first development and unweakened tests):
+
+~~~text
+Task 31: cross-check that the PA#4 rules were developed test-first and that no test was weakened. This is a READ-ONLY audit. Do not edit any tracked file, do not run git commit, and do not change the working tree. Use `git worktree add` under the scratchpad directory for every checkout, and remove the worktrees at the end.
+Read AGENTS.md and server/package.json first. Use the test DATABASE_URL from server/.env (do not print its value).
+
+Scope: R1, R2, R3, R4, R5, R6, R7, R8, R9, S1, S2, S3, S4, S5.
+
+(a) Red phase. For each rule in scope, find the commit that first added its test file (`git log --diff-filter=A --format='%h %an %s' -- server/test/<file>`), and run `git show --stat` on it to see whether it also touched server/src.
+   - If it is a test-only commit, check out its worktree and run only that rule's test file. Report the exact failing test names and the first failure message. A pass here is a finding.
+   - If the commit also contains server/src changes, report it as "test and code in the same commit" and do not run it.
+   - Run the red check for at least 4 rules. Use `npm ci --ignore-scripts` inside the worktree's server/ directory once and reuse it.
+
+(b) Unchanged test is still green. For each test file in scope, take the version from its first commit, copy it into a clean worktree of the current main under a temporary name, and run it against the final code. List every test name that fails and say why (a later documented contract change, or a weakened or changed assertion). Compare each file's later history with `git log -p --follow -- <file>` and list every commit that removed or changed an assertion, with its commit message, and whether a `## Changes` entry in docs/api/ or an AI-LOG.md entry explains it.
+
+(c) Run `grep -rnE '\.skip|\.only|todo' server/test` and report the result. It must be empty.
+
+Also report any test that passes only because the endpoint returns 404 (a failure-path test with no paired successful request).
+
+Output a table with the columns: rule, test file, first commit, test-only or mixed, red result, green-with-final-code result, notes. Then list every problem found, separately from passes. Do not fix anything.
+~~~
+
+Acceptance checks: Node.js `v22.24.0` with PostgreSQL 17 (`dukstudio-pg`), `main` at `12c0288`. Of 24 test-only first commits, 17 files failed as intended in the red phase and 7 passed at once (no red phase); `c8104e9` is a mixed commit and was not run. The first-commit version of 23 of 24 files passes against the final code, and the only failure (`r4-remaining`) is a SQL error inside the test, fixed by `c6402ef` and recorded in `A42-task21b`. No assertion was removed or weakened, `grep -rnE '\.skip|\.only|todo' server/test` is empty, and no test passes only on a 404. The full `npm test` passed 207/207 in 268.5 seconds. Offline operation was not verified. Nothing was fixed or committed.
+
+Related AI-log entry: A57-task31-tdd-audit. No commit; the entry is left uncommitted for the contributor.
