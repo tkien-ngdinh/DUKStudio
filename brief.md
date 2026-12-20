@@ -1540,3 +1540,18 @@ Output a table with the columns: rule, test file, first commit, test-only or mix
 Acceptance checks: Node.js `v22.24.0` with PostgreSQL 17 (`dukstudio-pg`), `main` at `12c0288`. Of 24 test-only first commits, 17 files failed as intended in the red phase and 7 passed at once (no red phase); these seven are additional, security-verification or relocated tests written after the code they check already existed (details per file in A57), and the rule behind each still has a test-first file. `c8104e9` and `0d63487` are mixed commits (test and code in one commit) and were not run. The first-commit version of 23 of 24 files passes against the final code, and the only failure (`r4-remaining`) is a SQL error inside the test, fixed by `c6402ef` and recorded in `A42-task21b`. No assertion was removed or weakened, `grep -rnE '\.skip|\.only|todo' server/test` is empty, and no test passes only on a 404. The full `npm test` passed 207/207 in 268.5 seconds. Offline operation was not verified. The audit itself fixed nothing.
 
 Related AI-log entry: A57-task31-tdd-audit. Commits on `uyen/task31-tdd-audit` (PR #43): `625caa3` for this entry and `80ce8fa` for the AI-log entry, followed by a later commit that applies Diệp's review changes.
+
+### B52-task33-template - Complete Kiên's backend evidence in Uyên's template
+
+Date: 2026-12-20 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: GPT-6.2 Sol.
+
+Prompt
+
+~~~text
+Use the BACKEND.md template on uyen/task33-backend-rows. Fill in my Task 33 JWT and S1–S3 checks and commit the update on that branch.
+~~~
+
+The template also assigns Kiên the sign-in storage paragraph. See AI-log entry `A58-task33-template` and documentation commit `c2cf8fe`.

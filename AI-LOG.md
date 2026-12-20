@@ -3336,3 +3336,21 @@ Checks: Environment: Node.js `v22.24.0`, `npm ci --ignore-scripts` once in the w
 Findings for the team: seven tests have no red phase and `c8104e9` and `0d63487` mix tests and code (these must not be described as test-first); the removal of the `main([])` and `main(['--dry-run'])` skeleton test in `cf8f760` was confirmed as intentional in Diệp's review of PR #43 (the retirement is recorded in `A43-task22`); the suite leaves little time margin and offline operation is unverified. Git history was not rewritten and no commit was manufactured.
 
 Commit evidence: The audit itself changed no code, test or contract, so it produced no implementation commit. The two log entries were committed on `uyen/task31-tdd-audit` (PR #43) by the contributor under their own Git identity: `625caa3` (`docs(brief): record the Task 31 test-first audit request`) for `B51-task31-tdd-audit`, and `80ce8fa` (`log: record Task 31 test-first audit evidence`) for this entry. Diệp's review of PR #43 requested changes to both entries (explain the seven files without a red phase, list both mixed commits, update the commit status); they are applied in a later commit. Paired brief entry: `B51-task31-tdd-audit`.
+
+### A58-task33-template - 2026-12-20 - Integrate Kiên's checks into the Task 33 template
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: GPT-6.2 Sol.
+
+Asked for: Fill in Kiên's evidence in the team's `BACKEND.md` template and commit it on `uyen/task33-backend-rows`. See `B52-task33-template`.
+
+Kept: Uyên's and Diệp's rows and example blocks, the shared VNPay sandbox note, and the photographer-job limitation in section 10.
+
+Changed: Filled the S1–S3 rows and added four check blocks covering S1, S2, S3 and JWT. Documented the commands, HTTP outcomes and exact test titles. Completed the sign-in storage paragraph assigned to Kiên.
+
+Rejected: Replacing the branch's template with the shorter payment notes from PR #41. The template already contains both payment notes and specifies each contributor's sections.
+
+Checks: Verified four rule blocks, relative source and test links, eight test paths, exact test titles and preserved teammate sections. `git diff --check` passed. This was a documentation integration. A49 records the earlier 18/18 focused test result.
+
+Evidence: Local documentation commit `c2cf8fe` on `uyen/task33-backend-rows`, based on `5375809`.
