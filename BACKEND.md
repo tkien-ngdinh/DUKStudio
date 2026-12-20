@@ -43,13 +43,13 @@ How to read this section. The table gives the file that enforces each rule, the 
 | R7 Changes and cancellations | Diệp | TODO(Diệp) | TODO(Diệp) |
 | R8 A real payment gateway | Uyên | [`server/src/services/vnpay.js`](server/src/services/vnpay.js) (`buildPaymentUrl`, `verifyReturn`); [`server/src/routes/payments.js`](server/src/routes/payments.js) (`POST /api/payments/vnpay/return`, `applyReturn`); one paid payment per booking and type through the unique index `payments_one_paid_per_kind` in [`server/db/schema.sql`](server/db/schema.sql) | [`server/test/r8-vnpay-return.test.js`](server/test/r8-vnpay-return.test.js): `R8 tampered amount is refused`, `R8 missing signature is refused`, `R8 same result twice is applied once`; [`server/test/vnpay.test.js`](server/test/vnpay.test.js) for the signature functions; [`server/test/r4-remaining.test.js`](server/test/r4-remaining.test.js) for the remainder |
 | R9 Reminder e-mails | Uyên | [`server/scripts/reminders.js`](server/scripts/reminders.js) (`npm run reminders`); [`server/src/services/reminder.js`](server/src/services/reminder.js) (`dispatchDueReminders`); [`server/src/services/mail.js`](server/src/services/mail.js); [`server/src/routes/reminders.js`](server/src/routes/reminders.js) (`GET /api/reminders`) | [`server/test/r9-reminders.test.js`](server/test/r9-reminders.test.js): `R9 running reminders twice sends once`, `R9 cancelled booking gets none`, `R9 GET /api/reminders shows the customer the same reminder`; [`server/test/mail.test.js`](server/test/mail.test.js) for the message text |
-| S1 A query built from strings | Kiên | TODO(Kiên) | TODO(Kiên) |
-| S2 A secret in the code | Kiên | TODO(Kiên) | TODO(Kiên) |
-| S3 `cors()` open to every origin | Kiên | TODO(Kiên) | TODO(Kiên) |
+| S1 A query built from strings | Kiên | [`server/src/db/users.js`](server/src/db/users.js), [`server/src/db/catalog.js`](server/src/db/catalog.js), [`server/src/db/schedule.js`](server/src/db/schedule.js), [`server/src/routes/conversations.js`](server/src/routes/conversations.js) | [`s1-login.test.js`](server/test/s1-login.test.js), [`s1-catalog.test.js`](server/test/s1-catalog.test.js), [`s1-schedule.test.js`](server/test/s1-schedule.test.js), [`s1-conversation-filter.test.js`](server/test/s1-conversation-filter.test.js) |
+| S2 A secret in the code | Kiên | [`server/src/config/env.js`](server/src/config/env.js) requires `JWT_SECRET` before startup | [`s2-env.test.js`](server/test/s2-env.test.js), [`s2-startup.test.js`](server/test/s2-startup.test.js) |
+| S3 `cors()` open to every origin | Kiên | [`server/src/app.js`](server/src/app.js), same-origin proxy in [`client/vite.config.js`](client/vite.config.js) | [`s3-origin.test.js`](server/test/s3-origin.test.js) |
 | S4 No ownership check | Diệp | TODO(Diệp) | TODO(Diệp) |
 | S5 An upload with no limits | Uyên | [`server/src/routes/uploads.js`](server/src/routes/uploads.js) (`detectImage`, size limit, generated name, download headers); upload folder checked in [`server/src/config/env.js`](server/src/config/env.js) | [`server/test/s5-upload.test.js`](server/test/s5-upload.test.js): `S5 a file one byte over 5 MB is refused and the exact limit is accepted`, `S5 an HTML file named photo.jpg and declared image/jpeg is refused`, `S5 a real JPEG named ../../index.js is stored under a generated name inside UPLOAD_DIR`; [`server/test/s5-upload-review.test.js`](server/test/s5-upload-review.test.js) for the review follow-ups |
 
-Kiên also owns the sign-in and JWT checks (criterion 5). Add them as a block under 5.x when the row is filled; the JWT tests are in `server/test/jwt.test.js`.
+Section 5.2 also covers Kiên’s sign-in and JWT checks (criterion 5).
 
 ### 5.1 R1 to R3, R5 to R7 and S4 (Diệp)
 
@@ -65,15 +65,73 @@ Requests:
 
 ### 5.2 S1 to S3 and JWT (Kiên)
 
-TODO(Kiên): for each flaw, one block in the form below. For S2 write the two commands: the history search for secrets, and the server start without `JWT_SECRET`. For S1 show the sign-in attack and one sort or filter attack. For S3 show the request with `Origin: http://attacker.example` and the answer headers.
+Use a disposable PostgreSQL 17 database with the PA4 seed. Run the existing tests from `server/` with Node 22:
 
-~~~text
-#### S? <short title>
-Enforced in: <file and function>
-Test: <exact test name>
-Requests or commands:
-<http pair, curl line or shell command>
+~~~sh
+node --test --test-concurrency=1 test/jwt.test.js test/s1-login.test.js test/s1-catalog.test.js test/s1-schedule.test.js test/s1-conversation-filter.test.js test/s2-env.test.js test/s2-startup.test.js test/s3-origin.test.js
 ~~~
+
+#### S1 Parameterized queries and validated filters
+
+Enforced in: `findUserForSignIn` in `server/src/db/users.js`, `readCatalog` in `server/src/db/catalog.js`, `readDailySchedule` in `server/src/db/schedule.js`, and `listConversations` in `server/src/routes/conversations.js`. The routes validate filter values before passing them to parameterized queries.
+
+Tests: `S1 sign-in rejects a quoted SQL condition in either credential`, `S1 sign-in rejects a SQL statement separator in either credential`, `S1 catalog rejects SQL-shaped service filters and leaves valid responses intact`, `S1 daily schedule rejects ambiguous, invalid and SQL-shaped dates`, and `S1 conversation status rejects SQL-shaped input and preserves customer scope`.
+
+The sign-in test sends `POST /api/auth/login` with each checked-in fixture in the `email` field and then in the `password` field. Each request returns `401` with `{"error":{"code":"UNAUTHORIZED","message":"Invalid email or password"}}`. The seven accounts remain unchanged and a valid Linh sign-in returns `200`.
+
+The catalog test sends `GET /api/catalog?service=<encoded test fixture>` using the fixture in `server/test/s1-catalog.test.js`. It returns `400` with `BAD_REQUEST` and `fields.service`. A valid filter still returns `200` with the same data as before.
+
+#### S2 Required JWT secret and history check
+
+Enforced in: `server/src/config/env.js` checks for a nonblank `JWT_SECRET` before Express listens.
+
+Tests: `S2 loads configuration when JWT_SECRET is set`, `S2 refuses to load configuration without JWT_SECRET`, `S2 server entry point stops when JWT_SECRET is absent`, and `S2 server entry point stops when JWT_SECRET is blank`.
+
+From the repository root, search reachable history in PowerShell. These commands report paths and commit IDs without printing matched values. Review matches locally before treating them as findings.
+
+~~~powershell
+git log --all --name-only --format= | Sort-Object -Unique | Select-String '(^|/)(\.env(\..*)?|marking\.env)$'
+git log --all --format='%h' --name-only -G '(JWT_SECRET|VNP_HASH_SECRET|DATABASE_URL|SMTP_PASS)[[:space:]]*[:=]'
+~~~
+
+From `server/`, in a clean PowerShell session with `DATABASE_URL` set for the disposable database, run:
+
+~~~powershell
+Remove-Item Env:JWT_SECRET -ErrorAction SilentlyContinue
+node src/server.js
+$LASTEXITCODE
+~~~
+
+Expected result: exit code `1` and `JWT_SECRET is required` on stderr. Use the commands without loading an environment file.
+
+#### S3 Same-origin API access
+
+Enforced in: `createApp` in `server/src/app.js` grants no cross-origin permission. `client/vite.config.js` proxies the browser’s relative `/api` requests on the same origin.
+
+Tests: `S3 a cross-origin profile request gets no wildcard or reflected origin` and `S3 an untrusted preflight reaches the profile route without CORS permission`.
+
+~~~http
+GET /api/auth/me
+Authorization: Bearer {{token:linh}}
+Origin: http://attacker.example
+~~~
+
+Answer: `200 OK` for the valid token, with no `Access-Control-Allow-Origin` or `Access-Control-Allow-Credentials` header. A matching `OPTIONS` preflight grants no CORS permission. Repeat without `Origin` and check that the profile returns `200`. Sign in through Vite preview to verify the same-origin browser path.
+
+#### JWT Sign-in and role authorization
+
+Enforced in: `signIn` in `server/src/routes/auth.js` verifies the credentials and issues an eight-hour HS256 token. `requireAuth` in `server/src/middleware/auth.js` verifies the Bearer token using HS256. `requireRole` checks the verified role.
+
+Tests: `JWT no token gets 401`, `JWT alg none is refused`, `JWT token signed with another secret`, `JWT expired token`, `JWT edited payload`, `JWT wrong password and unknown email answer the same`, and `JWT role comes from the token`.
+
+~~~http
+POST /api/auth/login
+Content-Type: application/json
+
+{"email":"linh","password":"{{demo-password:linh}}"}
+~~~
+
+Answer: `200 OK` with `token` and `user` for the seeded customer. Use the issued token in `Authorization: Bearer {{token:linh}}` on `GET /api/auth/me` and expect `200`. Repeat without the header and expect `401`. Call `GET /api/admin/settings` with Linh’s token for `403`, then with the Superadmin token for `200`.
 
 ### 5.3 R4, R8, R9 and S5 (Uyên)
 
@@ -233,7 +291,7 @@ TODO(Task 32): accepted types (JPEG, PNG, WebP by magic bytes), size limit (5 Mi
 
 ## 7. Sign-in
 
-TODO(Task 32): where the front end keeps the token and why (Kiên supplies this paragraph).
+The SPA stores the issued token and user in `localStorage` under `dukstudio_auth_session` so the session survives refreshes and the full-page VNPay redirect. On startup, `AuthContext` checks the saved token through `GET /api/auth/me`. The API client sends the token in the Bearer header. Logout or a 401 for the current session clears the local copy. Express verifies the token and role on protected requests.
 
 ## 8. Payments and reminders
 
