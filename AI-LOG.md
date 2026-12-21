@@ -2770,7 +2770,7 @@ Rejected: Counting G11 as directly assigned to Kiên before Diệp added it to t
 
 Checks: Reviewed the live PA4 tracker, `docs/api/README.md`, `docs/api/10-admin.md`, `main` at `a7bb971`, PR #24, PR #28, and PR #29. Verified that Classroom redirected to a personal account and could not be checked. Verified after updating STT 23 and STT 24 that both status cells read `Hoàn thành` and both dependency indicators read `Đã xong`.
 
-Evidence: [PA4 tracker](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778), [merged PR #28](https://github.com/tkien-ngdinh/DUKStudio/pull/28), and `docs/api/README.md`. No source commit for this audit and tracker update; recorded from session records after the actual work dates with no historical commit manufactured.
+Evidence: [PA4 tracker](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778), [merged PR #28](https://github.com/tkien-ngdinh/DUKStudio/pull/28), and `docs/api/README.md`. No source commit for this audit and tracker update; recorded on 2026-12-21 from the 2026-12-14–15 session records.
 
 ### A33-task26 - 2026-12-15 - Implement and verify the G11 Superadmin API
 
