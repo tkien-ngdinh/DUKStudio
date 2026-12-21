@@ -2317,7 +2317,7 @@ Evidence: [Uyên's review](https://github.com/tkien-ngdinh/DUKStudio/pull/21#pul
 Date and time (ICT): 2026-12-11, 18:40
 Contributor: Dương Thị Bích Diệp (24120247).
 Tool: Copilot SDK in VS Code.
-Model: Standard (exact Copilot SDK model name not recorded at the time).
+Model: Standard (GPT Luna Light)
 
 Asked for: Fix Kiên's three remaining review findings in the API contracts without diverging from the PA#4 rubric or AGENTS.md; ask if clarification is needed. The review was against commit 4accac5 on PR #19. See B17-PR19 in brief.md.
 
@@ -2345,7 +2345,7 @@ Evidence: Kiên's [PR #19 review](https://github.com/tkien-ngdinh/DUKStudio/pull
 Date and time (ICT): 2026-12-11; request received at 19:43, exact edit start time not recorded.
 Contributor: Dương Thị Bích Diệp (24120247).
 Tool: Copilot SDK in VS Code.
-Model: Standard (exact Copilot SDK model name not recorded at the time).
+Model: Standard (GPT Luna Light)
 
 Asked for: Reassess Kiên's two follow-up findings against the PA#4 rubric and `AGENTS.md`, then make the valid, narrowly scoped corrections. See B18-PR19 in `brief.md`.
 
