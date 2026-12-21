@@ -72,6 +72,7 @@ The request index follows the start of each work item. Related review rounds are
 | B12 | Address Uyên's PR #18 review and publish the PA4 evidence | A12 | Ten one-line rules corrections; existing-evidence baseline `38a59e2`; separate current review entry |
 | B13-task8 | Build and verify the repeatable PostgreSQL seed | A13-task8 | `5bba85e` |
 | B14 | Review Diệp's API contract and verify corrections | A14 | GitHub comments on PR #19 |
+| B13-task5 | Prepare the VNPay sandbox, local mail catcher and marking.env | A13-task5 | None; local setup, no commit by the assistant |
 | B15 | Prepare the Express foundation for Tasks 9 and 10 | A15 | Local changes at this stage |
 | B16-PR21 | Address verified database review findings | A16-PR21 | `dda4588` |
 | B17-PR19 | Address the remaining API contract findings | A17-PR19 | `d8c2ace` |
@@ -80,8 +81,12 @@ The request index follows the start of each work item. Related review rounds are
 | B20 | Merge the API contract and close Task 11 | A20 | `cb40bb1` and Task 11 tracker status |
 | B21 | Verify the team defaults and product-owner confirmation for Task 4 | A21 | Status verification |
 | B22 | Complete the Express foundation, test helpers and JWT behavior for Tasks 9, 10 and 12 | A22 | `be3da18`, `8ad03fb`, `1aa8907`, `c67b72f`, `6c850da`, `5f12cfb`, `f7176a4` |
+| B14-task5 | Record the verified results of task 5 | A14-task5 | None; no commit by the assistant |
+| B15-task19 | Write the VNPay and mail services test first | A15-task19 | `0bf692b` and `19204ea` (tests), `eeb2613` and `1fe2647` (code); review round `aaba51b`, `fe244fa`, `5895f76`, `5c33626` |
 | B23-task16-tests | Write Task 16 chat and conversation tests first (TDD) | A23-task16-tests | `4de9f65` |
 | B24-task16-impl | Implement Task 16 chat and conversation routes | A24-task16-impl | `e96e2dd` |
+| B27-task14-r1-tests | Write R1 clash check tests first (Phase 1) | A27-task14-r1 | `887e189` |
+| B28-task14-r1-impl | Implement R1 clash check service (Phase 2) | A27-task14-r1 | `3cdad8c`, then `3072e1d` and `780a7d4` after the PR #24 review |
 | B23 | Verify the first pass of Task 13 | A23 | Working-tree checks on c860224 |
 | B27-task13 | Verify S1 against the merged Task 16 route | A27-task13 | S1 e9fb2ff, S2 9b5604a and S3 23a11e8 |
 | B28-catalog | Implement the public catalog and verify its S1 service filter | A28-catalog | Verified working-tree changes on 56e6a11 |
@@ -89,6 +94,33 @@ The request index follows the start of each work item. Related review rounds are
 | B30-task13 | Prepare the PR candidate for Uyên | A30-task13 | Verified working tree on a7bb971 |
 | B31-task13 | Address the PR review and check overlap with Diệp | A31-task13 | Local follow-up on 71a533e |
 | B32-task13 | Verify compatibility with the booking PR | A32-task13 | 4361636, ad15009, 4c114a1 |
+| B32b-task-audit | Audit PA4 endpoint ownership and close STT 23–24 | A32b-task-audit | None; audit and tracker update |
+| B57-r2-r3-tests | Set up branch and write R2 booking and R3 pricing tests first | A63-r2-r3-bookings | `562ccc5`, `640db7e`, `be775cb`, `bb5cd79`, `689b490`, `4d2f484`, `b7731a5` |
+| B58-r2-r3-impl | Implement bookings routes and run acceptance checks | A63-r2-r3-bookings | `170978e`, `cd90e90` |
+| B33-task26 | Implement the G11 Superadmin API | A33-task26 | `b4657ac` (test), then `85664cf` |
+| B34-task20 | Implement S5 preview upload and download | A34-task20 | `e1c7faa` (test), then `34ead80` |
+| B35-task20 | Fix the PR #32 review of the S5 upload | A35-task20 | `90f2fba` (test), then `f4d6950` |
+| B36-task20 | Fix the round 2 review of the S5 upload | A36-task20 | `0c25565` (test), then `ee01137` |
+| B54-task17-r7-s4 | Plan, implement, and verify R7 (reschedule/cancel/clash-check) and S4 (ownership, role, and staff jobs API) and address PR #33 review findings | A60-task17-r7-s4 | `edc167d`, `ee88e4b`, `3690733`, `04fb6b8`, `a2ba4a3`, `d206364`, `3e40297`, `92181b0`, `34dba6e`, `7884737` (merged in `cbe8d93`) |
+| B37-task18 | Implement R5 gallery photo selection and the R6 booking state machine | A37-task18 | `00c0b76`; R5 `6f0ae89`, `0668158`; R6 `f5e9e75`, `0dc9a22`; review `f2caede`, `051f896` |
+| B38-task21a | R4 and R8 deposit checkout and VNPay return | A38-task21a | `faf003f` and `0f8477a` (tests), then `c057631` and `ec1a651` |
+| B39-task28a | Connect Batch 1 client screens (G1–G6, G10–G11) to the real PA#4 API | A40-task28a | `6c62939` |
+| B40-task28a-review | Verify and address Uyên's PR #37 review | A41-task28a-review | `d8a13a6` |
+| B55-task18-review | Merge origin/main (PR #33) and add S4 gallery ownership tests | A61-task18-review | `e355b2a`, `50ec91f` |
+| B56-g5-clash-check | Implement and harden G5 POST /api/schedule/clash-check (R1) | A62-g5-clash-check | `b08930c`, `c1116e3`, `129a0a9`, merged via `047deb0` |
+| B41-task21b | R4 and R8 70% remaining payment and its VNPay return | A42-task21b | `4c64354` (test), `c6402ef`, `8cfeeda`, `4876ea4` |
+| B42-task22 | R9 reminders (npm run reminders and GET /api/reminders) | A43-task22 | `99f413c` (test), then `a2c17a2` |
+| B43-g8-staff-jobs | Verify and test G8 Staff Jobs | A44-g8-staff-jobs | `9cbd296`, `472a714` |
+| B44-g8-pr38-review-fix | Address PR #38 review findings on `diep/g8-staff-jobs` | A45-g8-pr38-review-fix | `19a4d30` |
+| B45-task28b-task33-plan | Plan Batch 2 integration and the backend security documentation handoff | A47-task28b-task33-plan | None; planning only |
+| B46-task28b-task33-task29 | Execute Batch 2 integration, document security checks and build the production client | A48-task28b, A49-task33-kien, A50-task29, A52-task29-vnpay-sandbox | Local changes on top of `16321ed` at this stage |
+| B47-task29-live-vnpay | Finish live payment and production acceptance | A53-task29-live-payments | `82170a1`, `3a87c5a`, `b2d6a57` |
+| B48-task28b-task29-task33-review | Align the draft review and tracker with the task requirements | A54-pa4-review-handoff | No new source commit; draft PR #41 and tracker update, citing `82170a1`, `3a87c5a`, `b2d6a57` |
+| B49-pr41-review | Address the checkout review and return PR #41 to Uyên | A55-pr41-review | `a1c73c0`, `d59f4e6`, `4168b9e` |
+| B50-task25-contract-check | Fresh-seed `docs/api/` contract verification and unmodified runner alignment | A56-task25-contract-check | `57c0522`, `b97b772`, `d3d967f`, merge `18e5748` |
+| B51-task31-tdd-audit | Read-only audit of test-first development and test integrity for R1-R9 and S1-S5 | A57-task31-tdd-audit | `625caa3`, `80ce8fa` |
+| B52-task33-template | Complete Kiên's backend evidence in Uyên's template | A58-task33-template | `c2cf8fe` |
+| B53-task34-ai-log-sync | Audit PA#4 chats and synchronize AI-LOG.md for STT 34 | A59-task34-ai-log-sync | `292c1ff`, `379bf9d` |
 
 ### B1 - Read the requirements and prepare the plan
 
@@ -1384,8 +1416,6 @@ Acceptance checks: Red runs failed as intended before each implementation (`5/5`
 
 Related AI-log entry: A62-g5-clash-check. Pre-rebase `baca168` / `db8579f`; rebased PR #34 commits `b08930c`, `c1116e3`, and `129a0a9`, merged into `main` via `047deb0`.
 
-| B57-r2-r3-tests | Set up branch and write R2 booking and R3 pricing tests first | A63-r2-r3-bookings | `562ccc5`, `640db7e`, `be775cb`, `bb5cd79`, `689b490`, `4d2f484`, `b7731a5` |
-| B58-r2-r3-impl | Implement bookings routes and run acceptance checks | A63-r2-r3-bookings | `170978e`, `cd90e90` |
 
 ### B41-task21b - R4 and R8 70% remaining payment and its VNPay return
 
@@ -1742,5 +1772,3 @@ Execution decisions: Keep `GPT-6.2 Sol` on `A41-task28a-review` and `A1–A3`/`A
 
 Related AI-log entry: A59-task34-ai-log-sync. Commits on `kien/pa4-ai-log-sync` (PR #46): `292c1ff` (`brief.md`), `379bf9d` (`AI-LOG.md`), followed by the separate `brief.md` and `AI-LOG.md` commits recording this session.
 
-
-| B54-task17-r7-s4 | Plan, implement, and verify R7 (reschedule/cancel/clash-check) and S4 (ownership, role, and staff jobs API) and address PR #33 review findings | A60-task17-r7-s4 | `edc167d`, `ee88e4b`, `3690733`, `04fb6b8`, `a2ba4a3`, `d206364`, `3e40297`, `92181b0`, `34dba6e`, `7884737` (merged in `cbe8d93`) |
