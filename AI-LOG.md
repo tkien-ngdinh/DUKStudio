@@ -2317,7 +2317,7 @@ Evidence: [Uyên's review](https://github.com/tkien-ngdinh/DUKStudio/pull/21#pul
 Date and time (ICT): 2026-12-11, 18:40
 Contributor: Dương Thị Bích Diệp (24120247).
 Tool: Copilot SDK in VS Code.
-Model: Standard
+Model: Standard (exact Copilot SDK model name not recorded at the time).
 
 Asked for: Fix Kiên's three remaining review findings in the API contracts without diverging from the PA#4 rubric or AGENTS.md; ask if clarification is needed. The review was against commit 4accac5 on PR #19. See B17-PR19 in brief.md.
 
@@ -2345,7 +2345,7 @@ Evidence: Kiên's [PR #19 review](https://github.com/tkien-ngdinh/DUKStudio/pull
 Date and time (ICT): 2026-12-11; request received at 19:43, exact edit start time not recorded.
 Contributor: Dương Thị Bích Diệp (24120247).
 Tool: Copilot SDK in VS Code.
-Model: Standard
+Model: Standard (exact Copilot SDK model name not recorded at the time).
 
 Asked for: Reassess Kiên's two follow-up findings against the PA#4 rubric and `AGENTS.md`, then make the valid, narrowly scoped corrections. See B18-PR19 in `brief.md`.
 
@@ -2793,7 +2793,7 @@ Evidence: [PA4 tracker](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHE
 
 ### A63-r2-r3-bookings - 2026-12-14 - Write R2/R3 booking tests and implement booking routes
 
-> Provenance: renumbered from `A28-r2-r3-bookings` / `B29-r2-r3-tests` / `B30-r2-r3-impl`; originally saved in local git stash `023aa51` on 2026-12-15 21:08:50 +0700 and committed on 2026-12-21 without backdating.
+> Provenance: renumbered from `A28-r2-r3-bookings` / `B29-r2-r3-tests` / `B30-r2-r3-impl`; the log/brief draft was saved in local git stash `023aa51` on 2026-12-15 21:08:50 +0700 and committed on 2026-12-21 without backdating. The R2/R3 code and test commits (`562ccc5`..`cd90e90`) were committed on 2026-12-14 and are already on `main`.
 
 Contributor: Dương Thị Bích Diệp (24120247).
 Tool: Antigravity.
@@ -2961,11 +2961,12 @@ Changed:
 - R6 implementation (`0dc9a22`): Completed `BOOKING_TRANSITIONS` in `server/src/services/booking-state.js` (`initiate_deposit`, `confirm_deposit`, `q2_recover_deposit`, `select_photos`, `initiate_remaining`, `confirm_remaining`, `attach_final_link`, `receive_photos`, `reschedule`, `cancel`), implemented `POST /api/gallery/:id/receive` in `server/src/routes/gallery.js` (atomically completing both booking and linked conversation via `clock.now()`), and refactored `server/src/routes/bookings.js` to import `derivePaymentStatus`, `derivePhotoStatus`, `loadBookingTransitionState`, `assertBookingTransition`, and use `selected_photos` presence.
 - Self-review tests & fixes (`f2caede` -> `051f896`): Added `server/test/r5-r6-review.test.js` (4 tests) and hardened non-JSON non-empty body rejection on `POST /api/gallery/:id/receive`, added NUL-byte `:id` `404` guards across `bookings.js` (`GET /:id`, `PATCH /:id`, `POST /:id/final-link`), and added a null-state `404` guard in `assertBookingTransition`.
 
-Rejected / Assistant got wrong:
+Rejected: Adding `hasPaidDeposit` as a precondition inside `attach_final_link` or adding a `409` status check inside `routes/uploads.js`, because doing so would conflict with `s4-ownership.test.js` (PR #33) and `s5-upload.test.js` (PR #32). Left live HTTP `POST /api/payments/remaining` R6 integration tests for follow-up once Task 21 (`routes/payments.js`) merges.
+
+Assistant got wrong:
 - Defect 1 (caught in self-review): `POST /api/gallery/:id/receive` initially treated `req.body === undefined` as `{}` and missed requests with `Content-Type: text/plain` carrying a body (`{"bypassPayment":true}`). Even on the first fix attempt, `r5-r6-review.test.js` still caught `200 !== 400` because Express 4's `express.json()` (`body-parser`) initializes `req.body = {}` before skipping non-JSON content types. Replaced the `body === undefined` check with `content-length` / `transfer-encoding` + `!req.is('json')`, after which `r5-r6-review.test.js` passed 4/4.
 - Defect 2 (caught in self-review): `GET /api/bookings/GS-1024%00`, `PATCH /api/bookings/GS-1024%00`, and `POST /api/bookings/GS-1024%00/final-link` on `origin/main` returned `500` from PostgreSQL UTF-8 NUL rejection instead of `404`. Added NUL-byte checks before querying. Note: an intermediate multi-edit accidentally inserted the `:id` guard into `POST /api/bookings` (`POST /` has no `:id`), caught immediately on diff inspection and reverted before running tests.
 - Defect 3 (caught in self-review): `assertBookingTransition(null, 'receive_photos')` threw `TypeError` (`Cannot read properties of null`) instead of `ApiError(404, 'Booking not found')`. Added an explicit `!state` guard.
-- Rejected adding `hasPaidDeposit` as a precondition inside `attach_final_link` or adding a `409` status check inside `routes/uploads.js`, because doing so would conflict with `s4-ownership.test.js` (PR #33) and `s5-upload.test.js` (PR #32). Left live HTTP `POST /api/payments/remaining` R6 integration tests for follow-up once Task 21 (`routes/payments.js`) merges.
 
 Checks:
 - Red runs: `test/r5-gallery-select.test.js` failed 4/4 (`404` unmounted route) before `0668158`; `test/r6-booking-state.test.js` failed 6/6 (`404` on `/receive` and missing `BOOKING_TRANSITIONS` keys) before `0dc9a22`; `test/r5-r6-review.test.js` failed 3/4 (`200 !== 400`, `500 !== 404`, `TypeError`) before `051f896`.
@@ -3094,8 +3095,9 @@ Changed:
   - `server/src/routes/bookings.js`: Kept PR #33's `\0` check, minimal pre-read authorization query (`SELECT id, customer_id, photographer_id, makeup_staff_id FROM bookings WHERE code = $1`), and role-specific `403` messages in `GET /:id`, combined with PR #35's `services/booking-state.js` integration (`assertBookingTransition`, `loadBookingTransitionState`, `derivePaymentStatus`, `derivePhotoStatus`, `selected_photos` `has_selection`, single `DELETE FROM reminders WHERE booking_id = $1 AND sent_at IS NULL` on cancel, and `\0` checks in `PATCH /:id` and `POST /:id/final-link`).
 - S4 gallery/preview ownership tests (`50ec91f`): Added `server/test/s4-gallery-ownership.test.js` (`368` lines, `4` real-HTTP tests with `S4` prefix) covering `401` invalid/missing tokens, `403` ownership/role denials, and `200`/`201` positive controls for `POST /api/gallery/:id/select`, `POST /api/gallery/:id/receive`, `POST /api/staff/jobs/:id/previews`, and `GET /api/previews/:id`.
 
-Rejected / Assistant got wrong:
-- Layer triage decision: Rejected touching Task 21's payment route layer (`routes/payments.js` handoff note from initial review `PRR_kwDOVkqwRc8AAAABezLF_g`) and PR #34's schedule/clash/ownership files inside PR #35, keeping PR #35 strictly scoped to resolving the `app.js` / `bookings.js` route-layer merge and adding `s4-gallery-ownership.test.js` at the HTTP test layer.
+Rejected: Touching Task 21's payment route layer (`routes/payments.js` handoff note from initial review `PRR_kwDOVkqwRc8AAAABezLF_g`) and PR #34's schedule/clash/ownership files inside PR #35, keeping PR #35 strictly scoped to resolving the `app.js` / `bookings.js` route-layer merge and adding `s4-gallery-ownership.test.js` at the HTTP test layer.
+
+Assistant got wrong:
 - During merge conflict resolution in `server/src/routes/bookings.js`, both conflict sides included `DELETE FROM reminders WHERE booking_id = $1 AND sent_at IS NULL` on booking cancel; kept a single delete statement inside the transaction instead of duplicating it.
 - In `server/test/s4-gallery-ownership.test.js`, `startApp(t)` automatically prepends `/api`, so requesting `uploadRes.body.preview.url` (`/api/previews/<id>`) directly would resolve to `/api/api/previews/...`; asserted `uploadRes.body.preview.url === "/api/previews/${uploadRes.body.preview.id}"` and called `api(...)(/previews/${uploadRes.body.preview.id})` before staging.
 
@@ -3127,10 +3129,11 @@ Changed:
   - `c1116e3`: Extended `server/test/r1-schedule-clash.test.js` (`+142` lines, `8` tests total) with NUL-byte (`\0`) `400` rejection across all 5 string ID fields, `400` rejection of non-empty inapplicable `makeupArtistId` / `roomId` on `pkg-ky-yeu`, `pkg-tn-co-ban`, and `pkg-chan-dung` paired with `200` positive controls for `undefined`, `null`, and `""`, plus route-hardening regression assertions for unknown keys, `__proto__`, array bodies, and the exact `403` message.
   - `129a0a9`: Updated `validateAndLoadContext` in `server/src/services/clash.js` to reject `\0` in `packageId`, `photographerId`, `makeupArtistId`, `roomId`, and `ignoreBookingId` with `400` field errors before calling `db.query`, and to reject non-empty `makeupArtistId` when `pkg.makeup_minutes === 0` and non-empty `roomId` when `!pkg.default_room_id` while continuing to accept `undefined`, `null`, and `""`.
 
-Rejected / Assistant got wrong:
+Rejected: Duplicating `POST /api/schedule/clash-check` from `db8579f` over PR #33's `server/src/routes/schedule.js` and changing `undefined`, `null`, or `""` handling for inapplicable `makeupArtistId` / `roomId`, preserving compatibility with `ClashCheckPanel.jsx` and `PATCH /api/bookings/:id`.
+
+Assistant got wrong:
 - Before implementing `db8579f`, the assistant initially planned `'Invalid clash check request'` as the `400` `ApiError` message instead of `'Invalid clash check payload'` specified in `docs/api/04-schedule.md`; I caught and corrected this against the contract before the route was implemented.
 - During the PR #34 rebase (`cbe8d93`), the assistant initially ran `git rebase origin/main` while the working directory was on `diep/r5-r6-gallery-state` instead of `diep/g5-clash-check`, hitting a conflict in `server/src/app.js`; the assistant immediately aborted the rebase, switched to `diep/g5-clash-check`, and rebased cleanly onto `cbe8d93`.
-- Rejected duplicating `POST /api/schedule/clash-check` from `db8579f` over PR #33's `server/src/routes/schedule.js` and rejected changing `undefined`, `null`, or `""` handling for inapplicable `makeupArtistId` / `roomId`, preserving compatibility with `ClashCheckPanel.jsx` and `PATCH /api/bookings/:id`.
 
 Checks:
 - Red runs: `test/r1-schedule-clash.test.js` failed `5/5` (`404`) at `baca168` before `db8579f`; after `c1116e3`, the 2 new `clash.js` tests failed (`500 !== 400` on `\0` and `200 !== 400` on inapplicable fields) while the 6 route tests passed.

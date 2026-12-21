@@ -1002,7 +1002,7 @@ Related AI-log entry: A32b-task-audit. No source commit for this audit and track
 
 ### B57-r2-r3-tests - Set up branch and write R2 booking and R3 pricing tests (Phase 1)
 
-> Provenance: renumbered from `B29-r2-r3-tests` / `A28-r2-r3-bookings`; originally saved in local git stash `023aa51` on 2026-12-15 21:08:50 +0700 and committed on 2026-12-21 without backdating.
+> Provenance: renumbered from `B29-r2-r3-tests` / `A28-r2-r3-bookings`; the log/brief draft was saved in local git stash `023aa51` on 2026-12-15 21:08:50 +0700 and committed on 2026-12-21 without backdating. The R2/R3 code and test commits (`562ccc5`..`cd90e90`) were committed on 2026-12-14 and are already on `main`.
 
 Date: 2026-12-14 (Asia/Saigon).
 Requester: Dương Thị Bích Diệp (24120247).
@@ -1030,7 +1030,7 @@ Commit evidence: I created `diep/r2-r3-bookings` from `origin/main`, wrote the t
 
 ### B58-r2-r3-impl - Implement bookings routes and run acceptance checks (Phase 2)
 
-> Provenance: renumbered from `B30-r2-r3-impl` / `A28-r2-r3-bookings`; originally saved in local git stash `023aa51` on 2026-12-15 21:08:50 +0700 and committed on 2026-12-21 without backdating.
+> Provenance: renumbered from `B30-r2-r3-impl` / `A28-r2-r3-bookings`; the log/brief draft was saved in local git stash `023aa51` on 2026-12-15 21:08:50 +0700 and committed on 2026-12-21 without backdating. The R2/R3 code and test commits (`562ccc5`..`cd90e90`) were committed on 2026-12-14 and are already on `main`.
 
 Date: 2026-12-14 (Asia/Saigon).
 Requester: Dương Thị Bích Diệp (24120247).
