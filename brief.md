@@ -1642,3 +1642,55 @@ Execution decisions: Initial implementation created `server/test/r1-schedule-cla
 Acceptance checks: Red runs failed as intended before each implementation (`5/5` `404` before `db8579f`; `2/8` `500 !== 400` and `200 !== 400` before `129a0a9`). Final `npm test` passed `143/143` across `12` suites (`11/11` in `r1-clash.test.js` and `r1-schedule-clash.test.js`, `0` skipped, `0` todo); `npm run seed` succeeded twice consecutively; `tools/contract-check.mjs --only 04-schedule.md` passed `9/9` normal and `8/9` `--strict-values` (`403` strictly matched; shared `401` message in `auth.js` unchanged); `git diff --stat origin/main..HEAD` at `129a0a9` touched only `server/src/services/clash.js` and `server/test/r1-schedule-clash.test.js`.
 
 Related AI-log entry: A42-g5-clash-check. Pre-rebase `baca168` / `db8579f`; rebased PR #34 commits `b08930c`, `c1116e3`, and `129a0a9`, merged into `main` via `047deb0`.
+
+| B29-r2-r3-tests | Set up branch and write R2 booking and R3 pricing tests first | A28-r2-r3-bookings | `562ccc5`, `640db7e`, `be775cb`, `bb5cd79`, `689b490`, `4d2f484`, `b7731a5` |
+| B30-r2-r3-impl | Implement bookings routes and run acceptance checks | A28-r2-r3-bookings | `170978e`, `cd90e90` |
+
+### B29-r2-r3-tests - Set up branch and write R2 booking and R3 pricing tests (Phase 1)
+
+Date: 2026-12-14 (Asia/Saigon).
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen (Medium).
+
+Prompt:
+
+~~~text
+Read DUKStudio/AGENTS.md, DUKStudio/docs/api/README.md, DUKStudio/docs/api/05-bookings.md, DUKStudio/docs/api/03-chat.md, and DUKStudio/server/db/schema.sql before making any edits. Respond and write all code, comments, and test descriptions in English (keep exact Vietnamese contract/UI literals unchanged).
+
+Task (Phase 1 - Branch Setup & Tests Only):
+1. Run `git fetch origin` and switch to a new branch `diep/r2-r3-bookings` created from `origin/main` (do not modify `main` or rewrite shared history).
+2. Write `server/test/r2-booking.test.js` and `server/test/r3-pricing.test.js` aligned strictly with `docs/api/05-bookings.md` and `docs/api/README.md` (no `.skip`, `.only`, or `todo`):
+   - R2 & Booking Endpoints (`r2-booking.test.js`): Verify every behavior, status code, role/ownership rule, error shape, and response field defined in `docs/api/05-bookings.md` (§0-§5) and `docs/api/README.md` (§3-§4) for `POST /api/bookings`, `GET /api/bookings`, `GET /api/bookings/:id`, `PATCH /api/bookings/:id`, and `POST /api/bookings/:id/final-link`.
+   - R3 (`r3-pricing.test.js`): Verify server-side pricing per `docs/api/05-bookings.md` (§1) and `AGENTS.md` (fixed-price package `pkg-tn-premium`, per-person package `pkg-ky-yeu`, integer VND money values, and rejecting or ignoring client-supplied price fields).
+3. Do NOT implement `server/src/routes/bookings.js` yet.
+4. Run `npm test` in `DUKStudio/server` to demonstrate the intended failures for the new tests while existing tests pass.
+5. Do NOT run `git commit`, `git push`, or `git merge`. Summarize the created tests and observed failures for review.
+~~~
+
+Related AI-log entry: `A28-r2-r3-bookings`.
+
+Commit evidence: I created `diep/r2-r3-bookings` from `origin/main`, wrote the tests first, ran `npm test` to confirm `59` existing tests passed and `11` new tests failed with `404`, and committed `562ccc5`, `640db7e`, `be775cb`, `bb5cd79`, `689b490`, `4d2f484`, and `b7731a5`.
+
+### B30-r2-r3-impl - Implement bookings routes and run acceptance checks (Phase 2)
+
+Date: 2026-12-14 (Asia/Saigon).
+Requester: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen (Medium).
+
+Prompt:
+
+~~~text
+Read DUKStudio/AGENTS.md, DUKStudio/docs/api/README.md, DUKStudio/docs/api/04-schedule.md, DUKStudio/docs/api/05-bookings.md, DUKStudio/server/db/schema.sql, and the committed tests in `server/test/r2-booking.test.js` and `server/test/r3-pricing.test.js`. Respond and write all code and comments in English (keep exact Vietnamese contract/UI literals unchanged).
+
+Task (Phase 2 - Contract Implementation & Acceptance Verification):
+1. Do NOT edit, skip, or weaken any file in `server/test/` or `docs/api/`.
+2. Implement `server/src/routes/bookings.js` and mount `/api/bookings` in `server/src/app.js` so all endpoints in `docs/api/05-bookings.md` conform strictly to `docs/api/05-bookings.md` and `docs/api/README.md`, enforcing R2 (agreed proposal and one booking per conversation), R3 (server-side integer VND pricing), R1 reuse (`checkClash` with `ignoreBookingId`), parameterized `pg` queries, `requireAuth`/`requireRole`, and strict Zod validation.
+3. Run acceptance checks in `DUKStudio/server`: `npm run seed` twice, `npm test`, and `git diff -- server/test`.
+4. Do NOT run `git commit`, `git push`, or `git merge`. Report the changed files, commands executed, and exact test/seed outputs for review and Gate G2 handover to Uyên.
+~~~
+
+Related AI-log entry: `A28-r2-r3-bookings`.
+
+Commit evidence: I implemented `server/src/routes/bookings.js`, mounted it in `server/src/app.js`, verified `npm run seed` twice and `npm test` (`72/72` passed), and committed `170978e` and `cd90e90` separately.
