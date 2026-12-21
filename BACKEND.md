@@ -638,6 +638,25 @@ curl -i http://localhost:3001/api/staff/jobs/job-GS-1024-photographer/previews \
 
 Answers: the first two return `400` in the error shape (`{"error":{"code":"BAD_REQUEST","message":"…","fields":{"file":"…"}}}`); `UPLOAD_DIR` stays empty. The third returns `201` with `preview.filename` like `1b4e28ba-2fa1-4d3b-a3f0-5c9d6e7f8a10.jpg`, and no `index.js` appears outside `UPLOAD_DIR`. `GET /api/previews/:id` returns `image/jpeg` with `X-Content-Type-Options: nosniff`.
 
+### 5.4 Verification record of 2026-12-21
+
+These runs were made on `main` at `64e1412` on Docker Desktop for Windows, in a `node:22-slim` container started with `--cpus=1 --memory=1g --pids-limit=256`, next to a `postgres:17` container with an empty database, on a Docker network created with `--internal` (no route out). `npm ci --ignore-scripts` ran first, while the network was available, as in the marking steps. The gateway variables `VNP_*` came from `marking.env`; no other value of that file was used. The server ran with a random `JWT_SECRET` and the other variables from `.env.example`.
+
+| Check | Command or requests | Result |
+| --- | --- | --- |
+| Seed twice | `npm run seed`, then `npm run seed` again | Both printed `GradStudio seed complete.` |
+| Start | `npm start`, then `GET /api/auth/me` without a token | Answered `401` one second after launch |
+| Tests | `npm test` | 207 tests, 22 suites, 207 pass, 0 fail, 0 skipped, 0 todo, 162 s (limit 300 s) |
+| Contract | `node tools/contract-check.mjs --base http://127.0.0.1:3001 --only <file>.md`, with the database emptied, `npm run seed` and `npm start` before each file | 121/121 examples, 0 FAIL: `01-auth` 6/6, `02-catalog` 3/3, `03-chat` 41/41, `04-schedule` 9/9, `05-bookings` 17/17, `06-payments` 17/17, `07-reminders` 3/3, `08-jobs` 5/5, `09-gallery` 11/11, `10-admin` 9/9. The tool reads the demo accounts from `BACKEND.md` and `FRONTEND.md`, so both must be present in the repository root |
+| R3, R4, R8, R9 | The Setup of section 5.3, `POST /api/payments/deposit`, then `POST /api/payments/vnpay/return` with results signed by us with the sandbox hash secret | Checkout amount `540000` and host `sandbox.vnpaytest.vn`. A wrong hash, a missing hash, another amount (even signed) and another secret each got `400`, and the booking stayed `Chờ cọc 30%`. A signed cancelled result changed nothing. One signed result sent twice answered `200` and `200` (`already_applied` `false`, then `true`); the booking became `Đã đặt lịch`, `tuan` and `mai` each got one job, and one reminder (`Chờ gửi`) was listed |
+| S1 | `' OR '1'='1`, `'; DROP TABLE users; --` and `{"$ne":null}` in both sign-in fields, as sign-in objects, in `catalog?service`, `schedule?date`, `conversations?status` and in the booking, conversation and preview ids | `401`, `400` or `404` every time; never `200` or `500`; sign-in still worked afterwards |
+| S2 | The two history searches of section 5.2, then `node src/server.js` without `JWT_SECRET` | The history lists only `server/.env.example` and test files with placeholder values (`test-only-hash-secret`, `test-only-config-value`). The values of `marking.env` appear in no commit (`git log --all -S<value>` found none). The server exited `1` with `JWT_SECRET is required. Set it before starting the server.` |
+| S3 | `GET /api/auth/me` with `Origin: http://attacker.example` | `200` with no `Access-Control-Allow-Origin` |
+| S4 | The 13 requests of the rubric, as `customer2`, `staff3`, `linh`, `thao` and without a token | `403` (`401` without a token) each time; the booking list of `customer2` and the job list of `staff3` do not contain `GS-1024` |
+| S5 | One byte over 5 MiB, an HTML file named `photo.jpg` declared `image/jpeg`, a real JPEG named `../../index.js` | The first two got `400` with `fields.file`; the third got `201` with a generated UUID name, and `GET /api/previews/:id` answered `image/jpeg` with `X-Content-Type-Options: nosniff` |
+
+What these runs do not show: the results in the R8 row were signed by us, so they check the server, not the gateway's own page; the browser payment through the sandbox page was checked earlier and not repeated. `npm run reminders` was not run against a mail catcher on this date. The timing is that of our machine, not of the marking machine.
+
 ## 6. Uploads
 
 - **Endpoint:** `POST /api/staff/jobs/:id/previews`, multipart field `file`, one file per request.
@@ -689,7 +708,7 @@ The detailed rules are in [`docs/api/README.md`](docs/api/README.md): the four t
 
 All 31 endpoints of `docs/api/README.md` exist and R1-R9 and S1-S5 have tests. These gaps remain:
 
-- **Test time and offline run.** The last recorded full `npm test` took 268.5 seconds, about 30 seconds under the 5-minute limit, and it ran with the network on. A run with the network off and inside the 1 CPU / 1 GB container has not been done. That run used Node.js 22 (`v22.24.0`) on `main` (207/207 tests, 22 suites). The 1 CPU / 1 GB container run and the offline run will be recorded after the Task 36 rehearsal.
+- **Marking machine.** The run in section 5.4 (1 CPU / 1 GB, no network, 207/207 tests in 162 s) was made on our own Docker Desktop. The marking machine itself has not been tried, so its timing may differ.
 - **Signed payment results.** A signed VNPay result can only come from the gateway or from the sandbox hash secret. The contract files show its refusals and name the tests that sign a result; the full success path was exercised through the real sandbox checkout in the browser.
 - **Payment checks need `marking.env`.** Without the `VNP_*` variables from `marking.env`, R8 and `06-payments.md` cannot run.
 - **Reminders are not scheduled.** They go out only when `npm run reminders` is run.
