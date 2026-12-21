@@ -673,7 +673,7 @@ The SPA stores the issued token and user in `localStorage` under `dukstudio_auth
 
 ## 8. Payments and reminders
 
-**Gateway:** VNPay, sandbox (test) mode only. The server never calls a gateway outside its sandbox. Host of the payment page: `sandbox.vnpayment.vn` (`VNP_URL` points to its `paymentv2/vpcpay.html` page).
+**Gateway:** VNPay, sandbox (test) mode only. The server never calls a gateway outside its sandbox. Host of the payment page: `sandbox.vnpaytest.vn` (`VNP_URL` points to its `paymentv2/vpcpay.html` page).
 
 **Test payment:** on the VNPay sandbox page choose the domestic bank method with the bank NCB and use VNPay's published sandbox test card. It is public test data, not a secret, and the marking machine may not reach VNPay's documentation, so it is copied here from that documentation (`sandbox.vnpayment.vn/apis`):
 
