@@ -1981,6 +1981,7 @@ This file merges the PA#3 AI-LOG entries of the three team members (Nguyễn Đ�
 * **Commit after prompt:** `c473cc0` (`docs(frontend): cite product owner answers and list open items`), merged into `main` via PR #15 (`08f4515`); the first draft was `d93facc` (`docs(frontend): finish routes, decisions, libraries and open items`)
 
 
+# AI-LOG.md — DUKStudio React back end
 ## PA#4
 
 Contributors: Nguyễn Đình Trung Kiên (24120195), Nguyễn Thanh Hạ Uyên (24120243) and Dương Thị Bích Diệp (24120247). Work dates: 2026-12-08 to 2026-12-21 (Asia/Saigon). Every entry carries its own `Contributor:` line.
