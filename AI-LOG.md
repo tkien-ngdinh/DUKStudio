@@ -3407,3 +3407,36 @@ Checks:
 - Hygiene & isolation: `git diff --check` clean (no conflict markers), grep for `.skip`, `.only`, and `todo` across `server/test/*.test.js` returned zero matches, prior R5/R6 test diffs remained empty, and `server/src/routes/schedule.js`, `server/src/services/clash.js`, and `server/test/s4-ownership.test.js` had zero diff against `origin/main`.
 
 Commit evidence: Merge commit `e355b2a` and S4 gallery ownership test commit `50ec91f`. The paired brief entry is `B38-task18-review`.
+
+
+### A42-g5-clash-check - 2026-12-16 - Implement and harden G5 POST /api/schedule/clash-check (R1)
+
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen.
+
+Asked for: (1) Read `AGENTS.md` and confirm whether `origin/main` is ready for Task G5 (`POST /api/schedule/clash-check`), then plan the implementation covering `services/clash.js` (R1), seeded Mai `09:00` clash, `ignoreBookingId`, and route placement in `server/src/routes/schedule.js`; (2) Execute the G5 implementation using strict red-first TDD (write HTTP contract tests first, verify intended `404` failure, implement the route, self-review against `docs/api/04-schedule.md`, security, naming, and business logic, and verify with `npm test`, `npm run seed`, and `tools/contract-check.mjs`); (3) Triage Nguyễn Đình Trung Kiên's PR #34 review and post-PR-#33 follow-up (`cbe8d93`), verify each finding's architectural layer and rubric alignment, rebase `diep/g5-clash-check` onto `origin/main` keeping `origin/main`'s `server/src/routes/schedule.js`, add red-first tests for NUL bytes, inapplicable fields, and route hardening, and fix `server/src/services/clash.js` while keeping PR #34 strictly isolated from PR #35. See `B41-g5-clash-check` in `brief.md`.
+
+Kept: `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, `server/package-lock.json`, `server/.env`, `docs/api/04-schedule.md`, `server/src/app.js`, `server/src/routes/bookings.js`, `server/src/routes/gallery.js`, `server/src/services/booking-state.js`, and `origin/main`'s `server/src/routes/schedule.js` (after PR #33 merged into `cbe8d93`).
+
+Changed:
+- Initial G5 HTTP tests & route (`baca168` -> `db8579f`, pre-rebase on `505d269`): Added `server/test/r1-schedule-clash.test.js` (`5` HTTP integration tests covering `401`/`403` RBAC, seeded Mai `08:00–12:00` clash at `09:00` with `13:00–17:00` suggestions, free slots including `pkg-ky-yeu` with `makeup: null` and `roomId: null`, `ignoreBookingId` self-exclusion and unknown-code `400`, and `400` field validation) and mounted `POST /clash-check` in `server/src/routes/schedule.js`.
+- Rebase & PR #34 review hardening (`b08930c` -> `c1116e3` -> `129a0a9` on `origin/main` `cbe8d93`):
+  - `b08930c`: Rebased `server/test/r1-schedule-clash.test.js` onto `cbe8d93` and dropped `db8579f` in favor of `origin/main`'s `server/src/routes/schedule.js` (which already had `requireAdmin` returning `'Access denied. Admin role required'` and `CLASH_CHECK_ALLOWED_FIELDS` rejecting unknown keys, `__proto__`, and non-object arrays).
+  - `c1116e3`: Extended `server/test/r1-schedule-clash.test.js` (`+142` lines, `8` tests total) with NUL-byte (`\0`) `400` rejection across all 5 string ID fields, `400` rejection of non-empty inapplicable `makeupArtistId` / `roomId` on `pkg-ky-yeu`, `pkg-tn-co-ban`, and `pkg-chan-dung` paired with `200` positive controls for `undefined`, `null`, and `""`, plus route-hardening regression assertions for unknown keys, `__proto__`, array bodies, and the exact `403` message.
+  - `129a0a9`: Updated `validateAndLoadContext` in `server/src/services/clash.js` to reject `\0` in `packageId`, `photographerId`, `makeupArtistId`, `roomId`, and `ignoreBookingId` with `400` field errors before calling `db.query`, and to reject non-empty `makeupArtistId` when `pkg.makeup_minutes === 0` and non-empty `roomId` when `!pkg.default_room_id` while continuing to accept `undefined`, `null`, and `""`.
+
+Rejected / Assistant got wrong:
+- Before implementing `db8579f`, the assistant initially planned `'Invalid clash check request'` as the `400` `ApiError` message instead of `'Invalid clash check payload'` specified in `docs/api/04-schedule.md`; I caught and corrected this against the contract before the route was implemented.
+- During the PR #34 rebase (`cbe8d93`), the assistant initially ran `git rebase origin/main` while the working directory was on `diep/r5-r6-gallery-state` instead of `diep/g5-clash-check`, hitting a conflict in `server/src/app.js`; the assistant immediately aborted the rebase, switched to `diep/g5-clash-check`, and rebased cleanly onto `cbe8d93`.
+- Rejected duplicating `POST /api/schedule/clash-check` from `db8579f` over PR #33's `server/src/routes/schedule.js` and rejected changing `undefined`, `null`, or `""` handling for inapplicable `makeupArtistId` / `roomId`, preserving compatibility with `ClashCheckPanel.jsx` and `PATCH /api/bookings/:id`.
+
+Checks:
+- Red runs: `test/r1-schedule-clash.test.js` failed `5/5` (`404`) at `baca168` before `db8579f`; after `c1116e3`, the 2 new `clash.js` tests failed (`500 !== 400` on `\0` and `200 !== 400` on inapplicable fields) while the 6 route tests passed.
+- R1 suite after `129a0a9`: `node --env-file-if-exists=.env --test test/r1-schedule-clash.test.js test/r1-clash.test.js` passed `11/11` (`0` failed).
+- Full `npm test` in `server/`: `126/126` passed at `db8579f`; `143/143` passed across `12` suites (`0` failed, `0` skipped, `0` todo) at `129a0a9`.
+- Seed idempotency: `npm run seed` run twice consecutively both exited `0` (`GradStudio seed complete.`).
+- Contract checker (`tools/contract-check.mjs --base http://localhost:3001`): `9/9` passed on `04-schedule.md` (`88/121` overall) at `db8579f`; `8/9` passed on `04-schedule.md` with `--strict-values` at `129a0a9` (`403` `'Access denied. Admin role required'` passed strictly; the remaining `401` message diff `'Missing or expired authentication token'` vs `'Missing or invalid Bearer token'` is shared in `server/src/middleware/auth.js`).
+- Hygiene & isolation: `git diff --stat origin/main..HEAD` at `129a0a9` touched only `server/src/services/clash.js` and `server/test/r1-schedule-clash.test.js`; `git diff -- server/test` after test commits was empty.
+
+Commit evidence: Pre-rebase `baca168` / `db8579f`; rebased PR #34 commits `b08930c`, `c1116e3`, and `129a0a9`, merged into `main` via `047deb0`. The paired brief entry is `B41-g5-clash-check`.
