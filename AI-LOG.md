@@ -1983,7 +1983,7 @@ This file merges the PA#3 AI-LOG entries of the three team members (Nguyễn Đ�
 
 ## PA#4
 
-Contributor: Nguyễn Đình Trung Kiên (24120195). Work dates: 2026-12-08 to 2026-12-20 (Asia/Saigon). Individual entries identify their contributors where recorded.
+Contributor: Nguyễn Đình Trung Kiên (24120195). Work dates: 2026-12-08 to 2026-12-21 (Asia/Saigon). Individual entries identify their contributors where recorded.
 
 Work identifiers: PA4 tracker items 1-3 cover Git identity, team kickoff and repository preparation. Current item 6 covers AGENTS.md; current item 7 covers the server scaffold, which was numbered 6 when A4-A8 were performed. The letter A identifies AI-log entries. The letter B identifies the request sections in brief.md. See the brief for the PA4 tracker tasks covered by later entries. S2 is the rubric's missing-secret security check; R1-R9 and S1-S5 identify its business-rule and security checks.
 
@@ -3395,3 +3395,29 @@ Rejected: Replacing the branch's template with the shorter payment notes from PR
 Checks: Verified four rule blocks, relative source and test links, eight test paths, exact test titles and preserved teammate sections. `git diff --check` passed. This was a documentation integration. A49 records the earlier 18/18 focused test result.
 
 Evidence: Documentation commit `c2cf8fe` on `uyen/task33-backend-rows` (based on `5375809`), pushed with `brief.md` (`fd76046`) and `AI-LOG.md` (`69e090a`) commits to remote head `69e090a`. Tagged Uyên on the documentation commit ([commit comment](https://github.com/tkien-ngdinh/DUKStudio/commit/c2cf8feaf8e70e955fd1bd9ec7e328621b14bc33#commitcomment-216247115)) to review the S1–S3 and JWT checks and the sign-in section in `BACKEND.md`.
+
+### A59-task34-ai-log-sync - 2026-12-21 - Audit PA#4 chats and synchronize AI-LOG.md for STT 34
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Antigravity.
+Model: Gemini Helium (Medium / High).
+
+Asked for: Audit all local Antigravity and Codex chats for `WEB-DUKStudio` against `origin/main` (`4b736c1`), verify readability of every turn in order, synchronize `AI-LOG.md` and `brief.md` under `## PA#4` following `write-ai-evidence` (excluding pure reviews of teammates' PRs), incorporate an independent Codex audit and the PR #34 chat check, verify STT 34 and STT 35 criteria, push a branch, open a PR for Hạ Uyên, update STT 34 in the PA#4 tracker, and record this session. See `B53-task34-ai-log-sync` in `brief.md`.
+
+Kept: PA#2 and PA#3 entries byte-for-byte unchanged, all existing `Tool:` / `Model:` attributions (including `GPT-6.2 Sol` on `A41-task28a-review` and `A1–A3`/`A9–A12`), untracked `SELF_ASSESSMENT_REPORT.md` untouched, and previous unstaged drafts from `kien/pa4-task-28a-client-api` preserved in `stash@{0}`.
+
+Changed:
+- Branched `kien/pa4-ai-log-sync` from `origin/main` (`4b736c1`) after reading all 244 turns across the 5 task-doing chats and confirming all 7 other PA#4 chats (plus PR #34 via its own session audit) were pure cross-reviews of teammates' PRs.
+- Added paired `B32b-task-audit` (`brief.md`, `292c1ff`) and `A32b-task-audit` (`AI-LOG.md`, `379bf9d`) covering the 31-endpoint ownership audit and closing STT 23–24 after merged PR #28.
+- Completed missing `write-ai-evidence` fields on `A27-task13`–`A32-task13`, `A33-task26`, `A45-g8-pr38-review-fix`, `A49-task33-kien`, and `A58-task33-template`, expanded `server/src/services/clash.js` in `A29-schedule`, extended the `## PA#4` header date span, and fixed `A9` (`1b1edcf` archive-only note), `A13-task5` (`2026-12-09 to 2026-12-13` per PR #22 commits `a67b451`/`8ba3365`), `A42-task21b` (`passed 197 and failed 1 of 198`), and `A56-task25-contract-check` (clarifying different causes).
+- Pushed `292c1ff` and `379bf9d` to `origin/kien/pa4-ai-log-sync`, opened [PR #46](https://github.com/tkien-ngdinh/DUKStudio/pull/46) requesting `nguyenthanhhauyen` as reviewer, and updated STT 34 (`Trang tính2!E38`, `F38`, `H38`) to `Đang feedback`.
+
+Rejected: Adding entries for pure PR cross-reviews (`PR #24`, `#26`, `#29`, `#33`, `#34`, `#35`, `#38`, `#42`), adding a `PR #20` (`7497254`) entry, adding `f193f08` (PR #23 `PORT` validation), or altering existing `GPT-6.2 Sol` model fields.
+
+Assistant got wrong:
+- Early drafts of `A32b-task-audit` and `A49-task33-kien` contained retrospective phrasing (`"led directly into"`, `"later integrated"`), reversed `"confirmed-booking exclusion"`, labeled `A32b` `"read-only"` despite tracker updates, and omitted paired `B32b-task-audit`; caught by user feedback and Codex's independent audit and fixed before committing.
+- The first `gsheets mutate write` call on `F38`/`H38` split on newlines/commas/pipes and touched `F39`; caught immediately on readback and restored/updated cleanly with `gsheets mutate batch --value-input RAW`.
+
+Checks: Verified `git diff --check` clean, PA#2/PA#3 byte-for-byte unchanged, all 64 prior PA#4 entries complete (Kiên `40`, Diệp `12`, Uyên `12`; `22` entries documenting agent mistakes; `11` entries noting `git diff -- server/test`), all 24 added commit hashes resolving via `git`, PR #28/#29/#31/#45/#46 and referenced comments verified via `gh api`, `a7bb971:docs/api/README.md` confirmed at `31` endpoints, and `Trang tính2!E38:J39` read back clean after batch update.
+
+Evidence: [PR #46](https://github.com/tkien-ngdinh/DUKStudio/pull/46) on `kien/pa4-ai-log-sync` (`292c1ff`, `379bf9d`, plus the separate commits for `B53-task34-ai-log-sync` and this entry) and [PA4 tracker STT 34](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E38:H38). Review and merge by `nguyenthanhhauyen` remain pending.
