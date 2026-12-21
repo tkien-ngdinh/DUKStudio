@@ -1983,7 +1983,7 @@ This file merges the PA#3 AI-LOG entries of the three team members (Nguyễn Đ�
 
 ## PA#4
 
-Contributor: Nguyễn Đình Trung Kiên (24120195). Work dates: 2026-12-08 to 2026-12-21 (Asia/Saigon). Individual entries identify their contributors where recorded.
+Contributors: Nguyễn Đình Trung Kiên (24120195), Nguyễn Thanh Hạ Uyên (24120243) and Dương Thị Bích Diệp (24120247). Work dates: 2026-12-08 to 2026-12-21 (Asia/Saigon). Every entry carries its own `Contributor:` line.
 
 Work identifiers: PA4 tracker items 1-3 cover Git identity, team kickoff and repository preparation. Current item 6 covers AGENTS.md; current item 7 covers the server scaffold, which was numbered 6 when A4-A8 were performed. The letter A identifies AI-log entries. The letter B identifies the request sections in brief.md. See the brief for the PA4 tracker tasks covered by later entries. S2 is the rubric's missing-secret security check; R1-R9 and S1-S5 identify its business-rule and security checks.
 
@@ -1993,6 +1993,7 @@ The PR #19 review entries group follow-up work by objective. Their dates reflect
 
 ### A1 - 2026-12-08 - Verify Git identity and preserve the submitted PA3 source
 
+Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
@@ -2010,6 +2011,7 @@ Evidence: Published [PA3 tag](https://github.com/tkien-ngdinh/DUKStudio/tree/pa3
 
 ### A2 - 2026-12-08 - Audit history and prepare the repository for backend work
 
+Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
@@ -2029,6 +2031,7 @@ Evidence: [Ignore-rule commit](https://github.com/tkien-ngdinh/DUKStudio/commit/
 
 ### A3 - 2026-12-08 - Publish the review handoff and update team progress
 
+Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
@@ -2048,6 +2051,7 @@ Evidence: Public PR #16 and the [team progress sheet](https://docs.google.com/sp
 
 ### A4 - 2026-12-08 - Prepare the PA4 server scaffold and run the red S2 test
 
+Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
@@ -2065,6 +2069,7 @@ Evidence: `server/package.json`, `server/package-lock.json`, `server/src/config/
 
 ### A5 - 2026-12-08 - Commit the scaffold and red test, then verify the S2 guard
 
+Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
@@ -2082,6 +2087,7 @@ Evidence: `0330fb4` and `f9392c7` are local on `codex/pa4-task-06`. The guard is
 
 ### A6 - 2026-12-08 - Commit the guard and verify the server scaffold
 
+Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
@@ -2099,6 +2105,7 @@ Evidence: Task 6 is complete on the local branch `codex/pa4-task-06`. No push wa
 
 ### A7 - 2026-12-08 - Recheck the server scaffold and publish its draft PR
 
+Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
@@ -2116,6 +2123,7 @@ Evidence: [Draft PR #17](https://github.com/tkien-ngdinh/DUKStudio/pull/17) and 
 
 ### A8 - 2026-12-08 - Mark the server-scaffold PR ready and request review
 
+Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
@@ -2133,6 +2141,7 @@ Evidence: [PR #17](https://github.com/tkien-ngdinh/DUKStudio/pull/17) and [PA4 t
 
 ### A9 - 2026-12-09 - Address the repository-preparation review
 
+Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
@@ -2152,6 +2161,7 @@ Evidence: [Ignore correction](https://github.com/tkien-ngdinh/DUKStudio/commit/9
 
 ### A10 - 2026-12-09 - Update the backend assistant rules with incremental local commits
 
+Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
@@ -2173,6 +2183,7 @@ Evidence: AGENTS.md on the local branch kien/pa4-agents-rules; cleanup 5a36111 a
 
 ### A11 - 2026-12-09 - Recheck and publish the backend rules for Diệp's review
 
+Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
@@ -2192,6 +2203,7 @@ Evidence: [PR #18](https://github.com/tkien-ngdinh/DUKStudio/pull/18) and [PA4 t
 
 ### A12 - 2026-12-09 - Address Uyên's rules-file review and publish the PA4 evidence
 
+Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
@@ -2211,6 +2223,7 @@ Evidence: [Reply to Uyên](https://github.com/tkien-ngdinh/DUKStudio/pull/18#iss
 
 ### A13-task8 - 2026-12-09 - Implement and verify the task 8 PostgreSQL seed
 
+Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
@@ -2246,6 +2259,7 @@ Evidence: [Initial review at 3b33300](https://github.com/tkien-ngdinh/DUKStudio/
 
 ### A15 - 2026-12-10 - Build the Express foundation for tasks 9 and 10
 
+Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
@@ -2263,6 +2277,7 @@ Evidence: Changes are uncommitted on kien/pa4-task-09-10 based on main at 749725
 
 ### A16-PR21 - 2026-12-10 - Address verified database findings on PR #21
 
+Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
@@ -2281,7 +2296,7 @@ Evidence: [Uyên's review](https://github.com/tkien-ngdinh/DUKStudio/pull/21#pul
 ### A17-PR19 - 2026-12-11 - Address the remaining API contract review findings
 
 Date and time (ICT): 2026-12-11, 18:40
-Requester: Dương Thị Bích Diệp (24120247).
+Contributor: Dương Thị Bích Diệp (24120247).
 Tool: Copilot SDK in VS Code.
 Model: Standard
 
@@ -2309,7 +2324,7 @@ Evidence: Kiên's [PR #19 review](https://github.com/tkien-ngdinh/DUKStudio/pull
 ### A18-PR19 - 2026-12-11 - Resolve the follow-up checker findings
 
 Date and time (ICT): 2026-12-11; request received at 19:43, exact edit start time not recorded.
-Requester: Dương Thị Bích Diệp (24120247).
+Contributor: Dương Thị Bích Diệp (24120247).
 Tool: Copilot SDK in VS Code.
 Model: Standard
 
@@ -2340,8 +2355,9 @@ Evidence: Kiên's follow-up review on [PR #19](https://github.com/tkien-ngdinh/D
 
 ### A13-task5 - 2026-12-09 to 2026-12-13 - Task 5: prepare the VNPay sandbox, local mail catcher and marking.env
 
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
 Tool: Claude Code.
-Model: Claude Sonnet 5.5 (claude-sonnet-5-5).
+Model: Claude Sonnet 5.5.
 
 Asked for: Read the PA4 plan and the team sheet, explain what tracker item 5 requires and give the prompt needed for it; then guide part A step by step and perform the marking.env step. The standing English prompt is recorded in B13-task5 of brief.md (see B13-task5). Ten Vietnamese follow-ups are folded into this entry rather than logged separately.
 
@@ -2431,8 +2447,9 @@ Evidence: `be3da18` checkpointed the earlier Express work, `8ad03fb` integrated 
 
 ### A14-task5 - 2026-12-13 - Record the verified results of task 5
 
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
 Tool: Claude Code.
-Model: Claude Sonnet 5.5 (claude-sonnet-5-5).
+Model: Claude Sonnet 5.5.
 
 Asked for: Record the verified results of tracker item 5 as new entries, without editing the earlier ones. The English prompt is in B14-task5 of brief.md. Four Vietnamese follow-ups are folded into this entry: report the status of Mailpit and the VNPay test, confirm marking.env against the merged server/.env.example, offer to log it, and create B14/A14 as proposed.
 
@@ -2448,8 +2465,9 @@ Evidence: B14-task5 in brief.md; the merged PR #22 and PR #23; the tracker row f
 
 ### A15-task19 - 2026-12-13 - Task 19: write the VNPay and mail service tests, then the services
 
+Contributor: Nguyễn Thanh Hạ Uyên (24120243).
 Tool: Claude Code.
-Model: Claude Sonnet 5.5 (claude-sonnet-5-5).
+Model: Claude Sonnet 5.5.
 
 Asked for: Read tracker item 19 and the earlier plan, give the prompts needed, then run prompt 1 (tests only) and, after the requester committed, prompt 2 (code). The English prompts are recorded in B15-task19 of brief.md. Eleven Vietnamese follow-ups are folded into this entry rather than logged separately; the last six cover pushing the branch, opening PR #27, checking Diệp's review, and the review-fix round (tests first, then code, then this update).
 
@@ -2466,8 +2484,8 @@ Evidence: B15-task19 in brief.md; test commits `0bf692b` and `19204ea`, then cod
 ### A23-task16-tests - 2026-12-13 - Write Task 16 chat and conversation tests first (TDD)
 
 Date and time (ICT): 2026-12-13 14:09.
-Requester: Dương Thị Bích Diệp (24120247).
-Tool: Antigravity IDE.
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
 Model: Gemini 4 Hydrogen (Medium).
 
 Asked for: I asked the assistant to fetch `origin`, create branch `diep/task16-chat` from `origin/main`, and write only `server/test/chat.test.js` (TDD Phase 1) covering all 6 endpoints and business rules in `docs/api/03-chat.md` before any route implementation. See `B23-task16-tests` in `brief.md`.
@@ -2492,8 +2510,8 @@ Evidence: `server/test/chat.test.js`, `npm test` red-phase output, and commit `4
 ### A24-task16-impl - 2026-12-13 - Implement Task 16 chat and conversation routes
 
 Date and time (ICT): 2026-12-13 14:16.
-Requester: Dương Thị Bích Diệp (24120247).
-Tool: Antigravity IDE.
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
 Model: Gemini 4 Hydrogen (Medium).
 
 Asked for: I asked the assistant to implement `createConversationsRouter()` in `server/src/routes/conversations.js` and mount it at `/api/conversations` in `server/src/app.js` to pass `server/test/chat.test.js` and `docs/api/03-chat.md`. See `B24-task16-impl` in `brief.md`.
@@ -2526,8 +2544,8 @@ Evidence: `server/src/routes/conversations.js`, `server/src/app.js`, `server/tes
 ### A25-task16-followup - 2026-12-13 - Address PR #26 follow-up review (question-only threads and G5-G6 handoff)
 
 Date and time (ICT): 2026-12-13 16:21.
-Requester: Dương Thị Bích Diệp (24120247).
-Tool: Antigravity IDE.
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
 Model: Gemini 4 Neon (Medium).
 
 Asked for: After Kiên's follow-up review on `3fadf1c` (PR #26), I authorized the assistant to execute all remaining fixes in strict `AGENTS.md` commit order under my verified Git identity (`Duong Thi Bich Diep <24120247@student.hcmus.edu.vn>`): nullable inquiry fields in `schema.sql`, contract reconciliation in `docs/api/03-chat.md`, failing TDD tests in `server/test/chat.test.js`, route implementation in `server/src/routes/conversations.js`, `[P3]` wording fix in `AI-LOG.md`, push, and PR #26 reply comment.
@@ -2561,8 +2579,8 @@ Evidence: Commits `e2a1dbb`–`ec332ec` on `diep/task16-chat`, `npm test` (`28/2
 ### A26-task16-g6-guards - 2026-12-13 - Guard question-only proposals and supersede proposals on new inquiry
 
 Date and time (ICT): 2026-12-13 16:45.
-Requester: Dương Thị Bích Diệp (24120247).
-Tool: Antigravity IDE.
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
 Model: Gemini 4 Neon (Medium).
 
 Asked for: After Kiên's review of `5f44347` on PR #26, I authorized the assistant to add TDD red tests and server guards for the two remaining G6 state-consistency findings (blocking `propose-time` on question-only threads with `request: null` and superseding prior proposals when `POST /api/conversations` reuses a thread with a new inquiry), commit in `AGENTS.md` order under my verified Git identity, push, and comment on PR #26.
