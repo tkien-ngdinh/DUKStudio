@@ -992,7 +992,7 @@ Prompt:
 Check which PA4 tasks assigned to Kiên in the live tracker can be completed without waiting on dependencies. Compare all 31 active API endpoints in docs/api/README.md against the PA4 tracker to identify missing or implicit route assignments, and draft a Vietnamese message for Diệp proposing owners and dependencies. On the updated tracker, verify whether merged PR #28 covers STT 23 (GET /api/catalog) and STT 24 (GET /api/schedule), mark both complete if satisfied, and list any remaining unblocked task ready to start.
 ~~~
 
-Execution decisions: Do not treat G11 as explicitly assigned until it appears as a tracker row. After confirming merged PR #28 covers both STT 23 and STT 24 (including confirmed-booking inclusion and pending/cancelled exclusion), update both rows to status `Hoàn thành` (dependency indicator `Đã xong`). Recorded from session records after the actual work dates with no historical commit manufactured.
+Execution decisions: Do not treat G11 as explicitly assigned until it appears as a tracker row. After confirming merged PR #28 covers both STT 23 and STT 24 (including confirmed-booking inclusion and pending/cancelled exclusion), update both rows to status `Hoàn thành` (dependency indicator `Đã xong`). Recorded on 2026-12-21 from the 2026-12-14–15 session records.
 
 Related AI-log entry: A32b-task-audit. No source commit for this audit and tracker update.
 
