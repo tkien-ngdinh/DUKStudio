@@ -1595,9 +1595,9 @@ Execution decisions: Keep `GPT-6.2 Sol` on `A41-task28a-review` and `A1–A3`/`A
 Related AI-log entry: A59-task34-ai-log-sync. Commits on `kien/pa4-ai-log-sync` (PR #46): `292c1ff` (`brief.md`), `379bf9d` (`AI-LOG.md`), followed by the separate `brief.md` and `AI-LOG.md` commits recording this session.
 
 
-| B53-task17-r7-s4 | Plan, implement, and verify R7 (reschedule/cancel/clash-check) and S4 (ownership, role, and staff jobs API) and address PR #33 review findings | A59-task17-r7-s4 | `edc167d`, `ee88e4b`, `3690733`, `04fb6b8`, `a2ba4a3`, `d206364`, `3e40297`, `92181b0`, `34dba6e`, `7884737` (merged in `cbe8d93`) |
+| B54-task17-r7-s4 | Plan, implement, and verify R7 (reschedule/cancel/clash-check) and S4 (ownership, role, and staff jobs API) and address PR #33 review findings | A60-task17-r7-s4 | `edc167d`, `ee88e4b`, `3690733`, `04fb6b8`, `a2ba4a3`, `d206364`, `3e40297`, `92181b0`, `34dba6e`, `7884737` (merged in `cbe8d93`) |
 
-### B53-task17-r7-s4 - Implement and verify R7 reschedule/cancel rules, S4 ownership guards, and PR #33 review fixes
+### B54-task17-r7-s4 - Implement and verify R7 reschedule/cancel rules, S4 ownership guards, and PR #33 review fixes
 
 > Provenance: renumbered from `B37-task17-r7-s4` / `A37-task17-r7-s4` when merged on 2026-12-21; original commit `377fc0d` (2026-12-16 11:05:30 +0700).
 
@@ -1620,10 +1620,10 @@ Execution decisions: Follow strict TDD with failing test commits preceding imple
 
 Acceptance checks: Both `server/test/r7-reschedule-cancel.test.js` (6 tests) and `server/test/s4-ownership.test.js` (8 tests) pass after the final fix, covering terminal booking reschedule/cancel guards, reminder cancellation, `POST /api/schedule/clash-check`, `__proto__` input rejection, pre-read ownership/role isolation, staff jobs API, and NUL-byte (`%00`) `404` handling.
 
-Related AI-log entry: A59-task17-r7-s4. Test commits `edc167d`, `3690733`, `a2ba4a3`, `3e40297`, `34dba6e` precede fix/feature commits `ee88e4b`, `04fb6b8`, `d206364`, `7884737` (merged into `main` at `cbe8d93`).
+Related AI-log entry: A60-task17-r7-s4. Test commits `edc167d`, `3690733`, `a2ba4a3`, `3e40297`, `34dba6e` precede fix/feature commits `ee88e4b`, `04fb6b8`, `d206364`, `7884737` (merged into `main` at `cbe8d93`).
 
 
-### B54-task18-review - Merge origin/main (PR #33) and add S4 gallery ownership tests
+### B55-task18-review - Merge origin/main (PR #33) and add S4 gallery ownership tests
 
 > Provenance: renumbered from `B38-task18-review` / `A38-task18-review` when merged on 2026-12-21; original commits `7f079bc` and `985886d` (2026-12-16 11:22 +0700).
 
@@ -1650,10 +1650,10 @@ Execution decisions: Merge `origin/main` (`cbe8d93`) via `--no-commit --no-ff` i
 
 Acceptance checks: `s4-gallery-ownership.test.js` passes `4/4`; full `npm test` passes `153/153` (`0` failed, `0` skipped, `0` todo); `tools/contract-check.mjs` passes on `09-gallery.md` (`11/11` normal; `9/11` `--strict-values`, all 8 gallery endpoint examples pass strictly), `05-bookings.md` (`17/17` normal), and `08-jobs.md` (`5/5` normal); zero conflict markers and zero diff against `origin/main` on `schedule.js`, `clash.js`, and `s4-ownership.test.js`.
 
-Related AI-log entry: A60-task18-review. Merge commit `e355b2a`; S4 gallery test commit `50ec91f`.
+Related AI-log entry: A61-task18-review. Merge commit `e355b2a`; S4 gallery test commit `50ec91f`.
 
 
-### B55-g5-clash-check - Implement and harden G5 POST /api/schedule/clash-check (R1)
+### B56-g5-clash-check - Implement and harden G5 POST /api/schedule/clash-check (R1)
 
 > Provenance: renumbered from `B41-g5-clash-check` / `A42-g5-clash-check` when merged on 2026-12-21; original commits `5044844` and `d91a3be` (2026-12-17 11:36:26 +0700).
 
@@ -1686,12 +1686,12 @@ Execution decisions: Initial implementation created `server/test/r1-schedule-cla
 
 Acceptance checks: Red runs failed as intended before each implementation (`5/5` `404` before `db8579f`; `2/8` `500 !== 400` and `200 !== 400` before `129a0a9`). Final `npm test` passed `143/143` across `12` suites (`11/11` in `r1-clash.test.js` and `r1-schedule-clash.test.js`, `0` skipped, `0` todo); `npm run seed` succeeded twice consecutively; `tools/contract-check.mjs --only 04-schedule.md` passed `9/9` normal and `8/9` `--strict-values` (`403` strictly matched; shared `401` message in `auth.js` unchanged); `git diff --stat origin/main..HEAD` at `129a0a9` touched only `server/src/services/clash.js` and `server/test/r1-schedule-clash.test.js`.
 
-Related AI-log entry: A61-g5-clash-check. Pre-rebase `baca168` / `db8579f`; rebased PR #34 commits `b08930c`, `c1116e3`, and `129a0a9`, merged into `main` via `047deb0`.
+Related AI-log entry: A62-g5-clash-check. Pre-rebase `baca168` / `db8579f`; rebased PR #34 commits `b08930c`, `c1116e3`, and `129a0a9`, merged into `main` via `047deb0`.
 
-| B56-r2-r3-tests | Set up branch and write R2 booking and R3 pricing tests first | A62-r2-r3-bookings | `562ccc5`, `640db7e`, `be775cb`, `bb5cd79`, `689b490`, `4d2f484`, `b7731a5` |
-| B57-r2-r3-impl | Implement bookings routes and run acceptance checks | A62-r2-r3-bookings | `170978e`, `cd90e90` |
+| B57-r2-r3-tests | Set up branch and write R2 booking and R3 pricing tests first | A63-r2-r3-bookings | `562ccc5`, `640db7e`, `be775cb`, `bb5cd79`, `689b490`, `4d2f484`, `b7731a5` |
+| B58-r2-r3-impl | Implement bookings routes and run acceptance checks | A63-r2-r3-bookings | `170978e`, `cd90e90` |
 
-### B56-r2-r3-tests - Set up branch and write R2 booking and R3 pricing tests (Phase 1)
+### B57-r2-r3-tests - Set up branch and write R2 booking and R3 pricing tests (Phase 1)
 
 > Provenance: renumbered from `B29-r2-r3-tests` / `A28-r2-r3-bookings`; originally saved in local git stash `023aa51` on 2026-12-15 21:08:50 +0700 and committed on 2026-12-21 without backdating.
 
@@ -1715,11 +1715,11 @@ Task (Phase 1 - Branch Setup & Tests Only):
 5. Do NOT run `git commit`, `git push`, or `git merge`. Summarize the created tests and observed failures for review.
 ~~~
 
-Related AI-log entry: `A62-r2-r3-bookings`.
+Related AI-log entry: `A63-r2-r3-bookings`.
 
 Commit evidence: I created `diep/r2-r3-bookings` from `origin/main`, wrote the tests first, ran `npm test` to confirm `59` existing tests passed and `11` new tests failed with `404`, and committed `562ccc5`, `640db7e`, `be775cb`, `bb5cd79`, `689b490`, `4d2f484`, and `b7731a5`.
 
-### B57-r2-r3-impl - Implement bookings routes and run acceptance checks (Phase 2)
+### B58-r2-r3-impl - Implement bookings routes and run acceptance checks (Phase 2)
 
 > Provenance: renumbered from `B30-r2-r3-impl` / `A28-r2-r3-bookings`; originally saved in local git stash `023aa51` on 2026-12-15 21:08:50 +0700 and committed on 2026-12-21 without backdating.
 
@@ -1740,6 +1740,6 @@ Task (Phase 2 - Contract Implementation & Acceptance Verification):
 4. Do NOT run `git commit`, `git push`, or `git merge`. Report the changed files, commands executed, and exact test/seed outputs for review and Gate G2 handover to Uyên.
 ~~~
 
-Related AI-log entry: `A62-r2-r3-bookings`.
+Related AI-log entry: `A63-r2-r3-bookings`.
 
 Commit evidence: I implemented `server/src/routes/bookings.js`, mounted it in `server/src/app.js`, verified `npm run seed` twice and `npm test` (`72/72` passed), and committed `170978e` and `cd90e90` separately.
