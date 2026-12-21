@@ -1983,7 +1983,7 @@ This file merges the PA#3 AI-LOG entries of the three team members (Nguyễn Đ�
 
 ## PA#4
 
-Contributor: Nguyễn Đình Trung Kiên (24120195). Work dates: 2026-12-08 to 2026-12-12 (Asia/Saigon). Individual entries identify their contributors where recorded.
+Contributor: Nguyễn Đình Trung Kiên (24120195). Work dates: 2026-12-08 to 2026-12-20 (Asia/Saigon). Individual entries identify their contributors where recorded.
 
 Work identifiers: PA4 tracker items 1-3 cover Git identity, team kickoff and repository preparation. Current item 6 covers AGENTS.md; current item 7 covers the server scaffold, which was numbered 6 when A4-A8 were performed. The letter A identifies AI-log entries. The letter B identifies the request sections in brief.md. See the brief for the PA4 tracker tasks covered by later entries. S2 is the rubric's missing-secret security check; R1-R9 and S1-S5 identify its business-rule and security checks.
 
@@ -2142,7 +2142,7 @@ Kept: The existing source tag at `ddb8f98`, all submitted historical log bytes, 
 
 Changed: Diệp's changes-requested review exposed that the three evidence-document ignore rules blocked the team's required future additions and that the submitted AI-log baseline was missing from Git. Codex removed those rules in `9a9051eea5a66744981e94b61687800711db7473`, then added the complete submitted PA3 log plus only an empty `## PA#4` heading in its child `f7e31aafc46b042251d52a3e028b147235a21225`. Codex executed both authorized commits and the normal branch push under Kiên's configured identity. The local PA4 pair now contains only PA4 content, preserving the later backend work as well as repository preparation. The root log is the published historical baseline; no root brief or outdated PA3 self-assessment report was added. Updated the detailed PR description, posted the correction response and formally requested `bicdiep` again.
 
-Changed after checking: The supplied archive now records `1b1edcf`, a direct child of the accepted tag target `ddb8f98`, and differs from the archive fingerprint recorded during the original preparation. Its extracted log and ZIP entry match. The plan made this discrepancy explicit; Kiên approved importing the supplied log without retargeting `pa3` or importing the later source changes.
+Changed after checking: The supplied archive records archive-only commit `1b1edcf` (not present in this Git repository or on GitHub), a direct child of the accepted tag target `ddb8f98`, and differs from the archive fingerprint recorded during the original preparation. Its extracted log and ZIP entry match. The plan made this discrepancy explicit; Kiên approved importing the supplied log without retargeting `pa3` or importing the later source changes.
 
 Rejected: Publishing actual PA4 entries, committing the old self-assessment report, inventing a new root brief, modifying the accepted tag, rebasing unrelated backend work or marking the review approved. The latest `main` was already an ancestor, so no rebase or force push was needed. The tracking sheet was left unchanged as instructed.
 
@@ -2338,7 +2338,7 @@ Commit after prompt: `5455ee8` (`docs: add PA#4 customer2 checker account`) and 
 
 Evidence: Kiên's follow-up review on [PR #19](https://github.com/tkien-ngdinh/DUKStudio/pull/19), the PA#4 rubric, commits `5455ee8` and `1f1a744`, and the targeted validation output. Existing entries outside A18-PR19 and B18-PR19 were preserved.
 
-### A13-task5 - 2026-12-09 - Task 5: prepare the VNPay sandbox, local mail catcher and marking.env
+### A13-task5 - 2026-12-09 to 2026-12-13 - Task 5: prepare the VNPay sandbox, local mail catcher and marking.env
 
 Tool: Claude Code.
 Model: Claude Sonnet 5.5 (claude-sonnet-5-5).
@@ -2641,6 +2641,8 @@ Kept: Carried forward the three verified Task 13 test files and the December 13 
 
 Changed: Added server/test/s1-conversation-filter.test.js against the production route from PR #26. Both prescribed inputs return 400 with fields.status for Thảo and Linh. Valid filtered lists still work, and Linh sees none of the other customer's records. Source inspection confirmed a four-state allowlist, bound values and fixed SQL fragments whose placeholder numbers come from the parameter count. The new regression passed on its first run.
 
+Rejected: None. Modifying the existing PR #26 conversation handler, contract examples, or established tests was outside this verification scope.
+
 Checks: On Node 22.23.5 and PostgreSQL 17.12, the clean offline install loaded 103 locked packages with npm ci --ignore-scripts --offline. The integrated suite passed 62/62 in about 72 seconds. Two seeds matched across 23 tables and npm start listened on port 3001. The strict auth contract passed 6/6. The updated redacted history scan covered 300 commits, 648 reachable blobs and 55 refs. server/.env.example was the only matching historical environment filename, and both content matches were existing test constants.
 
 Contract discrepancy: The full checker passed 54/121. Sixty failures returned 404 for missing routes. Seven response examples returned 409 when their requests used fixed proposal IDs. Four of these reproduced in the standalone chat run (37/41). A fresh-seed HTTP probe confirmed that responding with the fixed example ID returned 409 and responding with the ID returned by the prior request returned 200 with an agreed proposal. Reported the discrepancy separately for contract-owner review.
@@ -2658,6 +2660,8 @@ Asked for: Implement the public catalog and test its S1 service filter first. Dr
 Kept: Preserved the existing API contract, PostgreSQL schema and seed, dependency lockfile, established tests and team evidence. The requester kept this pass uncommitted and local. The December 14 Task 13 commits remain the baseline.
 
 Changed: Mounted GET /api/catalog and added PostgreSQL reads for services, packages, extras, accessories, sample photos and reviews. The optional service filter uses bound SQL parameters in the service, photo and review reads. The route validates the input and returns the documented fields.service error. Added public content, filtering and validation checks in server/test/catalog.test.js and the S1 regression in server/test/s1-catalog.test.js. Prepared draft schedule tests for Admin access, the day filter, busy blocks and S1. The draft leaves Khoa's expected ID open for team confirmation and sits outside the runnable backend suite.
+
+Rejected: Editing `docs/api/04-schedule.md` or implementing `GET /api/schedule` before the team confirmed Khoa's staff ID (`u-staff3` vs `st-khoa`), and committing changes before requester authorization.
 
 Checks: On Node 22.23.5 and PostgreSQL 17.12, the clean offline install with scripts disabled loaded 103 locked packages. Before implementation, all four catalog tests received 404 at their positive controls, demonstrating the route was missing. The first result is evidence of missing behavior. The same test files passed 4/4 after implementation. The full offline npm test passed 66/66. Two seeds matched across 23 tables, and npm start listened on port 3001. The strict fresh-seed catalog contract passed 3/3. The full contract checker passed 57/121, up from 54/121 on the Task 13 checkpoint. The remaining failures still concern unimplemented routes and the fixed proposal IDs recorded in A27-task13. The schedule draft parsed successfully and was not run against an implementation.
 
@@ -2677,6 +2681,8 @@ Kept: Preserved the verified catalog implementation, the existing test files, Po
 
 Changed: Corrected Khoa's identifier in the schedule contract and its examples before adding the route. Activated server/test/schedule.test.js with the confirmed ID. Added an Admin-only GET /api/schedule backed by PostgreSQL. The date is validated as a calendar date and is bound as a query parameter for both staff busy slots and bookings. The response includes operating hours, staff, rooms and busy blocks only for that day. Confirmed bookings contribute event blocks. Pending and cancelled bookings do not.
 
+Rejected: Coupling `GET /api/schedule` to Diệp's unmerged PR #24 (`server/src/services/clash.js`) or mounting `POST /api/schedule/clash-check`, which belonged to Task 14; committing changes before requester authorization.
+
 Checks: A clean npm ci --ignore-scripts --offline installed 103 locked packages on Node 22.23.5. PostgreSQL 17.12 seed runs matched across 23 tables. The first run of the three schedule tests returned 404 because the route was absent. All three passed unchanged after implementation. The focused schedule and S1 suite passed 7/7, and the full offline npm test passed 69/69. npm start listened on port 3001. The strict fresh-seed checks passed for auth (6/6), catalog (3/3) and both daily schedule GET examples (2/2). Source inspection covered sign-in and the three mounted filters. The request-driven values go into PostgreSQL as parameters.
 
 Broader check: The full checker passed 59/121. The 62 failures consist of 55 responses from routes that are not mounted and seven conflicts from examples using fixed proposal IDs. The seven clash-check POST examples in the schedule file still return 404. The daily GET results passed independently of the R1 PR.
@@ -2693,11 +2699,15 @@ Model: GPT-6.2 Sol.
 
 Asked for: Designate Nguyễn Thanh Hạ Uyên (GitHub account nguyenthanhhauyen) as the reviewer and open a Task 13 pull request with a detailed description of the work, decisions and verification. See B30-task13 in brief.md.
 
+Kept: Diệp's merged R1 clash service and `u-staff3` contract correction from PR #24 on `main`, the verified Task 13 security/catalog/schedule changes, and the earlier local Task 13 branch commits.
+
 Changed: Prepared a local review candidate at a7bb971 and carried forward the verified catalog, schedule and security changes. The new base already contains Diệp's u-staff3 correction in PR #24, so the candidate keeps that contract from main. It retains both the R1 service and the team's committed evidence. The original local Task 13 branch remains available with its five source and evidence commits.
+
+Rejected: Merging the PR before independent review, and assigning Diệp instead of Uyên as reviewer after Kiên reassigned the review.
 
 Checks: A clean offline install with scripts disabled loaded 103 locked packages. The candidate passed all 72 server tests, including the three R1 clash tests. Two PostgreSQL seeds matched across 23 tables. Strict auth, catalog and daily schedule GET examples passed 6/6, 3/3 and 2/2. The full contract run passed 59/121, with the same missing routes and fixed proposal-ID conflicts. A redacted scan covered 308 commits and 657 reachable blobs. Its three candidates were test fixtures, including the whitespace-only secret used to prove rejection.
 
-Handoff: Uyên supersedes the reviewer named in the earlier planning entry. On December 14, Kiên authorized Codex to make the local commits under his verified identity, keep this AI-log change separate, and publish a PR requesting Uyên for review. The verified candidate is recorded in ff31b84 (S1), 9a0d070 (S2), ab44671 (S3), c8104e9 (catalog), 0d63487 (schedule) and f9d090e (brief). The earlier pass and fail runs occurred before these publication commits. Review and merge are pending.
+Evidence: On December 14, Kiên authorized Codex to make the local commits under his verified identity, keep this AI-log change separate, push the branch, and open [PR #28](https://github.com/tkien-ngdinh/DUKStudio/pull/28) requesting Uyên (`nguyenthanhhauyen`) for review (unmerged). The verified candidate is recorded in ff31b84 (S1), 9a0d070 (S2), ab44671 (S3), c8104e9 (catalog), 0d63487 (schedule), f9d090e (brief), and standalone AI-log commit 71a533e. The earlier pass and fail runs occurred before these publication commits. Review and merge are pending.
 
 ### A31-task13 - 2026-12-14 - Address the Task 13 review and check Diệp's branch
 
@@ -2715,9 +2725,11 @@ Changed: Moved the existing schedule S1 test into server/test/s1-schedule.test.j
 
 Kept: Production routes, authorization, contracts, existing S3 assertions and dependency files. The exact Admin denial message cited in the review is a POST clash example. The daily schedule GET uses the common 403 and keeps its Admin-only guard. The catalog's known display priorities stay fixed while new IDs fall back to ID order. Verified this behavior with an additional svc-* database fixture.
 
+Rejected: Modifying Diệp's booking code or changing the daily `GET /api/schedule` 403 message to match the separate `POST /api/schedule/clash-check` example.
+
 Checks: Focused schedule and S3 suite passed 5/5 with CORS_ORIGIN unset. Full offline npm test passed 73/73 with CORS_ORIGIN=http://localhost:4173, including the preflight check. Under the Vite proxy configuration the server emitted neither CORS origin nor credentials permission for the untrusted preflight. The supplemental catalog probe returned the added service and its matching photo category. The refreshed redacted history scan examined 324 commits and 680 reachable blobs across 59 refs. server/.env.example was the only matching environment path. The three content matches were two test constants and the whitespace-only secret fixture. Verified the redacted path and starter content commands for S2.
 
-Handoff: BACKEND.md is not present on main or the reviewed branches. Prepared Kiên's Task 28 material with the Task 26 disclosure, S2 commands and S3 verification for Uyên to integrate under Task 27. No PR reply, review request, commit or push was made in this follow-up.
+Evidence: `server/test/s1-schedule.test.js`, `server/test/s3-origin.test.js`, [PR #28 review](https://github.com/tkien-ngdinh/DUKStudio/pull/28#pullrequestreview-6325489252), and [PR #29](https://github.com/tkien-ngdinh/DUKStudio/pull/29) at `cd90e90`. `BACKEND.md` is not present on `main` or the reviewed branches, so Kiên's Task 28 handoff (Task 26 disclosure, S2 commands, and S3 verification) is prepared for Uyên to integrate under Task 27. No PR reply, review request, commit or push was made in this follow-up.
 
 ### A32-task13 - 2026-12-14 - Align with the booking PR before publishing the review fixes
 
@@ -2727,13 +2739,38 @@ Model: GPT-6.2 Sol.
 
 Asked for: Align the intersecting Task 13 and R2/R3 booking work, verify compatibility, then commit and push to the existing Task 13 pull request. See B32-task13 in brief.md. [Task 13 PR #28](https://github.com/tkien-ngdinh/DUKStudio/pull/28), [Diệp's booking PR #29](https://github.com/tkien-ngdinh/DUKStudio/pull/29).
 
+Kept: Diệp's booking and conversation handlers byte-for-byte, the separate catalog and booking modules, and all existing test assertions.
+
 Changed: Catalog pricing now uses the same integer 30 percent rounding expression as Diệp's booking branch. Catalog applies it to one package price. The booking code applies it to the server-calculated total after participant charges. The S1 schedule test move and S3 preflight check from A31 were included in their own commits.
+
+Rejected: Merging PR #28 before Uyên's re-review or extracting a shared deposit-rounding helper across modules without coordinating with the booking owner.
 
 Integration: Compared PR #29 at 281b30e to Task 13 using main at a7bb971. The only common file was server/src/app.js. Its three-way merge kept the bookings, catalog and schedule mounts once each with zero conflict markers. The combined snapshot retained PR #29's booking and conversation handlers byte-for-byte. The booking and catalog calculations stay in their respective modules.
 
 Checks: `npm test` passed 73/73 on the Task 13 branch and 90/90 on the combined snapshot. Both runs used Node.js 22.23.5, dedicated local PostgreSQL 17.12 databases, APP_NOW=2026-10-23T14:00 and CORS_ORIGIN=http://localhost:4173. The combined snapshot installed 103 locked packages with npm ci --ignore-scripts --offline. A separate check matched both rounding expressions on 40 inputs, including the PostgreSQL integer limit.
 
-Commit evidence: Codex made commits 4361636, ad15009 and 4c114a1 under Kiên's verified Git identity with his explicit authorization. The paired brief is in 5dbcfb1. BACKEND.md integration remains assigned to Uyên under Task 27.
+Evidence: Codex made commits 4361636, ad15009 and 4c114a1 under Kiên's verified Git identity with his explicit authorization, plus paired brief commit 5dbcfb1 and AI-log commit eb3a9c6. Pushed to [PR #28](https://github.com/tkien-ngdinh/DUKStudio/pull/28) at `eb3a9c6` and posted a [re-review comment](https://github.com/tkien-ngdinh/DUKStudio/pull/28#issuecomment-7690875448) requesting Uyên (`@nguyenthanhhauyen`) to review again. `BACKEND.md` integration remains assigned to Uyên under Task 27.
+
+### A32b-task-audit - 2026-12-14 to 2026-12-15 - Audit PA4 endpoint ownership and close STT 23–24
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: GPT-6.2 Sol.
+
+Asked for: Check which PA4 tasks assigned to Kiên in the live tracker could be completed independently without waiting on dependencies, compare all 31 active API endpoints in `docs/api/README.md` against the PA4 tracker to surface unassigned or implicit routes, draft a Vietnamese assignment summary for Diệp, and verify whether merged PR #28 covered STT 23 (`GET /api/catalog`) and STT 24 (`GET /api/schedule`) so those rows could be marked complete. See `B32b-task-audit` in `brief.md`. (The initial prompt turn metadata recorded `gpt-6.2-astra`; all substantive answers ran on `gpt-6.2-sol`.)
+
+Kept: Preserved `server/`, `client/`, `docs/api/`, and existing tracker rows owned by Diệp and Uyên.
+
+Changed:
+- Audited all 31 active PA4 endpoints against the live PA4 tracker (`1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k`) and `main` at `a7bb971`, identifying missing explicit route owners for G11 (`GET/POST /api/admin/accounts`, `GET/PUT /api/admin/settings`) and G8 staff jobs (`GET /api/staff/jobs`, `PATCH /api/staff/jobs/:id`), plus implicit HTTP deliverables for `POST /api/schedule/clash-check`, `GET /api/reminders`, `POST /api/gallery/:id/select`, and `POST /api/gallery/:id/receive`.
+- Drafted a Vietnamese coordination message for Diệp proposing owners and listing dependencies for each gap.
+- On 2026-12-15, rechecked the updated PA4 tracker, confirmed that merged [PR #28](https://github.com/tkien-ngdinh/DUKStudio/pull/28) satisfied both STT 23 (`GET /api/catalog`) and STT 24 (`GET /api/schedule`) including the confirmed-booking inclusion and pending/cancelled exclusion test, and updated both rows to status `Hoàn thành` (dependency indicator `Đã xong`). Confirmed **STT 26 (G11 Superadmin backend)** was the only ready unblocked task assigned to Kiên.
+
+Rejected: Counting G11 as directly assigned to Kiên before Diệp added it to the PA4 tracker (it only appeared in the file-ownership plan, not as a tracker row until 2026-12-15), and treating tasks 13, 23, or 24 (old numbering) as fully unblocked.
+
+Checks: Reviewed the live PA4 tracker, `docs/api/README.md`, `docs/api/10-admin.md`, `main` at `a7bb971`, PR #24, PR #28, and PR #29. Verified that Classroom redirected to a personal account and could not be checked. Verified after updating STT 23 and STT 24 that both status cells read `Hoàn thành` and both dependency indicators read `Đã xong`.
+
+Evidence: [PA4 tracker](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778), [merged PR #28](https://github.com/tkien-ngdinh/DUKStudio/pull/28), and `docs/api/README.md`. No source commit for this audit and tracker update; recorded from session records after the actual work dates with no historical commit manufactured.
 
 ### A33-task26 - 2026-12-15 - Implement and verify the G11 Superadmin API
 
@@ -2753,7 +2790,7 @@ Checks: On Node 22.23.5 and disposable PostgreSQL 17.12, `npm ci --ignore-script
 
 Contract check: `node tools/contract-check.mjs --base http://localhost:3001 --only 10-admin.md` passed 9/9 for status and response shape. The optional strict run passed 6/9. Differences were a seeded timestamp's ISO precision and the mock's fixed account ID and timestamps. The full check passed 81/121. All 40 failures were outside the G11 file, from unmounted clash-check, payment, reminder, staff-job and gallery routes or proposal and booking setup conflicts.
 
-Evidence: `b4657ac` is the separately committed failing test checkpoint. `85664cf` implements the routes. The paired brief is `77e18c3`. Kiên explicitly authorized the Task 26 commits and requested publication for Uyên's review.
+Evidence: `b4657ac` is the separately committed failing test checkpoint. `85664cf` implements the routes. The paired brief is `77e18c3`, and the AI-log commit is `cf4a162`. Kiên explicitly authorized the Task 26 commits, opened [PR #31](https://github.com/tkien-ngdinh/DUKStudio/pull/31) for Uyên's review, and updated STT 26 in the PA4 tracker to `Đang feedback`.
 
 ### A34-task20 - 2026-12-15 - Implement and verify S5 preview upload and download
 
@@ -2980,7 +3017,7 @@ Review round, 2026-12-18: Dương Thị Bích Diệp's review of PR #39 at `02d7
 - `R8 second timely remaining capture is recorded as captured_extra`: a second checkout is captured after the first is `paid`, and the booking, the other payments, the jobs and the selection stay as they were.
 - `R8 late remaining payment is recorded as received_late and allows a new attempt`: a late result changes nothing and a new attempt then succeeds.
 
-The assistant got one thing wrong in the new test: it compared a payment snapshot that still held the pending second checkout with one that did not, so the first run failed 197 of 198 on that comparison, not on the code. The comparison now leaves out the second checkout on both sides; no assertion was weakened. The requester asked that the code not be broken to show a red run, so none was made; both tests exercise behavior that already existed and passed once the comparison was fixed. With the database running, `npm test` passed 198/198 with 0 skipped and 0 todo on Node.js 24.15.0 and PostgreSQL 17, and no test contains `.skip`, `.only` or `todo`. The review's other two follow-ups, the Admin `reconciliationPayments` field with the provider lookup and the pending acceptance checks (Node.js 22, `npm ci --ignore-scripts`, two seed runs, `contract-check`, a real sandbox payment), stay pending.
+The assistant got one thing wrong in the new test: it compared a payment snapshot that still held the pending second checkout with one that did not, so the first run passed 197 and failed 1 of 198 on that comparison, not on the code. The comparison now leaves out the second checkout on both sides; no assertion was weakened. The requester asked that the code not be broken to show a red run, so none was made; both tests exercise behavior that already existed and passed once the comparison was fixed. With the database running, `npm test` passed 198/198 with 0 skipped and 0 todo on Node.js 24.15.0 and PostgreSQL 17, and no test contains `.skip`, `.only` or `todo`. The review's other two follow-ups, the Admin `reconciliationPayments` field with the provider lookup and the pending acceptance checks (Node.js 22, `npm ci --ignore-scripts`, two seed runs, `contract-check`, a real sandbox payment), stay pending.
 
 Commit evidence: `4c64354` is the test commit, `c6402ef` is the test fix and `8cfeeda` is the implementation commit, made by the contributor under their own Git identity with the tests first. `4876ea4` is the review-round test commit. This entry is committed separately.
 
@@ -3066,6 +3103,8 @@ Changed:
 - I had the assistant update `server/test/staff-jobs.test.js` (`19a4d30`) to add real S1 SQL-injection probes (`' OR '1'='1`, `'; DROP TABLE users; --`) on `GET /api/staff/jobs?status=...` (`200` scoped to caller) and `PATCH /api/staff/jobs/:id` (`404 NOT_FOUND`) followed by a positive control `PATCH` (`200`), and to harden the `__proto__` assertion (`error.fields` + `({}).polluted === undefined`) plus JSON `null` and `Content-Type: text/plain` (`400 BAD_REQUEST`) checks.
 - I rebased `diep/g8-staff-jobs` onto `origin/main` (`f15fff0`), preserved PR #39's `A42-task21b`/`B41-task21b`, and renumbered PR #38's entries sequentially to `A44-g8-staff-jobs`/`A45-g8-pr38-review-fix` in `AI-LOG.md` and `B43-g8-staff-jobs`/`B44-g8-pr38-review-fix` in `brief.md`.
 
+Rejected: None recorded.
+
 Checks:
 - I inspected `git diff -- server/test` before finalizing `19a4d30`.
 - Local `npm test` after `19a4d30` had `38` passed / `144` failed (`ECONNREFUSED 127.0.0.1:5432`) because PostgreSQL 17 was offline locally; Kiên's Round 2 verification on PostgreSQL `17.12` (`2a0b40e` and `f15fff0`) passed `182/182` across `19` suites (`3/3` in `staff-jobs.test.js`), `5/5` on `08-jobs.md` (`--strict-values`), and `22/22` across `staff-jobs.test.js` + `r4-remaining.test.js` on `origin/main` (`f15fff0`).
@@ -3150,6 +3189,8 @@ Changed: Prepared four reproducible rows with enforcement files, test names, con
 Rejected: An initial documentation assumption that Express echoes a configured CORS_ORIGIN. The direct request returned no such header. Source inspection confirmed that the app uses the same-origin Vite proxy, and the handoff now describes the observed behavior.
 
 Checks: The unchanged JWT and S1–S3 subset passed 18/18 on Node 22.24.0 and PostgreSQL 17.12. The S3 pair passed 2/2 with the variable set for the probe. The reachable-history filename scan found only `server/.env.example`. A targeted history search printed 24 commit and path lines without matched values. Same-origin sign-in and requested API access passed through Vite preview. The combined Task 33 documentation remains for integration under Task 32.
+
+Evidence: The verified JWT and S1–S3 test files in `server/test/`, the four security rows prepared for Uyên's `BACKEND.md` integration, and `brief.md` (`B46-task28b-task33-task29`). Integration into `BACKEND.md` remains pending under Task 32.
 
 ### A50-task29 - 2026-12-19 - Rebuild and verify the production preview
 
@@ -3290,7 +3331,7 @@ Assistant got wrong:
 - Initial baseline run on `06-payments.md:557` returned `500` because local `server/.env` lacked `VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_URL`, and `VNP_RETURN_URL`; supplying sandbox `VNP_*` values in the server process environment resolved it to the expected `400 BAD_REQUEST` without modifying `.env`.
 
 Checks:
-- Initial run with repo `tools/contract-check.mjs` on fresh seeds (`16321ed`, without `VNP_*`): `01-auth.md` (`6/6`), `02-catalog.md` (`3/3`), `04-schedule.md` (`9/9`), `05-bookings.md` (`17/17`), `07-reminders.md` (`3/3`), `08-jobs.md` (`5/5`), `09-gallery.md` (`11/11`), `10-admin.md` (`9/9`) passed; `03-chat.md` failed `4/41` (`prop-01`..`prop-05` mismatch) and `06-payments.md` failed `7/17` (`prop-01` cascade + missing `VNP_*` env `500`), matching the 11 failures previously audited in `A51-contract-check-audit`.
+- Initial run with repo `tools/contract-check.mjs` on fresh seeds (`16321ed`, without `VNP_*`): `01-auth.md` (`6/6`), `02-catalog.md` (`3/3`), `04-schedule.md` (`9/9`), `05-bookings.md` (`17/17`), `07-reminders.md` (`3/3`), `08-jobs.md` (`5/5`), `09-gallery.md` (`11/11`), `10-admin.md` (`9/9`) passed; `03-chat.md` failed `4/41` (`prop-01`..`prop-05` mismatch) and `06-payments.md` failed `7/17` (`prop-01` cascade + missing `VNP_*` env `500`), the same failure count (11) as `A51-contract-check-audit`, with different causes.
 - Validation probes against a fresh-seeded server (with process-env sandbox `VNP_*`): `62/63` passed (malformed JSON, missing fields, wrong types, out-of-range/invalid formats, nonexistent IDs, One Error Shape, no stack traces). The single non-`400` result was `POST /api/conversations/c-linh-06/propose-time` returning `409 Conflict` because the probe setup had already created a booking on `c-linh-06`.
 - Final per-file run using the unmodified course `contract-check.mjs` (`1d873cb^`) on fresh seeds (stop, seed, restart between files; sandbox `VNP_*` in process env) passed **`121/121` (`0` FAIL)** across all 10 files: `01-auth.md` (`6/6`), `02-catalog.md` (`3/3`), `03-chat.md` (`41/41`), `04-schedule.md` (`9/9`), `05-bookings.md` (`17/17`), `06-payments.md` (`17/17`), `07-reminders.md` (`3/3`), `08-jobs.md` (`5/5`), `09-gallery.md` (`11/11`), `10-admin.md` (`9/9`).
 - `npm test` in `server/` on Node.js `v24.21.0` with PostgreSQL 17 (`gradstudio-pg17`): **`207/207` passed across `22` suites (`0` fail, `0` skipped, `0` todo)**.
@@ -3353,4 +3394,4 @@ Rejected: Replacing the branch's template with the shorter payment notes from PR
 
 Checks: Verified four rule blocks, relative source and test links, eight test paths, exact test titles and preserved teammate sections. `git diff --check` passed. This was a documentation integration. A49 records the earlier 18/18 focused test result.
 
-Evidence: Local documentation commit `c2cf8fe` on `uyen/task33-backend-rows`, based on `5375809`.
+Evidence: Documentation commit `c2cf8fe` on `uyen/task33-backend-rows` (based on `5375809`), pushed with `brief.md` (`fd76046`) and `AI-LOG.md` (`69e090a`) commits to remote head `69e090a`. Tagged Uyên on the documentation commit ([commit comment](https://github.com/tkien-ngdinh/DUKStudio/commit/c2cf8feaf8e70e955fd1bd9ec7e328621b14bc33#commitcomment-216247115)) to review the S1–S3 and JWT checks and the sign-in section in `BACKEND.md`.
