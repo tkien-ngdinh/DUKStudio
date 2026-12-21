@@ -2,12 +2,6 @@
 
 Product name: **GradStudio**. Team project name: **DUKStudio**.
 
-> **Status of this file.** Tasks 32 and 33 of the PA#4 tracker fill it in.
-> Task 33 (this change) fills section 5, "Rules and checks". Each member edits only their own rows and blocks.
-> Task 32 completes the other sections, and Uyên merges everything.
-> Markers: `TODO(Task 32)` means a section still to be written; `TODO(Kiên)` and `TODO(Diệp)` mean a row still to be filled by that owner.
-> Remove every marker before submission.
-
 ## 1. Team
 
 | Name | Student ID |
@@ -18,15 +12,75 @@ Product name: **GradStudio**. Team project name: **DUKStudio**.
 
 ## 2. How to run it
 
-TODO(Task 32): database and version (PostgreSQL 17), the commands in `server/` (`npm ci --ignore-scripts`, copy `.env.example` to `.env`, `npm run seed`, `npm start`, `npm test`, `npm run reminders`) and one line for each variable in `server/.env.example`.
+Database: PostgreSQL 17, reached only through `DATABASE_URL`. Runtime: Node.js 22. Use a disposable database for `npm test`, because the test helpers reset its data.
+
+```sh
+cd server
+rm -rf node_modules && npm ci --ignore-scripts
+cp .env.example .env      # then set DATABASE_URL and a long random JWT_SECRET
+npm test                  # against the empty database in DATABASE_URL
+npm run seed              # creates the tables and loads the starting data; safe to run again
+npm start                 # listens on PORT, API under /api
+npm run reminders         # sends the reminders that are due at APP_NOW (R9)
+```
+
+`npm run seed` drops and recreates every table from `server/db/schema.sql`, so an empty and a seeded database end in the same state. The seed creates no booking; the first booking is `GS-1024`.
+
+Variables of `server/.env.example` (`server/src/config/env.js` is the only module that reads the environment):
+
+| Variable | Meaning |
+| --- | --- |
+| `PORT` | Port the server listens on, on every interface. Default 3001. |
+| `DATABASE_URL` | PostgreSQL connection URL. The only way the server finds the database. |
+| `JWT_SECRET` | Secret that signs and verifies tokens. Required: the server stops with a message when it is missing or blank. |
+| `APP_NOW` | Application "today" for the scheduling story, for example `2026-10-23T14:00` (Vietnam time, UTC+07:00). |
+| `UPLOAD_DIR` | Folder for preview photos. Must be outside `server/src/`. Default `./uploads`. |
+| `CORS_ORIGIN` | Listed in `.env.example` but not read by `server/src/config/env.js`: the server sends no CORS header at all, whatever the value (S3). The app uses the Vite proxy, so it needs no CORS. |
+| `VNP_TMN_CODE` | VNPay sandbox terminal code. |
+| `VNP_HASH_SECRET` | VNPay sandbox secret that signs requests and results. |
+| `VNP_URL` | VNPay sandbox payment page URL. |
+| `VNP_RETURN_URL` | Address the browser returns to after payment: `http://localhost:4173/thanh-toan/ket-qua`. |
+| `SMTP_HOST` | Mail server for reminders (a local catcher such as Mailpit). |
+| `SMTP_PORT` | SMTP port, 1-65535. |
+| `SMTP_USER` | SMTP user; empty for the catcher. |
+| `SMTP_PASS` | SMTP password; empty for the catcher. |
+| `MAIL_FROM` | Sender address of the reminder e-mails. |
 
 ## 3. Demo accounts
 
-TODO(Task 32): the table of the seven demo accounts (`linh`, `customer2`, `thao`, `mai`, `tuan`, `staff3`, `superadmin`) with e-mail and password.
+The seed creates these accounts. The password is stored only as a bcryptjs hash in `users.password_hash`. The name in examples is what the contract writes in `{{token:<name>}}`.
+
+| Name in examples | Role | E-mail | Password |
+| --- | --- | --- | --- |
+| `linh` | Customer | `linh@gradstudio.test` | `linh-demo` |
+| `customer2` | Customer | `customer2@gradstudio.test` | `customer2-demo` |
+| `thao` | Admin | `thao@gradstudio.test` | `thao-demo` |
+| `mai` | Staff (make-up artist) | `mai@gradstudio.test` | `mai-demo` |
+| `tuan` | Staff (photographer of GS-1024) | `tuan@gradstudio.test` | `tuan-demo` |
+| `staff3` | Staff (not assigned to GS-1024) | `staff3@gradstudio.test` | `staff3-demo` |
+| `superadmin` | Superadmin | `superadmin@gradstudio.test` | `superadmin-demo` |
 
 ## 4. Data model
 
-TODO(Task 32): tables, main fields and links, taken from `server/db/schema.sql`.
+Canonical schema: [`server/db/schema.sql`](server/db/schema.sql). Money is stored as integer VND (`*_vnd`). Booking codes are generated as `GS-` + (1023 + id), so the first booking is `GS-1024`.
+
+| Table | Main fields | Links |
+| --- | --- | --- |
+| `users` | id, username, email, name, role (`customer`, `admin`, `staff`, `superadmin`), password_hash | Parent of `staff`, `conversations`, `bookings` |
+| `staff` | user_id, specialty (`makeup`, `photographer`) | One row per staff user |
+| `rooms` | id, name | Used by `packages`, `proposals`, `bookings` |
+| `services`, `packages`, `extras`, `package_extras`, `accessories`, `sample_photos`, `catalog_reviews` | Catalogue: package `price_vnd`, minutes, `max_select` (1-30; the seed uses 10, 15 and 30) | `packages.service_id` to `services`; `packages.default_room_id` to `rooms`; `package_extras` links packages and extras |
+| `studio_settings` | One row: opens_at, closes_at, reminder_hours_before (24) | Read when the reminder due time is computed |
+| `staff_busy_slots` | staff_id and the busy date and times (Mai 08:00-12:00 on 24/10/2026) | `staff_id` to `staff` |
+| `conversations` | id, customer_id, package_id, status (4 tabs) | `customer_id` to `users`; `conversation_extras` lists the chosen extras |
+| `proposals` | id, conversation_id, date, times, photographer, make-up staff, room, status | `conversation_id` to `conversations` |
+| `messages` | id, conversation_id, sender_id, body, proposal_id | `conversations`, `users`, `proposals` |
+| `bookings` | id, code, conversation_id (unique), proposal_id, customer_id, package_id, shoot and make-up times, staff, room, status, `total_vnd`, `deposit_vnd`, `remaining_vnd`, max_select, final_link, cancel_reason, completed_at | `conversations`, `proposals`, `users`, `packages`, `staff`, `rooms` |
+| `payments` | txn_ref, booking_id, kind (`deposit`, `remaining`), amount_vnd, status, payment_method, redirect_url, expires_at, provider_paid_at, created_at, processed_at | `booking_id` to `bookings`; unique index `payments_one_paid_per_kind` |
+| `staff_jobs` | id, booking_id, staff_id, kind, status | `bookings`, `staff`; unique per booking and kind |
+| `previews` | id, job_id, storage_name (made by the server), content_type, size_bytes | `job_id` to `staff_jobs` |
+| `photo_selections`, `selected_photos` | booking_id, notes, submitted_at; the chosen preview ids | `bookings`, `previews` |
+| `reminders` | id, booking_id (unique), due_at, sent_at | `booking_id` to `bookings` |
 
 ## 5. Rules and checks
 
@@ -586,7 +640,13 @@ Answers: the first two return `400` in the error shape (`{"error":{"code":"BAD_R
 
 ## 6. Uploads
 
-TODO(Task 32): accepted types (JPEG, PNG, WebP by magic bytes), size limit (5 MiB), where files go (`UPLOAD_DIR`, outside `server/src/`), and who may open them (the booking's customer, the assigned staff member, Admin).
+- **Endpoint:** `POST /api/staff/jobs/:id/previews`, multipart field `file`, one file per request.
+- **Accepted:** JPEG, PNG and WebP. The server reads the first bytes of the file; the file name and the declared `Content-Type` are ignored.
+- **Size limit:** 5 MiB (5242880 bytes). One byte more is refused with `400` and `fields.file`; a file of exactly that size is accepted.
+- **Refused files:** nothing stays stored, neither on disk nor in `previews`.
+- **Where files go:** the folder named by `UPLOAD_DIR` (default `./uploads`, excluded from git and from the zip). The server refuses to start when that folder is inside `server/src/`. Each file is stored as `crypto.randomUUID()` plus an extension taken from the detected type.
+- **Who may upload:** only the staff member assigned to the booking's job.
+- **Who may open a file:** `GET /api/previews/:id` needs a token and is open to the booking's customer, the assigned staff member and Admin. The answer has an image `Content-Type` taken from the file's bytes and `X-Content-Type-Options: nosniff`, so a stored file is never served as HTML.
 
 ## 7. Sign-in
 
@@ -594,7 +654,23 @@ The SPA stores the issued token and user in `localStorage` under `dukstudio_auth
 
 ## 8. Payments and reminders
 
-TODO(Task 32): gateway (VNPay sandbox), sandbox hosts, test card, how the server confirms a payment (signature of the result that returns through the browser), and how reminders go out (`npm run reminders`, run by hand; there is no scheduler).
+**Gateway:** VNPay, sandbox (test) mode only. The server never calls a gateway outside its sandbox. Host of the payment page: `sandbox.vnpayment.vn` (`VNP_URL` points to its `paymentv2/vpcpay.html` page).
+
+**Test payment:** on the VNPay sandbox page choose the domestic bank method with the bank NCB and use VNPay's published sandbox test card. It is public test data, not a secret, and the marking machine may not reach VNPay's documentation, so it is copied here from that documentation (`sandbox.vnpayment.vn/apis`):
+
+| Field | Value |
+| --- | --- |
+| Bank | NCB |
+| Card number | `9704198526191432198` |
+| Card holder | `NGUYEN VAN A` |
+| Issue date | `07/15` |
+| OTP | `123456` |
+
+The credentials of our sandbox merchant (`VNP_TMN_CODE`, `VNP_HASH_SECRET`) are only in `marking.env`, which is attached beside the zip and never committed.
+
+**How a payment is confirmed:** by the signature on the result that returns through the browser. The page `/thanh-toan/ket-qua` posts the `vnp_*` parameters to `POST /api/payments/vnpay/return`. The server checks the HMAC-SHA512 signature, then the amount and `vnp_TxnRef` against the stored transaction, and only then changes the booking. No IPN or webhook is used, because the marking machine cannot be reached from the internet. The amount sent to the gateway comes from the booking (R3).
+
+**How reminders go out:** by a command, `npm run reminders` in `server/`. It sends every reminder that is due at `APP_NOW` through the SMTP settings (a mail catcher when marking) and sets `sent_at`. There is no scheduler, so the command must be run again for later reminders. Running it again sends nothing new.
 
 ### Sandbox checkout
 
@@ -602,10 +678,19 @@ For both the 30% deposit and the 70% balance, the three payment choices (`bank_t
 
 ## 9. Product owner decisions
 
-TODO(Task 32): a link to each post relied on and what it decided. The class-wide rulings of 2026-12-08 are recorded in `docs/api/README.md`, section 6.
+The detailed rules are in [`docs/api/README.md`](docs/api/README.md): the four team defaults under `## Changes` (2026-12-09) and the class-wide payment rulings in section 6.
+
+| Post | What it decided |
+| --- | --- |
+| [Product owner reply in the course group](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28996119823420147&reply_comment_id=28996873053344824) | A failed or cancelled deposit leaves the booking in `Chờ cọc 30%` and allows a retry. A deposit paid for a slot taken in the meantime stays unapplied: the studio contacts the customer and there is no second deposit. The checkout expiry matches the gateway deadline, with one unexpired checkout per booking and payment type. |
+| Class-wide payment clarification of 2026-12-08, recorded in [`docs/api/README.md`](docs/api/README.md) section 6 | One active checkout and one applied payment per booking and type. A payment after expiry is recorded as `received_late`, shown to Admin only and not applied. |
 
 ## 10. Not done
 
-TODO(Task 32): list every endpoint, rule or check that does not work. Known item so far:
+All 31 endpoints of `docs/api/README.md` exist and R1-R9 and S1-S5 have tests. These gaps remain:
 
-The customer gallery cannot disable the 70% checkout button specifically for an unfinished photographer job. The customer booking response does not expose that status. Express checks the job on `POST /api/payments/remaining` and the gallery displays the reason when the server returns HTTP 409. For PA5, add a reviewed boolean `jobCompleted` to the customer booking contract so the gallery can explain the outstanding job and disable checkout before submission. Keep the server check authoritative.
+- **Test time and offline run.** The last recorded full `npm test` took 268.5 seconds, about 30 seconds under the 5-minute limit, and it ran with the network on. A run with the network off and inside the 1 CPU / 1 GB container has not been done. That run used Node.js 22 (`v22.24.0`) on `main` (207/207 tests, 22 suites). The 1 CPU / 1 GB container run and the offline run will be recorded after the Task 36 rehearsal.
+- **Signed payment results.** A signed VNPay result can only come from the gateway or from the sandbox hash secret. The contract files show its refusals and name the tests that sign a result; the full success path was exercised through the real sandbox checkout in the browser.
+- **Payment checks need `marking.env`.** Without the `VNP_*` variables from `marking.env`, R8 and `06-payments.md` cannot run.
+- **Reminders are not scheduled.** They go out only when `npm run reminders` is run.
+- **Customer gallery and the 70% button.** The customer gallery cannot disable the 70% checkout button specifically for an unfinished photographer job. The customer booking response does not expose that status. Express checks the job on `POST /api/payments/remaining` and the gallery displays the reason when the server returns HTTP 409. For PA5, add a reviewed boolean `jobCompleted` to the customer booking contract so the gallery can explain the outstanding job and disable checkout before submission. Keep the server check authoritative.
