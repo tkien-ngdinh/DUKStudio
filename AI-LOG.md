@@ -1981,7 +1981,7 @@ This file merges the PA#3 AI-LOG entries of the three team members (Nguyễn Đ�
 * **Commit after prompt:** `c473cc0` (`docs(frontend): cite product owner answers and list open items`), merged into `main` via PR #15 (`08f4515`); the first draft was `d93facc` (`docs(frontend): finish routes, decisions, libraries and open items`)
 
 
-# AI-LOG.md — DUKStudio React back end
+# AI-LOG.md — DUKStudio Express back end
 ## PA#4
 
 Contributors: Nguyễn Đình Trung Kiên (24120195), Nguyễn Thanh Hạ Uyên (24120243) and Dương Thị Bích Diệp (24120247). Work dates: 2026-12-08 to 2026-12-21 (Asia/Saigon). Every entry carries its own `Contributor:` line.
@@ -2266,7 +2266,7 @@ Model: Claude Sonnet 5.5.
 
 Asked for: Read the PA4 plan and the team sheet, explain what tracker item 5 requires and give the prompt needed for it; then guide part A step by step and perform the marking.env step. The standing English prompt is recorded in B13-task5 of brief.md (see B13-task5). Ten Vietnamese follow-ups are folded into this entry rather than logged separately.
 
-Kept: The plan's split of item 5 into manual part A (sandbox registration, mail catcher, marking.env) and part B (the brief). The rule that VNPay credentials never appear in a commit, the brief, this log or the conversation. The existing tracked brief.md of the file owner: a new section B13 was appended instead of replacing it. The previous twelve PA4 log entries are unchanged.
+Kept: The plan's split of item 5 into manual part A (sandbox registration, mail catcher, marking.env) and part B (the brief). The rule that VNPay credentials never appear in a commit, the brief, this log or the conversation. The existing tracked brief.md of the file owner: a new section B13-task5 was appended instead of replacing it. The previous twelve PA4 log entries are unchanged.
 
 Changed: Follow-up 1 (we asked in Vietnamese): the requester has no Docker, so Mailpit is run as a plain Windows binary instead of a container, with the same SMTP port 1025 and inbox port 8025. Follow-up 2: Scoop was suggested first, then failed with "command not recognized" because it was not installed, so the direct binary download became the recommended route. Follow-up 3: explained what to enter in the VNPay registration form (website address and optional IPN URL; IPN is not used by the team because the grading machine cannot receive callbacks). Follow-up 4: explained the "email or website already registered" error as a likely clash on the placeholder website address or an email used earlier. Follow-up 5: created marking.env outside the repository with all variable names from the PA4 plan, the sandbox and return URLs, APP_NOW and a generated random JWT secret; VNPay credentials and the database password were left as placeholders. Follow-up 6: identified the server scaffold as tracker items 7-10 (T1 in the plan), where server/.env.example is item 10. Follow-up 7: appended section B13 to brief.md. Follow-up 8: added this entry. Follow-up 9: explained the earlier English prompt in Vietnamese on request. Follow-up 10: after Diệp's review of PR #22, resolved the merge conflicts with main by keeping every main entry unchanged and appending these two sections, renamed them to A13-task5 and B13-task5 to avoid clashing with the existing A13-task8 and B13-task8, and aligned the local marking.env with Kiên's server/.env.example (UPLOAD_DIR=./uploads, SMTP_HOST=127.0.0.1).
 
