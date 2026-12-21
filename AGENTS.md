@@ -3,7 +3,7 @@
 Team project name: **DUKStudio**. Product name displayed on pages: **GradStudio**.  
 Course: **CSC13008 Web Application Development**, HCMUS (HK1 2026–2027).  
 Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, never edit that directory).
-- Assignment: PA#4, Express backend implementing the PA3 API contract; 7% of the course, 100 points.
+- Assignment: PA#5. Maintain the GradStudio harness and dossier described in the PA5 rubric.
 - AGENTS.md owner: Nguyễn Đình Trung Kiên (24120195); coordinate edits with the owner before changing this file.
 - Team: Nguyễn Đình Trung Kiên (24120195), Nguyễn Thanh Hạ Uyên (24120243), Dương Thị Bích Diệp (24120247).
 
