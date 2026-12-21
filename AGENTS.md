@@ -49,6 +49,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - NEVER use a language other than English in documentation, rules, code comments, commit messages or assistant responses; proper names and exact contract/UI literals remain unchanged.
 
 ## Completion and handover checks
+- Use the same approved gate commands locally and in CI, and keep `AGENTS.md` and `HARNESS.md` aligned.
 - Provide and document npm start, npm run seed and npm run reminders in server/; report missing commands as pending rather than claiming they already work.
 - From a clean server/ dependency state on Node 22, run npm ci --ignore-scripts and verify that the approved packages work without install hooks.
 - Run npm test in server/ against the test DATABASE_URL with the documented offline setup; tests create their own state and must not depend on previous test runs.
