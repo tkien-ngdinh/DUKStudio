@@ -26,7 +26,7 @@ npm run reminders         # sends the reminders that are due at APP_NOW (R9)
 
 `npm run seed` drops and recreates every table from `server/db/schema.sql`, so an empty and a seeded database end in the same state. The seed creates no booking; the first booking is `GS-1024`.
 
-Variables of `server/.env.example` (only `server/src/config/env.js` reads the environment):
+Variables of `server/.env.example` (`server/src/config/env.js` is the only module that reads the environment):
 
 | Variable | Meaning |
 | --- | --- |
@@ -35,7 +35,7 @@ Variables of `server/.env.example` (only `server/src/config/env.js` reads the en
 | `JWT_SECRET` | Secret that signs and verifies tokens. Required: the server stops with a message when it is missing or blank. |
 | `APP_NOW` | Application "today" for the scheduling story, for example `2026-10-23T14:00` (Vietnam time, UTC+07:00). |
 | `UPLOAD_DIR` | Folder for preview photos. Must be outside `server/src/`. Default `./uploads`. |
-| `CORS_ORIGIN` | Exact origin allowed for direct browser calls. Empty means no CORS header at all. |
+| `CORS_ORIGIN` | Listed in `.env.example` but not read by `server/src/config/env.js`: the server sends no CORS header at all, whatever the value (S3). The app uses the Vite proxy, so it needs no CORS. |
 | `VNP_TMN_CODE` | VNPay sandbox terminal code. |
 | `VNP_HASH_SECRET` | VNPay sandbox secret that signs requests and results. |
 | `VNP_URL` | VNPay sandbox payment page URL. |
@@ -69,14 +69,14 @@ Canonical schema: [`server/db/schema.sql`](server/db/schema.sql). Money is store
 | `users` | id, username, email, name, role (`customer`, `admin`, `staff`, `superadmin`), password_hash | Parent of `staff`, `conversations`, `bookings` |
 | `staff` | user_id, specialty (`makeup`, `photographer`) | One row per staff user |
 | `rooms` | id, name | Used by `packages`, `proposals`, `bookings` |
-| `services`, `packages`, `extras`, `package_extras`, `accessories`, `sample_photos`, `catalog_reviews` | Catalogue: package `price_vnd`, minutes, `max_select` (30) | `packages.service_id` to `services`; `packages.default_room_id` to `rooms`; `package_extras` links packages and extras |
+| `services`, `packages`, `extras`, `package_extras`, `accessories`, `sample_photos`, `catalog_reviews` | Catalogue: package `price_vnd`, minutes, `max_select` (1-30; the seed uses 10, 15 and 30) | `packages.service_id` to `services`; `packages.default_room_id` to `rooms`; `package_extras` links packages and extras |
 | `studio_settings` | One row: opens_at, closes_at, reminder_hours_before (24) | Read when the reminder due time is computed |
 | `staff_busy_slots` | staff_id and the busy date and times (Mai 08:00-12:00 on 24/10/2026) | `staff_id` to `staff` |
 | `conversations` | id, customer_id, package_id, status (4 tabs) | `customer_id` to `users`; `conversation_extras` lists the chosen extras |
 | `proposals` | id, conversation_id, date, times, photographer, make-up staff, room, status | `conversation_id` to `conversations` |
-| `messages` | id, conversation_id, sender_id, text, proposal_id | `conversations`, `users`, `proposals` |
-| `bookings` | id, code, conversation_id (unique), proposal_id, customer_id, package_id, shoot and make-up times, staff, room, status, `total_vnd`, `deposit_vnd`, `remaining_vnd`, max_select, final_link, cancel_reason | `conversations`, `proposals`, `users`, `packages`, `staff`, `rooms` |
-| `payments` | txn_ref, booking_id, kind (`deposit`, `remaining`), amount_vnd, status, expires_at, provider_paid_at | `booking_id` to `bookings`; unique index `payments_one_paid_per_kind` |
+| `messages` | id, conversation_id, sender_id, body, proposal_id | `conversations`, `users`, `proposals` |
+| `bookings` | id, code, conversation_id (unique), proposal_id, customer_id, package_id, shoot and make-up times, staff, room, status, `total_vnd`, `deposit_vnd`, `remaining_vnd`, max_select, final_link, cancel_reason, completed_at | `conversations`, `proposals`, `users`, `packages`, `staff`, `rooms` |
+| `payments` | txn_ref, booking_id, kind (`deposit`, `remaining`), amount_vnd, status, payment_method, redirect_url, expires_at, provider_paid_at, created_at, processed_at | `booking_id` to `bookings`; unique index `payments_one_paid_per_kind` |
 | `staff_jobs` | id, booking_id, staff_id, kind, status | `bookings`, `staff`; unique per booking and kind |
 | `previews` | id, job_id, storage_name (made by the server), content_type, size_bytes | `job_id` to `staff_jobs` |
 | `photo_selections`, `selected_photos` | booking_id, notes, submitted_at; the chosen preview ids | `bookings`, `previews` |
@@ -656,7 +656,17 @@ The SPA stores the issued token and user in `localStorage` under `dukstudio_auth
 
 **Gateway:** VNPay, sandbox (test) mode only. The server never calls a gateway outside its sandbox. Host of the payment page: `sandbox.vnpayment.vn` (`VNP_URL` points to its `paymentv2/vpcpay.html` page).
 
-**Test payment:** on the VNPay sandbox page choose the domestic bank method with the bank NCB and use VNPay's published sandbox test card. Its number, holder name, issue date and OTP are on VNPay's sandbox documentation page (`sandbox.vnpayment.vn/apis`) and are not copied here. The credentials of our sandbox merchant (`VNP_TMN_CODE`, `VNP_HASH_SECRET`) are only in `marking.env`, which is attached beside the zip and never committed.
+**Test payment:** on the VNPay sandbox page choose the domestic bank method with the bank NCB and use VNPay's published sandbox test card. It is public test data, not a secret, and the marking machine may not reach VNPay's documentation, so it is copied here from that documentation (`sandbox.vnpayment.vn/apis`):
+
+| Field | Value |
+| --- | --- |
+| Bank | NCB |
+| Card number | `9704198526191432198` |
+| Card holder | `NGUYEN VAN A` |
+| Issue date | `07/15` |
+| OTP | `123456` |
+
+The credentials of our sandbox merchant (`VNP_TMN_CODE`, `VNP_HASH_SECRET`) are only in `marking.env`, which is attached beside the zip and never committed.
 
 **How a payment is confirmed:** by the signature on the result that returns through the browser. The page `/thanh-toan/ket-qua` posts the `vnp_*` parameters to `POST /api/payments/vnpay/return`. The server checks the HMAC-SHA512 signature, then the amount and `vnp_TxnRef` against the stored transaction, and only then changes the booking. No IPN or webhook is used, because the marking machine cannot be reached from the internet. The amount sent to the gateway comes from the booking (R3).
 
@@ -679,7 +689,7 @@ The detailed rules are in [`docs/api/README.md`](docs/api/README.md): the four t
 
 All 31 endpoints of `docs/api/README.md` exist and R1-R9 and S1-S5 have tests. These gaps remain:
 
-- **Test time and offline run.** The last recorded full `npm test` took 268.5 seconds, about 30 seconds under the 5-minute limit, and it ran with the network on. A run with the network off and inside the 1 CPU / 1 GB container has not been done. The recorded runs used Node.js 24 for the full suite; Node.js 22 was used for installs and some single files.
+- **Test time and offline run.** The last recorded full `npm test` took 268.5 seconds, about 30 seconds under the 5-minute limit, and it ran with the network on. A run with the network off and inside the 1 CPU / 1 GB container has not been done. That run used Node.js 22 (`v22.24.0`) on `main` (207/207 tests, 22 suites). The 1 CPU / 1 GB container run and the offline run will be recorded after the Task 36 rehearsal.
 - **Signed payment results.** A signed VNPay result can only come from the gateway or from the sandbox hash secret. The contract files show its refusals and name the tests that sign a result; the full success path was exercised through the real sandbox checkout in the browser.
 - **Payment checks need `marking.env`.** Without the `VNP_*` variables from `marking.env`, R8 and `06-payments.md` cannot run.
 - **Reminders are not scheduled.** They go out only when `npm run reminders` is run.
