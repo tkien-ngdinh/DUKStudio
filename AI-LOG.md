@@ -3421,3 +3421,138 @@ Assistant got wrong:
 Checks: Verified `git diff --check` clean, PA#2/PA#3 byte-for-byte unchanged, all 64 prior PA#4 entries complete (Kiên `40`, Diệp `12`, Uyên `12`; `22` entries documenting agent mistakes; `11` entries noting `git diff -- server/test`), all 24 added commit hashes resolving via `git`, PR #28/#29/#31/#45/#46 and referenced comments verified via `gh api`, `a7bb971:docs/api/README.md` confirmed at `31` endpoints, and `Trang tính2!E38:J39` read back clean after batch update.
 
 Evidence: [PR #46](https://github.com/tkien-ngdinh/DUKStudio/pull/46) on `kien/pa4-ai-log-sync` (`292c1ff`, `379bf9d`, plus the separate commits for `B53-task34-ai-log-sync` and this entry) and [PA4 tracker STT 34](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E38:H38). Review and merge by `nguyenthanhhauyen` remain pending.
+
+
+
+### A59-task17-r7-s4 - 2026-12-15 to 2026-12-16 - Implement and verify R7 reschedule/cancel rules, clash-check route, S4 pre-read ownership guards, and staff jobs API
+
+> Provenance: renumbered from `A37-task17-r7-s4` / `B37-task17-r7-s4` when merged into `diep/pa4-merge-missing-logs` on 2026-12-21; original commit `377fc0d` (2026-12-16 11:05:30 +0700) is preserved via `git merge --no-ff`.
+
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4.
+
+Asked for: Plan, implement, and verify Task 17 (`R7` reschedule/cancel/clash-check and `S4` ownership/role enforcement across bookings, conversations, and staff jobs) using strict test-first commits, merge `origin/main`, and verify/fix Kiên's PR #33 review findings. See B53-task17-r7-s4 in `brief.md`.
+
+Kept: Preserved `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, `server/package-lock.json`, and all existing test suites untouched.
+
+Changed:
+- R7 tests & implementation (`edc167d`, `ee88e4b`, `3690733`, `04fb6b8`): Added `server/test/r7-reschedule-cancel.test.js` (6 tests) covering Admin reschedule re-running R1 clash detection with conflict reasons, cancellation freeing staff/room slots and cancelling pending reminders, terminal-state booking guards in `server/src/routes/bookings.js`, and `POST /api/schedule/clash-check` in `server/src/routes/schedule.js` (including cleanly rejecting `__proto__` keys in clash-check input).
+- S4 tests & implementation (`a2ba4a3`, `d206364`, `3e40297`): Added `server/test/s4-ownership.test.js` (8 tests) and enforced pre-read / in-query ownership and role checks across `server/src/routes/bookings.js` and `server/src/routes/conversations.js`, plus implemented and mounted `server/src/routes/jobs.js` in `server/src/app.js` so `customer2`, `linh`, `staff3`, and unauthenticated callers receive the contract-defined `401`/`403`/`404` responses and scoped lists.
+- Mainline sync (`92181b0`): Merged `origin/main` (PR #32 S5 uploads) into `diep/r7-s4-bookings` with clean integration.
+- PR #33 review fix (`34dba6e`, `7884737`): Added NUL-byte (`%00`) `:id` regression tests in `server/test/s4-ownership.test.js` and added early `404` guards before PostgreSQL queries in `server/src/routes/bookings.js`, `server/src/routes/conversations.js`, and `server/src/routes/jobs.js` so malformed IDs with NUL bytes return `404` instead of PostgreSQL `500` errors.
+
+Rejected: Editing `schema.sql`, `seed.js`, `docs/api/`, or relaxing any existing test assertions. During review verification, I caught and fixed two real defects before merging: (1) unknown-key validation in `schedule.js` mishandling `__proto__` (`04fb6b8`), and (2) NUL bytes (`%00`) in `:id` route parameters reaching PostgreSQL and causing `500` instead of `404` (`7884737`).
+
+Checks: Every test commit (`edc167d`, `3690733`, `a2ba4a3`, `3e40297`, `34dba6e`) was verified against the codebase before its paired implementation/fix commit (`ee88e4b`, `04fb6b8`, `d206364`, `7884737`). After the final fix (`7884737`), `server/test/r7-reschedule-cancel.test.js` (6 tests) and `server/test/s4-ownership.test.js` (8 tests) passed, and PR #33 was merged into `origin/main` at `cbe8d93`.
+
+Commit evidence: I reviewed each diff and authorized the commits under my verified Git identity (`edc167d`, `ee88e4b`, `3690733`, `04fb6b8`, `a2ba4a3`, `d206364`, `3e40297`, `92181b0`, `34dba6e`, `7884737`, merged at `cbe8d93`). The paired brief entry is B53-task17-r7-s4.
+
+
+### A60-task18-review - 2026-12-16 - Integrate origin/main (PR #33) and add S4 gallery and preview ownership tests
+
+> Provenance: renumbered from `A38-task18-review` / `B38-task18-review` when merged into `diep/pa4-merge-missing-logs` on 2026-12-21; original commits `985886d` and `7f079bc` (2026-12-16 11:22 +0700) are preserved via `git merge --no-ff`.
+
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen.
+
+Asked for: (1) Triage Trung Kiên's PR #35 review items (`CHANGES_REQUESTED` plus the earlier non-blocking Task 21 note), verify which architectural layer each belongs to — Express router/route integration (`server/src/app.js`, `server/src/routes/bookings.js`), HTTP integration tests (`server/test/s4-gallery-ownership.test.js`), schedule/clash scope boundary (`server/src/routes/schedule.js`, `server/src/services/clash.js`, `server/test/s4-ownership.test.js`), and payment routes (`routes/payments.js`) — and confirm which should be fixed in PR #35; (2) Execute the clean, scoped fix decision applying only the in-scope merge resolution and `S4` gallery/preview ownership tests while keeping PR #34 and Task 21 out of scope. See `B54-task18-review` in `brief.md`.
+
+Kept: `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, `server/package-lock.json`, `server/.env`, `docs/api/`, all prior R5/R6 test files (`r5-gallery-select.test.js` from `6f0ae89`, `r6-booking-state.test.js` from `f5e9e75`, `r5-r6-review.test.js` from `f2caede`), and PR #34 files (`server/src/routes/schedule.js`, `server/src/services/clash.js`, `server/test/s4-ownership.test.js`) unchanged relative to `origin/main`.
+
+Changed:
+- Merge commit (`e355b2a`, `git merge --no-commit --no-ff origin/main` from `cbe8d93`):
+  - `server/src/app.js`: Kept both `createGalleryRouter` (`/api/gallery`) from PR #35 and `createJobsRouter` (`/api/staff/jobs`) from `origin/main` (PR #33).
+  - `server/src/routes/bookings.js`: Kept PR #33's `\0` check, minimal pre-read authorization query (`SELECT id, customer_id, photographer_id, makeup_staff_id FROM bookings WHERE code = $1`), and role-specific `403` messages in `GET /:id`, combined with PR #35's `services/booking-state.js` integration (`assertBookingTransition`, `loadBookingTransitionState`, `derivePaymentStatus`, `derivePhotoStatus`, `selected_photos` `has_selection`, single `DELETE FROM reminders WHERE booking_id = $1 AND sent_at IS NULL` on cancel, and `\0` checks in `PATCH /:id` and `POST /:id/final-link`).
+- S4 gallery/preview ownership tests (`50ec91f`): Added `server/test/s4-gallery-ownership.test.js` (`368` lines, `4` real-HTTP tests with `S4` prefix) covering `401` invalid/missing tokens, `403` ownership/role denials, and `200`/`201` positive controls for `POST /api/gallery/:id/select`, `POST /api/gallery/:id/receive`, `POST /api/staff/jobs/:id/previews`, and `GET /api/previews/:id`.
+
+Rejected / Assistant got wrong:
+- Layer triage decision: Rejected touching Task 21's payment route layer (`routes/payments.js` handoff note from initial review `PRR_kwDOVkqwRc8AAAABezLF_g`) and PR #34's schedule/clash/ownership files inside PR #35, keeping PR #35 strictly scoped to resolving the `app.js` / `bookings.js` route-layer merge and adding `s4-gallery-ownership.test.js` at the HTTP test layer.
+- During merge conflict resolution in `server/src/routes/bookings.js`, both conflict sides included `DELETE FROM reminders WHERE booking_id = $1 AND sent_at IS NULL` on booking cancel; kept a single delete statement inside the transaction instead of duplicating it.
+- In `server/test/s4-gallery-ownership.test.js`, `startApp(t)` automatically prepends `/api`, so requesting `uploadRes.body.preview.url` (`/api/previews/<id>`) directly would resolve to `/api/api/previews/...`; asserted `uploadRes.body.preview.url === "/api/previews/${uploadRes.body.preview.id}"` and called `api(...)(/previews/${uploadRes.body.preview.id})` before staging.
+
+Checks:
+- `node --env-file-if-exists=.env --test test/s4-gallery-ownership.test.js`: `4/4` passed (`0` failures).
+- Full `npm test`: `153/153` passed across `16` suites (`0` failed, `0` skipped, `0` todo), verified both right after writing `s4-gallery-ownership.test.js` and after commit `50ec91f`.
+- `tools/contract-check.mjs --base http://127.0.0.1:3101` against freshly seeded servers: `09-gallery.md` `11/11` passed normal (`9/11` passed `--strict-values`; all 8 gallery endpoint examples passed strictly; the 2 strict diffs are upstream `conversations.js` runtime `prop-z-...` IDs), `05-bookings.md` `17/17` passed normal, and `08-jobs.md` `5/5` passed normal.
+- Hygiene & isolation: `git diff --check` clean (no conflict markers), grep for `.skip`, `.only`, and `todo` across `server/test/*.test.js` returned zero matches, prior R5/R6 test diffs remained empty, and `server/src/routes/schedule.js`, `server/src/services/clash.js`, and `server/test/s4-ownership.test.js` had zero diff against `origin/main`.
+
+Commit evidence: Merge commit `e355b2a` and S4 gallery ownership test commit `50ec91f`. The paired brief entry is `B54-task18-review`.
+
+
+### A61-g5-clash-check - 2026-12-16 - Implement and harden G5 POST /api/schedule/clash-check (R1)
+
+> Provenance: renumbered from `A42-g5-clash-check` / `B41-g5-clash-check` when merged into `diep/pa4-merge-missing-logs` on 2026-12-21; original commits `d91a3be` and `5044844` (2026-12-17 11:36:26 +0700) are preserved via `git merge --no-ff`.
+
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen.
+
+Asked for: (1) Read `AGENTS.md` and confirm whether `origin/main` is ready for Task G5 (`POST /api/schedule/clash-check`), then plan the implementation covering `services/clash.js` (R1), seeded Mai `09:00` clash, `ignoreBookingId`, and route placement in `server/src/routes/schedule.js`; (2) Execute the G5 implementation using strict red-first TDD (write HTTP contract tests first, verify intended `404` failure, implement the route, self-review against `docs/api/04-schedule.md`, security, naming, and business logic, and verify with `npm test`, `npm run seed`, and `tools/contract-check.mjs`); (3) Triage Nguyễn Đình Trung Kiên's PR #34 review and post-PR-#33 follow-up (`cbe8d93`), verify each finding's architectural layer and rubric alignment, rebase `diep/g5-clash-check` onto `origin/main` keeping `origin/main`'s `server/src/routes/schedule.js`, add red-first tests for NUL bytes, inapplicable fields, and route hardening, and fix `server/src/services/clash.js` while keeping PR #34 strictly isolated from PR #35. See `B55-g5-clash-check` in `brief.md`.
+
+Kept: `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, `server/package-lock.json`, `server/.env`, `docs/api/04-schedule.md`, `server/src/app.js`, `server/src/routes/bookings.js`, `server/src/routes/gallery.js`, `server/src/services/booking-state.js`, and `origin/main`'s `server/src/routes/schedule.js` (after PR #33 merged into `cbe8d93`).
+
+Changed:
+- Initial G5 HTTP tests & route (`baca168` -> `db8579f`, pre-rebase on `505d269`): Added `server/test/r1-schedule-clash.test.js` (`5` HTTP integration tests covering `401`/`403` RBAC, seeded Mai `08:00–12:00` clash at `09:00` with `13:00–17:00` suggestions, free slots including `pkg-ky-yeu` with `makeup: null` and `roomId: null`, `ignoreBookingId` self-exclusion and unknown-code `400`, and `400` field validation) and mounted `POST /clash-check` in `server/src/routes/schedule.js`.
+- Rebase & PR #34 review hardening (`b08930c` -> `c1116e3` -> `129a0a9` on `origin/main` `cbe8d93`):
+  - `b08930c`: Rebased `server/test/r1-schedule-clash.test.js` onto `cbe8d93` and dropped `db8579f` in favor of `origin/main`'s `server/src/routes/schedule.js` (which already had `requireAdmin` returning `'Access denied. Admin role required'` and `CLASH_CHECK_ALLOWED_FIELDS` rejecting unknown keys, `__proto__`, and non-object arrays).
+  - `c1116e3`: Extended `server/test/r1-schedule-clash.test.js` (`+142` lines, `8` tests total) with NUL-byte (`\0`) `400` rejection across all 5 string ID fields, `400` rejection of non-empty inapplicable `makeupArtistId` / `roomId` on `pkg-ky-yeu`, `pkg-tn-co-ban`, and `pkg-chan-dung` paired with `200` positive controls for `undefined`, `null`, and `""`, plus route-hardening regression assertions for unknown keys, `__proto__`, array bodies, and the exact `403` message.
+  - `129a0a9`: Updated `validateAndLoadContext` in `server/src/services/clash.js` to reject `\0` in `packageId`, `photographerId`, `makeupArtistId`, `roomId`, and `ignoreBookingId` with `400` field errors before calling `db.query`, and to reject non-empty `makeupArtistId` when `pkg.makeup_minutes === 0` and non-empty `roomId` when `!pkg.default_room_id` while continuing to accept `undefined`, `null`, and `""`.
+
+Rejected / Assistant got wrong:
+- Before implementing `db8579f`, the assistant initially planned `'Invalid clash check request'` as the `400` `ApiError` message instead of `'Invalid clash check payload'` specified in `docs/api/04-schedule.md`; I caught and corrected this against the contract before the route was implemented.
+- During the PR #34 rebase (`cbe8d93`), the assistant initially ran `git rebase origin/main` while the working directory was on `diep/r5-r6-gallery-state` instead of `diep/g5-clash-check`, hitting a conflict in `server/src/app.js`; the assistant immediately aborted the rebase, switched to `diep/g5-clash-check`, and rebased cleanly onto `cbe8d93`.
+- Rejected duplicating `POST /api/schedule/clash-check` from `db8579f` over PR #33's `server/src/routes/schedule.js` and rejected changing `undefined`, `null`, or `""` handling for inapplicable `makeupArtistId` / `roomId`, preserving compatibility with `ClashCheckPanel.jsx` and `PATCH /api/bookings/:id`.
+
+Checks:
+- Red runs: `test/r1-schedule-clash.test.js` failed `5/5` (`404`) at `baca168` before `db8579f`; after `c1116e3`, the 2 new `clash.js` tests failed (`500 !== 400` on `\0` and `200 !== 400` on inapplicable fields) while the 6 route tests passed.
+- R1 suite after `129a0a9`: `node --env-file-if-exists=.env --test test/r1-schedule-clash.test.js test/r1-clash.test.js` passed `11/11` (`0` failed).
+- Full `npm test` in `server/`: `126/126` passed at `db8579f`; `143/143` passed across `12` suites (`0` failed, `0` skipped, `0` todo) at `129a0a9`.
+- Seed idempotency: `npm run seed` run twice consecutively both exited `0` (`GradStudio seed complete.`).
+- Contract checker (`tools/contract-check.mjs --base http://localhost:3001`): `9/9` passed on `04-schedule.md` (`88/121` overall) at `db8579f`; `8/9` passed on `04-schedule.md` with `--strict-values` at `129a0a9` (`403` `'Access denied. Admin role required'` passed strictly; the remaining `401` message diff `'Missing or expired authentication token'` vs `'Missing or invalid Bearer token'` is shared in `server/src/middleware/auth.js`).
+- Hygiene & isolation: `git diff --stat origin/main..HEAD` at `129a0a9` touched only `server/src/services/clash.js` and `server/test/r1-schedule-clash.test.js`; `git diff -- server/test` after test commits was empty.
+
+Commit evidence: Pre-rebase `baca168` / `db8579f`; rebased PR #34 commits `b08930c`, `c1116e3`, and `129a0a9`, merged into `main` via `047deb0`. The paired brief entry is `B55-g5-clash-check`.
+
+
+### A62-r2-r3-bookings - 2026-12-14 - Write R2/R3 booking tests and implement booking routes
+
+> Provenance: renumbered from `A28-r2-r3-bookings` / `B29-r2-r3-tests` / `B30-r2-r3-impl`; originally saved in local git stash `023aa51` on 2026-12-15 21:08:50 +0700 and committed on 2026-12-21 without backdating.
+
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen (Medium).
+
+Asked for: First, fetch `origin`, switch to `diep/r2-r3-bookings` from `origin/main`, and write only `server/test/r2-booking.test.js` and `server/test/r3-pricing.test.js` to test R2 booking rules and R3 server-side pricing before any route code exists. Second, implement `server/src/routes/bookings.js`, mount `/api/bookings` in `server/src/app.js`, and check everything with `npm run seed` and `npm test`. See `B56-r2-r3-tests` and `B57-r2-r3-impl` in `brief.md`.
+
+Kept: Preserved `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, `server/src/services/clash.js`, and all 59 existing tests untouched. Never weakened or skipped any existing test.
+
+Changed:
+- Phase 1 tests (`562ccc5`, `640db7e`): Created `server/test/r2-booking.test.js` and `server/test/r3-pricing.test.js` covering `POST /api/bookings`, `GET /api/bookings`, `GET /api/bookings/:id`, `PATCH /api/bookings/:id`, `POST /api/bookings/:id/final-link`, fixed and per-person integer VND pricing, and client price tampering.
+- Test review rounds (`be775cb`, `bb5cd79`, `689b490`, `4d2f484`): Added tests for `pending`/`declined`/`replaced` proposal `409` conflicts, `makeup: null` and list fields, Q4 paid-booking reschedules, `PATCH` validation (`{}` / invalid time / invalid status), `final-link` `404` and missing `url` `400`, extras not changing package price, `status`/`maxSelect` tampering, malformed JSON `400`, SQL-injection ID safety `404`, and Q4 job count checks.
+- Phase 2 code (`170978e`): Implemented `server/src/routes/bookings.js` with parameterized `pg` queries, `requireAuth`/`requireRole`, strict Zod validation, `clock.now()`, integer VND math (`calculateBookingPrice`), `checkClash` reuse (`ignoreBookingId`), Q4 reminder recalculation, Q2 recovery, and system chat messages; mounted `/api/bookings` in `server/src/app.js`.
+- Follow-up test-first split (`b7731a5`, `cd90e90`): Added tests for `unappliedDeposit`, Q2 recovery, and selected staff (`u-staff3`) propagation in `b7731a5` (failing first on `unappliedDeposit`), then updated `server/src/routes/bookings.js` in `cd90e90` to return `unappliedDeposit` to the customer and admin (hidden from staff).
+
+Rejected: Writing route code before committing tests, weakening any committed test, using float currency math, trusting client price or status fields, building SQL with string concatenation, adding new npm packages, or committing `.env` or temporary files.
+
+Assistant got wrong:
+- Before PostgreSQL was running locally, the first `npm test` runs failed with `ECONNREFUSED` on port `5432`. After starting PostgreSQL, the red phase showed `59` existing tests passing and `11` new tests failing with `404`.
+- In the first draft of `r2-booking.test.js` (`562ccc5`), the assistant missed testing `pending`/`declined`/`replaced` proposal `409` cases, `makeup: null` list items, Q4 paid reschedules, `PATCH` empty/time/status `400` checks, `final-link` `404`/missing-URL `400`, and malformed JSON/SQL-injection checks. I had them added in `be775cb`, `bb5cd79`, and `4d2f484`.
+- In the first draft of `r3-pricing.test.js` (`640db7e`), the assistant missed testing that `extras` do not change fixed package prices and that `status`/`maxSelect` tampering is blocked. I had this fixed in `689b490`.
+- After `170978e`, I noticed `bookings.js` did not return `unappliedDeposit` on `GET /api/bookings` and `GET /api/bookings/:id`, and `r2-booking.test.js` had no test for Q2 recovery or selected-staff propagation. The assistant first put both into one commit, and I rejected that and required splitting them into test-first (`b7731a5`, verified red) and code (`cd90e90`, verified green).
+
+Checks:
+- `npm test` after Phase 1 (`4d2f484` on live PostgreSQL): `70` tests, `59` passed, `11` failed with `404` on `/api/bookings`.
+- `npm run seed` twice in `server/`: both exited `0` (`GradStudio seed complete.`).
+- `npm test` after Phase 2 (`170978e`): `70/70` passed, `0` failed, `0` skipped, `git diff -- server/test` empty.
+- `node --env-file-if-exists=.env --test test/r2-booking.test.js` on `b7731a5`: `8` passed, `1` failed (`unappliedDeposit` was `undefined`).
+- `npm test` after `cd90e90`: `72/72` passed, `0` failed, `0` skipped, `0` todo.
+- `node --check` on `server/src/routes/bookings.js`, `server/src/app.js`, `server/test/r2-booking.test.js`, and `server/test/r3-pricing.test.js`: all passed.
+
+Not run / pending: Full `node tools/contract-check.mjs` across all 10 docs (waiting for remaining routes), PR creation, and Gate G2 review by Uyên.
+
+Commit before prompt: `a7bb971` (`Merge pull request #24 from tkien-ngdinh/diep/r1-clash`).
+Commit after prompt: `562ccc5`, `640db7e`, `be775cb`, `bb5cd79`, `689b490`, `4d2f484`, `170978e`, `b7731a5`, `cd90e90` on `diep/r2-r3-bookings` (plus separate `AI-LOG.md` and `brief.md` commit).
+
+Evidence: `server/test/r2-booking.test.js`, `server/test/r3-pricing.test.js`, `server/src/routes/bookings.js`, `server/src/app.js`, `npm run seed` x2, `npm test` (`72/72` green), and commits `562ccc5` through `cd90e90` on `diep/r2-r3-bookings`.
