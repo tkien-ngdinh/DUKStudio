@@ -2304,7 +2304,7 @@ Asked for: Verify Uyên's review of PR #21 and fix the findings that are support
 
 Kept: The transactional reset, seven demo accounts, zero seeded bookings, and the existing application tests. Matched the review against PR #19 at 4accac5.
 
-Changed: Added participant counts, catalogue review dates, and selection notes and submission time. Added one booking per conversation, one applied payment per booking and kind, the documented payment and job statuses, job update time and booking completion time. Made task 8's A13/B13 identifiers distinct from the ones in PR #22.
+Changed: Added participant counts, catalogue review dates, and selection notes and submission time. Added one booking per conversation, one applied payment per booking and kind, the documented payment and job statuses, job update time and booking completion time. Made task 8's A13/B13 identifiers distinct (renamed to `A13-task8`/`B13-task8`) from the ones in PR #22.
 
 Rejected: Choosing a new reminder policy or changing the staff resource ID based on the legacy mock examples. PR #19 still needs a team decision on those two discrepancies. Both evidence PRs append to the same files, so a textual merge conflict may still need resolution.
 
@@ -3070,7 +3070,7 @@ Kept: `server/`, `docs/api/`, `mock/`, and tracked `client/dist/`; no API contra
 
 Changed: In `client/src/pages/MyBookingsPage.jsx`, load bookings and reminders independently and give the reminder section its own loading, error, and retry states. A failed `GET /api/reminders` no longer hides the booking list or prevents opening a booking detail.
 
-Rejected / deferred: Uyên's non-blocking `redirectUrl` note is valid for the G7 payment work in Task 28b; it remains outside this G1–G6/G10–G11 review fix.
+Rejected: Deferred — Uyên's non-blocking `redirectUrl` note is valid for the G7 payment work in Task 28b; it remains outside this G1–G6/G10–G11 review fix.
 
 Checks: `npm run build` passed on Node.js 24.21.0 (Vite 6.4.6, 65 modules); the generated tracked `client/dist/` changes were restored. `git diff --check` passed. In a browser using Vite and the PA#3 mock, a simulated reminders `404` left Linh's `/my-bookings` list visible and showed a retryable error only in the reminders section. A new G3 request as Linh created `c-linh-06`, and a customer follow-up message appeared in that conversation. After a mock proposal and customer agreement, `GS-1024` appeared in Linh's list and its detail page opened. These browser checks used the mock, not Express. A local PostgreSQL service and Docker CLI were unavailable, and the installed Node.js was 24 rather than the PA#4 Node 22 target, so no live Express/PostgreSQL run was made.
 
