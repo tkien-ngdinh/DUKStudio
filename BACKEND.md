@@ -682,7 +682,7 @@ The detailed rules are in [`docs/api/README.md`](docs/api/README.md): the four t
 
 | Post | What it decided |
 | --- | --- |
-| [Product owner reply in the course group](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28912925911739539&reply_comment_id=28932811376417659) | A failed or cancelled deposit leaves the booking in `Chờ cọc 30%` and allows a retry. A deposit paid for a slot taken in the meantime stays unapplied: the studio contacts the customer and there is no second deposit. The checkout expiry matches the gateway deadline, with one unexpired checkout per booking and payment type. |
+| [Product owner reply in the course group](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28996119823420147&reply_comment_id=28996873053344824) | A failed or cancelled deposit leaves the booking in `Chờ cọc 30%` and allows a retry. A deposit paid for a slot taken in the meantime stays unapplied: the studio contacts the customer and there is no second deposit. The checkout expiry matches the gateway deadline, with one unexpired checkout per booking and payment type. |
 | Class-wide payment clarification of 2026-12-08, recorded in [`docs/api/README.md`](docs/api/README.md) section 6 | One active checkout and one applied payment per booking and type. A payment after expiry is recorded as `received_late`, shown to Admin only and not applied. |
 
 ## 10. Not done
