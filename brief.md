@@ -977,6 +977,25 @@ Related AI-log entry: A32-task13.
 
 Commit evidence: 4361636 (S1 test placement), ad15009 (S3 preflight) and 4c114a1 (catalog rounding).
 
+### B32b-task-audit - Audit PA4 endpoint ownership and close STT 23–24
+
+Date: 2026-12-14 to 2026-12-15 (Asia/Saigon).
+Requester: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: GPT-6.2 Sol.
+
+PA4 tracker audit covering the 31 active API endpoints in `docs/api/README.md` against the live team sheet (`1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k`). On 2026-12-14, the initial prompt metadata recorded `gpt-6.2-astra` before substantive answers ran on `gpt-6.2-sol`.
+
+Prompt:
+
+~~~text
+Check which PA4 tasks assigned to Kiên in the live tracker can be completed without waiting on dependencies. Compare all 31 active API endpoints in docs/api/README.md against the PA4 tracker to identify missing or implicit route assignments, and draft a Vietnamese message for Diệp proposing owners and dependencies. On the updated tracker, verify whether merged PR #28 covers STT 23 (GET /api/catalog) and STT 24 (GET /api/schedule), mark both complete if satisfied, and list any remaining unblocked task ready to start.
+~~~
+
+Execution decisions: Do not treat G11 as explicitly assigned until it appears as a tracker row. After confirming merged PR #28 covers both STT 23 and STT 24 (including confirmed-booking inclusion and pending/cancelled exclusion), update both rows to status `Hoàn thành` (dependency indicator `Đã xong`). Recorded from session records after the actual work dates with no historical commit manufactured.
+
+Related AI-log entry: A32b-task-audit. No source commit for this audit and tracker update.
+
 ### B33-task26 - Implement the G11 Superadmin API
 
 Date: 2026-12-15 (Asia/Saigon).
