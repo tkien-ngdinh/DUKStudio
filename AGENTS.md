@@ -63,7 +63,7 @@ Teacher's brief: "GradStudio — final project brief" (screens in `docs/pa1/`, n
 - Treat these commands as acceptance requirements, not proof they already passed; if prerequisites are missing, report the check as pending rather than complete.
 
 ## Evidence and private working records
-- Preserve the submitted PA2/PA3 entries in root AI-LOG.md and append new PA4 work under ## PA#4; never rewrite submitted history or retarget pa3 without explicit authorization.
+- Preserve the submitted PA2 through PA4 entries in root `AI-LOG.md`. Append new work under `## PA#5` and protect the submitted history and milestone tags.
 - Keep active AI-LOG.md and brief.md at the repository root; record each task on the day it is performed and commit each new log entry separately that day, with tool, model, actual checks and commit evidence.
 - Keep required submission evidence trackable; never ignore AI-LOG.md, brief.md or SELF_ASSESSMENT_REPORT.md, publish an outdated report, backdate entries or manufacture missing historical commits.
 - Keep private plans, temporary diagnostics, course PDFs and credentials outside commits; verify the requested evidence is included when preparing the submission ZIP.
