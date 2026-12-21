@@ -3064,7 +3064,7 @@ Contributor: Nguyễn Đình Trung Kiên (24120195).
 Tool: Codex.
 Model: GPT-6.2 Sol.
 
-Asked for: Verify Nguyễn Thanh Hạ Uyên's review of PA4 tracker task 28a in PR #37, fix the justified finding, and check the requested G3 and customer booking paths. After the fix, the requester authorized pushing it to the PR and replying to ask Uyên for another review; the paired records were prepared with the `write-ai-evidence` workflow.
+Asked for: Verify Nguyễn Thanh Hạ Uyên's review of PA4 tracker task 28a in PR #37, fix the justified finding, and check the requested G3 and customer booking paths. After the fix, the requester authorized pushing it to the PR and replying to ask Uyên for another review; the paired records were prepared with the `write-ai-evidence` workflow. See B40-task28a-review in brief.md.
 
 Kept: `server/`, `docs/api/`, `mock/`, and tracked `client/dist/`; no API contract or backend changes.
 
