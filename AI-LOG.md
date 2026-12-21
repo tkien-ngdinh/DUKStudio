@@ -3440,3 +3440,43 @@ Checks:
 - Hygiene & isolation: `git diff --stat origin/main..HEAD` at `129a0a9` touched only `server/src/services/clash.js` and `server/test/r1-schedule-clash.test.js`; `git diff -- server/test` after test commits was empty.
 
 Commit evidence: Pre-rebase `baca168` / `db8579f`; rebased PR #34 commits `b08930c`, `c1116e3`, and `129a0a9`, merged into `main` via `047deb0`. The paired brief entry is `B41-g5-clash-check`.
+
+
+### A28-r2-r3-bookings - 2026-12-14 - Write R2/R3 booking tests and implement booking routes
+
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini 4 Hydrogen (Medium).
+
+Asked for: First, fetch `origin`, switch to `diep/r2-r3-bookings` from `origin/main`, and write only `server/test/r2-booking.test.js` and `server/test/r3-pricing.test.js` to test R2 booking rules and R3 server-side pricing before any route code exists. Second, implement `server/src/routes/bookings.js`, mount `/api/bookings` in `server/src/app.js`, and check everything with `npm run seed` and `npm test`. See `B29-r2-r3-tests` and `B30-r2-r3-impl` in `brief.md`.
+
+Kept: Preserved `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, `server/package.json`, `server/src/services/clash.js`, and all 59 existing tests untouched. Never weakened or skipped any existing test.
+
+Changed:
+- Phase 1 tests (`562ccc5`, `640db7e`): Created `server/test/r2-booking.test.js` and `server/test/r3-pricing.test.js` covering `POST /api/bookings`, `GET /api/bookings`, `GET /api/bookings/:id`, `PATCH /api/bookings/:id`, `POST /api/bookings/:id/final-link`, fixed and per-person integer VND pricing, and client price tampering.
+- Test review rounds (`be775cb`, `bb5cd79`, `689b490`, `4d2f484`): Added tests for `pending`/`declined`/`replaced` proposal `409` conflicts, `makeup: null` and list fields, Q4 paid-booking reschedules, `PATCH` validation (`{}` / invalid time / invalid status), `final-link` `404` and missing `url` `400`, extras not changing package price, `status`/`maxSelect` tampering, malformed JSON `400`, SQL-injection ID safety `404`, and Q4 job count checks.
+- Phase 2 code (`170978e`): Implemented `server/src/routes/bookings.js` with parameterized `pg` queries, `requireAuth`/`requireRole`, strict Zod validation, `clock.now()`, integer VND math (`calculateBookingPrice`), `checkClash` reuse (`ignoreBookingId`), Q4 reminder recalculation, Q2 recovery, and system chat messages; mounted `/api/bookings` in `server/src/app.js`.
+- Follow-up test-first split (`b7731a5`, `cd90e90`): Added tests for `unappliedDeposit`, Q2 recovery, and selected staff (`u-staff3`) propagation in `b7731a5` (failing first on `unappliedDeposit`), then updated `server/src/routes/bookings.js` in `cd90e90` to return `unappliedDeposit` to the customer and admin (hidden from staff).
+
+Rejected: Writing route code before committing tests, weakening any committed test, using float currency math, trusting client price or status fields, building SQL with string concatenation, adding new npm packages, or committing `.env` or temporary files.
+
+Assistant got wrong:
+- Before PostgreSQL was running locally, the first `npm test` runs failed with `ECONNREFUSED` on port `5432`. After starting PostgreSQL, the red phase showed `59` existing tests passing and `11` new tests failing with `404`.
+- In the first draft of `r2-booking.test.js` (`562ccc5`), the assistant missed testing `pending`/`declined`/`replaced` proposal `409` cases, `makeup: null` list items, Q4 paid reschedules, `PATCH` empty/time/status `400` checks, `final-link` `404`/missing-URL `400`, and malformed JSON/SQL-injection checks. I had them added in `be775cb`, `bb5cd79`, and `4d2f484`.
+- In the first draft of `r3-pricing.test.js` (`640db7e`), the assistant missed testing that `extras` do not change fixed package prices and that `status`/`maxSelect` tampering is blocked. I had this fixed in `689b490`.
+- After `170978e`, I noticed `bookings.js` did not return `unappliedDeposit` on `GET /api/bookings` and `GET /api/bookings/:id`, and `r2-booking.test.js` had no test for Q2 recovery or selected-staff propagation. The assistant first put both into one commit, and I rejected that and required splitting them into test-first (`b7731a5`, verified red) and code (`cd90e90`, verified green).
+
+Checks:
+- `npm test` after Phase 1 (`4d2f484` on live PostgreSQL): `70` tests, `59` passed, `11` failed with `404` on `/api/bookings`.
+- `npm run seed` twice in `server/`: both exited `0` (`GradStudio seed complete.`).
+- `npm test` after Phase 2 (`170978e`): `70/70` passed, `0` failed, `0` skipped, `git diff -- server/test` empty.
+- `node --env-file-if-exists=.env --test test/r2-booking.test.js` on `b7731a5`: `8` passed, `1` failed (`unappliedDeposit` was `undefined`).
+- `npm test` after `cd90e90`: `72/72` passed, `0` failed, `0` skipped, `0` todo.
+- `node --check` on `server/src/routes/bookings.js`, `server/src/app.js`, `server/test/r2-booking.test.js`, and `server/test/r3-pricing.test.js`: all passed.
+
+Not run / pending: Full `node tools/contract-check.mjs` across all 10 docs (waiting for remaining routes), PR creation, and Gate G2 review by Uyên.
+
+Commit before prompt: `a7bb971` (`Merge pull request #24 from tkien-ngdinh/diep/r1-clash`).
+Commit after prompt: `562ccc5`, `640db7e`, `be775cb`, `bb5cd79`, `689b490`, `4d2f484`, `170978e`, `b7731a5`, `cd90e90` on `diep/r2-r3-bookings` (plus separate `AI-LOG.md` and `brief.md` commit).
+
+Evidence: `server/test/r2-booking.test.js`, `server/test/r3-pricing.test.js`, `server/src/routes/bookings.js`, `server/src/app.js`, `npm run seed` x2, `npm test` (`72/72` green), and commits `562ccc5` through `cd90e90` on `diep/r2-r3-bookings`.
