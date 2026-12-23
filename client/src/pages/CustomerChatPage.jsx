@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { apiFetch } from '../api/client.js';
-import { EmptyState, ErrorState, LoadingState } from '../components/DataStates.jsx';
-import { formatDate } from '../utils/format.js';
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { apiFetch } from "../api/client.js";
+import { EmptyState, ErrorState, LoadingState } from "../components/DataStates.jsx";
+import { formatDate } from "../utils/format.js";
 
 /**
  * Deduplicate concurrent GET requests across React 18 StrictMode double-mounts
@@ -27,29 +27,29 @@ function fetchGetOnce(path, force = false) {
  * Format currency according to project brief (e.g. 1.800.000đ)
  */
 function formatVND(amount) {
-  if (typeof amount !== 'number') return '';
-  return new Intl.NumberFormat('vi-VN').format(amount) + 'đ';
+  if (typeof amount !== "number") return "";
+  return new Intl.NumberFormat("vi-VN").format(amount) + "đ";
 }
 
 /**
  * Format ISO timestamp to localized readable time
  */
 function formatTime(isoString) {
-  if (!isoString) return '';
+  if (!isoString) return "";
   try {
     const d = new Date(isoString);
     if (isNaN(d.getTime())) return isoString;
     return (
-      d.toLocaleTimeString('vi-VN', {
-        timeZone: 'Asia/Ho_Chi_Minh',
-        hour: '2-digit',
-        minute: '2-digit'
+      d.toLocaleTimeString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        hour: "2-digit",
+        minute: "2-digit",
       }) +
-      ' · ' +
-      d.toLocaleDateString('vi-VN', {
-        timeZone: 'Asia/Ho_Chi_Minh',
-        day: '2-digit',
-        month: '2-digit'
+      " · " +
+      d.toLocaleDateString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        day: "2-digit",
+        month: "2-digit",
       })
     );
   } catch {
@@ -59,9 +59,9 @@ function formatTime(isoString) {
 
 /** Convert internal room IDs in legacy/API proposal data into customer-facing names. */
 function formatRoomName(room) {
-  if (typeof room !== 'string' || !room.trim()) return 'Phòng chụp';
+  if (typeof room !== "string" || !room.trim()) return "Phòng chụp";
   const value = room.trim();
-  const roomLabels = { 'room-a': 'Phòng A', 'room-b': 'Phòng B' };
+  const roomLabels = { "room-a": "Phòng A", "room-b": "Phòng B" };
   return roomLabels[value.toLowerCase()] || value;
 }
 
@@ -104,11 +104,11 @@ function syncActiveProposalStatus(conversation) {
             proposal: {
               ...message.proposal,
               ...conversation.activeProposal,
-              status: conversation.activeProposal.status
-            }
+              status: conversation.activeProposal.status,
+            },
           }
-        : message
-    )
+        : message,
+    ),
   };
 }
 
@@ -131,7 +131,7 @@ export default function CustomerChatPage() {
 
   // Active conversation resolved from cache
   const activeConv =
-    selectedConvId && selectedConvId !== 'new' ? convDetails[selectedConvId] || null : null;
+    selectedConvId && selectedConvId !== "new" ? convDetails[selectedConvId] || null : null;
 
   // 4. Catalog state (for packages & extras options in inquiry form)
   const [catalog, setCatalog] = useState(null);
@@ -139,33 +139,33 @@ export default function CustomerChatPage() {
   const [catalogError, setCatalogError] = useState(null);
   const packageNamesById = new Map(
     (catalog?.services || []).flatMap((service) =>
-      (service.packages || []).map((pkg) => [pkg.id, pkg.name])
-    )
+      (service.packages || []).map((pkg) => [pkg.id, pkg.name]),
+    ),
   );
   const extraNamesById = new Map((catalog?.extras || []).map((extra) => [extra.id, extra.name]));
 
   // 5. Booking Inquiry Form State
   const [inquiryForm, setInquiryForm] = useState({
-    packageId: '',
-    preferredDate: '',
-    preferredTime: '09:00',
+    packageId: "",
+    preferredDate: "",
+    preferredTime: "09:00",
     extras: [],
-    participantCount: '',
-    notes: '',
-    message: ''
+    participantCount: "",
+    notes: "",
+    message: "",
   });
   const [formErrors, setFormErrors] = useState({});
   const [submittingInquiry, setSubmittingInquiry] = useState(false);
-  const [inquirySubmitError, setInquirySubmitError] = useState('');
+  const [inquirySubmitError, setInquirySubmitError] = useState("");
 
   // 6. Regular Message Form State
-  const [newMsgText, setNewMsgText] = useState('');
+  const [newMsgText, setNewMsgText] = useState("");
   const [sendingMsg, setSendingMsg] = useState(false);
-  const [msgError, setMsgError] = useState('');
+  const [msgError, setMsgError] = useState("");
 
   // 7. Proposal Response State (G6)
   const [submittingProposalDecision, setSubmittingProposalDecision] = useState(false);
-  const [proposalActionError, setProposalActionError] = useState('');
+  const [proposalActionError, setProposalActionError] = useState("");
   const proposalDecisionLockRef = useRef(false);
 
   // Load conversations list
@@ -173,14 +173,14 @@ export default function CustomerChatPage() {
     setLoadingConvs(true);
     setConvsError(null);
 
-    fetchGetOnce('/api/conversations', force)
+    fetchGetOnce("/api/conversations", force)
       .then((data) => {
         const list = Array.isArray(data?.conversations) ? data.conversations : [];
         setConversations(list);
         if (list.length > 0) {
           setSelectedConvId((prev) => {
             // Keep existing manual selection if valid
-            if (prev && (prev === 'new' || list.some((c) => c.id === prev))) {
+            if (prev && (prev === "new" || list.some((c) => c.id === prev))) {
               return prev;
             }
             // Pick conversation with latest lastMessageAt
@@ -188,11 +188,11 @@ export default function CustomerChatPage() {
           });
         } else {
           // No conversation exists: open inquiry form
-          setSelectedConvId('new');
+          setSelectedConvId("new");
         }
       })
       .catch((err) => {
-        setConvsError(err?.message || 'Không thể tải danh sách cuộc trò chuyện.');
+        setConvsError(err?.message || "Không thể tải danh sách cuộc trò chuyện.");
       })
       .finally(() => {
         setLoadingConvs(false);
@@ -204,12 +204,12 @@ export default function CustomerChatPage() {
     setLoadingCatalog(true);
     setCatalogError(null);
 
-    fetchGetOnce('/api/catalog', force)
+    fetchGetOnce("/api/catalog", force)
       .then((data) => {
         setCatalog(data);
       })
       .catch((err) => {
-        setCatalogError(err?.message || 'Không thể tải danh mục dịch vụ và tiện ích chụp.');
+        setCatalogError(err?.message || "Không thể tải danh mục dịch vụ và tiện ích chụp.");
       })
       .finally(() => {
         setLoadingCatalog(false);
@@ -224,9 +224,9 @@ export default function CustomerChatPage() {
 
   // When selected conversation changes, fetch its detail only if not already cached
   useEffect(() => {
-    setProposalActionError('');
+    setProposalActionError("");
 
-    if (!selectedConvId || selectedConvId === 'new') {
+    if (!selectedConvId || selectedConvId === "new") {
       return;
     }
 
@@ -234,13 +234,13 @@ export default function CustomerChatPage() {
     if (convDetailsRef.current[selectedConvId]?.messages) {
       setLoadingActive(false);
       setActiveError(null);
-      setMsgError('');
+      setMsgError("");
       return;
     }
 
     setLoadingActive(true);
     setActiveError(null);
-    setMsgError('');
+    setMsgError("");
 
     fetchGetOnce(`/api/conversations/${selectedConvId}`, false)
       .then((data) => {
@@ -248,12 +248,12 @@ export default function CustomerChatPage() {
           const conversation = syncActiveProposalStatus(data.conversation);
           setConvDetails((prev) => ({
             ...prev,
-            [conversation.id]: conversation
+            [conversation.id]: conversation,
           }));
         }
       })
       .catch((err) => {
-        setActiveError(err?.message || 'Không thể tải chi tiết cuộc trò chuyện.');
+        setActiveError(err?.message || "Không thể tải chi tiết cuộc trò chuyện.");
       })
       .finally(() => {
         setLoadingActive(false);
@@ -262,7 +262,7 @@ export default function CustomerChatPage() {
 
   // Handler for retry fetching active conversation
   const handleRetryActive = () => {
-    if (!selectedConvId || selectedConvId === 'new') return;
+    if (!selectedConvId || selectedConvId === "new") return;
     setLoadingActive(true);
     setActiveError(null);
 
@@ -272,12 +272,12 @@ export default function CustomerChatPage() {
           const conversation = syncActiveProposalStatus(data.conversation);
           setConvDetails((prev) => ({
             ...prev,
-            [conversation.id]: conversation
+            [conversation.id]: conversation,
           }));
         }
       })
       .catch((err) => {
-        setActiveError(err?.message || 'Không thể tải chi tiết cuộc trò chuyện.');
+        setActiveError(err?.message || "Không thể tải chi tiết cuộc trò chuyện.");
       })
       .finally(() => {
         setLoadingActive(false);
@@ -286,9 +286,9 @@ export default function CustomerChatPage() {
 
   // Find parent service to determine if package is priced per person via contract unit field
   const selectedService = catalog?.services?.find((s) =>
-    s.packages?.some((p) => p.id === inquiryForm.packageId)
+    s.packages?.some((p) => p.id === inquiryForm.packageId),
   );
-  const isPerPersonPackage = selectedService?.unit === 'người';
+  const isPerPersonPackage = selectedService?.unit === "người";
 
   // Toggle extras checkbox
   const handleExtraToggle = (extraId) => {
@@ -296,7 +296,7 @@ export default function CustomerChatPage() {
       const exists = prev.extras.includes(extraId);
       return {
         ...prev,
-        extras: exists ? prev.extras.filter((id) => id !== extraId) : [...prev.extras, extraId]
+        extras: exists ? prev.extras.filter((id) => id !== extraId) : [...prev.extras, extraId],
       };
     });
   };
@@ -304,23 +304,23 @@ export default function CustomerChatPage() {
   // Submit Booking Inquiry (POST /api/conversations)
   const handleSubmitInquiry = async (e) => {
     e.preventDefault();
-    setInquirySubmitError('');
+    setInquirySubmitError("");
 
     // Client-side pre-validation
     const errors = {};
     if (!inquiryForm.packageId.trim()) {
-      errors.packageId = 'Vui lòng chọn gói chụp';
+      errors.packageId = "Vui lòng chọn gói chụp";
     }
     if (!inquiryForm.preferredDate.trim()) {
-      errors.preferredDate = 'Vui lòng chọn ngày chụp mong muốn';
+      errors.preferredDate = "Vui lòng chọn ngày chụp mong muốn";
     }
     if (!inquiryForm.message.trim()) {
-      errors.message = 'Vui lòng nhập câu hỏi hoặc lời nhắn tư vấn';
+      errors.message = "Vui lòng nhập câu hỏi hoặc lời nhắn tư vấn";
     }
     if (isPerPersonPackage) {
       const count = parseInt(inquiryForm.participantCount, 10);
       if (isNaN(count) || count < 1) {
-        errors.participantCount = 'Vui lòng nhập số người tham gia (tối thiểu 1 người)';
+        errors.participantCount = "Vui lòng nhập số người tham gia (tối thiểu 1 người)";
       }
     }
 
@@ -335,7 +335,7 @@ export default function CustomerChatPage() {
     const payload = {
       packageId: inquiryForm.packageId,
       preferredDate: inquiryForm.preferredDate,
-      message: inquiryForm.message.trim()
+      message: inquiryForm.message.trim(),
     };
     if (inquiryForm.preferredTime) {
       payload.preferredTime = inquiryForm.preferredTime;
@@ -352,9 +352,9 @@ export default function CustomerChatPage() {
 
     try {
       // Pass object directly to apiFetch so Content-Type: application/json is set
-      const data = await apiFetch('/api/conversations', {
-        method: 'POST',
-        body: payload
+      const data = await apiFetch("/api/conversations", {
+        method: "POST",
+        body: payload,
       });
 
       if (data?.conversation) {
@@ -363,7 +363,7 @@ export default function CustomerChatPage() {
         convDetailsRef.current[created.id] = created;
         setConvDetails((prev) => ({
           ...prev,
-          [created.id]: created
+          [created.id]: created,
         }));
 
         // Add to conversations list
@@ -374,18 +374,23 @@ export default function CustomerChatPage() {
 
         // Reset form
         setInquiryForm({
-          packageId: '',
-          preferredDate: '',
-          preferredTime: '09:00',
+          packageId: "",
+          preferredDate: "",
+          preferredTime: "09:00",
           extras: [],
-          participantCount: '',
-          notes: '',
-          message: ''
+          participantCount: "",
+          notes: "",
+          message: "",
         });
       }
     } catch (err) {
       if (err?.status === 400 && err.fields) {
-        const renderedFields = new Set(['packageId', 'participantCount', 'preferredDate', 'message']);
+        const renderedFields = new Set([
+          "packageId",
+          "participantCount",
+          "preferredDate",
+          "message",
+        ]);
         const mappedErrors = {};
         const unmappedMessages = [];
         for (const [key, val] of Object.entries(err.fields)) {
@@ -395,12 +400,14 @@ export default function CustomerChatPage() {
         }
         setFormErrors(mappedErrors);
         if (unmappedMessages.length > 0) {
-          setInquirySubmitError(unmappedMessages.join(' '));
+          setInquirySubmitError(unmappedMessages.join(" "));
         } else if (Object.keys(mappedErrors).length === 0) {
-          setInquirySubmitError(err?.message || 'Không thể gửi yêu cầu đặt lịch. Vui lòng thử lại.');
+          setInquirySubmitError(
+            err?.message || "Không thể gửi yêu cầu đặt lịch. Vui lòng thử lại.",
+          );
         }
       } else {
-        setInquirySubmitError(err?.message || 'Không thể gửi yêu cầu đặt lịch. Vui lòng thử lại.');
+        setInquirySubmitError(err?.message || "Không thể gửi yêu cầu đặt lịch. Vui lòng thử lại.");
       }
     } finally {
       setSubmittingInquiry(false);
@@ -412,14 +419,14 @@ export default function CustomerChatPage() {
     e.preventDefault();
     if (!newMsgText.trim() || !activeConv?.id) return;
 
-    setMsgError('');
+    setMsgError("");
     setSendingMsg(true);
 
     try {
       // Pass object directly to apiFetch so Content-Type: application/json is set
       const data = await apiFetch(`/api/conversations/${activeConv.id}/messages`, {
-        method: 'POST',
-        body: { text: newMsgText.trim() }
+        method: "POST",
+        body: { text: newMsgText.trim() },
       });
 
       if (data?.message) {
@@ -434,33 +441,31 @@ export default function CustomerChatPage() {
             [activeConv.id]: {
               ...current,
               messages: updatedMessages,
-              lastMessageAt: newMsg.timestamp
-            }
+              lastMessageAt: newMsg.timestamp,
+            },
           };
         });
         setConversations((prev) =>
-          prev.map((c) =>
-            c.id === activeConv.id ? { ...c, lastMessageAt: newMsg.timestamp } : c
-          )
+          prev.map((c) => (c.id === activeConv.id ? { ...c, lastMessageAt: newMsg.timestamp } : c)),
         );
-        setNewMsgText('');
+        setNewMsgText("");
       } else if (data?.conversation) {
         // If messaging a completed conversation created a new one (per contract rule)
         const newConv = data.conversation;
         convDetailsRef.current[newConv.id] = newConv;
         setConvDetails((prev) => ({
           ...prev,
-          [newConv.id]: newConv
+          [newConv.id]: newConv,
         }));
         setConversations((prev) => [newConv, ...prev.filter((c) => c.id !== newConv.id)]);
         setSelectedConvId(newConv.id);
-        setNewMsgText('');
+        setNewMsgText("");
       }
     } catch (err) {
       if (err?.status === 400 && err.fields?.text) {
         setMsgError(err.fields.text);
       } else {
-        setMsgError(err?.message || 'Không thể gửi tin nhắn. Vui lòng thử lại.');
+        setMsgError(err?.message || "Không thể gửi tin nhắn. Vui lòng thử lại.");
       }
     } finally {
       setSendingMsg(false);
@@ -472,19 +477,19 @@ export default function CustomerChatPage() {
     if (!activeConv?.id || !decision || proposalDecisionLockRef.current) return;
 
     if (!proposalId) {
-      setProposalActionError('Không xác định được mã đề xuất để phản hồi.');
+      setProposalActionError("Không xác định được mã đề xuất để phản hồi.");
       return;
     }
 
     proposalDecisionLockRef.current = true;
-    setProposalActionError('');
+    setProposalActionError("");
     setSubmittingProposalDecision(true);
 
     try {
       // Pass object directly to apiFetch so Content-Type: application/json is set
       const data = await apiFetch(`/api/conversations/${activeConv.id}/respond-proposal`, {
-        method: 'POST',
-        body: { proposalId, decision }
+        method: "POST",
+        body: { proposalId, decision },
       });
 
       if (data) {
@@ -496,15 +501,16 @@ export default function CustomerChatPage() {
           let updatedMessages = (current.messages || []).map((msg) => {
             if (
               msg.proposal &&
-              (msg.proposal.id === proposalId || (!msg.proposal.id && msg.proposal.status === 'pending'))
+              (msg.proposal.id === proposalId ||
+                (!msg.proposal.id && msg.proposal.status === "pending"))
             ) {
               return {
                 ...msg,
                 proposal: {
                   ...msg.proposal,
                   ...(data.proposal || {}),
-                  status: data.proposal?.status || (decision === 'accept' ? 'agreed' : 'declined')
-                }
+                  status: data.proposal?.status || (decision === "accept" ? "agreed" : "declined"),
+                },
               };
             }
             return msg;
@@ -522,13 +528,13 @@ export default function CustomerChatPage() {
             status: nextStatus,
             activeProposal: data.proposal || current.activeProposal,
             messages: updatedMessages,
-            lastMessageAt: nextTimestamp
+            lastMessageAt: nextTimestamp,
           };
 
           convDetailsRef.current[activeConv.id] = updatedConv;
           return {
             ...prev,
-            [activeConv.id]: updatedConv
+            [activeConv.id]: updatedConv,
           };
         });
 
@@ -539,10 +545,10 @@ export default function CustomerChatPage() {
               ? {
                   ...c,
                   status: data.status || c.status,
-                  lastMessageAt: data.message?.timestamp || c.lastMessageAt
+                  lastMessageAt: data.message?.timestamp || c.lastMessageAt,
                 }
-              : c
-          )
+              : c,
+          ),
         );
       }
     } catch (err) {
@@ -553,7 +559,7 @@ export default function CustomerChatPage() {
             const latestConversation = syncActiveProposalStatus(latestData.conversation);
             const nextDetails = {
               ...convDetailsRef.current,
-              [latestConversation.id]: latestConversation
+              [latestConversation.id]: latestConversation,
             };
             convDetailsRef.current = nextDetails;
             setConvDetails(nextDetails);
@@ -563,15 +569,13 @@ export default function CustomerChatPage() {
                   ? {
                       ...conversation,
                       status: latestConversation.status,
-                      lastMessageAt: latestConversation.lastMessageAt
+                      lastMessageAt: latestConversation.lastMessageAt,
                     }
-                  : conversation
-              )
+                  : conversation,
+              ),
             );
             setProposalActionError(
-              latestConversation.activeProposal?.status === 'pending'
-                ? err.message
-                : ''
+              latestConversation.activeProposal?.status === "pending" ? err.message : "",
             );
             return;
           }
@@ -579,7 +583,7 @@ export default function CustomerChatPage() {
           // Fall through to the original conflict message if the refresh also fails.
         }
       }
-      setProposalActionError(err?.message || 'Không thể gửi phản hồi đề xuất. Vui lòng thử lại.');
+      setProposalActionError(err?.message || "Không thể gửi phản hồi đề xuất. Vui lòng thử lại.");
     } finally {
       proposalDecisionLockRef.current = false;
       setSubmittingProposalDecision(false);
@@ -591,7 +595,8 @@ export default function CustomerChatPage() {
       <header className="page-heading">
         <h1 id="chat-heading">Tư vấn & Yêu cầu đặt lịch</h1>
         <p className="page-subtitle">
-          Trao đổi trực tiếp với DUKStudio, gửi yêu cầu đặt lịch và theo dõi tiến độ buổi chụp của bạn.
+          Trao đổi trực tiếp với DUKStudio, gửi yêu cầu đặt lịch và theo dõi tiến độ buổi chụp của
+          bạn.
         </p>
       </header>
 
@@ -614,8 +619,8 @@ export default function CustomerChatPage() {
             <div className="chat-nav-tabs">
               <button
                 type="button"
-                className={`chat-tab-btn ${selectedConvId === 'new' ? 'is-active' : ''}`}
-                onClick={() => setSelectedConvId('new')}
+                className={`chat-tab-btn ${selectedConvId === "new" ? "is-active" : ""}`}
+                onClick={() => setSelectedConvId("new")}
               >
                 + Gửi yêu cầu đặt lịch mới
               </button>
@@ -624,7 +629,7 @@ export default function CustomerChatPage() {
                 <button
                   key={c.id}
                   type="button"
-                  className={`chat-tab-btn ${selectedConvId === c.id ? 'is-active' : ''}`}
+                  className={`chat-tab-btn ${selectedConvId === c.id ? "is-active" : ""}`}
                   onClick={() => setSelectedConvId(c.id)}
                 >
                   <span className="conv-id">{c.id}</span>
@@ -635,7 +640,7 @@ export default function CustomerChatPage() {
           </nav>
 
           {/* Main Content: either Inquiry Form or Active Chat Thread */}
-          {selectedConvId === 'new' ? (
+          {selectedConvId === "new" ? (
             <section className="inquiry-form-card" aria-labelledby="new-inquiry-title">
               <header className="inquiry-form-header">
                 <h2 id="new-inquiry-title">Gửi yêu cầu đặt lịch chụp ảnh</h2>
@@ -671,7 +676,10 @@ export default function CustomerChatPage() {
                     {/* 1. Package Select (Mapped to packageId) */}
                     <div className="form-group">
                       <label htmlFor="inquiry-package" className="form-label">
-                        Loại chụp & Gói dịch vụ <span className="req-star" aria-hidden="true">*</span>
+                        Loại chụp & Gói dịch vụ{" "}
+                        <span className="req-star" aria-hidden="true">
+                          *
+                        </span>
                       </label>
                       <select
                         id="inquiry-package"
@@ -683,12 +691,14 @@ export default function CustomerChatPage() {
                           setFormErrors((prev) => ({
                             ...prev,
                             packageId: undefined,
-                            participantCount: undefined
+                            participantCount: undefined,
                           }));
                         }}
                         aria-required="true"
                         aria-invalid={Boolean(formErrors.packageId)}
-                        aria-describedby={formErrors.packageId ? 'inquiry-package-error' : undefined}
+                        aria-describedby={
+                          formErrors.packageId ? "inquiry-package-error" : undefined
+                        }
                       >
                         <option value="">-- Chọn gói chụp phù hợp --</option>
                         {catalog.services.map((svc) => (
@@ -698,7 +708,7 @@ export default function CustomerChatPage() {
                           >
                             {svc.packages?.map((pkg) => (
                               <option key={pkg.id} value={pkg.id}>
-                                {pkg.name} — {formatVND(pkg.price)} ({pkg.durationHours}h chụp,{' '}
+                                {pkg.name} — {formatVND(pkg.price)} ({pkg.durationHours}h chụp,{" "}
                                 {pkg.editedPhotos} ảnh chỉnh)
                               </option>
                             ))}
@@ -716,7 +726,10 @@ export default function CustomerChatPage() {
                     {isPerPersonPackage && (
                       <div className="form-group">
                         <label htmlFor="inquiry-participants" className="form-label">
-                          Số lượng người tham gia <span className="req-star" aria-hidden="true">*</span>
+                          Số lượng người tham gia{" "}
+                          <span className="req-star" aria-hidden="true">
+                            *
+                          </span>
                         </label>
                         <input
                           id="inquiry-participants"
@@ -734,7 +747,7 @@ export default function CustomerChatPage() {
                           aria-required="true"
                           aria-invalid={Boolean(formErrors.participantCount)}
                           aria-describedby={
-                            formErrors.participantCount ? 'inquiry-participants-error' : undefined
+                            formErrors.participantCount ? "inquiry-participants-error" : undefined
                           }
                         />
                         {formErrors.participantCount && (
@@ -749,7 +762,10 @@ export default function CustomerChatPage() {
                     <div className="form-row-duo">
                       <div className="form-group">
                         <label htmlFor="inquiry-date" className="form-label">
-                          Ngày chụp mong muốn <span className="req-star" aria-hidden="true">*</span>
+                          Ngày chụp mong muốn{" "}
+                          <span className="req-star" aria-hidden="true">
+                            *
+                          </span>
                         </label>
                         <input
                           id="inquiry-date"
@@ -764,7 +780,9 @@ export default function CustomerChatPage() {
                           }}
                           aria-required="true"
                           aria-invalid={Boolean(formErrors.preferredDate)}
-                          aria-describedby={formErrors.preferredDate ? 'inquiry-date-error' : undefined}
+                          aria-describedby={
+                            formErrors.preferredDate ? "inquiry-date-error" : undefined
+                          }
                         />
                         {formErrors.preferredDate && (
                           <p id="inquiry-date-error" className="field-error" role="alert">
@@ -819,7 +837,10 @@ export default function CustomerChatPage() {
                     {/* 4. Inquiry Message */}
                     <div className="form-group">
                       <label htmlFor="inquiry-message" className="form-label">
-                        Câu hỏi / Lời nhắn tư vấn <span className="req-star" aria-hidden="true">*</span>
+                        Câu hỏi / Lời nhắn tư vấn{" "}
+                        <span className="req-star" aria-hidden="true">
+                          *
+                        </span>
                       </label>
                       <textarea
                         id="inquiry-message"
@@ -835,7 +856,7 @@ export default function CustomerChatPage() {
                         placeholder="Ví dụ: Gói tốt nghiệp có makeup còn lịch ngày 24/10 lúc 09:00 không?"
                         aria-required="true"
                         aria-invalid={Boolean(formErrors.message)}
-                        aria-describedby={formErrors.message ? 'inquiry-message-error' : undefined}
+                        aria-describedby={formErrors.message ? "inquiry-message-error" : undefined}
                       />
                       {formErrors.message && (
                         <p id="inquiry-message-error" className="field-error" role="alert">
@@ -854,16 +875,14 @@ export default function CustomerChatPage() {
                         rows="2"
                         className="form-input"
                         value={inquiryForm.notes}
-                        onChange={(e) =>
-                          setInquiryForm({ ...inquiryForm, notes: e.target.value })
-                        }
+                        onChange={(e) => setInquiryForm({ ...inquiryForm, notes: e.target.value })}
                         placeholder="Ví dụ: Cần hỗ trợ thuê 1 bộ áo cử nhân và hoa tươi..."
                       />
                     </div>
 
                     <div className="form-actions">
                       <button type="submit" className="pink-cta" disabled={submittingInquiry}>
-                        {submittingInquiry ? 'Đang gửi yêu cầu...' : 'Gửi yêu cầu đặt lịch'}
+                        {submittingInquiry ? "Đang gửi yêu cầu..." : "Gửi yêu cầu đặt lịch"}
                       </button>
                     </div>
                   </form>
@@ -903,7 +922,8 @@ export default function CustomerChatPage() {
               {activeConv.bookingId && (
                 <div className="chat-booked-banner">
                   <span>
-                    Cuộc trò chuyện này đã chốt lịch thành công (Mã booking: <strong>{activeConv.bookingId}</strong>).
+                    Cuộc trò chuyện này đã chốt lịch thành công (Mã booking:{" "}
+                    <strong>{activeConv.bookingId}</strong>).
                   </span>
                   <Link to={`/bookings/${encodeURIComponent(activeConv.bookingId)}`}>
                     Xem chi tiết booking &rarr;
@@ -917,38 +937,38 @@ export default function CustomerChatPage() {
                   <h3 className="request-banner-title">Yêu cầu chụp đã gửi</h3>
                   <div className="request-banner-grid">
                     <div>
-                      <span>Gói chụp:</span>{' '}
+                      <span>Gói chụp:</span>{" "}
                       <strong>
                         {packageNamesById.get(activeConv.request.packageId) ||
                           (catalog
-                            ? 'Gói không còn trong danh mục hiện tại'
+                            ? "Gói không còn trong danh mục hiện tại"
                             : catalogError
-                            ? 'Chưa tải được tên gói'
-                            : 'Đang tải tên gói')}
+                              ? "Chưa tải được tên gói"
+                              : "Đang tải tên gói")}
                       </strong>
                     </div>
                     <div>
-                      <span>Ngày giờ:</span>{' '}
+                      <span>Ngày giờ:</span>{" "}
                       <strong>
-                        {formatDate(activeConv.request.preferredDate)}{' '}
+                        {formatDate(activeConv.request.preferredDate)}{" "}
                         {activeConv.request.preferredTime
                           ? `(${activeConv.request.preferredTime})`
-                          : ''}
+                          : ""}
                       </strong>
                     </div>
                     {activeConv.request.extras && activeConv.request.extras.length > 0 && (
                       <div>
-                        <span>Dịch vụ thêm:</span>{' '}
+                        <span>Dịch vụ thêm:</span>{" "}
                         <strong>
                           {activeConv.request.extras
                             .map((id) => extraNamesById.get(id))
                             .filter(Boolean)
-                            .join(', ') ||
+                            .join(", ") ||
                             (catalog
-                              ? 'Không có tên dịch vụ thêm trong danh mục hiện tại'
+                              ? "Không có tên dịch vụ thêm trong danh mục hiện tại"
                               : catalogError
-                              ? 'Chưa tải được tên dịch vụ thêm'
-                              : 'Đang tải tên dịch vụ thêm')}
+                                ? "Chưa tải được tên dịch vụ thêm"
+                                : "Đang tải tên dịch vụ thêm")}
                         </strong>
                       </div>
                     )}
@@ -965,11 +985,11 @@ export default function CustomerChatPage() {
               <ol className="chat-messages">
                 {activeConv.messages && activeConv.messages.length > 0 ? (
                   activeConv.messages.map((m) => {
-                    const isCustomer = m.sender === 'customer';
+                    const isCustomer = m.sender === "customer";
                     return (
                       <li
                         key={m.id}
-                        className={`message ${isCustomer ? 'message--guest' : 'message--duk'}`}
+                        className={`message ${isCustomer ? "message--guest" : "message--duk"}`}
                       >
                         <p className="message-person">
                           {m.senderName} · {formatTime(m.timestamp || m.sentAt)}
@@ -984,16 +1004,16 @@ export default function CustomerChatPage() {
                             </p>
                             <div className="proposal-box-details">
                               <p>
-                                Ngày: <strong>{formatDate(m.proposal.date)}</strong> · Phòng:{' '}
+                                Ngày: <strong>{formatDate(m.proposal.date)}</strong> · Phòng:{" "}
                                 <strong>
                                   {formatRoomName(
-                                    m.proposal.room || m.proposal.roomName || m.proposal.roomId
+                                    m.proposal.room || m.proposal.roomName || m.proposal.roomId,
                                   )}
                                 </strong>
                               </p>
                               {(m.proposal.makeup || m.proposal.makeupStart) && (
                                 <p>
-                                  Trang điểm:{' '}
+                                  Trang điểm:{" "}
                                   <strong>
                                     {m.proposal.makeup ||
                                       `${m.proposal.makeupStart} – ${m.proposal.makeupEnd}`}
@@ -1002,7 +1022,7 @@ export default function CustomerChatPage() {
                               )}
                               {(m.proposal.shoot || m.proposal.shootStart) && (
                                 <p>
-                                  Chụp ảnh:{' '}
+                                  Chụp ảnh:{" "}
                                   <strong>
                                     {m.proposal.shoot ||
                                       `${m.proposal.shootStart} – ${m.proposal.shootEnd}`}
@@ -1010,43 +1030,43 @@ export default function CustomerChatPage() {
                                 </p>
                               )}
                               <p className="proposal-status-line">
-                                Trạng thái đề xuất:{' '}
+                                Trạng thái đề xuất:{" "}
                                 <strong className={`status-${m.proposal.status}`}>
-                                  {m.proposal.status === 'agreed'
-                                    ? 'Đã đồng ý'
-                                    : m.proposal.status === 'declined'
-                                    ? 'Đã từ chối'
-                                    : m.proposal.status === 'replaced'
-                                    ? 'Đã thay thế'
-                                    : 'Đang chờ phản hồi'}
+                                  {m.proposal.status === "agreed"
+                                    ? "Đã đồng ý"
+                                    : m.proposal.status === "declined"
+                                      ? "Đã từ chối"
+                                      : m.proposal.status === "replaced"
+                                        ? "Đã thay thế"
+                                        : "Đang chờ phản hồi"}
                                 </strong>
                               </p>
                             </div>
 
                             {/* G6 Proposal Actions: only show buttons when proposal is pending */}
-                            {m.proposal.status === 'pending' && (
+                            {m.proposal.status === "pending" && (
                               <div className="proposal-actions">
                                 <button
                                   type="button"
                                   className="btn-proposal-accept"
                                   disabled={submittingProposalDecision}
-                                  onClick={() => handleRespondProposal('accept', m.proposal.id)}
+                                  onClick={() => handleRespondProposal("accept", m.proposal.id)}
                                 >
-                                  {submittingProposalDecision ? 'Đang xử lý...' : 'Đồng ý đề xuất'}
+                                  {submittingProposalDecision ? "Đang xử lý..." : "Đồng ý đề xuất"}
                                 </button>
                                 <button
                                   type="button"
                                   className="btn-proposal-decline"
                                   disabled={submittingProposalDecision}
-                                  onClick={() => handleRespondProposal('decline', m.proposal.id)}
+                                  onClick={() => handleRespondProposal("decline", m.proposal.id)}
                                 >
-                                  {submittingProposalDecision ? 'Đang xử lý...' : 'Từ chối đề xuất'}
+                                  {submittingProposalDecision ? "Đang xử lý..." : "Từ chối đề xuất"}
                                 </button>
                               </div>
                             )}
 
                             {/* Inline error if proposal response fails */}
-                            {m.proposal.status === 'pending' && proposalActionError && (
+                            {m.proposal.status === "pending" && proposalActionError && (
                               <div className="proposal-error-banner" role="alert">
                                 {proposalActionError}
                               </div>
@@ -1072,10 +1092,10 @@ export default function CustomerChatPage() {
                     value={newMsgText}
                     onChange={(e) => {
                       setNewMsgText(e.target.value);
-                      if (msgError) setMsgError('');
+                      if (msgError) setMsgError("");
                     }}
                     disabled={sendingMsg}
-                    aria-describedby={msgError ? 'chat-message-error' : undefined}
+                    aria-describedby={msgError ? "chat-message-error" : undefined}
                     aria-invalid={Boolean(msgError)}
                   />
                   <button
@@ -1083,7 +1103,7 @@ export default function CustomerChatPage() {
                     className="blue-cta"
                     disabled={sendingMsg || !newMsgText.trim()}
                   >
-                    {sendingMsg ? 'Đang gửi...' : 'Gửi'}
+                    {sendingMsg ? "Đang gửi..." : "Gửi"}
                   </button>
                 </div>
                 {msgError && (

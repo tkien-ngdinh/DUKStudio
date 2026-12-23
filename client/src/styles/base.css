@@ -1,6 +1,8 @@
 /* DUKStudio Base Layout & Responsive Primitives — Mobile-first (360px -> 768px -> 1280px) */
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -24,7 +26,8 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-ul, ol {
+ul,
+ol {
   list-style: none;
 }
 
@@ -34,13 +37,17 @@ a {
   touch-action: manipulation;
 }
 
-button, input, textarea, select {
+button,
+input,
+textarea,
+select {
   font: inherit;
   color: inherit;
   touch-action: manipulation;
 }
 
-img, svg {
+img,
+svg {
   display: block;
   max-width: 100%;
   height: auto;
@@ -60,17 +67,28 @@ select:focus-visible {
   outline-offset: 3px;
 }
 
-h1, h2, h3, p {
+h1,
+h2,
+h3,
+p {
   margin-top: 0;
 }
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   font-family: var(--font-display);
   letter-spacing: 0.02em;
   word-spacing: 0.12em;
 }
 
-p, li, dd, dt, label, span, strong {
+p,
+li,
+dd,
+dt,
+label,
+span,
+strong {
   overflow-wrap: anywhere;
 }
 
@@ -148,7 +166,9 @@ p, li, dd, dt, label, span, strong {
   font-weight: 600;
   font-size: 1rem;
   color: var(--ink);
-  transition: background 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .main-nav .nav-link:hover {
@@ -244,7 +264,9 @@ p, li, dd, dt, label, span, strong {
   font-weight: 700;
   font-size: 1rem;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .logout-button:hover,

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { getHomePathForRole, useAuth } from '../context/AuthContext.jsx';
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { getHomePathForRole, useAuth } from "../context/AuthContext.jsx";
 
 export default function LoginPage() {
   const { user, isAuthenticated, authNotice, clearNotice, login, logout } = useAuth();
@@ -8,13 +8,13 @@ export default function LoginPage() {
   const location = useLocation();
 
   useEffect(() => {
-    document.title = 'DUKStudio — Đăng nhập';
+    document.title = "DUKStudio — Đăng nhập";
   }, []);
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
-  const [formError, setFormError] = useState('');
+  const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [hasTriedSubmit, setHasTriedSubmit] = useState(false);
 
@@ -23,10 +23,10 @@ export default function LoginPage() {
   function validateInputs(nextEmail, nextPassword) {
     const errors = {};
     if (!nextEmail.trim()) {
-      errors.email = 'Vui lòng nhập email hoặc tên đăng nhập.';
+      errors.email = "Vui lòng nhập email hoặc tên đăng nhập.";
     }
     if (!nextPassword) {
-      errors.password = 'Vui lòng nhập mật khẩu.';
+      errors.password = "Vui lòng nhập mật khẩu.";
     }
     return errors;
   }
@@ -34,7 +34,7 @@ export default function LoginPage() {
   const handleEmailChange = (e) => {
     const val = e.target.value;
     setEmail(val);
-    setFormError('');
+    setFormError("");
     if (hasTriedSubmit) {
       setFieldErrors(validateInputs(val, password));
     }
@@ -43,7 +43,7 @@ export default function LoginPage() {
   const handlePasswordChange = (e) => {
     const val = e.target.value;
     setPassword(val);
-    setFormError('');
+    setFormError("");
     if (hasTriedSubmit) {
       setFieldErrors(validateInputs(email, val));
     }
@@ -54,7 +54,7 @@ export default function LoginPage() {
     if (submitting) return;
 
     setHasTriedSubmit(true);
-    setFormError('');
+    setFormError("");
     clearNotice();
 
     const clientErrors = validateInputs(email, password);
@@ -69,7 +69,7 @@ export default function LoginPage() {
     try {
       const data = await login(email.trim(), password);
       const target =
-        typeof redirectTo === 'string' && redirectTo.startsWith('/') && redirectTo !== '/login'
+        typeof redirectTo === "string" && redirectTo.startsWith("/") && redirectTo !== "/login"
           ? redirectTo
           : getHomePathForRole(data?.user?.role);
       navigate(target, { replace: true });
@@ -78,7 +78,7 @@ export default function LoginPage() {
       if (err?.status === 400 && (email || password)) {
         setFieldErrors({ email, password });
       } else {
-        setFormError(err?.message || 'Đăng nhập thất bại. Vui lòng kiểm tra thông tin và thử lại.');
+        setFormError(err?.message || "Đăng nhập thất bại. Vui lòng kiểm tra thông tin và thử lại.");
       }
     } finally {
       setSubmitting(false);
@@ -94,7 +94,8 @@ export default function LoginPage() {
             <p className="eyebrow">&lt; Tài khoản &gt;</p>
             <h1 id="login-active-title">Bạn đã đăng nhập</h1>
             <p className="page-subtitle">
-              Đang sử dụng tài khoản <strong>{user.name}</strong> ({user.role}). Để đổi vai trò khác, hãy đăng xuất trước.
+              Đang sử dụng tài khoản <strong>{user.name}</strong> ({user.role}). Để đổi vai trò
+              khác, hãy đăng xuất trước.
             </p>
           </div>
           <div className="auth-card">
@@ -158,7 +159,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={handleEmailChange}
                 aria-invalid={Boolean(fieldErrors.email)}
-                aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
+                aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
               />
               {fieldErrors.email && (
                 <p id="login-email-error" className="field-error">
@@ -180,7 +181,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={handlePasswordChange}
                 aria-invalid={Boolean(fieldErrors.password)}
-                aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
+                aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
               />
               {fieldErrors.password && (
                 <p id="login-password-error" className="field-error">
@@ -190,11 +191,10 @@ export default function LoginPage() {
             </div>
 
             <button type="submit" className="pink-cta" disabled={submitting}>
-              {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
+              {submitting ? "Đang đăng nhập..." : "Đăng nhập"}
             </button>
           </form>
         </div>
-
       </section>
     </div>
   );

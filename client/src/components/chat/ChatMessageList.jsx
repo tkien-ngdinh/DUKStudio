@@ -1,5 +1,5 @@
-import { useAuth } from '../../context/AuthContext.jsx';
-import { formatDate, formatDateTime } from '../../utils/format.js';
+import { useAuth } from "../../context/AuthContext.jsx";
+import { formatDate, formatDateTime } from "../../utils/format.js";
 
 /**
  * Message history of one conversation (03-chat.md message objects), read only.
@@ -10,15 +10,15 @@ import { formatDate, formatDateTime } from '../../utils/format.js';
  */
 
 const PROPOSAL_STATUS_LABELS = {
-  pending: 'Đang chờ phản hồi',
-  agreed: 'Đã đồng ý',
-  declined: 'Đã từ chối',
-  replaced: 'Đã thay thế'
+  pending: "Đang chờ phản hồi",
+  agreed: "Đã đồng ý",
+  declined: "Đã từ chối",
+  replaced: "Đã thay thế",
 };
 
 export function ProposalBox({ proposal }) {
   if (!proposal) return null;
-  const statusLabel = PROPOSAL_STATUS_LABELS[proposal.status] || proposal.status || '';
+  const statusLabel = PROPOSAL_STATUS_LABELS[proposal.status] || proposal.status || "";
   return (
     <div className="proposal-box">
       <p className="proposal-box-title">
@@ -26,10 +26,10 @@ export function ProposalBox({ proposal }) {
       </p>
       <div className="proposal-box-details">
         <p>
-          Ngày: <strong>{formatDate(proposal.date) || 'chưa có'}</strong>
+          Ngày: <strong>{formatDate(proposal.date) || "chưa có"}</strong>
           {proposal.room && (
             <>
-              {' · '}Phòng: <strong>{proposal.room}</strong>
+              {" · "}Phòng: <strong>{proposal.room}</strong>
             </>
           )}
         </p>
@@ -45,7 +45,8 @@ export function ProposalBox({ proposal }) {
         )}
         {statusLabel && (
           <p className="proposal-status-line">
-            Trạng thái đề xuất: <strong className={`status-${proposal.status}`}>{statusLabel}</strong>
+            Trạng thái đề xuất:{" "}
+            <strong className={`status-${proposal.status}`}>{statusLabel}</strong>
           </p>
         )}
       </div>
@@ -53,11 +54,14 @@ export function ProposalBox({ proposal }) {
   );
 }
 
-export default function ChatMessageList({ messages, emptyText = 'Hội thoại chưa có tin nhắn nào.' }) {
+export default function ChatMessageList({
+  messages,
+  emptyText = "Hội thoại chưa có tin nhắn nào.",
+}) {
   const { user } = useAuth();
   const list = Array.isArray(messages) ? messages : [];
   // Side follows the viewer (own side on the right); colour follows the sender (message--guest / message--duk).
-  const viewerIsCustomer = user?.role === 'customer';
+  const viewerIsCustomer = user?.role === "customer";
   return (
     <ol className="chat-messages">
       {list.length === 0 ? (
@@ -67,16 +71,16 @@ export default function ChatMessageList({ messages, emptyText = 'Hội thoại c
           <li
             key={m.id}
             className={[
-              'message',
-              m.sender === 'customer' ? 'message--guest' : 'message--duk',
-              (m.sender === 'customer') === viewerIsCustomer ? 'message--mine' : 'message--theirs'
-            ].join(' ')}
+              "message",
+              m.sender === "customer" ? "message--guest" : "message--duk",
+              (m.sender === "customer") === viewerIsCustomer ? "message--mine" : "message--theirs",
+            ].join(" ")}
           >
             <p className="message-person">
               {m.senderName}
               {m.timestamp && (
                 <>
-                  {' · '}
+                  {" · "}
                   <time dateTime={m.timestamp}>{formatDateTime(m.timestamp)}</time>
                 </>
               )}

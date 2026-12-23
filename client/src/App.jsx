@@ -1,20 +1,20 @@
-import { Route, Routes } from 'react-router-dom';
-import Layout from './components/Layout.jsx';
-import ProtectedRoute from './components/ProtectedRoute.jsx';
-import HomePage from './pages/HomePage.jsx';
-import LoginPage from './pages/LoginPage.jsx';
-import CustomerChatPage from './pages/CustomerChatPage.jsx';
-import MyBookingsPage from './pages/MyBookingsPage.jsx';
-import CustomerBookingDetailPage from './pages/CustomerBookingDetailPage.jsx';
-import CustomerGalleryPage from './pages/CustomerGalleryPage.jsx';
-import PaymentResultPage from './pages/PaymentResultPage.jsx';
-import AdminConversationsPage from './pages/admin/AdminConversationsPage.jsx';
-import AdminConversationDetailPage from './pages/admin/AdminConversationDetailPage.jsx';
-import AdminBookingsPage from './pages/admin/AdminBookingsPage.jsx';
-import AdminBookingDetailPage from './pages/admin/AdminBookingDetailPage.jsx';
-import StaffJobsPage from './pages/StaffJobsPage.jsx';
-import SuperadminSettingsPage from './pages/SuperadminSettingsPage.jsx';
-import NotFoundPage from './pages/NotFoundPage.jsx';
+import { Route, Routes } from "react-router-dom";
+import Layout from "./components/Layout.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import HomePage from "./pages/HomePage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import CustomerChatPage from "./pages/CustomerChatPage.jsx";
+import MyBookingsPage from "./pages/MyBookingsPage.jsx";
+import CustomerBookingDetailPage from "./pages/CustomerBookingDetailPage.jsx";
+import CustomerGalleryPage from "./pages/CustomerGalleryPage.jsx";
+import PaymentResultPage from "./pages/PaymentResultPage.jsx";
+import AdminConversationsPage from "./pages/admin/AdminConversationsPage.jsx";
+import AdminConversationDetailPage from "./pages/admin/AdminConversationDetailPage.jsx";
+import AdminBookingsPage from "./pages/admin/AdminBookingsPage.jsx";
+import AdminBookingDetailPage from "./pages/admin/AdminBookingDetailPage.jsx";
+import StaffJobsPage from "./pages/StaffJobsPage.jsx";
+import SuperadminSettingsPage from "./pages/SuperadminSettingsPage.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 export default function App() {
   return (
@@ -30,7 +30,7 @@ export default function App() {
         <Route
           path="/chat"
           element={
-            <ProtectedRoute allowedRoles={['customer']}>
+            <ProtectedRoute allowedRoles={["customer"]}>
               <CustomerChatPage />
             </ProtectedRoute>
           }
@@ -39,7 +39,7 @@ export default function App() {
         <Route
           path="/my-bookings"
           element={
-            <ProtectedRoute allowedRoles={['customer']}>
+            <ProtectedRoute allowedRoles={["customer"]}>
               <MyBookingsPage />
             </ProtectedRoute>
           }
@@ -48,7 +48,7 @@ export default function App() {
         <Route
           path="/bookings/:id"
           element={
-            <ProtectedRoute allowedRoles={['customer']}>
+            <ProtectedRoute allowedRoles={["customer"]}>
               <CustomerBookingDetailPage />
             </ProtectedRoute>
           }
@@ -57,7 +57,7 @@ export default function App() {
         <Route
           path="/thanh-toan/ket-qua"
           element={
-            <ProtectedRoute allowedRoles={['customer']}>
+            <ProtectedRoute allowedRoles={["customer"]}>
               <PaymentResultPage />
             </ProtectedRoute>
           }
@@ -66,7 +66,7 @@ export default function App() {
         <Route
           path="/gallery/:id"
           element={
-            <ProtectedRoute allowedRoles={['customer']}>
+            <ProtectedRoute allowedRoles={["customer"]}>
               <CustomerGalleryPage />
             </ProtectedRoute>
           }
@@ -76,7 +76,7 @@ export default function App() {
         <Route
           path="/admin/conversations"
           element={
-            <ProtectedRoute allowedRoles={['admin']}>
+            <ProtectedRoute allowedRoles={["admin"]}>
               <AdminConversationsPage />
             </ProtectedRoute>
           }
@@ -85,7 +85,7 @@ export default function App() {
         <Route
           path="/admin/conversations/:id"
           element={
-            <ProtectedRoute allowedRoles={['admin']}>
+            <ProtectedRoute allowedRoles={["admin"]}>
               <AdminConversationDetailPage />
             </ProtectedRoute>
           }
@@ -94,7 +94,7 @@ export default function App() {
         <Route
           path="/admin/bookings"
           element={
-            <ProtectedRoute allowedRoles={['admin']}>
+            <ProtectedRoute allowedRoles={["admin"]}>
               <AdminBookingsPage />
             </ProtectedRoute>
           }
@@ -103,7 +103,7 @@ export default function App() {
         <Route
           path="/admin/bookings/:id"
           element={
-            <ProtectedRoute allowedRoles={['admin']}>
+            <ProtectedRoute allowedRoles={["admin"]}>
               <AdminBookingDetailPage />
             </ProtectedRoute>
           }
@@ -113,7 +113,7 @@ export default function App() {
         <Route
           path="/staff/jobs"
           element={
-            <ProtectedRoute allowedRoles={['staff']}>
+            <ProtectedRoute allowedRoles={["staff"]}>
               <StaffJobsPage />
             </ProtectedRoute>
           }
@@ -123,7 +123,7 @@ export default function App() {
         <Route
           path="/superadmin/settings"
           element={
-            <ProtectedRoute allowedRoles={['superadmin']}>
+            <ProtectedRoute allowedRoles={["superadmin"]}>
               <SuperadminSettingsPage />
             </ProtectedRoute>
           }

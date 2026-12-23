@@ -1,4 +1,4 @@
-const AUTH_STORAGE_KEY = 'dukstudio_auth_session';
+const AUTH_STORAGE_KEY = "dukstudio_auth_session";
 
 let unauthorizedHandler = null;
 
@@ -8,11 +8,11 @@ let unauthorizedHandler = null;
  */
 export class ApiError extends Error {
   constructor({ status, code, message, fields = {} }) {
-    super(message || 'Request failed');
-    this.name = 'ApiError';
+    super(message || "Request failed");
+    this.name = "ApiError";
     this.status = status;
-    this.code = code || 'UNKNOWN_ERROR';
-    this.fields = fields && typeof fields === 'object' ? fields : {};
+    this.code = code || "UNKNOWN_ERROR";
+    this.fields = fields && typeof fields === "object" ? fields : {};
   }
 }
 
@@ -20,7 +20,7 @@ export class ApiError extends Error {
  * Register callback triggered whenever an authenticated request returns 401
  */
 export function setUnauthorizedHandler(fn) {
-  unauthorizedHandler = typeof fn === 'function' ? fn : null;
+  unauthorizedHandler = typeof fn === "function" ? fn : null;
 }
 
 /**
@@ -31,7 +31,7 @@ export function getStoredSession() {
     const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed.token === 'string' && parsed.user) {
+    if (parsed && typeof parsed.token === "string" && parsed.user) {
       return parsed;
     }
     return null;
@@ -51,7 +51,7 @@ export function setStoredSession(session) {
     }
     window.localStorage.setItem(
       AUTH_STORAGE_KEY,
-      JSON.stringify({ token: session.token, user: session.user })
+      JSON.stringify({ token: session.token, user: session.user }),
     );
   } catch {
     // Ignore storage quota / privacy mode failures gracefully
@@ -75,20 +75,20 @@ export function clearStoredSession() {
  */
 export async function apiFetch(path, options = {}) {
   const isValidRelativeApi =
-    typeof path === 'string' &&
-    (path === '/api' || path.startsWith('/api/') || path.startsWith('/api?'));
+    typeof path === "string" &&
+    (path === "/api" || path.startsWith("/api/") || path.startsWith("/api?"));
   if (!isValidRelativeApi) {
     throw new Error(`Relative /api path required; received "${String(path)}"`);
   }
 
   const {
-    method = 'GET',
+    method = "GET",
     body,
     headers: customHeaders = {},
     token: explicitToken,
     skipAuth = false,
     signal,
-    responseType = 'json'
+    responseType = "json",
   } = options;
 
   const headers = { ...customHeaders };
@@ -100,11 +100,11 @@ export async function apiFetch(path, options = {}) {
   }
 
   let payload = body;
-  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
-  if (body !== undefined && body !== null && !isFormData && typeof body !== 'string') {
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
+  if (body !== undefined && body !== null && !isFormData && typeof body !== "string") {
     payload = JSON.stringify(body);
-    if (!headers['Content-Type']) {
-      headers['Content-Type'] = 'application/json';
+    if (!headers["Content-Type"]) {
+      headers["Content-Type"] = "application/json";
     }
   }
 
@@ -117,17 +117,17 @@ export async function apiFetch(path, options = {}) {
       signal,
     });
   } catch (err) {
-    if (err && err.name === 'AbortError') {
+    if (err && err.name === "AbortError") {
       throw err;
     }
     throw new ApiError({
       status: 0,
-      code: 'NETWORK_ERROR',
-      message: 'Không thể kết nối máy chủ API. Vui lòng kiểm tra máy chủ và thử lại.'
+      code: "NETWORK_ERROR",
+      message: "Không thể kết nối máy chủ API. Vui lòng kiểm tra máy chủ và thử lại.",
     });
   }
 
-  if (response.ok && responseType === 'blob') return response.blob();
+  if (response.ok && responseType === "blob") return response.blob();
 
   const text = await response.text();
   let data = null;
@@ -145,12 +145,12 @@ export async function apiFetch(path, options = {}) {
       status: response.status,
       code: errShape.code || `HTTP_${response.status}`,
       message: errShape.message || `Yêu cầu thất bại (HTTP ${response.status}).`,
-      fields: errShape.fields || {}
+      fields: errShape.fields || {},
     });
 
     if (
       response.status === 401 &&
-      path !== '/api/auth/login' &&
+      path !== "/api/auth/login" &&
       unauthorizedHandler &&
       (!activeToken || getStoredSession()?.token === activeToken)
     ) {

@@ -1,8 +1,8 @@
-'use strict';
+"use strict";
 
-const { ApiError } = require('./error');
+const { ApiError } = require("./error");
 
-function validate(schema, source = 'body', message = 'Invalid request payload.') {
+function validate(schema, source = "body", message = "Invalid request payload.") {
   return (req, _res, next) => {
     const result = schema.safeParse(req[source]);
     if (result.success) {
@@ -10,10 +10,9 @@ function validate(schema, source = 'body', message = 'Invalid request payload.')
       return next();
     }
 
-    const fields = Object.fromEntries(result.error.issues.map(({ path, message }) => [
-      path.join('.') || source,
-      message,
-    ]));
+    const fields = Object.fromEntries(
+      result.error.issues.map(({ path, message }) => [path.join(".") || source, message]),
+    );
     return next(new ApiError(400, message, fields));
   };
 }

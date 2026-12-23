@@ -1,11 +1,11 @@
-import { useEffect, useState, useCallback, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { apiFetch } from '../api/client.js';
-import { getOnce } from '../utils/requests.js';
-import { LoadingState, ErrorState, EmptyState } from '../components/DataStates.jsx';
-import { formatDateTime, formatMoney } from '../utils/format.js';
-import { getActivePayment, goToSandbox } from '../utils/payments.js';
-import BookingPreview from '../components/BookingPreview.jsx';
+import { useEffect, useState, useCallback, useRef } from "react";
+import { useParams, Link } from "react-router-dom";
+import { apiFetch } from "../api/client.js";
+import { getOnce } from "../utils/requests.js";
+import { LoadingState, ErrorState, EmptyState } from "../components/DataStates.jsx";
+import { formatDateTime, formatMoney } from "../utils/format.js";
+import { getActivePayment, goToSandbox } from "../utils/payments.js";
+import BookingPreview from "../components/BookingPreview.jsx";
 
 export default function CustomerGalleryPage() {
   const { id } = useParams();
@@ -19,13 +19,13 @@ export default function CustomerGalleryPage() {
 
   // Selection state
   const [selectedIds, setSelectedIds] = useState([]);
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState("");
   const [selectionSaving, setSelectionSaving] = useState(false);
   const [selectionError, setSelectionError] = useState(null);
   const [selectionSuccess, setSelectionSuccess] = useState(null);
 
   // Remaining payment state
-  const [paymentMethod, setPaymentMethod] = useState('bank_transfer');
+  const [paymentMethod, setPaymentMethod] = useState("bank_transfer");
   const [payingRemaining, setPayingRemaining] = useState(false);
   const [paymentError, setPaymentError] = useState(null);
 
@@ -61,9 +61,9 @@ export default function CustomerGalleryPage() {
     // Load notes specifically for this ID from sessionStorage (isolated per booking)
     try {
       const savedNotes = sessionStorage.getItem(`dukstudio_notes_${id}`);
-      setNotes(savedNotes || '');
+      setNotes(savedNotes || "");
     } catch {
-      setNotes('');
+      setNotes("");
     }
 
     // 2. Fetch booking using getOnce to coalesce StrictMode duplicate GETs
@@ -89,11 +89,10 @@ export default function CustomerGalleryPage() {
             // ignore
           }
         }
-
       })
       .catch((err) => {
         if (isCancelled || requestIdRef.current !== currentRequestId) return;
-        setError(err?.message || 'Không thể tải thông tin thư viện ảnh.');
+        setError(err?.message || "Không thể tải thông tin thư viện ảnh.");
       })
       .finally(() => {
         if (!isCancelled && requestIdRef.current === currentRequestId) {
@@ -111,7 +110,7 @@ export default function CustomerGalleryPage() {
     if (booking?.id) {
       document.title = `DUKStudio — Thư viện ảnh & Nhận ảnh (${booking.id})`;
     } else {
-      document.title = 'DUKStudio — Thư viện ảnh';
+      document.title = "DUKStudio — Thư viện ảnh";
     }
   }, [booking?.id]);
 
@@ -120,8 +119,8 @@ export default function CustomerGalleryPage() {
   const isSelectionLocked = Boolean(
     booking?.selectionLocked ||
     booking?.hasFinalPayment ||
-    booking?.paymentStatus === 'Đã thanh toán đủ' ||
-    booking?.status === 'Hoàn thành'
+    booking?.paymentStatus === "Đã thanh toán đủ" ||
+    booking?.status === "Hoàn thành",
   );
 
   // Toggle photo selection
@@ -136,7 +135,9 @@ export default function CustomerGalleryPage() {
         return prev.filter((pid) => pid !== photoId);
       } else {
         if (prev.length >= maxSelect) {
-          setSelectionError(`Gói chụp chỉ cho phép chọn tối đa ${maxSelect} ảnh. Vui lòng bỏ chọn bớt trước khi chọn thêm.`);
+          setSelectionError(
+            `Gói chụp chỉ cho phép chọn tối đa ${maxSelect} ảnh. Vui lòng bỏ chọn bớt trước khi chọn thêm.`,
+          );
           return prev;
         }
         return [...prev, photoId];
@@ -154,11 +155,11 @@ export default function CustomerGalleryPage() {
     const submittedNotes = notes.trim();
 
     if (photoIds.length === 0) {
-      setSelectionError('Vui lòng chọn ít nhất 1 ảnh để gửi chỉnh sửa.');
+      setSelectionError("Vui lòng chọn ít nhất 1 ảnh để gửi chỉnh sửa.");
       return;
     }
     if (photoIds.length > maxSelect) {
-      setSelectionError('Số ảnh đã chọn vượt quá giới hạn tối đa ' + maxSelect + ' ảnh.');
+      setSelectionError("Số ảnh đã chọn vượt quá giới hạn tối đa " + maxSelect + " ảnh.");
       return;
     }
 
@@ -169,40 +170,58 @@ export default function CustomerGalleryPage() {
       const payload = { photoIds };
       if (submittedNotes) {
         payload.notes = submittedNotes;
-        try { sessionStorage.setItem('dukstudio_notes_' + bookingId, submittedNotes); } catch { /* ignore */ }
+        try {
+          sessionStorage.setItem("dukstudio_notes_" + bookingId, submittedNotes);
+        } catch {
+          /* ignore */
+        }
       }
-      const res = await apiFetch('/api/gallery/' + encodeURIComponent(bookingId) + '/select', {
-        method: 'POST', body: payload
+      const res = await apiFetch("/api/gallery/" + encodeURIComponent(bookingId) + "/select", {
+        method: "POST",
+        body: payload,
       });
       if (requestIdRef.current !== requestId) return;
 
-      setSelectionSuccess('Đã lưu thành công ' + (res.selectedCount || photoIds.length) + ' ảnh cần chỉnh sửa vào hệ thống!');
-      setBooking((prev) => prev?.id === bookingId ? {
-        ...prev,
-        selectedPhotoIds: photoIds,
-        photoStatus: res.status || 'Đã chọn ảnh'
-      } : prev);
+      setSelectionSuccess(
+        "Đã lưu thành công " +
+          (res.selectedCount || photoIds.length) +
+          " ảnh cần chỉnh sửa vào hệ thống!",
+      );
+      setBooking((prev) =>
+        prev?.id === bookingId
+          ? {
+              ...prev,
+              selectedPhotoIds: photoIds,
+              photoStatus: res.status || "Đã chọn ảnh",
+            }
+          : prev,
+      );
     } catch (err) {
       if (requestIdRef.current !== requestId) return;
       const fieldsErr = err?.fields?.photoIds || err?.fields?.notes;
-      setSelectionError(fieldsErr || err?.message || 'Không thể lưu lựa chọn ảnh. Vui lòng thử lại.');
+      setSelectionError(
+        fieldsErr || err?.message || "Không thể lưu lựa chọn ảnh. Vui lòng thử lại.",
+      );
     } finally {
       if (requestIdRef.current === requestId) setSelectionSaving(false);
     }
   };
 
-  const hasDepositSettled = ['Đã cọc 30%', 'Đã thanh toán đủ'].includes(booking?.paymentStatus);
+  const hasDepositSettled = ["Đã cọc 30%", "Đã thanh toán đủ"].includes(booking?.paymentStatus);
   const hasSavedSelection = Boolean(booking?.selectedPhotoIds?.length);
-  const isRemainingUnpaid = booking?.paymentStatus !== 'Đã thanh toán đủ';
-  const activeRemaining = getActivePayment(booking, 'remaining');
-  const canRequestCheckout = hasDepositSettled && hasSavedSelection &&
-    isRemainingUnpaid && booking?.status === 'Đã đặt lịch';
+  const isRemainingUnpaid = booking?.paymentStatus !== "Đã thanh toán đủ";
+  const activeRemaining = getActivePayment(booking, "remaining");
+  const canRequestCheckout =
+    hasDepositSettled &&
+    hasSavedSelection &&
+    isRemainingUnpaid &&
+    booking?.status === "Đã đặt lịch";
   const checkoutBlock = !hasDepositSettled
-    ? 'Khoản cọc 30% chưa được thanh toán.'
+    ? "Khoản cọc 30% chưa được thanh toán."
     : !hasSavedSelection
-      ? 'Hãy lưu ít nhất một ảnh đã chọn trước khi kiểm tra điều kiện thanh toán.'
-      : booking?.status !== 'Đã đặt lịch'
-        ? 'Booking chưa ở trạng thái Đã đặt lịch.'
+      ? "Hãy lưu ít nhất một ảnh đã chọn trước khi kiểm tra điều kiện thanh toán."
+      : booking?.status !== "Đã đặt lịch"
+        ? "Booking chưa ở trạng thái Đã đặt lịch."
         : null;
 
   const handleInitiateRemainingPayment = async () => {
@@ -211,26 +230,33 @@ export default function CustomerGalleryPage() {
     setPayingRemaining(true);
     setPaymentError(null);
     try {
-      const payment = getActivePayment(booking, 'remaining') ?? (await apiFetch('/api/payments/remaining', {
-        method: 'POST', body: { bookingId: id, paymentMethod }
-      }))?.payment;
+      const payment =
+        getActivePayment(booking, "remaining") ??
+        (
+          await apiFetch("/api/payments/remaining", {
+            method: "POST",
+            body: { bookingId: id, paymentMethod },
+          })
+        )?.payment;
       if (requestIdRef.current === requestId) goToSandbox(payment?.redirectUrl);
     } catch (error) {
       if (requestIdRef.current !== requestId) return;
       if (error.status === 409 || activeRemaining) {
-        const latest = await getOnce('/api/bookings/' + encodeURIComponent(id)).catch(() => null);
+        const latest = await getOnce("/api/bookings/" + encodeURIComponent(id)).catch(() => null);
         if (requestIdRef.current !== requestId) return;
         if (latest?.booking) setBooking(latest.booking);
       }
-      setPaymentError(Object.values(error.fields ?? {}).join(' ') || error.message);
+      setPaymentError(Object.values(error.fields ?? {}).join(" ") || error.message);
       setPayingRemaining(false);
     }
   };
 
   // Conditions for confirming photo receipt
-  const isPaidInFull = Boolean(booking?.hasFinalPayment || booking?.paymentStatus === 'Đã thanh toán đủ');
+  const isPaidInFull = Boolean(
+    booking?.hasFinalPayment || booking?.paymentStatus === "Đã thanh toán đủ",
+  );
   const hasFinalLink = Boolean(booking?.finalLink);
-  const isCompleted = booking?.status === 'Hoàn thành' || booking?.photoStatus === 'Đã nhận ảnh';
+  const isCompleted = booking?.status === "Hoàn thành" || booking?.photoStatus === "Đã nhận ảnh";
 
   const canReceivePhotos = hasSavedSelection && isPaidInFull && hasFinalLink && !isCompleted;
 
@@ -243,20 +269,25 @@ export default function CustomerGalleryPage() {
     setReceiveError(null);
     setReceiveSuccess(null);
     try {
-      const res = await apiFetch('/api/gallery/' + encodeURIComponent(bookingId) + '/receive', {
-        method: 'POST', body: {}
+      const res = await apiFetch("/api/gallery/" + encodeURIComponent(bookingId) + "/receive", {
+        method: "POST",
+        body: {},
       });
       if (requestIdRef.current !== requestId) return;
-      setReceiveSuccess('Đã xác nhận nhận ảnh thành công! Hợp đồng dịch vụ hoàn tất.');
-      setBooking((prev) => prev?.id === bookingId ? {
-        ...prev,
-        status: res?.booking?.status || 'Hoàn thành',
-        photoStatus: 'Đã nhận ảnh',
-        finalLink: res?.booking?.finalLink || prev.finalLink
-      } : prev);
+      setReceiveSuccess("Đã xác nhận nhận ảnh thành công! Hợp đồng dịch vụ hoàn tất.");
+      setBooking((prev) =>
+        prev?.id === bookingId
+          ? {
+              ...prev,
+              status: res?.booking?.status || "Hoàn thành",
+              photoStatus: "Đã nhận ảnh",
+              finalLink: res?.booking?.finalLink || prev.finalLink,
+            }
+          : prev,
+      );
     } catch (err) {
       if (requestIdRef.current === requestId) {
-        setReceiveError(err?.message || 'Không thể xác nhận nhận ảnh. Vui lòng thử lại.');
+        setReceiveError(err?.message || "Không thể xác nhận nhận ảnh. Vui lòng thử lại.");
       }
     } finally {
       if (requestIdRef.current === requestId) setReceiving(false);
@@ -312,7 +343,9 @@ export default function CustomerGalleryPage() {
           <Link to="/my-bookings" className="booking-back-link">
             &larr; Về Lịch chụp của tôi
           </Link>
-          <span className="booking-detail-nav-separator" aria-hidden="true">/</span>
+          <span className="booking-detail-nav-separator" aria-hidden="true">
+            /
+          </span>
           <Link to={`/bookings/${encodeURIComponent(booking.id)}`} className="booking-back-link">
             Chi tiết booking {booking.id}
           </Link>
@@ -323,7 +356,8 @@ export default function CustomerGalleryPage() {
           <p className="eyebrow">&lt; G9 · Khách hàng &gt;</p>
           <h1>Thư viện ảnh &amp; Nhận ảnh</h1>
           <p className="page-subtitle">
-            Xem trước ảnh chụp, lựa chọn ảnh cần chỉnh sửa chuyên nghiệp, hoàn tất thanh toán và nhận bộ ảnh hoàn thiện.
+            Xem trước ảnh chụp, lựa chọn ảnh cần chỉnh sửa chuyên nghiệp, hoàn tất thanh toán và
+            nhận bộ ảnh hoàn thiện.
           </p>
         </div>
 
@@ -332,16 +366,23 @@ export default function CustomerGalleryPage() {
           <section className="gallery-control-panel" aria-labelledby="gallery-select-heading">
             <div className="gallery-control-header">
               <div>
-                <h2 id="gallery-select-heading" style={{ margin: 0, color: 'var(--deep-blue)' }}>
+                <h2 id="gallery-select-heading" style={{ margin: 0, color: "var(--deep-blue)" }}>
                   Chọn ảnh chỉnh sửa ({booking.packageName || booking.serviceName})
                 </h2>
-                <p style={{ margin: 'var(--space-1) 0 0', color: 'var(--forest-ink-subtle)', fontSize: '1rem' }}>
-                  Gói chụp cho phép chọn tối đa <strong>{maxSelect}</strong> ảnh để nhiếp ảnh gia chỉnh sửa hoàn thiện.
+                <p
+                  style={{
+                    margin: "var(--space-1) 0 0",
+                    color: "var(--forest-ink-subtle)",
+                    fontSize: "1rem",
+                  }}
+                >
+                  Gói chụp cho phép chọn tối đa <strong>{maxSelect}</strong> ảnh để nhiếp ảnh gia
+                  chỉnh sửa hoàn thiện.
                 </p>
               </div>
 
               <div
-                className={`gallery-counter-badge ${selectedIds.length >= maxSelect ? 'is-max' : ''}`}
+                className={`gallery-counter-badge ${selectedIds.length >= maxSelect ? "is-max" : ""}`}
                 aria-live="polite"
               >
                 Đã chọn: <span>{selectedIds.length}</span> / {maxSelect} ảnh
@@ -350,7 +391,9 @@ export default function CustomerGalleryPage() {
 
             {isSelectionLocked && (
               <div className="test-payment-notice" role="note">
-                🔒 <strong>Lựa chọn ảnh đã được khóa:</strong> Bạn đã hoàn tất thanh toán 70% còn lại hoặc hợp đồng đã hoàn thành. Danh sách ảnh chọn đã được chuyển cho đội ngũ hậu kỳ và không thể thay đổi thêm.
+                🔒 <strong>Lựa chọn ảnh đã được khóa:</strong> Bạn đã hoàn tất thanh toán 70% còn
+                lại hoặc hợp đồng đã hoàn thành. Danh sách ảnh chọn đã được chuyển cho đội ngũ hậu
+                kỳ và không thể thay đổi thêm.
               </div>
             )}
 
@@ -382,10 +425,13 @@ export default function CustomerGalleryPage() {
                     return (
                       <li
                         key={photo.id}
-                        className={`gallery-photo-card ${isSelected ? 'is-selected' : ''}`}
+                        className={`gallery-photo-card ${isSelected ? "is-selected" : ""}`}
                       >
                         <div className="gallery-thumbnail-wrap">
-                          <BookingPreview id={photo.id} alt={photo.alt || photo.filename || `Ảnh xem trước ${idx + 1}`} />
+                          <BookingPreview
+                            id={photo.id}
+                            alt={photo.alt || photo.filename || `Ảnh xem trước ${idx + 1}`}
+                          />
                         </div>
 
                         <div className="gallery-photo-footer">
@@ -398,9 +444,11 @@ export default function CustomerGalleryPage() {
                               onChange={() => handleTogglePhoto(photo.id)}
                             />
                             <span className="gallery-photo-meta">
-                              <span>Ảnh #{idx + 1} ({photo.id})</span>
+                              <span>
+                                Ảnh #{idx + 1} ({photo.id})
+                              </span>
                               {isSelected && (
-                                <span style={{ color: 'var(--blue)', fontSize: '1rem' }}>
+                                <span style={{ color: "var(--blue)", fontSize: "1rem" }}>
                                   ✓ Đã chọn
                                 </span>
                               )}
@@ -414,7 +462,7 @@ export default function CustomerGalleryPage() {
 
                 {/* Retouching Notes and Save Button */}
                 {!isSelectionLocked && (
-                  <form onSubmit={handleSaveSelection} style={{ marginTop: 'var(--space-3)' }}>
+                  <form onSubmit={handleSaveSelection} style={{ marginTop: "var(--space-3)" }}>
                     <div className="booking-field-group">
                       <label htmlFor="retouch-notes" className="booking-field-label">
                         Yêu cầu chỉnh sửa chi tiết (Tùy chọn)
@@ -438,23 +486,39 @@ export default function CustomerGalleryPage() {
                       />
                     </div>
 
-                    <div style={{ marginTop: 'var(--space-3)', display: 'flex', gap: 'var(--space-2)' }}>
+                    <div
+                      style={{
+                        marginTop: "var(--space-3)",
+                        display: "flex",
+                        gap: "var(--space-2)",
+                      }}
+                    >
                       <button
                         type="submit"
                         className="pink-cta"
                         disabled={selectionSaving || selectedIds.length === 0}
                       >
-                        {selectionSaving ? 'Đang lưu lựa chọn...' : `Lưu lựa chọn (${selectedIds.length} ảnh)`}
+                        {selectionSaving
+                          ? "Đang lưu lựa chọn..."
+                          : `Lưu lựa chọn (${selectedIds.length} ảnh)`}
                       </button>
                     </div>
 
                     {selectionSuccess && (
-                      <div className="form-banner-success" role="alert" style={{ marginTop: 'var(--space-2)' }}>
+                      <div
+                        className="form-banner-success"
+                        role="alert"
+                        style={{ marginTop: "var(--space-2)" }}
+                      >
                         {selectionSuccess}
                       </div>
                     )}
                     {selectionError && (
-                      <div className="form-banner-error" role="alert" style={{ marginTop: 'var(--space-2)' }}>
+                      <div
+                        className="form-banner-error"
+                        role="alert"
+                        style={{ marginTop: "var(--space-2)" }}
+                      >
                         {selectionError}
                       </div>
                     )}
@@ -467,14 +531,18 @@ export default function CustomerGalleryPage() {
           {/* Section 2: 70% Remaining Payment Gate */}
           <section className="gallery-section-card" aria-labelledby="remaining-payment-heading">
             <h2 id="remaining-payment-heading">Thanh toán 70% còn lại</h2>
-            <p style={{ margin: 0, color: 'var(--forest-ink-subtle)', fontSize: '1rem' }}>
-              Số tiền còn lại cần thanh toán sau buổi chụp:{' '}
-              <strong style={{ color: 'var(--deep-blue)', fontSize: '1.1rem' }}>
+            <p style={{ margin: 0, color: "var(--forest-ink-subtle)", fontSize: "1rem" }}>
+              Số tiền còn lại cần thanh toán sau buổi chụp:{" "}
+              <strong style={{ color: "var(--deep-blue)", fontSize: "1.1rem" }}>
                 {formatMoney(booking.price?.remaining || 0)}
               </strong>
             </p>
 
-            {paymentError && <div className="form-banner-error" role="alert">{paymentError}</div>}
+            {paymentError && (
+              <div className="form-banner-error" role="alert">
+                {paymentError}
+              </div>
+            )}
 
             {!isRemainingUnpaid ? (
               <div className="form-banner-success" role="status">
@@ -484,12 +552,20 @@ export default function CustomerGalleryPage() {
               <>
                 {checkoutBlock && <p role="status">{checkoutBlock}</p>}
                 {!checkoutBlock && !activeRemaining && (
-                  <p>Máy chủ sẽ kiểm tra công việc nhiếp ảnh đã hoàn thành trước khi mở cổng thanh toán.</p>
+                  <p>
+                    Máy chủ sẽ kiểm tra công việc nhiếp ảnh đã hoàn thành trước khi mở cổng thanh
+                    toán.
+                  </p>
                 )}
                 {activeRemaining ? (
-                  <p>Giao dịch đang chờ thanh toán đến {formatDateTime(activeRemaining.expiresAt)}.</p>
+                  <p>
+                    Giao dịch đang chờ thanh toán đến {formatDateTime(activeRemaining.expiresAt)}.
+                  </p>
                 ) : (
-                  <div className="booking-field-group" style={{ maxWidth: 360, marginTop: 'var(--space-2)' }}>
+                  <div
+                    className="booking-field-group"
+                    style={{ maxWidth: 360, marginTop: "var(--space-2)" }}
+                  >
                     <label htmlFor="payment-method-select" className="booking-field-label">
                       Phương thức thanh toán
                     </label>
@@ -513,10 +589,10 @@ export default function CustomerGalleryPage() {
                   disabled={!canRequestCheckout || payingRemaining}
                 >
                   {payingRemaining
-                    ? 'Đang kiểm tra giao dịch...'
+                    ? "Đang kiểm tra giao dịch..."
                     : activeRemaining
-                      ? 'Tiếp tục thanh toán 70%'
-                      : 'Kiểm tra điều kiện và thanh toán 70%'}
+                      ? "Tiếp tục thanh toán 70%"
+                      : "Kiểm tra điều kiện và thanh toán 70%"}
                 </button>
               </>
             )}
@@ -525,37 +601,56 @@ export default function CustomerGalleryPage() {
           {/* Section 3: Final Deliverables & "Nhận ảnh" */}
           <section className="gallery-section-card" aria-labelledby="receive-photos-heading">
             <h2 id="receive-photos-heading">Bàn giao &amp; Nhận ảnh hoàn thiện</h2>
-            <p style={{ margin: 0, color: 'var(--forest-ink-subtle)', fontSize: '1rem' }}>
-              Sau khi đã chọn ảnh, thanh toán 70% còn lại và studio đính kèm liên kết hoàn thiện, bạn có thể tải ảnh và xác nhận nhận sản phẩm.
+            <p style={{ margin: 0, color: "var(--forest-ink-subtle)", fontSize: "1rem" }}>
+              Sau khi đã chọn ảnh, thanh toán 70% còn lại và studio đính kèm liên kết hoàn thiện,
+              bạn có thể tải ảnh và xác nhận nhận sản phẩm.
             </p>
 
-            <div style={{ marginTop: 'var(--space-2)' }}>
-              <p style={{ margin: '0 0 var(--space-1)', fontWeight: 600 }}>Điều kiện bàn giao ảnh:</p>
+            <div style={{ marginTop: "var(--space-2)" }}>
+              <p style={{ margin: "0 0 var(--space-1)", fontWeight: 600 }}>
+                Điều kiện bàn giao ảnh:
+              </p>
               <ul className="conditions-checklist">
-                <li className={`checklist-item ${hasSavedSelection ? 'checklist-item--met' : 'checklist-item--pending'}`}>
-                  <span className="checklist-icon">{hasSavedSelection ? '✓' : '✗'}</span>
-                  <span>1. Đã chọn ảnh cần chỉnh sửa ({hasSavedSelection ? 'Đã lưu' : 'Chưa lưu'})</span>
+                <li
+                  className={`checklist-item ${hasSavedSelection ? "checklist-item--met" : "checklist-item--pending"}`}
+                >
+                  <span className="checklist-icon">{hasSavedSelection ? "✓" : "✗"}</span>
+                  <span>
+                    1. Đã chọn ảnh cần chỉnh sửa ({hasSavedSelection ? "Đã lưu" : "Chưa lưu"})
+                  </span>
                 </li>
-                <li className={`checklist-item ${isPaidInFull ? 'checklist-item--met' : 'checklist-item--pending'}`}>
-                  <span className="checklist-icon">{isPaidInFull ? '✓' : '✗'}</span>
-                  <span>2. Đã thanh toán đủ 100% chi phí ({isPaidInFull ? 'Đã thanh toán đủ' : 'Chưa thanh toán đủ'})</span>
+                <li
+                  className={`checklist-item ${isPaidInFull ? "checklist-item--met" : "checklist-item--pending"}`}
+                >
+                  <span className="checklist-icon">{isPaidInFull ? "✓" : "✗"}</span>
+                  <span>
+                    2. Đã thanh toán đủ 100% chi phí (
+                    {isPaidInFull ? "Đã thanh toán đủ" : "Chưa thanh toán đủ"})
+                  </span>
                 </li>
-                <li className={`checklist-item ${hasFinalLink ? 'checklist-item--met' : 'checklist-item--pending'}`}>
-                  <span className="checklist-icon">{hasFinalLink ? '✓' : '✗'}</span>
-                  <span>3. Studio đính kèm liên kết tải ảnh hoàn thiện ({hasFinalLink ? 'Đã đính kèm' : 'Đang xử lý hậu kỳ'})</span>
+                <li
+                  className={`checklist-item ${hasFinalLink ? "checklist-item--met" : "checklist-item--pending"}`}
+                >
+                  <span className="checklist-icon">{hasFinalLink ? "✓" : "✗"}</span>
+                  <span>
+                    3. Studio đính kèm liên kết tải ảnh hoàn thiện (
+                    {hasFinalLink ? "Đã đính kèm" : "Đang xử lý hậu kỳ"})
+                  </span>
                 </li>
               </ul>
             </div>
 
             {hasFinalLink && (
               <div className="gallery-final-link-box">
-                <strong style={{ color: 'var(--deep-blue)' }}>Liên kết tải bộ ảnh hoàn thiện (Google Drive / Cloud):</strong>
+                <strong style={{ color: "var(--deep-blue)" }}>
+                  Liên kết tải bộ ảnh hoàn thiện (Google Drive / Cloud):
+                </strong>
                 <a
                   href={booking.finalLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="pink-cta"
-                  style={{ alignSelf: 'flex-start', textDecoration: 'none' }}
+                  style={{ alignSelf: "flex-start", textDecoration: "none" }}
                 >
                   Tải ảnh hoàn thiện (Mở liên kết) &rarr;
                 </a>
@@ -563,35 +658,55 @@ export default function CustomerGalleryPage() {
             )}
 
             {isCompleted ? (
-              <div className="form-banner-success" role="alert" style={{ marginTop: 'var(--space-2)' }}>
-                🎉 <strong>Hợp đồng hoàn thành!</strong> Bạn đã xác nhận nhận đủ bộ ảnh hoàn thiện. Cảm ơn bạn đã tin tưởng và đồng hành cùng DUKStudio!
+              <div
+                className="form-banner-success"
+                role="alert"
+                style={{ marginTop: "var(--space-2)" }}
+              >
+                🎉 <strong>Hợp đồng hoàn thành!</strong> Bạn đã xác nhận nhận đủ bộ ảnh hoàn thiện.
+                Cảm ơn bạn đã tin tưởng và đồng hành cùng DUKStudio!
               </div>
             ) : (
               <div>
                 {receiveError && (
-                  <div className="form-banner-error" role="alert" style={{ marginTop: 'var(--space-2)' }}>
+                  <div
+                    className="form-banner-error"
+                    role="alert"
+                    style={{ marginTop: "var(--space-2)" }}
+                  >
                     {receiveError}
                   </div>
                 )}
 
                 {receiveSuccess && (
-                  <div className="form-banner-success" role="alert" style={{ marginTop: 'var(--space-2)' }}>
+                  <div
+                    className="form-banner-success"
+                    role="alert"
+                    style={{ marginTop: "var(--space-2)" }}
+                  >
                     {receiveSuccess}
                   </div>
                 )}
 
-                <div style={{ marginTop: 'var(--space-3)' }}>
+                <div style={{ marginTop: "var(--space-3)" }}>
                   <button
                     type="button"
                     className="pink-cta"
                     onClick={handleReceivePhotos}
                     disabled={!canReceivePhotos || receiving}
                   >
-                    {receiving ? 'Đang xử lý...' : 'Nhận ảnh'}
+                    {receiving ? "Đang xử lý..." : "Nhận ảnh"}
                   </button>
                   {!canReceivePhotos && (
-                    <p style={{ color: 'var(--forest-ink-subtle)', fontSize: '1rem', marginTop: 'var(--space-1)' }}>
-                      Nút &quot;Nhận ảnh&quot; sẽ sẵn sàng khi bạn đã thanh toán 70% còn lại và studio đã đính kèm liên kết tải ảnh hoàn thiện.
+                    <p
+                      style={{
+                        color: "var(--forest-ink-subtle)",
+                        fontSize: "1rem",
+                        marginTop: "var(--space-1)",
+                      }}
+                    >
+                      Nút &quot;Nhận ảnh&quot; sẽ sẵn sàng khi bạn đã thanh toán 70% còn lại và
+                      studio đã đính kèm liên kết tải ảnh hoàn thiện.
                     </p>
                   )}
                 </div>

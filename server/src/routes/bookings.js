@@ -1,22 +1,22 @@
-'use strict';
+"use strict";
 
-const { randomUUID } = require('node:crypto');
-const { Router } = require('express');
-const { z } = require('zod');
-const clock = require('../config/clock');
-const pool = require('../db/pool');
-const { requireAuth, requireRole } = require('../middleware/auth');
-const { ApiError } = require('../middleware/error');
-const { validate } = require('../middleware/validate');
+const { randomUUID } = require("node:crypto");
+const { Router } = require("express");
+const { z } = require("zod");
+const clock = require("../config/clock");
+const pool = require("../db/pool");
+const { requireAuth, requireRole } = require("../middleware/auth");
+const { ApiError } = require("../middleware/error");
+const { validate } = require("../middleware/validate");
 const {
   assertBookingTransition,
   derivePaymentStatus,
   derivePhotoStatus,
   loadBookingTransitionState,
-} = require('../services/booking-state');
-const { checkClash } = require('../services/clash');
-const { reminderDueAt } = require('../services/reminder');
-const { toOffsetIso } = require('../services/vnpay');
+} = require("../services/booking-state");
+const { checkClash } = require("../services/clash");
+const { reminderDueAt } = require("../services/reminder");
+const { toOffsetIso } = require("../services/vnpay");
 
 function isValidCalendarDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false;
@@ -31,7 +31,7 @@ function isValidClockTime(value) {
 function isValidHttpUrl(value) {
   try {
     const parsed = new URL(value);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
   } catch {
     return false;
   }
@@ -40,9 +40,9 @@ function isValidHttpUrl(value) {
 const createBookingSchema = z
   .object({
     conversationId: z
-      .string({ error: 'Conversation id is required' })
+      .string({ error: "Conversation id is required" })
       .trim()
-      .min(1, 'Conversation id is required'),
+      .min(1, "Conversation id is required"),
   })
   .strict();
 
@@ -60,35 +60,35 @@ const patchBookingSchema = z
 
     if (!isCancelAttempt && !isRescheduleAttempt) {
       ctx.addIssue({
-        code: 'custom',
-        path: ['date'],
-        message: 'Either date/time to reschedule or status/cancelReason to cancel is required',
+        code: "custom",
+        path: ["date"],
+        message: "Either date/time to reschedule or status/cancelReason to cancel is required",
       });
       return;
     }
 
     if (isCancelAttempt && isRescheduleAttempt) {
       ctx.addIssue({
-        code: 'custom',
-        path: ['status'],
-        message: 'Cannot combine reschedule and cancel fields in the same request',
+        code: "custom",
+        path: ["status"],
+        message: "Cannot combine reschedule and cancel fields in the same request",
       });
       return;
     }
 
     if (isCancelAttempt) {
-      if (data.status !== 'Đã hủy') {
+      if (data.status !== "Đã hủy") {
         ctx.addIssue({
-          code: 'custom',
-          path: ['status'],
+          code: "custom",
+          path: ["status"],
           message: "Status must be 'Đã hủy'",
         });
       }
       if (!data.cancelReason || data.cancelReason.length === 0) {
         ctx.addIssue({
-          code: 'custom',
-          path: ['cancelReason'],
-          message: 'Cancel reason is required',
+          code: "custom",
+          path: ["cancelReason"],
+          message: "Cancel reason is required",
         });
       }
       return;
@@ -96,16 +96,16 @@ const patchBookingSchema = z
 
     if (!data.date || !isValidCalendarDate(data.date)) {
       ctx.addIssue({
-        code: 'custom',
-        path: ['date'],
-        message: 'Date must be in format YYYY-MM-DD',
+        code: "custom",
+        path: ["date"],
+        message: "Date must be in format YYYY-MM-DD",
       });
     }
     if (!data.time || !isValidClockTime(data.time)) {
       ctx.addIssue({
-        code: 'custom',
-        path: ['time'],
-        message: 'Time must be in format HH:MM',
+        code: "custom",
+        path: ["time"],
+        message: "Time must be in format HH:MM",
       });
     }
   });
@@ -113,17 +113,17 @@ const patchBookingSchema = z
 const finalLinkSchema = z
   .object({
     url: z
-      .string({ error: 'Final link must be a valid http or https URL' })
+      .string({ error: "Final link must be a valid http or https URL" })
       .trim()
-      .min(1, 'Final link must be a valid http or https URL')
-      .refine(isValidHttpUrl, 'Final link must be a valid http or https URL'),
+      .min(1, "Final link must be a valid http or https URL")
+      .refine(isValidHttpUrl, "Final link must be a valid http or https URL"),
   })
   .strict();
 
 async function safeRollback(client) {
   if (!client) return;
   try {
-    await client.query('ROLLBACK');
+    await client.query("ROLLBACK");
   } catch {
     // Preserve the original failure for the shared error handler.
   }
@@ -131,10 +131,10 @@ async function safeRollback(client) {
 
 async function appendSystemMessage(client, conversationId, text, timestamp) {
   const { rows } = await client.query(
-    'SELECT count(*)::int AS count FROM messages WHERE conversation_id = $1',
+    "SELECT count(*)::int AS count FROM messages WHERE conversation_id = $1",
     [conversationId],
   );
-  const seq = String(rows[0].count + 1).padStart(6, '0');
+  const seq = String(rows[0].count + 1).padStart(6, "0");
   const id = `m-z-${seq}-${randomUUID().slice(0, 8)}`;
   await client.query(
     `INSERT INTO messages (id, conversation_id, sender_id, body, created_at)
@@ -150,18 +150,16 @@ const PG_INT4_MAX = 2147483647;
  * Uses pure integer math so deposit + remaining === total without floating-point drift.
  */
 function calculateBookingPrice(pkg, participantCount) {
-  const totalVnd = pkg.price_unit === 'người'
-    ? pkg.price_vnd * participantCount
-    : pkg.price_vnd;
+  const totalVnd = pkg.price_unit === "người" ? pkg.price_vnd * participantCount : pkg.price_vnd;
 
   if (!Number.isInteger(totalVnd) || totalVnd <= 0) {
-    throw new ApiError(400, 'Invalid package pricing parameters', {
-      participantCount: 'Participant count is required for per-person packages',
+    throw new ApiError(400, "Invalid package pricing parameters", {
+      participantCount: "Participant count is required for per-person packages",
     });
   }
   if (totalVnd > PG_INT4_MAX) {
-    throw new ApiError(400, 'Invalid package pricing parameters', {
-      participantCount: 'Participant count exceeds maximum supported booking total',
+    throw new ApiError(400, "Invalid package pricing parameters", {
+      participantCount: "Participant count exceeds maximum supported booking total",
     });
   }
 
@@ -196,14 +194,15 @@ function formatBookingRow(row, extras, previews, selectedPhotoIds, includeGaller
     packageName: row.package_name,
     extras,
     date: row.shoot_date,
-    makeup: row.makeup_start && row.makeup_end && row.makeup_staff_id
-      ? {
-          start: row.makeup_start,
-          end: row.makeup_end,
-          staffId: row.makeup_staff_id,
-          staffName: row.makeup_staff_name,
-        }
-      : null,
+    makeup:
+      row.makeup_start && row.makeup_end && row.makeup_staff_id
+        ? {
+            start: row.makeup_start,
+            end: row.makeup_end,
+            staffId: row.makeup_staff_id,
+            staffName: row.makeup_staff_name,
+          }
+        : null,
     shoot: {
       start: row.shoot_start,
       end: row.shoot_end,
@@ -226,9 +225,9 @@ function formatBookingRow(row, extras, previews, selectedPhotoIds, includeGaller
     createdAt: row.created_at.toISOString(),
   };
 
-  if (row.unapplied_txn_ref && (viewerRole === 'customer' || viewerRole === 'admin')) {
-    const receivedAt = row.unapplied_paid_at ?? row.unapplied_received_at
-      ?? row.unapplied_created_at;
+  if (row.unapplied_txn_ref && (viewerRole === "customer" || viewerRole === "admin")) {
+    const receivedAt =
+      row.unapplied_paid_at ?? row.unapplied_received_at ?? row.unapplied_created_at;
     booking.unappliedDeposit = {
       transactionId: row.unapplied_txn_ref,
       amount: row.unapplied_amount_vnd,
@@ -311,7 +310,7 @@ async function hydrateBookings(
   client,
   rows,
   includeGallery,
-  viewerRole = 'admin',
+  viewerRole = "admin",
   paymentNow = new Date(),
 ) {
   if (rows.length === 0) return [];
@@ -374,9 +373,10 @@ async function hydrateBookings(
     }
   }
 
-  const activeMap = viewerRole === 'customer'
-    ? await loadActivePayments(client, bookingIds, paymentNow)
-    : new Map();
+  const activeMap =
+    viewerRole === "customer"
+      ? await loadActivePayments(client, bookingIds, paymentNow)
+      : new Map();
 
   return rows.map((row) => {
     const booking = formatBookingRow(
@@ -410,14 +410,19 @@ async function loadActivePayments(client, bookingIds, now) {
      ORDER BY pm.created_at ASC`,
     [bookingIds, now],
   );
-  return new Map(rows.map((row) => [row.booking_id, {
-    transactionId: row.txn_ref,
-    type: row.kind,
-    amount: row.amount_vnd,
-    paymentMethod: row.payment_method,
-    expiresAt: toOffsetIso(row.expires_at),
-    redirectUrl: row.redirect_url,
-  }]));
+  return new Map(
+    rows.map((row) => [
+      row.booking_id,
+      {
+        transactionId: row.txn_ref,
+        type: row.kind,
+        amount: row.amount_vnd,
+        paymentMethod: row.payment_method,
+        expiresAt: toOffsetIso(row.expires_at),
+        redirectUrl: row.redirect_url,
+      },
+    ]),
+  );
 }
 
 async function loadLatePayments(client, bookingId) {
@@ -473,10 +478,7 @@ async function applyQ2Recovery(client, booking, newDate, slot, now) {
      WHERE booking_id = $2 AND kind = 'deposit' AND status = 'paid_unapplied'`,
     [now, booking.id],
   );
-  await client.query(
-    "UPDATE bookings SET status = 'Đã đặt lịch' WHERE id = $1",
-    [booking.id],
-  );
+  await client.query("UPDATE bookings SET status = 'Đã đặt lịch' WHERE id = $1", [booking.id]);
   await client.query(
     `INSERT INTO staff_jobs (id, booking_id, staff_id, kind, status, updated_at)
      VALUES ($1, $2, $3, 'photographer', 'Chưa bắt đầu', $4)
@@ -503,32 +505,29 @@ async function applyQ2Recovery(client, booking, newDate, slot, now) {
 }
 
 async function updatePaidRescheduleArtifacts(client, booking, newDate, slot, now) {
-  await client.query(
-    'UPDATE staff_jobs SET updated_at = $1 WHERE booking_id = $2',
-    [now, booking.id],
-  );
+  await client.query("UPDATE staff_jobs SET updated_at = $1 WHERE booking_id = $2", [
+    now,
+    booking.id,
+  ]);
   const earliestTime = slot.makeup ? slot.makeup.start : slot.shoot.start;
   const dueAt = await reminderDueAt(client, newDate, earliestTime);
-  await client.query(
-    'UPDATE reminders SET due_at = $1 WHERE booking_id = $2',
-    [dueAt, booking.id],
-  );
+  await client.query("UPDATE reminders SET due_at = $1 WHERE booking_id = $2", [dueAt, booking.id]);
 }
 
 function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
   const router = Router();
 
   router.post(
-    '/',
+    "/",
     requireAuth,
-    requireRole('admin'),
-    validate(createBookingSchema, 'body', 'Invalid booking payload'),
+    requireRole("admin"),
+    validate(createBookingSchema, "body", "Invalid booking payload"),
     async (req, res, next) => {
       const { conversationId } = req.body;
       let client;
       try {
         client = await pool.connect();
-        await client.query('BEGIN');
+        await client.query("BEGIN");
 
         const convRes = await client.query(
           `SELECT c.id, c.customer_id, c.package_id, c.participant_count,
@@ -545,11 +544,11 @@ function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
         const conv = convRes.rows[0];
 
         const existingBookingRes = await client.query(
-          'SELECT id FROM bookings WHERE conversation_id = $1',
+          "SELECT id FROM bookings WHERE conversation_id = $1",
           [conversationId],
         );
         if (existingBookingRes.rowCount > 0) {
-          throw new ApiError(409, 'A booking already exists for this conversation');
+          throw new ApiError(409, "A booking already exists for this conversation");
         }
 
         const agreedRes = await client.query(
@@ -569,12 +568,15 @@ function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
           [conversationId],
         );
         if (agreedRes.rowCount === 0 || !conv.package_id) {
-          throw new ApiError(409, 'The customer has not accepted the proposed time yet');
+          throw new ApiError(409, "The customer has not accepted the proposed time yet");
         }
         const proposal = agreedRes.rows[0];
 
         const { photographerId, makeupStaffId } = await resolveBookingStaff(client, proposal, conv);
-        const { totalVnd, depositVnd, remainingVnd } = calculateBookingPrice(conv, conv.participant_count);
+        const { totalVnd, depositVnd, remainingVnd } = calculateBookingPrice(
+          conv,
+          conv.participant_count,
+        );
         const now = clock.now();
 
         const insertRes = await client.query(
@@ -619,13 +621,12 @@ function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
           now,
         );
 
-        const detailRes = await client.query(
-          `${BOOKING_BASE_SELECT} WHERE b.code = $1`,
-          [bookingCode],
-        );
+        const detailRes = await client.query(`${BOOKING_BASE_SELECT} WHERE b.code = $1`, [
+          bookingCode,
+        ]);
         const [booking] = await hydrateBookings(client, detailRes.rows, true);
 
-        await client.query('COMMIT');
+        await client.query("COMMIT");
         return res.status(201).json({ booking });
       } catch (error) {
         await safeRollback(client);
@@ -636,33 +637,28 @@ function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
     },
   );
 
-  router.get(
-    '/',
-    requireAuth,
-    requireRole('customer', 'admin'),
-    async (req, res, next) => {
-      try {
-        const isCustomer = req.auth.role === 'customer';
-        const query = isCustomer
-          ? `${BOOKING_BASE_SELECT} WHERE b.customer_id = $1 ORDER BY b.id ASC`
-          : `${BOOKING_BASE_SELECT} ORDER BY b.id ASC`;
-        const params = isCustomer ? [req.auth.userId] : [];
-        const { rows } = await pool.query(query, params);
-        const bookings = await hydrateBookings(pool, rows, false, req.auth.role, paymentClock());
-        return res.status(200).json({ bookings });
-      } catch (error) {
-        return next(error);
-      }
-    },
-  );
+  router.get("/", requireAuth, requireRole("customer", "admin"), async (req, res, next) => {
+    try {
+      const isCustomer = req.auth.role === "customer";
+      const query = isCustomer
+        ? `${BOOKING_BASE_SELECT} WHERE b.customer_id = $1 ORDER BY b.id ASC`
+        : `${BOOKING_BASE_SELECT} ORDER BY b.id ASC`;
+      const params = isCustomer ? [req.auth.userId] : [];
+      const { rows } = await pool.query(query, params);
+      const bookings = await hydrateBookings(pool, rows, false, req.auth.role, paymentClock());
+      return res.status(200).json({ bookings });
+    } catch (error) {
+      return next(error);
+    }
+  });
 
   router.get(
-    '/:id',
+    "/:id",
     requireAuth,
-    requireRole('customer', 'admin', 'staff'),
+    requireRole("customer", "admin", "staff"),
     async (req, res, next) => {
       try {
-        if (req.params.id.includes('\0')) {
+        if (req.params.id.includes("\0")) {
           return next(new ApiError(404, `Booking ${req.params.id} not found`));
         }
         // Authorize using minimal access-control columns before reading booking details.
@@ -678,26 +674,24 @@ function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
 
         const accessRow = accessRes.rows[0];
         const { role, userId } = req.auth;
-        const isOwner = role === 'customer' && accessRow.customer_id === userId;
-        const isAssignedStaff = role === 'staff'
-          && (accessRow.photographer_id === userId || accessRow.makeup_staff_id === userId);
+        const isOwner = role === "customer" && accessRow.customer_id === userId;
+        const isAssignedStaff =
+          role === "staff" &&
+          (accessRow.photographer_id === userId || accessRow.makeup_staff_id === userId);
 
-        if (role !== 'admin' && !isOwner && !isAssignedStaff) {
-          let message = 'Access denied.';
-          if (role === 'customer') {
-            message = 'Access denied. This booking belongs to another customer';
-          } else if (role === 'staff') {
-            message = 'Access denied. You are not assigned to this booking';
+        if (role !== "admin" && !isOwner && !isAssignedStaff) {
+          let message = "Access denied.";
+          if (role === "customer") {
+            message = "Access denied. This booking belongs to another customer";
+          } else if (role === "staff") {
+            message = "Access denied. You are not assigned to this booking";
           }
           return next(new ApiError(403, message));
         }
 
-        const { rows } = await pool.query(
-          `${BOOKING_BASE_SELECT} WHERE b.id = $1`,
-          [accessRow.id],
-        );
+        const { rows } = await pool.query(`${BOOKING_BASE_SELECT} WHERE b.id = $1`, [accessRow.id]);
         const [booking] = await hydrateBookings(pool, rows, true, role, paymentClock());
-        if (role === 'admin') {
+        if (role === "admin") {
           const latePayments = await loadLatePayments(pool, accessRow.id);
           if (latePayments.length > 0) booking.latePayments = latePayments;
         }
@@ -709,18 +703,18 @@ function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
   );
 
   router.patch(
-    '/:id',
+    "/:id",
     requireAuth,
-    requireRole('admin'),
-    validate(patchBookingSchema, 'body', 'Invalid booking update'),
+    requireRole("admin"),
+    validate(patchBookingSchema, "body", "Invalid booking update"),
     async (req, res, next) => {
       let client;
       try {
-        if (req.params.id.includes('\0')) {
+        if (req.params.id.includes("\0")) {
           throw new ApiError(404, `Booking ${req.params.id} not found`);
         }
         client = await pool.connect();
-        await client.query('BEGIN');
+        await client.query("BEGIN");
 
         const existingRes = await client.query(
           `SELECT id, code, conversation_id, package_id, status,
@@ -736,20 +730,19 @@ function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
         const existing = existingRes.rows[0];
         const transitionState = await loadBookingTransitionState(client, existing.id);
 
-        if (req.body.status === 'Đã hủy') {
-          const { nextStatus } = assertBookingTransition(transitionState, 'cancel');
+        if (req.body.status === "Đã hủy") {
+          const { nextStatus } = assertBookingTransition(transitionState, "cancel");
           await client.query(
             `UPDATE bookings
              SET status = $1, cancel_reason = $2
              WHERE id = $3`,
             [nextStatus, req.body.cancelReason, existing.id],
           );
-          await client.query(
-            'DELETE FROM reminders WHERE booking_id = $1 AND sent_at IS NULL',
-            [existing.id],
-          );
+          await client.query("DELETE FROM reminders WHERE booking_id = $1 AND sent_at IS NULL", [
+            existing.id,
+          ]);
         } else {
-          assertBookingTransition(transitionState, 'reschedule');
+          assertBookingTransition(transitionState, "reschedule");
           const { date, time } = req.body;
           await lockScheduleResources(client, date, [
             existing.photographer_id,
@@ -770,7 +763,7 @@ function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
           );
 
           if (clashResult.invalid) {
-            throw new ApiError(400, 'Invalid booking update', clashResult.invalid);
+            throw new ApiError(400, "Invalid booking update", clashResult.invalid);
           }
           if (clashResult.clash) {
             throw new ApiError(409, clashResult.explanation);
@@ -796,8 +789,8 @@ function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
           );
 
           const now = clock.now();
-          if (transitionState.hasUnappliedDeposit && transitionState.status === 'Chờ cọc 30%') {
-            assertBookingTransition(transitionState, 'q2_recover_deposit');
+          if (transitionState.hasUnappliedDeposit && transitionState.status === "Chờ cọc 30%") {
+            assertBookingTransition(transitionState, "q2_recover_deposit");
             await applyQ2Recovery(client, existing, date, slot, now);
             if (existing.conversation_id) {
               await appendSystemMessage(
@@ -807,7 +800,7 @@ function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
                 now,
               );
             }
-          } else if (transitionState.status === 'Đã đặt lịch') {
+          } else if (transitionState.status === "Đã đặt lịch") {
             await updatePaidRescheduleArtifacts(client, existing, date, slot, now);
             if (existing.conversation_id) {
               await appendSystemMessage(
@@ -820,13 +813,12 @@ function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
           }
         }
 
-        const updatedRes = await client.query(
-          `${BOOKING_BASE_SELECT} WHERE b.id = $1`,
-          [existing.id],
-        );
+        const updatedRes = await client.query(`${BOOKING_BASE_SELECT} WHERE b.id = $1`, [
+          existing.id,
+        ]);
         const [booking] = await hydrateBookings(client, updatedRes.rows, true);
 
-        await client.query('COMMIT');
+        await client.query("COMMIT");
         return res.status(200).json({ booking });
       } catch (error) {
         await safeRollback(client);
@@ -838,21 +830,21 @@ function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
   );
 
   router.post(
-    '/:id/final-link',
+    "/:id/final-link",
     requireAuth,
-    requireRole('admin'),
-    validate(finalLinkSchema, 'body', 'Invalid final link'),
+    requireRole("admin"),
+    validate(finalLinkSchema, "body", "Invalid final link"),
     async (req, res, next) => {
       let client;
       try {
-        if (req.params.id.includes('\0')) {
+        if (req.params.id.includes("\0")) {
           throw new ApiError(404, `Booking ${req.params.id} not found`);
         }
         client = await pool.connect();
-        await client.query('BEGIN');
+        await client.query("BEGIN");
 
         const lockRes = await client.query(
-          'SELECT id, code FROM bookings WHERE code = $1 FOR UPDATE',
+          "SELECT id, code FROM bookings WHERE code = $1 FOR UPDATE",
           [req.params.id],
         );
         if (lockRes.rowCount === 0) {
@@ -860,20 +852,20 @@ function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
         }
 
         const state = await loadBookingTransitionState(client, lockRes.rows[0].id);
-        assertBookingTransition(state, 'attach_final_link');
+        assertBookingTransition(state, "attach_final_link");
 
-        await client.query(
-          'UPDATE bookings SET final_link = $1 WHERE id = $2',
-          [req.body.url, state.id],
-        );
-        await client.query('COMMIT');
+        await client.query("UPDATE bookings SET final_link = $1 WHERE id = $2", [
+          req.body.url,
+          state.id,
+        ]);
+        await client.query("COMMIT");
 
         return res.status(200).json({
           booking: {
             id: state.code,
             status: state.status,
             paymentStatus: derivePaymentStatus(state.hasPaidDeposit, state.hasPaidRemaining),
-            photoStatus: 'Đã có link ảnh cuối',
+            photoStatus: "Đã có link ảnh cuối",
             finalLink: req.body.url,
           },
         });

@@ -1,9 +1,9 @@
-'use strict';
+"use strict";
 
-const pool = require('../db/pool');
+const pool = require("../db/pool");
 
 function isValidDate(value) {
-  if (typeof value !== 'string') return false;
+  if (typeof value !== "string") return false;
   const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
   if (!match) return false;
 
@@ -13,14 +13,12 @@ function isValidDate(value) {
   const utc = new Date(Date.UTC(year, month - 1, day));
 
   return (
-    utc.getUTCFullYear() === year &&
-    utc.getUTCMonth() === month - 1 &&
-    utc.getUTCDate() === day
+    utc.getUTCFullYear() === year && utc.getUTCMonth() === month - 1 && utc.getUTCDate() === day
   );
 }
 
 function parseTimeMinutes(value) {
-  if (typeof value !== 'string') return null;
+  if (typeof value !== "string") return null;
   const match = /^([01]\d|2[0-3]):([0-5]\d)$/u.exec(value);
   if (!match) return null;
   return Number(match[1]) * 60 + Number(match[2]);
@@ -34,7 +32,7 @@ function dbTimeToMinutes(value) {
 function formatMinutes(totalMinutes) {
   const hours = Math.floor(totalMinutes / 60);
   const mins = totalMinutes % 60;
-  return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+  return `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
 }
 
 function intervalsOverlap(aStart, aEnd, bStart, bEnd) {
@@ -43,37 +41,30 @@ function intervalsOverlap(aStart, aEnd, bStart, bEnd) {
 
 function shortPackageName(name) {
   return String(name)
-    .replace(/^Gói(?:\s+Tốt\s+nghiệp)?\s+/iu, '')
-    .replace(/\s*\([^)]*\)/gu, '')
+    .replace(/^Gói(?:\s+Tốt\s+nghiệp)?\s+/iu, "")
+    .replace(/\s*\([^)]*\)/gu, "")
     .trim();
 }
 
 async function validateAndLoadContext(input, db = pool) {
   const fields = {};
-  const {
-    date,
-    time,
-    packageId,
-    makeupArtistId,
-    photographerId,
-    roomId,
-    ignoreBookingId,
-  } = input || {};
+  const { date, time, packageId, makeupArtistId, photographerId, roomId, ignoreBookingId } =
+    input || {};
 
   if (!isValidDate(date)) {
-    fields.date = 'Date is required in format YYYY-MM-DD';
+    fields.date = "Date is required in format YYYY-MM-DD";
   }
 
   const shootStartMin = parseTimeMinutes(time);
   if (shootStartMin === null) {
-    fields.time = 'Time is required in format HH:MM';
+    fields.time = "Time is required in format HH:MM";
   }
 
   let pkg = null;
-  if (typeof packageId !== 'string' || !packageId.trim()) {
-    fields.packageId = 'packageId is required';
-  } else if (packageId.includes('\0')) {
-    fields.packageId = 'Unknown package';
+  if (typeof packageId !== "string" || !packageId.trim()) {
+    fields.packageId = "packageId is required";
+  } else if (packageId.includes("\0")) {
+    fields.packageId = "Unknown package";
   } else {
     const pkgResult = await db.query(
       `SELECT p.id, p.name, p.default_room_id, p.makeup_minutes, p.shoot_minutes,
@@ -84,17 +75,17 @@ async function validateAndLoadContext(input, db = pool) {
       [packageId],
     );
     if (pkgResult.rows.length === 0) {
-      fields.packageId = 'Unknown package';
+      fields.packageId = "Unknown package";
     } else {
       pkg = pkgResult.rows[0];
     }
   }
 
   let photographer = null;
-  if (typeof photographerId !== 'string' || !photographerId.trim()) {
-    fields.photographerId = 'photographerId is required';
-  } else if (photographerId.includes('\0')) {
-    fields.photographerId = 'Unknown photographer';
+  if (typeof photographerId !== "string" || !photographerId.trim()) {
+    fields.photographerId = "photographerId is required";
+  } else if (photographerId.includes("\0")) {
+    fields.photographerId = "Unknown photographer";
   } else {
     const photoResult = await db.query(
       `SELECT u.id, u.name, s.specialty
@@ -104,8 +95,8 @@ async function validateAndLoadContext(input, db = pool) {
       [photographerId],
     );
     if (photoResult.rows.length === 0 || !photoResult.rows[0].specialty) {
-      fields.photographerId = 'Unknown photographer';
-    } else if (photoResult.rows[0].specialty !== 'photographer') {
+      fields.photographerId = "Unknown photographer";
+    } else if (photoResult.rows[0].specialty !== "photographer") {
       fields.photographerId = `Staff ${photographerId} is not a photographer`;
     } else {
       photographer = photoResult.rows[0];
@@ -116,20 +107,20 @@ async function validateAndLoadContext(input, db = pool) {
   const needsMakeup = pkg ? pkg.makeup_minutes > 0 : Boolean(makeupArtistId);
   if (pkg && pkg.makeup_minutes === 0) {
     if (
-      makeupArtistId !== undefined
-      && makeupArtistId !== null
-      && (typeof makeupArtistId !== 'string' || makeupArtistId.trim().length > 0)
+      makeupArtistId !== undefined &&
+      makeupArtistId !== null &&
+      (typeof makeupArtistId !== "string" || makeupArtistId.trim().length > 0)
     ) {
-      fields.makeupArtistId = 'This package does not include make-up';
+      fields.makeupArtistId = "This package does not include make-up";
     }
   } else if (pkg && pkg.makeup_minutes > 0) {
-    if (typeof makeupArtistId !== 'string' || !makeupArtistId.trim()) {
-      fields.makeupArtistId = 'makeupArtistId is required';
+    if (typeof makeupArtistId !== "string" || !makeupArtistId.trim()) {
+      fields.makeupArtistId = "makeupArtistId is required";
     }
   }
-  if (needsMakeup && typeof makeupArtistId === 'string' && makeupArtistId.trim()) {
-    if (makeupArtistId.includes('\0')) {
-      fields.makeupArtistId = 'Unknown make-up artist';
+  if (needsMakeup && typeof makeupArtistId === "string" && makeupArtistId.trim()) {
+    if (makeupArtistId.includes("\0")) {
+      fields.makeupArtistId = "Unknown make-up artist";
     } else {
       const makeupResult = await db.query(
         `SELECT u.id, u.name, s.specialty
@@ -139,8 +130,8 @@ async function validateAndLoadContext(input, db = pool) {
         [makeupArtistId],
       );
       if (makeupResult.rows.length === 0 || !makeupResult.rows[0].specialty) {
-        fields.makeupArtistId = 'Unknown make-up artist';
-      } else if (makeupResult.rows[0].specialty !== 'makeup') {
+        fields.makeupArtistId = "Unknown make-up artist";
+      } else if (makeupResult.rows[0].specialty !== "makeup") {
         fields.makeupArtistId = `Staff ${makeupArtistId} is not a make-up artist`;
       } else {
         makeupArtist = makeupResult.rows[0];
@@ -151,24 +142,21 @@ async function validateAndLoadContext(input, db = pool) {
   let room = null;
   if (pkg && !pkg.default_room_id) {
     if (
-      roomId !== undefined
-      && roomId !== null
-      && (typeof roomId !== 'string' || roomId.trim().length > 0)
+      roomId !== undefined &&
+      roomId !== null &&
+      (typeof roomId !== "string" || roomId.trim().length > 0)
     ) {
-      fields.roomId = 'This package does not use a studio room';
+      fields.roomId = "This package does not use a studio room";
     }
   } else if (pkg && pkg.default_room_id) {
-    if (typeof roomId !== 'string' || !roomId.trim()) {
-      fields.roomId = 'roomId is required';
-    } else if (roomId.includes('\0')) {
-      fields.roomId = 'Unknown room';
+    if (typeof roomId !== "string" || !roomId.trim()) {
+      fields.roomId = "roomId is required";
+    } else if (roomId.includes("\0")) {
+      fields.roomId = "Unknown room";
     } else {
-      const roomResult = await db.query(
-        'SELECT id, name FROM rooms WHERE id = $1',
-        [roomId],
-      );
+      const roomResult = await db.query("SELECT id, name FROM rooms WHERE id = $1", [roomId]);
       if (roomResult.rows.length === 0) {
-        fields.roomId = 'Unknown room';
+        fields.roomId = "Unknown room";
       } else if (roomId !== pkg.default_room_id) {
         fields.roomId = `This package requires ${pkg.default_room_name} (${pkg.default_room_id})`;
       } else {
@@ -179,15 +167,18 @@ async function validateAndLoadContext(input, db = pool) {
 
   let normalizedIgnoreCode = null;
   if (ignoreBookingId !== undefined) {
-    if (typeof ignoreBookingId !== 'string' || !ignoreBookingId.trim() || ignoreBookingId.includes('\0')) {
-      fields.ignoreBookingId = 'Unknown booking';
+    if (
+      typeof ignoreBookingId !== "string" ||
+      !ignoreBookingId.trim() ||
+      ignoreBookingId.includes("\0")
+    ) {
+      fields.ignoreBookingId = "Unknown booking";
     } else {
-      const bookingResult = await db.query(
-        'SELECT code FROM bookings WHERE code = $1',
-        [ignoreBookingId],
-      );
+      const bookingResult = await db.query("SELECT code FROM bookings WHERE code = $1", [
+        ignoreBookingId,
+      ]);
       if (bookingResult.rows.length === 0) {
-        fields.ignoreBookingId = 'Unknown booking';
+        fields.ignoreBookingId = "Unknown booking";
       } else {
         normalizedIgnoreCode = bookingResult.rows[0].code;
       }
@@ -211,7 +202,9 @@ async function validateAndLoadContext(input, db = pool) {
 }
 
 async function loadBusyBlocks(date, ignoreBookingCode, db = pool) {
-  const settingsResult = await db.query('SELECT opens_at, closes_at FROM studio_settings WHERE id = 1');
+  const settingsResult = await db.query(
+    "SELECT opens_at, closes_at FROM studio_settings WHERE id = 1",
+  );
   const staffBusyResult = await db.query(
     `SELECT sb.staff_id, u.name AS staff_name, sb.starts_at, sb.ends_at, sb.reason
      FROM staff_busy_slots sb
@@ -314,8 +307,8 @@ function evaluateSlot(shootStartMin, context, schedule) {
     const opensStr = formatMinutes(opensMin);
     const closesStr = formatMinutes(closesMin);
     conflicts.push({
-      resourceId: 'studio',
-      resourceName: 'Studio',
+      resourceId: "studio",
+      resourceName: "Studio",
       start: opensStr,
       end: closesStr,
       reason: `Ngoài giờ mở cửa ${opensStr}–${closesStr}`,
@@ -372,14 +365,15 @@ function evaluateSlot(shootStartMin, context, schedule) {
 
   return {
     conflicts,
-    makeup: makeupArtist && pkg.makeup_minutes > 0
-      ? {
-          start: formatMinutes(makeupStartMin),
-          end: formatMinutes(makeupEndMin),
-          staffId: makeupArtist.id,
-          staffName: makeupArtist.name,
-        }
-      : null,
+    makeup:
+      makeupArtist && pkg.makeup_minutes > 0
+        ? {
+            start: formatMinutes(makeupStartMin),
+            end: formatMinutes(makeupEndMin),
+            staffId: makeupArtist.id,
+            staffName: makeupArtist.name,
+          }
+        : null,
     shoot: {
       start: formatMinutes(shootStartMin),
       end: formatMinutes(shootEndMin),
@@ -433,7 +427,7 @@ function formatSuggestionRanges(suggestions) {
   }
 
   ranges.push(startTime === endTime ? startTime : `${startTime}–${endTime}`);
-  return ranges.join(', ');
+  return ranges.join(", ");
 }
 
 function buildClashExplanation(timeStr, pkg, evaluation, suggestions) {
@@ -441,21 +435,21 @@ function buildClashExplanation(timeStr, pkg, evaluation, suggestions) {
   const first = evaluation.conflicts[0];
   let sentence;
 
-  if (first.resourceId === 'studio') {
+  if (first.resourceId === "studio") {
     sentence = `${timeStr} bị trùng vì ngoài giờ mở cửa studio (${first.start}–${first.end}).`;
   } else if (evaluation.makeup && first.resourceId === evaluation.makeup.staffId) {
     sentence = `${timeStr} bị trùng vì ${first.resourceName} bận ${first.start}–${first.end}, mà gói ${pkgName} cần trang điểm ${evaluation.makeup.start}–${evaluation.makeup.end}.`;
   } else {
     const details = evaluation.conflicts
       .map((c) => `${c.resourceName} bận ${c.start}–${c.end}`)
-      .join(', ');
+      .join(", ");
     sentence = `${timeStr} bị trùng vì ${details}.`;
   }
 
   if (suggestions.length === 0) {
     return `${sentence} Không còn khung giờ trống nào khác trong ngày.`;
   }
-  if (pkg.id === 'pkg-tn-nhom') {
+  if (pkg.id === "pkg-tn-nhom") {
     const range = formatSuggestionRanges(suggestions);
     return `${sentence} Các giờ bắt đầu ${range} còn trống trong ngày.`;
   }
@@ -506,12 +500,7 @@ async function checkClash(input, { client = pool } = {}) {
 
   return {
     clash: true,
-    explanation: buildClashExplanation(
-      context.time,
-      context.pkg,
-      requested,
-      suggestions,
-    ),
+    explanation: buildClashExplanation(context.time, context.pkg, requested, suggestions),
     conflicts: requested.conflicts,
     suggestions,
   };

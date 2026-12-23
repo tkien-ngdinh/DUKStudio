@@ -1,37 +1,37 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { apiFetch } from '../api/client.js';
-import { EmptyState, ErrorState, LoadingState } from '../components/DataStates.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { apiFetch } from "../api/client.js";
+import { EmptyState, ErrorState, LoadingState } from "../components/DataStates.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 
-const ALLOWED_JOB_STATUSES = ['Chưa bắt đầu', 'Đang làm', 'Hoàn thành'];
+const ALLOWED_JOB_STATUSES = ["Chưa bắt đầu", "Đang làm", "Hoàn thành"];
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
-const UPLOAD_SIZE_ERROR = 'Dung lượng tệp vượt quá giới hạn tối đa 5 MiB.';
-const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const UPLOAD_SIZE_ERROR = "Dung lượng tệp vượt quá giới hạn tối đa 5 MiB.";
+const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const ALLOWED_EXTENSION_RE = /\.(jpe?g|png|webp)$/i;
 
 const ROLE_LABELS = {
-  photographer: 'Nhiếp ảnh (Photographer)',
-  makeup: 'Trang điểm (Makeup)'
+  photographer: "Nhiếp ảnh (Photographer)",
+  makeup: "Trang điểm (Makeup)",
 };
 
 const STATUS_BADGE_CLASSES = {
-  'Chưa bắt đầu': 'job-status-pill job-status-pill--pending',
-  'Đang làm': 'job-status-pill job-status-pill--active',
-  'Hoàn thành': 'job-status-pill job-status-pill--done'
+  "Chưa bắt đầu": "job-status-pill job-status-pill--pending",
+  "Đang làm": "job-status-pill job-status-pill--active",
+  "Hoàn thành": "job-status-pill job-status-pill--done",
 };
 
 // Deduplicate concurrent GET /api/staff/jobs calls across React 18 StrictMode double-mounts
 const inflightJobsByToken = new Map();
 
 function fetchJobsOnce(token, force = false) {
-  const key = token || 'anon';
+  const key = token || "anon";
   if (force) {
     inflightJobsByToken.delete(key);
   }
   if (inflightJobsByToken.has(key)) {
     return inflightJobsByToken.get(key);
   }
-  const promise = apiFetch('/api/staff/jobs').finally(() => {
+  const promise = apiFetch("/api/staff/jobs").finally(() => {
     inflightJobsByToken.delete(key);
   });
   inflightJobsByToken.set(key, promise);
@@ -39,7 +39,7 @@ function fetchJobsOnce(token, force = false) {
 }
 
 function formatBytes(bytes) {
-  if (typeof bytes !== 'number' || Number.isNaN(bytes)) return '';
+  if (typeof bytes !== "number" || Number.isNaN(bytes)) return "";
   if (bytes >= 1024 * 1024) {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
@@ -48,17 +48,17 @@ function formatBytes(bytes) {
 
 function validatePreviewFile(file) {
   if (!file) {
-    return 'Vui lòng chọn tệp ảnh JPEG, PNG hoặc WebP trước khi tải lên.';
+    return "Vui lòng chọn tệp ảnh JPEG, PNG hoặc WebP trước khi tải lên.";
   }
   const hasValidMime = ALLOWED_MIME_TYPES.has(file.type);
-  const hasValidExtension = ALLOWED_EXTENSION_RE.test(file.name || '');
-  if (!hasValidMime && !(file.type === '' && hasValidExtension)) {
-    return 'Định dạng không hợp lệ. Chỉ chấp nhận tệp ảnh JPEG, PNG hoặc WebP.';
+  const hasValidExtension = ALLOWED_EXTENSION_RE.test(file.name || "");
+  if (!hasValidMime && !(file.type === "" && hasValidExtension)) {
+    return "Định dạng không hợp lệ. Chỉ chấp nhận tệp ảnh JPEG, PNG hoặc WebP.";
   }
   if (file.size > MAX_UPLOAD_BYTES) {
     return UPLOAD_SIZE_ERROR;
   }
-  return '';
+  return "";
 }
 
 export default function StaffJobsPage() {
@@ -66,7 +66,7 @@ export default function StaffJobsPage() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [retrying, setRetrying] = useState(false);
-  const [loadError, setLoadError] = useState('');
+  const [loadError, setLoadError] = useState("");
 
   // Per-job status update form states
   const [draftStatuses, setDraftStatuses] = useState({});
@@ -87,7 +87,7 @@ export default function StaffJobsPage() {
   const isMountedRef = useRef(true);
 
   useEffect(() => {
-    document.title = 'DUKStudio — Công việc được giao';
+    document.title = "DUKStudio — Công việc được giao";
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
@@ -109,7 +109,7 @@ export default function StaffJobsPage() {
       } else {
         setLoading(true);
       }
-      setLoadError('');
+      setLoadError("");
 
       try {
         const data = await fetchJobsOnce(token, isRetry);
@@ -120,7 +120,7 @@ export default function StaffJobsPage() {
       } catch (err) {
         if (!isMountedRef.current) return;
         setLoadError(
-          err?.message || 'Không thể tải danh sách công việc được giao. Vui lòng thử lại.'
+          err?.message || "Không thể tải danh sách công việc được giao. Vui lòng thử lại.",
         );
       } finally {
         if (isMountedRef.current) {
@@ -129,7 +129,7 @@ export default function StaffJobsPage() {
         }
       }
     },
-    [token, syncDraftStatuses]
+    [token, syncDraftStatuses],
   );
 
   useEffect(() => {
@@ -138,44 +138,44 @@ export default function StaffJobsPage() {
 
   const handleStatusChange = (jobId, nextValue) => {
     setDraftStatuses((prev) => ({ ...prev, [jobId]: nextValue }));
-    setStatusErrors((prev) => ({ ...prev, [jobId]: '' }));
-    setStatusBanners((prev) => ({ ...prev, [jobId]: '' }));
-    setStatusSuccess((prev) => ({ ...prev, [jobId]: '' }));
+    setStatusErrors((prev) => ({ ...prev, [jobId]: "" }));
+    setStatusBanners((prev) => ({ ...prev, [jobId]: "" }));
+    setStatusSuccess((prev) => ({ ...prev, [jobId]: "" }));
   };
 
   const handleStatusSubmit = async (event, jobId) => {
     event.preventDefault();
     if (updatingJobId !== null) return;
 
-    const chosenStatus = draftStatuses[jobId] ?? '';
-    setStatusBanners((prev) => ({ ...prev, [jobId]: '' }));
-    setStatusSuccess((prev) => ({ ...prev, [jobId]: '' }));
+    const chosenStatus = draftStatuses[jobId] ?? "";
+    setStatusBanners((prev) => ({ ...prev, [jobId]: "" }));
+    setStatusSuccess((prev) => ({ ...prev, [jobId]: "" }));
 
     if (!ALLOWED_JOB_STATUSES.includes(chosenStatus)) {
       setStatusErrors((prev) => ({
         ...prev,
-        [jobId]: 'Trạng thái phải thuộc một trong: Chưa bắt đầu, Đang làm, Hoàn thành.'
+        [jobId]: "Trạng thái phải thuộc một trong: Chưa bắt đầu, Đang làm, Hoàn thành.",
       }));
       return;
     }
 
-    setStatusErrors((prev) => ({ ...prev, [jobId]: '' }));
+    setStatusErrors((prev) => ({ ...prev, [jobId]: "" }));
     setUpdatingJobId(jobId);
 
     try {
       const data = await apiFetch(`/api/staff/jobs/${encodeURIComponent(jobId)}`, {
-        method: 'PATCH',
-        body: { status: chosenStatus }
+        method: "PATCH",
+        body: { status: chosenStatus },
       });
 
       const updatedStatus = data?.job?.status || chosenStatus;
       setJobs((prev) =>
-        prev.map((item) => (item.id === jobId ? { ...item, status: updatedStatus } : item))
+        prev.map((item) => (item.id === jobId ? { ...item, status: updatedStatus } : item)),
       );
       setDraftStatuses((prev) => ({ ...prev, [jobId]: updatedStatus }));
       setStatusSuccess((prev) => ({
         ...prev,
-        [jobId]: `Đã cập nhật trạng thái thành "${updatedStatus}".`
+        [jobId]: `Đã cập nhật trạng thái thành "${updatedStatus}".`,
       }));
     } catch (err) {
       if (err?.status === 400 && err?.fields?.status) {
@@ -183,7 +183,7 @@ export default function StaffJobsPage() {
       } else {
         setStatusBanners((prev) => ({
           ...prev,
-          [jobId]: err?.message || 'Không thể cập nhật trạng thái công việc. Vui lòng thử lại.'
+          [jobId]: err?.message || "Không thể cập nhật trạng thái công việc. Vui lòng thử lại.",
         }));
       }
     } finally {
@@ -194,14 +194,14 @@ export default function StaffJobsPage() {
   const handleFileChange = (jobId, event) => {
     const file = event.target.files?.[0] || null;
     setSelectedFiles((prev) => ({ ...prev, [jobId]: file }));
-    setUploadBanners((prev) => ({ ...prev, [jobId]: '' }));
-    setUploadSuccess((prev) => ({ ...prev, [jobId]: '' }));
+    setUploadBanners((prev) => ({ ...prev, [jobId]: "" }));
+    setUploadSuccess((prev) => ({ ...prev, [jobId]: "" }));
 
     if (file) {
       const validationMsg = validatePreviewFile(file);
       setFileErrors((prev) => ({ ...prev, [jobId]: validationMsg }));
     } else {
-      setFileErrors((prev) => ({ ...prev, [jobId]: '' }));
+      setFileErrors((prev) => ({ ...prev, [jobId]: "" }));
     }
   };
 
@@ -210,8 +210,8 @@ export default function StaffJobsPage() {
     if (uploadingJobId !== null) return;
 
     const file = selectedFiles[jobId] || null;
-    setUploadBanners((prev) => ({ ...prev, [jobId]: '' }));
-    setUploadSuccess((prev) => ({ ...prev, [jobId]: '' }));
+    setUploadBanners((prev) => ({ ...prev, [jobId]: "" }));
+    setUploadSuccess((prev) => ({ ...prev, [jobId]: "" }));
 
     const clientError = validatePreviewFile(file);
     if (clientError) {
@@ -219,41 +219,39 @@ export default function StaffJobsPage() {
       return;
     }
 
-    setFileErrors((prev) => ({ ...prev, [jobId]: '' }));
+    setFileErrors((prev) => ({ ...prev, [jobId]: "" }));
     setUploadingJobId(jobId);
 
     try {
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append("file", file);
 
       const data = await apiFetch(`/api/staff/jobs/${encodeURIComponent(jobId)}/previews`, {
-        method: 'POST',
-        body: formData
+        method: "POST",
+        body: formData,
       });
 
       const uploaded = data?.preview;
       setJobs((prev) =>
         prev.map((item) =>
-          item.id === jobId
-            ? { ...item, previewsCount: (item.previewsCount || 0) + 1 }
-            : item
-        )
+          item.id === jobId ? { ...item, previewsCount: (item.previewsCount || 0) + 1 } : item,
+        ),
       );
       if (uploaded) {
         setUploadedPreviewsByJob((prev) => ({
           ...prev,
-          [jobId]: [...(prev[jobId] || []), uploaded]
+          [jobId]: [...(prev[jobId] || []), uploaded],
         }));
       }
       setSelectedFiles((prev) => ({ ...prev, [jobId]: null }));
       if (fileInputRefs.current[jobId]) {
-        fileInputRefs.current[jobId].value = '';
+        fileInputRefs.current[jobId].value = "";
       }
       setUploadSuccess((prev) => ({
         ...prev,
         [jobId]: uploaded
           ? `Đã tải lên ảnh xem trước "${uploaded.filename}" (${uploaded.id}).`
-          : 'Đã tải lên ảnh xem trước thành công.'
+          : "Đã tải lên ảnh xem trước thành công.",
       }));
     } catch (err) {
       if (err?.status === 413 || (err?.status === 400 && err?.fields?.file)) {
@@ -261,7 +259,7 @@ export default function StaffJobsPage() {
       } else {
         setUploadBanners((prev) => ({
           ...prev,
-          [jobId]: err?.message || 'Không thể tải ảnh xem trước. Vui lòng thử lại.'
+          [jobId]: err?.message || "Không thể tải ảnh xem trước. Vui lòng thử lại.",
         }));
       }
     } finally {
@@ -275,7 +273,7 @@ export default function StaffJobsPage() {
         <p className="eyebrow">&lt; Nhân sự studio · G8 &gt;</p>
         <h1>Công việc được giao</h1>
         <p className="page-subtitle">
-          {user?.name ? `Nhân sự ${user.name}` : 'Nhân sự'} theo dõi lịch chụp / trang điểm, cập
+          {user?.name ? `Nhân sự ${user.name}` : "Nhân sự"} theo dõi lịch chụp / trang điểm, cập
           nhật tiến độ và tải ảnh xem trước có watermark lên booking.
         </p>
       </div>
@@ -320,7 +318,7 @@ export default function StaffJobsPage() {
               const currentFile = selectedFiles[job.id];
               const uploadedList = uploadedPreviewsByJob[job.id] || [];
               const badgeClass =
-                STATUS_BADGE_CLASSES[job.status] || 'job-status-pill job-status-pill--pending';
+                STATUS_BADGE_CLASSES[job.status] || "job-status-pill job-status-pill--pending";
 
               return (
                 <article key={job.id} className="job-card" aria-labelledby={`job-title-${job.id}`}>
@@ -408,7 +406,7 @@ export default function StaffJobsPage() {
                       )}
 
                       <button type="submit" className="blue-cta" disabled={updatingJobId !== null}>
-                        {isUpdating ? 'Đang lưu trạng thái...' : 'Lưu trạng thái'}
+                        {isUpdating ? "Đang lưu trạng thái..." : "Lưu trạng thái"}
                       </button>
                     </form>
 
@@ -441,7 +439,7 @@ export default function StaffJobsPage() {
                         <p id={fileHelpId} className="field-hint">
                           {currentFile
                             ? `Đã chọn: ${currentFile.name} (${formatBytes(currentFile.size)})`
-                            : 'Chọn ảnh có watermark định dạng .jpg/.jpeg / .png / .webp, không quá 5 MiB.'}
+                            : "Chọn ảnh có watermark định dạng .jpg/.jpeg / .png / .webp, không quá 5 MiB."}
                         </p>
                         {fileErrors[job.id] && (
                           <p id={fileErrorId} className="field-error">
@@ -463,7 +461,7 @@ export default function StaffJobsPage() {
                       )}
 
                       <button type="submit" className="pink-cta" disabled={uploadingJobId !== null}>
-                        {isUploading ? 'Đang tải ảnh lên...' : 'Tải ảnh xem trước'}
+                        {isUploading ? "Đang tải ảnh lên..." : "Tải ảnh xem trước"}
                       </button>
                     </form>
 

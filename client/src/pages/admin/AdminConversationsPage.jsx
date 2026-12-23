@@ -1,16 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { EmptyState, ErrorState, LoadingState } from '../../components/DataStates.jsx';
-import { formatDate, formatDateTime } from '../../utils/format.js';
-import { getOnce } from '../../utils/requests.js';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { EmptyState, ErrorState, LoadingState } from "../../components/DataStates.jsx";
+import { formatDate, formatDateTime } from "../../utils/format.js";
+import { getOnce } from "../../utils/requests.js";
 import {
   CONVERSATION_STATUSES as STATUS_TABS,
   conversationBadgeClass as badgeFor,
-  conversationListHref as tabHref
-} from '../../utils/conversationStatus.js';
+  conversationListHref as tabHref,
+} from "../../utils/conversationStatus.js";
 
-const PAGE_TITLE = 'Hội thoại khách hàng';
-const LIST_PATH = '/api/conversations';
+const PAGE_TITLE = "Hội thoại khách hàng";
+const LIST_PATH = "/api/conversations";
 
 function lastMessageOf(conversation) {
   const messages = Array.isArray(conversation.messages) ? conversation.messages : [];
@@ -18,17 +18,17 @@ function lastMessageOf(conversation) {
 }
 
 function byLatestMessage(a, b) {
-  return String(b.lastMessageAt || '').localeCompare(String(a.lastMessageAt || ''));
+  return String(b.lastMessageAt || "").localeCompare(String(a.lastMessageAt || ""));
 }
 
 export default function AdminConversationsPage() {
   const [searchParams] = useSearchParams();
-  const [state, setState] = useState({ phase: 'loading', conversations: [], message: '' });
+  const [state, setState] = useState({ phase: "loading", conversations: [], message: "" });
   const requestId = useRef(0);
 
   // An unknown or missing ?status= shows the first tab
   const activeTab =
-    STATUS_TABS.find((tab) => tab.status === searchParams.get('status')) || STATUS_TABS[0];
+    STATUS_TABS.find((tab) => tab.status === searchParams.get("status")) || STATUS_TABS[0];
 
   useEffect(() => {
     document.title = `DUKStudio — ${PAGE_TITLE}`;
@@ -36,15 +36,15 @@ export default function AdminConversationsPage() {
 
   const load = useCallback(async () => {
     const id = ++requestId.current;
-    setState((prev) => ({ ...prev, phase: 'loading', message: '' }));
+    setState((prev) => ({ ...prev, phase: "loading", message: "" }));
     try {
       const data = await getOnce(LIST_PATH);
       if (id !== requestId.current) return;
       const list = Array.isArray(data?.conversations) ? data.conversations : [];
-      setState({ phase: 'ready', conversations: list, message: '' });
+      setState({ phase: "ready", conversations: list, message: "" });
     } catch (err) {
       if (id !== requestId.current) return;
-      setState({ phase: 'error', conversations: [], message: err?.message || '' });
+      setState({ phase: "error", conversations: [], message: err?.message || "" });
     }
   }, []);
 
@@ -57,7 +57,7 @@ export default function AdminConversationsPage() {
   }, [load]);
 
   const { phase, conversations, message } = state;
-  const ready = phase === 'ready';
+  const ready = phase === "ready";
   const countOf = (status) => conversations.filter((c) => c.status === status).length;
   const visible = conversations.filter((c) => c.status === activeTab.status).sort(byLatestMessage);
 
@@ -67,28 +67,29 @@ export default function AdminConversationsPage() {
         <p className="eyebrow">&lt; G4 &gt;</p>
         <h1>{PAGE_TITLE}</h1>
         <p className="page-subtitle">
-          Yêu cầu tư vấn của khách, chia theo 4 trạng thái. Chọn một hội thoại để trả lời, kiểm tra lịch và đề xuất giờ chụp.
+          Yêu cầu tư vấn của khách, chia theo 4 trạng thái. Chọn một hội thoại để trả lời, kiểm tra
+          lịch và đề xuất giờ chụp.
         </p>
       </div>
 
       <nav aria-label="Lọc hội thoại theo trạng thái">
-      <ul className="admin-status-tabs">
-        {STATUS_TABS.map((tab) => {
-          const isActive = tab.status === activeTab.status;
-          return (
-            <li key={tab.status}>
-              <Link
-                to={tabHref(tab.status)}
-                className={isActive ? 'admin-status-tab is-active' : 'admin-status-tab'}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                {tab.status}
-                {ready && <span className="admin-status-count">({countOf(tab.status)})</span>}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+        <ul className="admin-status-tabs">
+          {STATUS_TABS.map((tab) => {
+            const isActive = tab.status === activeTab.status;
+            return (
+              <li key={tab.status}>
+                <Link
+                  to={tabHref(tab.status)}
+                  className={isActive ? "admin-status-tab is-active" : "admin-status-tab"}
+                  aria-current={isActive ? "page" : undefined}
+                >
+                  {tab.status}
+                  {ready && <span className="admin-status-count">({countOf(tab.status)})</span>}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
 
       <section className="admin-convo-panel" aria-labelledby="admin-convo-heading">
@@ -97,12 +98,12 @@ export default function AdminConversationsPage() {
           {ready && ` (${visible.length})`}
         </h2>
 
-        {phase === 'loading' && <LoadingState label="Đang tải danh sách hội thoại..." />}
+        {phase === "loading" && <LoadingState label="Đang tải danh sách hội thoại..." />}
 
-        {phase === 'error' && (
+        {phase === "error" && (
           <ErrorState
             title="Không thể tải danh sách hội thoại"
-            message={message || 'Đã xảy ra lỗi khi kết nối máy chủ. Vui lòng thử lại.'}
+            message={message || "Đã xảy ra lỗi khi kết nối máy chủ. Vui lòng thử lại."}
             onRetry={load}
           />
         )}
@@ -128,7 +129,10 @@ export default function AdminConversationsPage() {
               const name = c.customerName || c.customerId || c.id;
               return (
                 <li key={c.id}>
-                  <Link className="admin-convo-link" to={`/admin/conversations/${encodeURIComponent(c.id)}`}>
+                  <Link
+                    className="admin-convo-link"
+                    to={`/admin/conversations/${encodeURIComponent(c.id)}`}
+                  >
                     <span className="convo-avatar" aria-hidden="true">
                       {String(name).slice(0, 1).toUpperCase()}
                     </span>
@@ -139,17 +143,19 @@ export default function AdminConversationsPage() {
                       </span>
                       <span className="admin-convo-last">
                         {last
-                          ? `${last.senderName ? `${last.senderName}: ` : ''}${last.text || ''}`
+                          ? `${last.senderName ? `${last.senderName}: ` : ""}${last.text || ""}`
                           : c.request?.preferredDate
-                          ? `Yêu cầu chụp ${formatDate(c.request.preferredDate)}${c.request.preferredTime ? ` · ${c.request.preferredTime}` : ''}`
-                          : 'Mở hội thoại để xem tin nhắn'}
+                            ? `Yêu cầu chụp ${formatDate(c.request.preferredDate)}${c.request.preferredTime ? ` · ${c.request.preferredTime}` : ""}`
+                            : "Mở hội thoại để xem tin nhắn"}
                       </span>
                       <span className="admin-convo-meta">
                         {c.id}
                         {c.lastMessageAt && (
                           <>
-                            {' · '}
-                            <time dateTime={c.lastMessageAt}>{formatDateTime(c.lastMessageAt)}</time>
+                            {" · "}
+                            <time dateTime={c.lastMessageAt}>
+                              {formatDateTime(c.lastMessageAt)}
+                            </time>
                           </>
                         )}
                         {c.bookingId && ` · Booking ${c.bookingId}`}

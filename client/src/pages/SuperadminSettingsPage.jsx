@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { apiFetch } from '../api/client.js';
-import { EmptyState, ErrorState, LoadingState } from '../components/DataStates.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { apiFetch } from "../api/client.js";
+import { EmptyState, ErrorState, LoadingState } from "../components/DataStates.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const OPENING_HOURS_RE = /^([01]\d|2[0-3]):([0-5]\d)\s*-\s*([01]\d|2[0-3]):([0-5]\d)$/;
@@ -12,10 +12,10 @@ const inflightAccountsByToken = new Map();
 const inflightSettingsByToken = new Map();
 
 function fetchAccountsOnce(token, force = false) {
-  const key = token || 'anon';
+  const key = token || "anon";
   if (force) inflightAccountsByToken.delete(key);
   if (inflightAccountsByToken.has(key)) return inflightAccountsByToken.get(key);
-  const promise = apiFetch('/api/admin/accounts').finally(() => {
+  const promise = apiFetch("/api/admin/accounts").finally(() => {
     inflightAccountsByToken.delete(key);
   });
   inflightAccountsByToken.set(key, promise);
@@ -23,10 +23,10 @@ function fetchAccountsOnce(token, force = false) {
 }
 
 function fetchSettingsOnce(token, force = false) {
-  const key = token || 'anon';
+  const key = token || "anon";
   if (force) inflightSettingsByToken.delete(key);
   if (inflightSettingsByToken.has(key)) return inflightSettingsByToken.get(key);
-  const promise = apiFetch('/api/admin/settings').finally(() => {
+  const promise = apiFetch("/api/admin/settings").finally(() => {
     inflightSettingsByToken.delete(key);
   });
   inflightSettingsByToken.set(key, promise);
@@ -36,59 +36,59 @@ function fetchSettingsOnce(token, force = false) {
 function validateAccountForm({ name, email, password }) {
   const errors = {};
   if (!name.trim()) {
-    errors.name = 'Vui lòng nhập họ tên quản trị viên.';
+    errors.name = "Vui lòng nhập họ tên quản trị viên.";
   }
   if (!email.trim()) {
-    errors.email = 'Vui lòng nhập địa chỉ email.';
+    errors.email = "Vui lòng nhập địa chỉ email.";
   } else if (!EMAIL_RE.test(email.trim())) {
-    errors.email = 'Địa chỉ email không đúng định dạng.';
+    errors.email = "Địa chỉ email không đúng định dạng.";
   }
   if (!password) {
-    errors.password = 'Vui lòng nhập mật khẩu khởi tạo.';
+    errors.password = "Vui lòng nhập mật khẩu khởi tạo.";
   } else if (password.length < 6) {
-    errors.password = 'Mật khẩu phải có ít nhất 6 ký tự.';
+    errors.password = "Mật khẩu phải có ít nhất 6 ký tự.";
   }
   return errors;
 }
 
 function validateSettingsForm({ openingHours, reminderHoursBefore }) {
   const errors = {};
-  const trimmedHours = String(openingHours || '').trim();
+  const trimmedHours = String(openingHours || "").trim();
   if (!trimmedHours) {
-    errors.openingHours = 'Vui lòng nhập khung giờ mở cửa (ví dụ: 08:00 - 19:00).';
+    errors.openingHours = "Vui lòng nhập khung giờ mở cửa (ví dụ: 08:00 - 19:00).";
   } else {
     const match = OPENING_HOURS_RE.exec(trimmedHours);
     if (!match) {
-      errors.openingHours = 'Giờ mở cửa phải theo định dạng HH:MM - HH:MM (ví dụ: 08:00 - 19:00).';
+      errors.openingHours = "Giờ mở cửa phải theo định dạng HH:MM - HH:MM (ví dụ: 08:00 - 19:00).";
     } else {
       const startMinutes = Number(match[1]) * 60 + Number(match[2]);
       const endMinutes = Number(match[3]) * 60 + Number(match[4]);
       if (startMinutes >= endMinutes) {
-        errors.openingHours = 'Giờ mở cửa phải sớm hơn giờ đóng cửa.';
+        errors.openingHours = "Giờ mở cửa phải sớm hơn giờ đóng cửa.";
       }
     }
   }
 
-  const rawHours = String(reminderHoursBefore ?? '').trim();
+  const rawHours = String(reminderHoursBefore ?? "").trim();
   const parsedHours = Number(rawHours);
   if (!rawHours || !Number.isInteger(parsedHours) || parsedHours < 1 || parsedHours > PG_INT4_MAX) {
     errors.reminderHoursBefore =
-      'Số giờ nhắc lịch trước buổi chụp phải là số nguyên từ 1 đến 2147483647.';
+      "Số giờ nhắc lịch trước buổi chụp phải là số nguyên từ 1 đến 2147483647.";
   }
 
   return errors;
 }
 
 function formatDateTime(isoString) {
-  if (!isoString) return 'Chưa rõ';
+  if (!isoString) return "Chưa rõ";
   const d = new Date(isoString);
   if (Number.isNaN(d.getTime())) return isoString;
-  return d.toLocaleString('vi-VN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
+  return d.toLocaleString("vi-VN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 }
 
@@ -100,35 +100,35 @@ export default function SuperadminSettingsPage() {
   const [accounts, setAccounts] = useState([]);
   const [accountsLoading, setAccountsLoading] = useState(true);
   const [accountsRetrying, setAccountsRetrying] = useState(false);
-  const [accountsError, setAccountsError] = useState('');
+  const [accountsError, setAccountsError] = useState("");
 
   // Create admin form state
-  const [adminName, setAdminName] = useState('');
-  const [adminEmail, setAdminEmail] = useState('');
-  const [adminPassword, setAdminPassword] = useState('');
+  const [adminName, setAdminName] = useState("");
+  const [adminEmail, setAdminEmail] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
   const [accountFieldErrors, setAccountFieldErrors] = useState({});
   const [accountTriedSubmit, setAccountTriedSubmit] = useState(false);
-  const [accountFormError, setAccountFormError] = useState('');
-  const [accountFormSuccess, setAccountFormSuccess] = useState('');
+  const [accountFormError, setAccountFormError] = useState("");
+  const [accountFormSuccess, setAccountFormSuccess] = useState("");
   const [creatingAccount, setCreatingAccount] = useState(false);
 
   // Studio settings state
   const [settings, setSettings] = useState(null);
   const [settingsLoading, setSettingsLoading] = useState(true);
   const [settingsRetrying, setSettingsRetrying] = useState(false);
-  const [settingsError, setSettingsError] = useState('');
+  const [settingsError, setSettingsError] = useState("");
 
   // Settings form state
-  const [openingHours, setOpeningHours] = useState('');
-  const [reminderHoursBefore, setReminderHoursBefore] = useState('');
+  const [openingHours, setOpeningHours] = useState("");
+  const [reminderHoursBefore, setReminderHoursBefore] = useState("");
   const [settingsFieldErrors, setSettingsFieldErrors] = useState({});
   const [settingsTriedSubmit, setSettingsTriedSubmit] = useState(false);
-  const [settingsFormError, setSettingsFormError] = useState('');
-  const [settingsFormSuccess, setSettingsFormSuccess] = useState('');
+  const [settingsFormError, setSettingsFormError] = useState("");
+  const [settingsFormSuccess, setSettingsFormSuccess] = useState("");
   const [savingSettings, setSavingSettings] = useState(false);
 
   useEffect(() => {
-    document.title = 'DUKStudio — Quản trị hệ thống & Cài đặt';
+    document.title = "DUKStudio — Quản trị hệ thống & Cài đặt";
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
@@ -142,7 +142,7 @@ export default function SuperadminSettingsPage() {
       } else {
         setAccountsLoading(true);
       }
-      setAccountsError('');
+      setAccountsError("");
 
       try {
         const data = await fetchAccountsOnce(token, isRetry);
@@ -151,7 +151,7 @@ export default function SuperadminSettingsPage() {
       } catch (err) {
         if (!isMountedRef.current) return;
         setAccountsError(
-          err?.message || 'Không thể tải danh sách tài khoản Admin. Vui lòng thử lại.'
+          err?.message || "Không thể tải danh sách tài khoản Admin. Vui lòng thử lại.",
         );
       } finally {
         if (isMountedRef.current) {
@@ -160,7 +160,7 @@ export default function SuperadminSettingsPage() {
         }
       }
     },
-    [token]
+    [token],
   );
 
   const loadSettings = useCallback(
@@ -170,7 +170,7 @@ export default function SuperadminSettingsPage() {
       } else {
         setSettingsLoading(true);
       }
-      setSettingsError('');
+      setSettingsError("");
 
       try {
         const data = await fetchSettingsOnce(token, isRetry);
@@ -178,16 +178,16 @@ export default function SuperadminSettingsPage() {
         const loaded = data?.settings || null;
         setSettings(loaded);
         if (loaded) {
-          setOpeningHours(loaded.openingHours ?? '');
+          setOpeningHours(loaded.openingHours ?? "");
           setReminderHoursBefore(
             loaded.reminderHoursBefore !== undefined && loaded.reminderHoursBefore !== null
               ? String(loaded.reminderHoursBefore)
-              : ''
+              : "",
           );
         }
       } catch (err) {
         if (!isMountedRef.current) return;
-        setSettingsError(err?.message || 'Không thể tải cấu hình hệ thống. Vui lòng thử lại.');
+        setSettingsError(err?.message || "Không thể tải cấu hình hệ thống. Vui lòng thử lại.");
       } finally {
         if (isMountedRef.current) {
           setSettingsLoading(false);
@@ -195,7 +195,7 @@ export default function SuperadminSettingsPage() {
         }
       }
     },
-    [token]
+    [token],
   );
 
   useEffect(() => {
@@ -206,11 +206,11 @@ export default function SuperadminSettingsPage() {
   const handleAdminNameChange = (e) => {
     const val = e.target.value;
     setAdminName(val);
-    setAccountFormError('');
-    setAccountFormSuccess('');
+    setAccountFormError("");
+    setAccountFormSuccess("");
     if (accountTriedSubmit) {
       setAccountFieldErrors(
-        validateAccountForm({ name: val, email: adminEmail, password: adminPassword })
+        validateAccountForm({ name: val, email: adminEmail, password: adminPassword }),
       );
     }
   };
@@ -218,11 +218,11 @@ export default function SuperadminSettingsPage() {
   const handleAdminEmailChange = (e) => {
     const val = e.target.value;
     setAdminEmail(val);
-    setAccountFormError('');
-    setAccountFormSuccess('');
+    setAccountFormError("");
+    setAccountFormSuccess("");
     if (accountTriedSubmit) {
       setAccountFieldErrors(
-        validateAccountForm({ name: adminName, email: val, password: adminPassword })
+        validateAccountForm({ name: adminName, email: val, password: adminPassword }),
       );
     }
   };
@@ -230,11 +230,11 @@ export default function SuperadminSettingsPage() {
   const handleAdminPasswordChange = (e) => {
     const val = e.target.value;
     setAdminPassword(val);
-    setAccountFormError('');
-    setAccountFormSuccess('');
+    setAccountFormError("");
+    setAccountFormSuccess("");
     if (accountTriedSubmit) {
       setAccountFieldErrors(
-        validateAccountForm({ name: adminName, email: adminEmail, password: val })
+        validateAccountForm({ name: adminName, email: adminEmail, password: val }),
       );
     }
   };
@@ -244,13 +244,13 @@ export default function SuperadminSettingsPage() {
     if (creatingAccount) return;
 
     setAccountTriedSubmit(true);
-    setAccountFormError('');
-    setAccountFormSuccess('');
+    setAccountFormError("");
+    setAccountFormSuccess("");
 
     const clientErrors = validateAccountForm({
       name: adminName,
       email: adminEmail,
-      password: adminPassword
+      password: adminPassword,
     });
     if (Object.keys(clientErrors).length > 0) {
       setAccountFieldErrors(clientErrors);
@@ -261,43 +261,43 @@ export default function SuperadminSettingsPage() {
     setCreatingAccount(true);
 
     try {
-      const data = await apiFetch('/api/admin/accounts', {
-        method: 'POST',
+      const data = await apiFetch("/api/admin/accounts", {
+        method: "POST",
         body: {
           name: adminName.trim(),
           email: adminEmail.trim(),
-          password: adminPassword
-        }
+          password: adminPassword,
+        },
       });
 
       const created = data?.account;
       if (created) {
         setAccounts((prev) =>
-          prev.some((acc) => acc.id === created.id) ? prev : [...prev, created]
+          prev.some((acc) => acc.id === created.id) ? prev : [...prev, created],
         );
       }
 
-      setAdminName('');
-      setAdminEmail('');
-      setAdminPassword('');
+      setAdminName("");
+      setAdminEmail("");
+      setAdminPassword("");
       setAccountTriedSubmit(false);
       setAccountFieldErrors({});
       setAccountFormSuccess(
         created
           ? `Đã tạo tài khoản ${created.name} (${created.email}) thành công.`
-          : 'Đã tạo tài khoản Admin thành công.'
+          : "Đã tạo tài khoản Admin thành công.",
       );
     } catch (err) {
       const { name, email, password, ...otherFields } = err?.fields ?? {};
       const otherMessages = Object.values(otherFields).filter(Boolean);
       if (err?.status === 400 && (name || email || password)) {
         setAccountFieldErrors({ name, email, password });
-        if (otherMessages.length > 0) setAccountFormError(otherMessages.join(' '));
+        if (otherMessages.length > 0) setAccountFormError(otherMessages.join(" "));
       } else {
         setAccountFormError(
-          otherMessages.join(' ') ||
+          otherMessages.join(" ") ||
             err?.message ||
-            'Không thể tạo tài khoản Admin. Vui lòng kiểm tra lại thông tin.'
+            "Không thể tạo tài khoản Admin. Vui lòng kiểm tra lại thông tin.",
         );
       }
     } finally {
@@ -308,24 +308,20 @@ export default function SuperadminSettingsPage() {
   const handleOpeningHoursChange = (e) => {
     const val = e.target.value;
     setOpeningHours(val);
-    setSettingsFormError('');
-    setSettingsFormSuccess('');
+    setSettingsFormError("");
+    setSettingsFormSuccess("");
     if (settingsTriedSubmit) {
-      setSettingsFieldErrors(
-        validateSettingsForm({ openingHours: val, reminderHoursBefore })
-      );
+      setSettingsFieldErrors(validateSettingsForm({ openingHours: val, reminderHoursBefore }));
     }
   };
 
   const handleReminderHoursChange = (e) => {
     const val = e.target.value;
     setReminderHoursBefore(val);
-    setSettingsFormError('');
-    setSettingsFormSuccess('');
+    setSettingsFormError("");
+    setSettingsFormSuccess("");
     if (settingsTriedSubmit) {
-      setSettingsFieldErrors(
-        validateSettingsForm({ openingHours, reminderHoursBefore: val })
-      );
+      setSettingsFieldErrors(validateSettingsForm({ openingHours, reminderHoursBefore: val }));
     }
   };
 
@@ -334,8 +330,8 @@ export default function SuperadminSettingsPage() {
     if (savingSettings) return;
 
     setSettingsTriedSubmit(true);
-    setSettingsFormError('');
-    setSettingsFormSuccess('');
+    setSettingsFormError("");
+    setSettingsFormSuccess("");
 
     const clientErrors = validateSettingsForm({ openingHours, reminderHoursBefore });
     if (Object.keys(clientErrors).length > 0) {
@@ -350,17 +346,17 @@ export default function SuperadminSettingsPage() {
       const normalizedHours = openingHours.trim();
       const parsedReminder = Number(String(reminderHoursBefore).trim());
 
-      const data = await apiFetch('/api/admin/settings', {
-        method: 'PUT',
+      const data = await apiFetch("/api/admin/settings", {
+        method: "PUT",
         body: {
           openingHours: normalizedHours,
-          reminderHoursBefore: parsedReminder
-        }
+          reminderHoursBefore: parsedReminder,
+        },
       });
 
       const updated = data?.settings || {
         openingHours: normalizedHours,
-        reminderHoursBefore: parsedReminder
+        reminderHoursBefore: parsedReminder,
       };
       setSettings(updated);
       setOpeningHours(updated.openingHours ?? normalizedHours);
@@ -368,19 +364,19 @@ export default function SuperadminSettingsPage() {
       setSettingsTriedSubmit(false);
       setSettingsFieldErrors({});
       setSettingsFormSuccess(
-        `Đã lưu cấu hình: mở cửa ${updated.openingHours}, nhắc lịch trước ${updated.reminderHoursBefore} giờ.`
+        `Đã lưu cấu hình: mở cửa ${updated.openingHours}, nhắc lịch trước ${updated.reminderHoursBefore} giờ.`,
       );
     } catch (err) {
       const { openingHours, reminderHoursBefore, ...otherFields } = err?.fields ?? {};
       const otherMessages = Object.values(otherFields).filter(Boolean);
       if (err?.status === 400 && (openingHours || reminderHoursBefore)) {
         setSettingsFieldErrors({ openingHours, reminderHoursBefore });
-        if (otherMessages.length > 0) setSettingsFormError(otherMessages.join(' '));
+        if (otherMessages.length > 0) setSettingsFormError(otherMessages.join(" "));
       } else {
         setSettingsFormError(
-          otherMessages.join(' ') ||
+          otherMessages.join(" ") ||
             err?.message ||
-            'Không thể lưu cấu hình hệ thống. Vui lòng kiểm tra lại thông tin.'
+            "Không thể lưu cấu hình hệ thống. Vui lòng kiểm tra lại thông tin.",
         );
       }
     } finally {
@@ -394,7 +390,7 @@ export default function SuperadminSettingsPage() {
         <p className="eyebrow">&lt; Quản trị hệ thống · G11 &gt;</p>
         <h1>Quản trị hệ thống &amp; Cài đặt</h1>
         <p className="page-subtitle">
-          {user?.name ? `${user.name} — ` : ''}Quản lý danh sách tài khoản Quản lý studio (Admin) và
+          {user?.name ? `${user.name} — ` : ""}Quản lý danh sách tài khoản Quản lý studio (Admin) và
           thiết lập giờ mở cửa, thời gian gửi nhắc lịch tự động.
         </p>
       </div>
@@ -476,7 +472,7 @@ export default function SuperadminSettingsPage() {
                   value={adminName}
                   onChange={handleAdminNameChange}
                   aria-invalid={Boolean(accountFieldErrors.name)}
-                  aria-describedby={accountFieldErrors.name ? 'admin-name-error' : undefined}
+                  aria-describedby={accountFieldErrors.name ? "admin-name-error" : undefined}
                 />
                 {accountFieldErrors.name && (
                   <p id="admin-name-error" className="field-error">
@@ -497,7 +493,7 @@ export default function SuperadminSettingsPage() {
                   value={adminEmail}
                   onChange={handleAdminEmailChange}
                   aria-invalid={Boolean(accountFieldErrors.email)}
-                  aria-describedby={accountFieldErrors.email ? 'admin-email-error' : undefined}
+                  aria-describedby={accountFieldErrors.email ? "admin-email-error" : undefined}
                 />
                 {accountFieldErrors.email && (
                   <p id="admin-email-error" className="field-error">
@@ -520,7 +516,7 @@ export default function SuperadminSettingsPage() {
                   onChange={handleAdminPasswordChange}
                   aria-invalid={Boolean(accountFieldErrors.password)}
                   aria-describedby={
-                    accountFieldErrors.password ? 'admin-password-error' : undefined
+                    accountFieldErrors.password ? "admin-password-error" : undefined
                   }
                 />
                 {accountFieldErrors.password && (
@@ -531,7 +527,7 @@ export default function SuperadminSettingsPage() {
               </div>
 
               <button type="submit" className="pink-cta" disabled={creatingAccount}>
-                {creatingAccount ? 'Đang tạo tài khoản...' : 'Tạo tài khoản Admin'}
+                {creatingAccount ? "Đang tạo tài khoản..." : "Tạo tài khoản Admin"}
               </button>
             </form>
           </div>
@@ -614,8 +610,8 @@ export default function SuperadminSettingsPage() {
                       aria-invalid={Boolean(settingsFieldErrors.openingHours)}
                       aria-describedby={
                         settingsFieldErrors.openingHours
-                          ? 'settings-opening-hours-help settings-opening-hours-error'
-                          : 'settings-opening-hours-help'
+                          ? "settings-opening-hours-help settings-opening-hours-error"
+                          : "settings-opening-hours-help"
                       }
                     />
                     <p id="settings-opening-hours-help" className="field-hint">
@@ -644,8 +640,8 @@ export default function SuperadminSettingsPage() {
                       aria-invalid={Boolean(settingsFieldErrors.reminderHoursBefore)}
                       aria-describedby={
                         settingsFieldErrors.reminderHoursBefore
-                          ? 'settings-reminder-hours-help settings-reminder-hours-error'
-                          : 'settings-reminder-hours-help'
+                          ? "settings-reminder-hours-help settings-reminder-hours-error"
+                          : "settings-reminder-hours-help"
                       }
                     />
                     <p id="settings-reminder-hours-help" className="field-hint">
@@ -659,7 +655,7 @@ export default function SuperadminSettingsPage() {
                   </div>
 
                   <button type="submit" className="blue-cta" disabled={savingSettings}>
-                    {savingSettings ? 'Đang lưu cài đặt...' : 'Lưu cài đặt'}
+                    {savingSettings ? "Đang lưu cài đặt..." : "Lưu cài đặt"}
                   </button>
                 </form>
               </>

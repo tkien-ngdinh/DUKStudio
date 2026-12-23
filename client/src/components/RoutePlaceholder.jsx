@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { getHomePathForRole, useAuth } from '../context/AuthContext.jsx';
+import { useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
+import { getHomePathForRole, useAuth } from "../context/AuthContext.jsx";
 
 /**
  * Clean scaffold view for routes whose full feature UI is implemented in Tasks 8–12.
@@ -9,7 +9,7 @@ import { getHomePathForRole, useAuth } from '../context/AuthContext.jsx';
 export default function RoutePlaceholder({ step, title, description, endpoints = [] }) {
   const { id } = useParams();
   const { isAuthenticated, user } = useAuth();
-  const homePath = isAuthenticated ? getHomePathForRole(user?.role) : '/';
+  const homePath = isAuthenticated ? getHomePathForRole(user?.role) : "/";
 
   useEffect(() => {
     document.title = `DUKStudio — ${id ? `${title} (${id})` : title}`;
@@ -34,7 +34,8 @@ export default function RoutePlaceholder({ step, title, description, endpoints =
           )}
         </div>
         <p>
-          Màn hình này đã được gắn vào React Router, AuthContext và khung layout chung. Phần giao diện dữ liệu chi tiết sẽ được lắp ghép từ API trong các task màn hình tiếp theo.
+          Màn hình này đã được gắn vào React Router, AuthContext và khung layout chung. Phần giao
+          diện dữ liệu chi tiết sẽ được lắp ghép từ API trong các task màn hình tiếp theo.
         </p>
 
         {endpoints.length > 0 && (
