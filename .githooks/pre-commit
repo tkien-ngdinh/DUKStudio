@@ -1,0 +1,27 @@
+#!/usr/bin/env sh
+set -eu
+
+staged="$(git diff --cached --name-only --diff-filter=ACMR)"
+if [ -z "$staged" ]; then
+  exit 0
+fi
+
+# Block secret/environment files from being committed.
+blocked="$(printf '%s\n' "$staged" | grep -E '(^|/)(\.env(\..+)?|marking\.env|.*\.pem|.*\.key)$' | grep -vE '\.env\.example$' || true)"
+if [ -n "$blocked" ]; then
+  echo "pre-commit: blocked secret or env file(s):" >&2
+  printf '  %s\n' $blocked >&2
+  exit 1
+fi
+
+# Check formatting and linting on staged source files when local tooling is installed.
+if [ -d node_modules/.bin ]; then
+  code_files="$(printf '%s\n' "$staged" | grep -E '^(client/src/.*\.(js|jsx|css)|client/vite\.config\.js|server/(src|scripts|test)/.*\.js|eslint\.config\.mjs)$' || true)"
+  if [ -n "$code_files" ]; then
+    printf '%s\n' "$code_files" | xargs npx --no-install prettier --check
+    lint_files="$(printf '%s\n' "$code_files" | grep -vE '\.css$' || true)"
+    if [ -n "$lint_files" ]; then
+      printf '%s\n' "$lint_files" | xargs npx --no-install eslint
+    fi
+  fi
+fi
