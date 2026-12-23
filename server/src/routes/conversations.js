@@ -478,7 +478,8 @@ async function createConversation(req, res, next) {
     );
 
     const conversation = await fetchConversationDetail(client, conversationId);
-    const { proposals: _proposals, ...conversationWithoutProposals } = conversation;
+    const conversationWithoutProposals = { ...conversation };
+    delete conversationWithoutProposals.proposals;
     await client.query('COMMIT');
     return res.status(201).json({ conversation: conversationWithoutProposals });
   } catch (error) {

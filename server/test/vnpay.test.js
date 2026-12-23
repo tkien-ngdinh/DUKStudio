@@ -115,7 +115,8 @@ test('R8 verifyReturn rejects a tampered vnp_Amount', () => {
 });
 
 test('R8 verifyReturn rejects a missing vnp_SecureHash', () => {
-  const { vnp_SecureHash: ignored, ...unsigned } = signedReturn();
+  const unsigned = signedReturn();
+  delete unsigned.vnp_SecureHash;
 
   assert.equal(vnpay.verifyReturn(signedReturn(), config), true);
   assert.equal(vnpay.verifyReturn(unsigned, config), false);

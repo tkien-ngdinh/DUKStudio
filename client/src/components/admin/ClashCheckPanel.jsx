@@ -126,10 +126,12 @@ export default function ClashCheckPanel({ conversationId, request, catalog, onPr
   // A staff member or room chosen for another day is kept only if it is in the new day's lists
   useEffect(() => {
     if (schedule.phase !== 'ready') return;
+    const dayStaff = Array.isArray(schedule.data?.staff) ? schedule.data.staff : [];
+    const dayRooms = Array.isArray(schedule.data?.rooms) ? schedule.data.rooms : [];
     const ids = (list) => new Set(list.map((item) => item.id));
-    const m = ids(makeupStaff);
-    const p = ids(photographers);
-    const r = ids(rooms);
+    const m = ids(dayStaff.filter((s) => s.role === 'makeup'));
+    const p = ids(dayStaff.filter((s) => s.role === 'photographer'));
+    const r = ids(dayRooms);
     setForm((f) => ({
       ...f,
       makeupArtistId: m.has(f.makeupArtistId) ? f.makeupArtistId : '',
