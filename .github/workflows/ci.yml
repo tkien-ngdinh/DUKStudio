@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_password
+          POSTGRES_DB: gradstudio_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d gradstudio_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres_ci_password@127.0.0.1:5432/gradstudio_test
+      JWT_SECRET: ci-only-disposable-jwt-secret-key-for-tests-123456
+      APP_NOW: "2026-10-23T14:00"
+      UPLOAD_DIR: ./uploads
+      VNP_TMN_CODE: CITEST01
+      VNP_HASH_SECRET: ci-only-disposable-vnp-hash-secret
+      VNP_URL: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+      VNP_RETURN_URL: http://localhost:4173/thanh-toan/ket-qua
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: "1025"
+      MAIL_FROM: noreply@gradstudio.test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+
+      - name: Install root gate dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install server dependencies
+        run: npm --prefix server ci --ignore-scripts
+
+      - name: Run formatter gate
+        run: npm run format:check
+
+      - name: Run linter gate
+        run: npm run lint
+
+      - name: Run test gate
+        run: npm test
