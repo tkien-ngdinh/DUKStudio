@@ -26,6 +26,7 @@ Sources of truth: `docs/api/` (preserve relative `/api`), `BACKEND.md` (PA#4 run
 - NEVER commit `.env`, `*.env` (except `.env.example`), `marking.env`, keys, or real credentials.
 - NEVER use wildcard `cors()`, interpolate SQL, or call `jwt.decode` for auth (verify with `jwt.verify`, `HS256`).
 - NEVER edit, `.skip`/`.only`/`todo`, or weaken tests, contracts, seeds, lint rules, or CI checks to go green.
+- NEVER add dependencies without team approval or packages with install scripts.
 
 ## Completion and handover checks
 - When changing HTML semantics, run the W3C Nu validator on the rendered markup and check accessible names.
