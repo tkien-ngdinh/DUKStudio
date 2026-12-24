@@ -17,6 +17,7 @@ Sources of truth: `docs/api/` (preserve relative `/api`), `BACKEND.md` (PA#4 run
 - Server runbook (`npm start`, `npm run seed`, `npm run reminders`, `contract-check.mjs`): follow `BACKEND.md`.
 
 ## Ownership and Git workflow
+- Respect task owners, verify git identity, use `kien/...`, `diep/...`, `uyen/...` branches (no history rewrite), and follow `Kiên -> Diệp -> Uyên -> Kiên` review.
 
 ## Never list
 
