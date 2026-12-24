@@ -3732,3 +3732,39 @@ Checks:
 - Pending / not run in this session: fresh CI run on the new pushed head (will trigger on push), manual GitHub toggle to disable squash/rebase merging, Task 8 (`HARNESS.md`), and Uyên’s re-check of `cdec07a` + Task 1 confirmations.
 
 Evidence: `e01fba3`..`2b03ab5` on `pa5/gates-ci-setup`, followed by the separate `brief.md` (`B9`) and `AI-LOG.md` (`A9`) commits, and the PR #50 reply comment.
+
+### A10 - 2026-12-24 - Initialize HARNESS.md sections 1, 2, 3, and 7 (PA5 Task 8)
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Antigravity
+
+Model: Gemini Helium (High)
+
+Asked for: Complete PA5 Task 8 by creating root `HARNESS.md` (sections 1 Team, 2 The gates with red-to-green evidence, 3 How to run them plus Actions link, and 7 What we would change) on a clean branch from `origin/main` (`d8c647c`), write paired `brief.md` (`B10`) and `AI-LOG.md` (`A10`) records, run three end-to-end checks before pushing, push the branch, open a detailed PR assigned to Uyên (`nguyenthanhhauyen`) for review, and update the PA#5 tracker. See `B10` under `## PA#5` in `brief.md`.
+
+Kept: Preserved `origin/main` (`d8c647c`, PR #50 merge commit), `AGENTS.md`, all gate configs, all source/test files, `pa4` tag (`374f01c`), and all earlier `AI-LOG.md` entries (PA#2–PA#4 and PA#5 `A4`–`A9`). Left `HARNESS.md` sections 4, 5, and 6 clearly marked pending for Diệp (Task 9) and Uyên (Task 10).
+
+Changed:
+- Created root `HARNESS.md` (`caefe49`) with:
+  - Section 1 (Team): full names, student IDs, and verified PA#3–PA#5 areas for Kiên, Uyên, and Diệp.
+  - Section 2 (The gates): Formatter (Prettier), Linter (ESLint flat config), Tests (`node --test` + PostgreSQL 17, `32` `*.test.js` files, zero `.skip`/`.only`/`.todo`, `207/207` passing), GitHub Actions CI, and Pre-commit hook (including block-to-pass evidence from `A6`/`A8` and passing commits `44e951e` and `d011ff9`). Explicitly noted that red CI run `51253176499` failed on the **formatter** step (skipping lint and test), while lint red-to-green is local `d5ff7f2` → `d390aa1`.
+  - Section 3 (How to run them): fresh-copy setup matching `AGENTS.md`, `BACKEND.md`, `package.json`, and `.github/workflows/ci.yml` verbatim, including `git config core.hooksPath .githooks`, both `npm ci --ignore-scripts` and `npm --prefix server ci --ignore-scripts`, `server/.env.example` variables (names only, no secrets), exact gate commands, Windows `npm.cmd` note, and the Actions link.
+  - Section 7 (What we would change): one concise paragraph on introducing CI, formatting with scoped LF attributes, and a disposable-DB smoke test from commit 1.
+- Caught and corrected two factual errors during verification before committing `HARNESS.md`:
+  - First draft cited `0330fb4` as adding the `server` `npm test` script; `git show 0330fb4:server/package.json` showed no `scripts` block, so it was corrected to `be3da18` (with `.env` loading in `f7176a4`, root alias in `46424e7`, and first test file `f9392c7`).
+  - Verified the actual failure log of CI run `51253176499`: Prettier printed `Code style issues found in 102 files` (not `104` as recorded in `A7`). Recorded `102` and transparently noted the `A7` discrepancy without altering Diệp’s historical entry.
+
+Rejected:
+- Editing Diệp’s historical `A7` entry to change `104` to `102` (earlier entries must stay intact; discrepancies are noted in new work).
+- Writing `HARNESS.md` sections 4, 5, or 6 (owned by Diệp and Uyên in Tasks 9–10).
+- Bundling the optional 5-line `AGENTS.md` restoration noted in Task 9 (kept strictly to Task 8 as requested).
+- Merging the PR or altering repository settings (only push, PR creation, Uyên review request, and PA#5 sheet update were authorized).
+
+Checks:
+- Verified every cited commit SHA (`9b01f7d`, `2b0e7ee`, `46424e7`, `f291f35`, `5b3de85`, `9bcef69`, `d5ff7f2`, `d390aa1`, `fbfcb39`, `e5f76cd`, `44e951e`, `6e57942`, `d011ff9`, `e01fba3`, `2b03ab5`, `d8c647c`, `374f01c`, `be3da18`, `f7176a4`, `f9392c7`, `34d5206`, `d234aae`, `15d35c6`, `4b619fe`, `697f42d`, `75a1e05`) resolves cleanly in Git.
+- Verified GitHub Actions runs `51253176499` (red on formatter, `102` files), `51254457004`, `51534935309`, `51534940316`, and `51596822692` (`207` tests, `207` pass, `0` fail, `0` skipped, `0` todo) via `gh run view`.
+- Confirmed zero `\.(skip|only|todo)\b` matches across `32` `server/test/**/*.test.js` files; confirmed `HARNESS.md` uses LF line endings (`Has CR: False`, `Ends with LF: True`) and passed `git diff --cached --check`.
+- Pending at commit time: three final E2E verification passes, push to `origin/kien/pa5-task8-harness`, PR creation requesting `nguyenthanhhauyen`, CI on the new PR head, PA#5 sheet update for STT 8, and downstream Tasks 9–10.
+
+Evidence: `caefe49` (`HARNESS.md`) on `kien/pa5-task8-harness`, followed by separate commits for `brief.md` (`B10`) and `AI-LOG.md` (`A10`).
