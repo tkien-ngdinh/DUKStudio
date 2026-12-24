@@ -14,6 +14,7 @@ Sources of truth: `docs/api/` (preserve relative `/api`), `BACKEND.md` (PA#4 run
 ## Shared commands (repo root)
 - Install from lockfiles: `npm ci --ignore-scripts` and `npm --prefix server ci --ignore-scripts`.
 - Gates (CI and `HARNESS.md`): `npm run format:check`, `npm run lint`, and `npm test` (with test `DATABASE_URL`).
+- Server runbook (`npm start`, `npm run seed`, `npm run reminders`, `contract-check.mjs`): follow `BACKEND.md`.
 
 ## Ownership and Git workflow
 
