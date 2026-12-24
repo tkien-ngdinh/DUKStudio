@@ -1,7 +1,7 @@
-import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.jsx';
-import { ErrorState, LoadingState } from './DataStates.jsx';
-import ForbiddenPage from '../pages/ForbiddenPage.jsx';
+import { Navigate, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
+import { ErrorState, LoadingState } from "./DataStates.jsx";
+import ForbiddenPage from "../pages/ForbiddenPage.jsx";
 
 /**
  * Route guard enforcing authentication and role authorization.

@@ -1,6 +1,6 @@
-'use strict';
+"use strict";
 
-const pool = require('./pool');
+const pool = require("./pool");
 
 function formatServices(rows) {
   const services = new Map();

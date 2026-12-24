@@ -1,7 +1,7 @@
-'use strict';
+"use strict";
 
-const { randomUUID } = require('node:crypto');
-const pool = require('./pool');
+const { randomUUID } = require("node:crypto");
+const pool = require("./pool");
 
 async function listAdminAccounts() {
   const { rows } = await pool.query(
@@ -25,7 +25,7 @@ async function insertAdminAccount({ name, email, passwordHash, createdAt }) {
 }
 
 function formatSettings(row) {
-  if (!row) throw new Error('Studio opening hours are not configured');
+  if (!row) throw new Error("Studio opening hours are not configured");
 
   return {
     openingHours: `${row.opens_at.slice(0, 5)} - ${row.closes_at.slice(0, 5)}`,
@@ -35,7 +35,7 @@ function formatSettings(row) {
 
 async function readStudioSettings() {
   const { rows } = await pool.query(
-    'SELECT opens_at, closes_at, reminder_hours_before FROM studio_settings WHERE id = 1',
+    "SELECT opens_at, closes_at, reminder_hours_before FROM studio_settings WHERE id = 1",
   );
   return formatSettings(rows[0]);
 }

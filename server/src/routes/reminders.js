@@ -1,13 +1,13 @@
-'use strict';
+"use strict";
 
-const { Router } = require('express');
-const pool = require('../db/pool');
-const { requireAuth } = require('../middleware/auth');
-const { ApiError } = require('../middleware/error');
+const { Router } = require("express");
+const pool = require("../db/pool");
+const { requireAuth } = require("../middleware/auth");
+const { ApiError } = require("../middleware/error");
 
 function requireCustomer(req, _res, next) {
-  if (req.auth.role !== 'customer') {
-    return next(new ApiError(403, 'Access denied. Customer role required'));
+  if (req.auth.role !== "customer") {
+    return next(new ApiError(403, "Access denied. Customer role required"));
   }
   return next();
 }
@@ -18,9 +18,9 @@ function formatReminder(row) {
     bookingId: row.code,
     customerId: row.customer_id,
     title: `Nhắc lịch chụp ngày ${row.shoot_day}`,
-    sendAt: row.due_at.toISOString().replace('.000Z', 'Z'),
-    channels: ['E-mail', 'Trong ứng dụng'],
-    emailStatus: row.sent_at ? 'Đã gửi' : 'Chờ gửi',
+    sendAt: row.due_at.toISOString().replace(".000Z", "Z"),
+    channels: ["E-mail", "Trong ứng dụng"],
+    emailStatus: row.sent_at ? "Đã gửi" : "Chờ gửi",
   };
 }
 
@@ -28,7 +28,7 @@ function createRemindersRouter() {
   const router = Router();
 
   // Ownership is part of the query: only the caller's own, non-cancelled bookings are read.
-  router.get('/', requireAuth, requireCustomer, async (req, res, next) => {
+  router.get("/", requireAuth, requireCustomer, async (req, res, next) => {
     try {
       const { rows } = await pool.query(
         `SELECT b.code, b.customer_id, r.due_at, r.sent_at,

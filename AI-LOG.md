@@ -3577,3 +3577,158 @@ Assistant got wrong:
 Checks: Verified `git diff --check` clean, PA#2/PA#3 byte-for-byte unchanged, all 64 prior PA#4 entries complete (Kiên `41`, Diệp `11`, Uyên `12`, counted by `Contributor:` line; `22` entries documenting agent mistakes; `11` entries noting `git diff -- server/test`), all 24 added commit hashes resolving via `git`, PR #28/#29/#31/#45/#46 and referenced comments verified via `gh api`, `a7bb971:docs/api/README.md` confirmed at `31` endpoints, and `Trang tính2!E38:J39` read back clean after batch update.
 
 Evidence: [PR #46](https://github.com/tkien-ngdinh/DUKStudio/pull/46) on `kien/pa4-ai-log-sync` (`292c1ff`, `379bf9d`, plus the separate commits for `B53-task34-ai-log-sync` and this entry) and [PA4 tracker STT 34](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E38:H38). Review and merge by `nguyenthanhhauyen` remain pending.
+
+## PA#5
+
+### A4 - 2026-12-24 - Review PA5 preparation, rules, lint and CI in PR #50
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Codex
+
+Model: 6.2 Astra
+
+Asked for: Review Diệp’s work on Kiên’s PA5 Tasks 1, 2, 4 and 6, verify task coverage and publish a technical review. See B4 under PA5 in brief.md.
+
+Kept: Recommended retaining the existing red-to-green history and the eight one-line rules commits with Kiên’s authorship.
+
+Changed: Updated the assessment after checking the PR head. The description still listed lint fixes as future work, but they had already landed. Codex published the findings on Kiên’s behalf.
+
+Rejected: Counting the red formatter CI run as lint failure evidence. That run skipped lint. A matching AI log also cannot establish the exact submitted Git commit.
+
+Checks and findings at fbfcb396 against 374f01c:
+
+- Task 1, partial. The available PA4 ZIP’s AI log matched the reported SHA-256. Its embedded Git HEAD resolved to a32a6da, while the published pa4 tag resolved to 374f01c. The archived working copy of BACKEND.md matched the later commit. Requested identification of the uploaded archive, the team confirmations and the scope of the redacted scan.
+- Task 2, partial. Verified eight one-line rules commits. The markup and session rules trace to fixes 4b619fe and 697f42d. The approximately 1,184-word AGENTS.md still needed the root formatter and lint commands and a readability pass.
+- Task 4, verified. On Windows with Node 24.21.0 and a locked install with scripts disabled, npm run lint produced four errors at d5ff7f2, then passed at d390aa1 and fbfcb396. The edited missing-signature test retained its rejection assertion and positive control.
+- Task 6, CI verified. The [red push](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51253176499) stopped at formatting. The [green push](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51254457004) passed all gates on Node 22 and PostgreSQL 17, with 207 tests passing. On Windows the same head failed npm run format:check on 105 files. Git showed LF in the index and CRLF in the worktree. The check passed with --end-of-line auto as a diagnostic. Recommended a scoped line-ending policy and a fresh checkout test with the original command.
+
+Evidence: [Published review on PR #50](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8019798017). The review also requested confirmation of root package ownership and the integration target.
+
+### A5 - 2026-12-24 - Review Diệp’s PA5 test gate, hook contribution and remaining deliverables
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Codex
+
+Model: 6.2 Astra
+
+Asked for: Extend B4 to Diệp’s tracker assignments and contributions, and publish the fixes, team decisions and missing evidence from both reviews. See B5 in brief.md (`0b85186`).
+
+Kept: Diệp’s R9 test-first pair and the existing CI history. The tracked server tests had no matches for `\.(skip|only|todo)\b`. The green Linux push ran all three gates.
+
+Changed: Qualified the PR’s staged-file hook claim after checking a partially staged file. Recorded Task 3 and Task 7 under Uyên’s tracker ownership, with Diệp credited for the implementation.
+
+Rejected: Treating the dummy environment-file rejection as proof that the hook checks staged source. A green Linux CI run also leaves the Windows checkout discrepancy open.
+
+Checks at `ccb78e7`:
+
+- Task 5, test gate. On Windows with Node 22.23.5 and PostgreSQL 17.12, installed locked server dependencies from the npm cache with install scripts disabled. On an empty disposable database the root `npm test` exited 0 with 207 passes, zero failures, zero skipped tests and zero TODOs. The focused R9 SMTP-port test failed at `d234aae` on the port-zero assertion and passed at `15d35c6`. The test source was identical across that pair.
+- Tasks 3 and 7, formatter and hook. The Windows formatter finding from A4 affects 105 files. Proposed scoped LF attributes and fresh Windows and Linux checks. A hook control rejected a dummy staged `marking.env` with exit 1. A second control staged unformatted JS and formatted only the working copy. The hook exited 0 while `git show :path` still showed the unformatted content. Requested checking the index, supporting paths with spaces and documenting local setup.
+- Tasks 1, 2, 4 and 6, follow-up to A4. Asked the team to document archive provenance and the reported scan scope, confirm identities, agree on commands and dependencies, and select the integration branch. Kiên still needs to make the exact commands easy to find in AGENTS.md. The lint and Linux CI red-to-green histories are available for the harness.
+- Tasks 9, 11 and 13, outstanding. Diệp can collect incident SHAs before Kiên’s Task 8 harness sections land. Diệp’s own dated AI entry is still due. The final run screenshot, clean-clone transcript, conditional client rebuild and final tag follow the tracker dependencies on Tasks 6, 10 and 12.
+
+Codex published both technical reviews on Kiên’s behalf. [First review](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8019798017) · [Follow-up review](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8020095043)
+
+### A6 - 2026-12-24 - Fix pre-commit hook and Windows LF line endings in PR #50
+
+Contributor: Dương Thị Bích Diệp (24120247)
+
+Tool: Antigravity
+
+Model: Gemini Helium (Medium)
+
+Asked for: Pull Kiên's latest review commits on `pa5/gates-ci-setup` and fix the two technical issues from PR #50 — the pre-commit hook checking the working copy instead of the index, and Prettier failing on Windows CRLF checkouts — without touching `AGENTS.md` or `brief.md`.
+
+Kept: The rewrite of `.githooks/pre-commit` (`44e951e`) checking exact staged bytes via `git show ":$path"`, handling spaces in paths, blocking `.env`/`marking.env`/`*.pem`/`*.key` (`.env.example` allowed), and failing with exit `1` when local tools are missing on staged code files; plus the scoped `.gitattributes` (`e5f76cd`) enforcing LF on `*.js`, `*.jsx`, `*.css`, `*.mjs`, and `.githooks/*`.
+
+Changed: Kept the scope strictly to `.githooks/pre-commit` and `.gitattributes` and posted the open team items as proposed defaults for Kiên and Uyên to confirm on PR #50.
+
+Rejected: Editing `AGENTS.md` or `brief.md`, and any workaround that weakens the gates (`--end-of-line auto`, loosening Prettier/ESLint rules, or silently skipping hook checks when local tools are missing).
+
+Checks (disposable clones on Windows, `core.autocrlf=true`, Node `v24.21.0`):
+- Pre-commit hook: blocked staged `marking.env` (exit `1`), blocked an unformatted staged JS file with a formatted working copy (exit `1`), handled a path with spaces (unformatted exit `1`, formatted exit `0`), and blocked a staged `no-unused-vars` error with a clean working copy (exit `1`).
+- Fresh Windows checkout: `npm run format:check` went from `105` CRLF failures before `.gitattributes` to exit `0`; `npm run lint` also exited `0`.
+- Redacted secret/env scan across `--all` (`530` commits): `0` tracked env/key files (excluding `.env.example`), `0` historical env/key paths, `0` secret pattern hits at `HEAD`.
+
+Evidence: `e5f76cd`, `44e951e`, and [PR #50 follow-up comment](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8021840489).
+
+### A7 - 2026-12-24 (retrospective for 2026-12-23) - Set up PA#5 gates, CI, hook and red-to-green baseline
+
+Contributor: Dương Thị Bích Diệp (24120247)
+
+Tool: Antigravity
+
+Model: Gemini Helium (Medium)
+
+Asked for: Recorded afterwards on 2026-12-24 after Uyên's review noted the missing 2026-12-23 entry. On 2026-12-23, set up the shared PA#5 gates (Prettier, ESLint, root scripts, GitHub Actions CI with PostgreSQL 17, pre-commit hook) on top of `main` (`374f01c`, tag `pa4`), cherry-pick Kiên's eight one-line `AGENTS.md` commits, verify the red baseline, then fix the lint and formatting errors without weakening any gate.
+
+Kept: Separate commits per gate (`9b01f7d` Prettier, `2b0e7ee` ESLint, `46424e7`/`f291f35` root manifest and lockfile, `5b3de85` CI workflow, `9bcef69` pre-commit hook), Kiên's eight cherry-picked `AGENTS.md` commits (`719c3c3`..`d5ff7f2`) preserving original authorship, and the red-to-green fix pair (`d390aa1` lint, `fbfcb39` formatting).
+
+Changed: Preserved the red CI baseline (`51253176499`) before turning the branch green in follow-up commits instead of squashing or fixing inline.
+
+Rejected: Adding `eslint-disable` comments, turning off lint rules, modifying `AI-LOG.md` PA#2–PA#4 entries, or moving the `pa4` tag.
+
+Checks (recorded on 2026-12-23; verified by Kiên and Uyên on 2026-12-24):
+- Formatter gate: `npm run format:check` failed on `104` files before `fbfcb39` (CI red run `51253176499`), then passed (CI green run `51254457004`).
+- Lint gate: `npm run lint` failed at `d5ff7f2` with `4` errors (`no-unused-vars`, `react-hooks/exhaustive-deps`), then passed at `d390aa1` and `fbfcb39`.
+- Test gate: no `.skip`, `.only`, or `.todo` under `server/test`; `207/207` tests passed in CI (`51254457004`) and in fresh PostgreSQL 17 runs.
+
+Evidence: `9b01f7d`..`fbfcb39` on `pa5/gates-ci-setup`, [red push `51253176499`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51253176499), and [green push `51254457004`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51254457004).
+
+### A8 - 2026-12-24 - Address Uyên's PR #50 review on lockfile ignores and *.env blocking
+
+Contributor: Dương Thị Bích Diệp (24120247)
+
+Tool: Antigravity
+
+Model: Gemini Helium (Medium)
+
+Asked for: After reading Uyên's PR #50 review of tasks 1–7 (`b102d81`), I confirmed two fixes in my scope to make now: add `package-lock.json` and `**/package-lock.json` to `.prettierignore`, and extend `.githooks/pre-commit` to block `*.env` files such as `server/prod.env` (while keeping `*.env.example` allowed), each with a clear commit body explaining why. Left `AGENTS.md`, repository merge settings, and `HARNESS.md` items to their owners.
+
+Kept: Adding `package-lock.json` and `**/package-lock.json` to `.prettierignore` (`6e57942`), adding `*.env` to `.githooks/pre-commit` while keeping `*.env.example` allowed (`d011ff9`), and adding commit bodies explaining why each change was made.
+
+Changed: Scoped this update to `.prettierignore`, `.githooks/pre-commit`, and `AI-LOG.md`, leaving `AGENTS.md`, repository merge settings, and `HARNESS.md` items to their owners.
+
+Rejected: Rewriting the earlier 23 commits to add bodies, renaming the open `pa5/gates-ci-setup` branch, and expanding `eslint.config.mjs` to `mock/` and `tools/` in this PR.
+
+Checks (disposable clone on Windows):
+- `server/prod.env` staged → exit `1` (blocked).
+- `local.env` staged → exit `1` (blocked).
+- `server/.env.example` staged → exit `0` (allowed).
+
+Evidence: `6e57942` (`.prettierignore`) and `d011ff9` (`.githooks/pre-commit`).
+
+### A9 - 2026-12-24 - Trim AGENTS.md, align shared commands, and confirm Task 1/6 decisions on PR #50
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Antigravity
+
+Model: Gemini Helium (High)
+
+Asked for: After reading all CI runs and review comments on PR #50 through `cdec07a` ([Diệp’s final response](https://github.com/tkien-ngdinh/DUKStudio/pull/50)), evaluate every review item assigned to Kiên against the PA5 rubric, fix valid items strictly within PA5 Tasks 1–7, log the work in `brief.md` and `AI-LOG.md` under `## PA#5`, commit with English bodies explaining why, push, and reply in detail on PR #50. See `B9` under `## PA#5` in `brief.md`.
+
+Kept: Preserved the `AGENTS.md` title, core section headings, React/Vite client line, both incident-linked rules verbatim (`c135b92` W3C Nu markup check and `e90ac2b` client `401`/stale session check), all product-specific rules and Never-list protections, `pa4` tag (`374f01c`), PA#2–PA#4 `AI-LOG.md` entries, and earlier PR #50 commit history.
+
+Changed:
+- Trimmed `AGENTS.md` from `1,184` words (`62` lines, ~5 min read) to `471` words (`40` lines, ~2 min read) while moving repeated PA#4 runbook details to pointers to `BACKEND.md` and `docs/api/`.
+- Added a dedicated `## Shared commands (repo root)` section listing the exact install commands (`npm ci --ignore-scripts`, `npm --prefix server ci --ignore-scripts`) and gate commands (`npm run format:check`, `npm run lint`, `npm test`) matching `package.json` and `.github/workflows/ci.yml` verbatim (resolving both Task 2 and Task 6 alignment gaps).
+- Updated the Never list secret-file rule to explicitly block `*.env` (except `.env.example`), matching Diệp’s `.githooks/pre-commit` fix (`d011ff9`), and documented commit bodies explaining *why* alongside the test-first rule.
+- Followed the repository’s one-line-per-commit `AGENTS.md` rule: one pure removal commit (`e01fba3`, `0` insertions / `55` deletions), followed by `24` individual single-line addition commits (`99a9a46`..`2b03ab5`), each with a descriptive English subject and a commit body explaining why.
+- Verified the four proposed Self-review incident candidates via `git show --stat` before confirming them on PR #50 (`4b619fe` → `c135b92`, `697f42d` → `e90ac2b`, `d234aae` → `15d35c6`, and `d390aa1` fixing the 4 lint errors at `d5ff7f2`; also verified `cf8f760` retires the superseded skeleton test).
+
+Rejected:
+- Editing `HARNESS.md` or documenting `git config core.hooksPath .githooks` inside Task 8 (outside Tasks 1–7 scope).
+- Expanding `eslint.config.mjs` to `mock/` and `tools/` (Task 4 already passed Uyên’s review and Diệp’s final comment did not request it).
+- Changing GitHub repository merge settings (`allow_squash_merge`, `allow_rebase_merge`, both currently `true`) automatically via API; left for Kiên as a manual repository admin action.
+- Editing Diệp’s PR #50 description or rewriting earlier subject-only commits/branch names.
+
+Checks:
+- `AGENTS.md` commit history check: `e01fba3` has `0` additions and `55` deletions; each of `99a9a46`..`2b03ab5` passed `git diff --cached --check` and added exactly `1` nonblank line with `0` deletions.
+- Final `AGENTS.md` count: `40` lines, `471` words (LF endings; no CRLF).
+- `git diff -- server/test` against `cdec07a`: empty (zero source or test files modified).
+- Verified `gh pr checks 50` at `cdec07a` (`gates` passed in `3m35s` and `3m27s`), repo merge settings via `gh api repos/tkien-ngdinh/DUKStudio` (`allow_merge_commit: true`, `allow_squash_merge: true`, `allow_rebase_merge: true`), and all cited incident SHAs via `git show --stat`.
+- Pending / not run in this session: fresh CI run on the new pushed head (will trigger on push), manual GitHub toggle to disable squash/rebase merging, Task 8 (`HARNESS.md`), and Uyên’s re-check of `cdec07a` + Task 1 confirmations.
+
+Evidence: `e01fba3`..`2b03ab5` on `pa5/gates-ci-setup`, followed by the separate `brief.md` (`B9`) and `AI-LOG.md` (`A9`) commits, and the PR #50 reply comment.

@@ -1,12 +1,12 @@
-'use strict';
+"use strict";
 
-const { sendReminderEmail } = require('./mail');
+const { sendReminderEmail } = require("./mail");
 
 // Due time of the appointment reminder: reminder_hours_before ahead of the earliest
 // milestone (make-up start, otherwise shoot start), in Vietnam time.
 async function reminderDueAt(client, shootDate, earliestTime) {
   const { rows } = await client.query(
-    'SELECT reminder_hours_before FROM studio_settings WHERE id = 1',
+    "SELECT reminder_hours_before FROM studio_settings WHERE id = 1",
   );
   const appointmentMs = Date.parse(`${shootDate}T${earliestTime}:00+07:00`);
   return new Date(appointmentMs - rows[0].reminder_hours_before * 3600 * 1000);
@@ -35,7 +35,7 @@ const NEXT_DUE_REMINDER = `
 
 async function rollbackQuietly(client) {
   try {
-    await client.query('ROLLBACK');
+    await client.query("ROLLBACK");
   } catch {
     // Keep the original failure.
   }
@@ -44,17 +44,23 @@ async function rollbackQuietly(client) {
 // Sends every reminder that is due at `now`. Each reminder is locked in its own transaction
 // and sent_at is written only after the mail was accepted, so a failed mail is retried on the
 // next run and a rerun or a concurrent run cannot send the same reminder twice.
-async function dispatchDueReminders({ pool, now, config, sendMail = sendReminderEmail, log = () => {} }) {
+async function dispatchDueReminders({
+  pool,
+  now,
+  config,
+  sendMail = sendReminderEmail,
+  log = () => {},
+}) {
   const summary = { sent: 0, failed: 0 };
   const failedIds = [];
 
   for (;;) {
     const client = await pool.connect();
     try {
-      await client.query('BEGIN');
+      await client.query("BEGIN");
       const { rows } = await client.query(NEXT_DUE_REMINDER, [now, failedIds]);
       if (rows.length === 0) {
-        await client.query('ROLLBACK');
+        await client.query("ROLLBACK");
         return summary;
       }
 
@@ -63,18 +69,23 @@ async function dispatchDueReminders({ pool, now, config, sendMail = sendReminder
         await sendMail({
           config,
           to: reminder.email,
-          booking: { code: reminder.code, date: reminder.date, time: reminder.time, place: reminder.place },
+          booking: {
+            code: reminder.code,
+            date: reminder.date,
+            time: reminder.time,
+            place: reminder.place,
+          },
         });
       } catch (error) {
-        await client.query('ROLLBACK');
+        await client.query("ROLLBACK");
         failedIds.push(reminder.id);
         summary.failed += 1;
         log(`Reminder for ${reminder.code} was not sent: ${error.message}`);
         continue;
       }
 
-      await client.query('UPDATE reminders SET sent_at = $1 WHERE id = $2', [now, reminder.id]);
-      await client.query('COMMIT');
+      await client.query("UPDATE reminders SET sent_at = $1 WHERE id = $2", [now, reminder.id]);
+      await client.query("COMMIT");
       summary.sent += 1;
       log(`Reminder for ${reminder.code} sent.`);
     } catch (error) {

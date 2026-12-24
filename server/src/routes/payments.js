@@ -1,21 +1,24 @@
-'use strict';
+"use strict";
 
-const { Router } = require('express');
-const { z } = require('zod');
-const env = require('../config/env');
-const pool = require('../db/pool');
-const { requireAuth } = require('../middleware/auth');
-const { ApiError } = require('../middleware/error');
-const { validate } = require('../middleware/validate');
-const { assertBookingTransition, loadBookingTransitionState } = require('../services/booking-state');
-const { checkClash } = require('../services/clash');
-const { reminderDueAt } = require('../services/reminder');
-const { buildPaymentUrl, toOffsetIso, verifyReturn } = require('../services/vnpay');
-const { lockScheduleResources } = require('./bookings');
+const { Router } = require("express");
+const { z } = require("zod");
+const env = require("../config/env");
+const pool = require("../db/pool");
+const { requireAuth } = require("../middleware/auth");
+const { ApiError } = require("../middleware/error");
+const { validate } = require("../middleware/validate");
+const {
+  assertBookingTransition,
+  loadBookingTransitionState,
+} = require("../services/booking-state");
+const { checkClash } = require("../services/clash");
+const { reminderDueAt } = require("../services/reminder");
+const { buildPaymentUrl, toOffsetIso, verifyReturn } = require("../services/vnpay");
+const { lockScheduleResources } = require("./bookings");
 
 const DEPOSIT_PERCENTAGE = 30;
 const REMAINING_PERCENTAGE = 70;
-const PAYMENT_METHODS = ['bank_transfer', 'vnpay', 'momo'];
+const PAYMENT_METHODS = ["bank_transfer", "vnpay", "momo"];
 
 function requiredString(message) {
   return z.string({ error: message }).min(1, message);
@@ -23,20 +26,20 @@ function requiredString(message) {
 
 // Unknown keys (amount, status, ...) are stripped: the server never reads them.
 const paymentSchema = z.object({
-  bookingId: requiredString('Booking ID is required'),
-  paymentMethod: requiredString('Payment method is required').refine(
-    (value) => value === '' || PAYMENT_METHODS.includes(value),
-    `Payment method must be one of ${PAYMENT_METHODS.join(', ')}`,
+  bookingId: requiredString("Booking ID is required"),
+  paymentMethod: requiredString("Payment method is required").refine(
+    (value) => value === "" || PAYMENT_METHODS.includes(value),
+    `Payment method must be one of ${PAYMENT_METHODS.join(", ")}`,
   ),
 });
 
 // Loose and untrimmed: every vnp_* value must reach the signature check unchanged.
 const returnSchema = z.looseObject({
-  vnp_TxnRef: requiredString('Transaction reference is required'),
-  vnp_Amount: requiredString('Amount is required'),
-  vnp_ResponseCode: requiredString('Response code is required'),
-  vnp_TransactionStatus: requiredString('Transaction status is required'),
-  vnp_SecureHash: requiredString('Signature is required'),
+  vnp_TxnRef: requiredString("Transaction reference is required"),
+  vnp_Amount: requiredString("Amount is required"),
+  vnp_ResponseCode: requiredString("Response code is required"),
+  vnp_TransactionStatus: requiredString("Transaction status is required"),
+  vnp_SecureHash: requiredString("Signature is required"),
 });
 
 function gatewayConfig() {
@@ -47,7 +50,7 @@ function gatewayConfig() {
     returnUrl: env.VNP_RETURN_URL,
   };
   if (Object.values(config).some((value) => !value?.trim())) {
-    const message = 'VNP_TMN_CODE, VNP_HASH_SECRET, VNP_URL and VNP_RETURN_URL must be set.';
+    const message = "VNP_TMN_CODE, VNP_HASH_SECRET, VNP_URL and VNP_RETURN_URL must be set.";
     console.error(message);
     throw new Error(message);
   }
@@ -57,13 +60,13 @@ function gatewayConfig() {
 async function withTransaction(work) {
   const client = await pool.connect();
   try {
-    await client.query('BEGIN');
+    await client.query("BEGIN");
     const result = await work(client);
-    await client.query('COMMIT');
+    await client.query("COMMIT");
     return result;
   } catch (error) {
     try {
-      await client.query('ROLLBACK');
+      await client.query("ROLLBACK");
     } catch {
       // Preserve the original failure for the shared error handler.
     }
@@ -83,7 +86,7 @@ async function lockBooking(client, column, value) {
             to_char(makeup_start, 'HH24:MI') AS makeup_start,
             photographer_id, makeup_staff_id, room_id
      FROM bookings
-     WHERE ${column === 'id' ? 'id' : 'code'} = $1
+     WHERE ${column === "id" ? "id" : "code"} = $1
      FOR UPDATE`,
     [value],
   );
@@ -91,25 +94,30 @@ async function lockBooking(client, column, value) {
 }
 
 function assertOwner(auth, customerId) {
-  if (auth.role !== 'customer' || auth.userId !== customerId) {
-    throw new ApiError(403, 'Access denied. Only the booking owner can initiate payment');
+  if (auth.role !== "customer" || auth.userId !== customerId) {
+    throw new ApiError(403, "Access denied. Only the booking owner can initiate payment");
   }
 }
 
 // Deposit and remaining checkouts share the lookup, ownership, active-transaction and signing steps.
 async function createCheckout(client, req, now, kind) {
   const { bookingId, paymentMethod } = req.body;
-  const booking = bookingId.includes('\0') ? undefined : await lockBooking(client, 'code', bookingId);
+  const booking = bookingId.includes("\0")
+    ? undefined
+    : await lockBooking(client, "code", bookingId);
   if (!booking) throw new ApiError(404, `Booking ${bookingId} not found`);
   assertOwner(req.auth, booking.customer_id);
 
-  if (kind === 'deposit') {
-    if (booking.status !== 'Chờ cọc 30%') {
-      throw new ApiError(409, 'This booking is not waiting for a deposit');
+  if (kind === "deposit") {
+    if (booking.status !== "Chờ cọc 30%") {
+      throw new ApiError(409, "This booking is not waiting for a deposit");
     }
   } else {
     // R6: the single transition table decides whether the balance can be paid yet.
-    assertBookingTransition(await loadBookingTransitionState(client, booking.id), 'initiate_remaining');
+    assertBookingTransition(
+      await loadBookingTransitionState(client, booking.id),
+      "initiate_remaining",
+    );
   }
 
   await client.query(
@@ -124,26 +132,41 @@ async function createCheckout(client, req, now, kind) {
     [booking.id, kind],
   );
   if (blocking.length > 0) {
-    const pending = blocking.find((row) => row.status === 'pending' && row.expires_at);
+    const pending = blocking.find((row) => row.status === "pending" && row.expires_at);
     if (pending) {
-      throw new ApiError(409, `A ${kind} payment is already pending until ${toOffsetIso(pending.expires_at)}. Continue the existing payment.`);
+      throw new ApiError(
+        409,
+        `A ${kind} payment is already pending until ${toOffsetIso(pending.expires_at)}. Continue the existing payment.`,
+      );
     }
-    throw new ApiError(409, `A ${kind} payment for this booking has already been received or is being checked`);
+    throw new ApiError(
+      409,
+      `A ${kind} payment for this booking has already been received or is being checked`,
+    );
   }
 
-  const amount = kind === 'deposit' ? booking.deposit_vnd : booking.remaining_vnd;
+  const amount = kind === "deposit" ? booking.deposit_vnd : booking.remaining_vnd;
   const checkout = buildPaymentUrl({
     config: gatewayConfig(),
     clock: () => now,
     amountVnd: amount,
-    orderInfo: `${kind === 'deposit' ? 'Deposit' : 'Remaining'} ${booking.code}`,
-    ipAddr: req.ip || '127.0.0.1',
+    orderInfo: `${kind === "deposit" ? "Deposit" : "Remaining"} ${booking.code}`,
+    ipAddr: req.ip || "127.0.0.1",
   });
   await client.query(
     `INSERT INTO payments
        (txn_ref, booking_id, kind, amount_vnd, payment_method, redirect_url, expires_at, created_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-    [checkout.txnRef, booking.id, kind, amount, paymentMethod, checkout.url, checkout.expiresAt, now],
+    [
+      checkout.txnRef,
+      booking.id,
+      kind,
+      amount,
+      paymentMethod,
+      checkout.url,
+      checkout.expiresAt,
+      now,
+    ],
   );
 
   return {
@@ -151,8 +174,8 @@ async function createCheckout(client, req, now, kind) {
     bookingId: booking.code,
     type: kind,
     amount,
-    percentage: kind === 'deposit' ? DEPOSIT_PERCENTAGE : REMAINING_PERCENTAGE,
-    status: 'pending',
+    percentage: kind === "deposit" ? DEPOSIT_PERCENTAGE : REMAINING_PERCENTAGE,
+    status: "pending",
     expiresAt: checkout.expiresAt,
     redirectUrl: checkout.url,
   };
@@ -160,12 +183,12 @@ async function createCheckout(client, req, now, kind) {
 
 // vnp_PayDate is yyyyMMddHHmmss in Vietnam time; null when missing or not a real instant.
 function parsePayDate(value) {
-  const parts = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/u.exec(value ?? '');
+  const parts = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/u.exec(value ?? "");
   if (!parts) return null;
   const [, year, month, day, hour, minute, second] = parts;
   const date = new Date(`${year}-${month}-${day}T${hour}:${minute}:${second}+07:00`);
   if (Number.isNaN(date.getTime())) return null;
-  return toOffsetIso(date).replace(/\D/gu, '').startsWith(value) ? date : null;
+  return toOffsetIso(date).replace(/\D/gu, "").startsWith(value) ? date : null;
 }
 
 function checkSlot(client, booking) {
@@ -186,8 +209,8 @@ function checkSlot(client, booking) {
 async function confirmSlot(client, booking, now) {
   await client.query("UPDATE bookings SET status = 'Đã đặt lịch' WHERE id = $1", [booking.id]);
 
-  const jobs = [['photographer', booking.photographer_id]];
-  if (booking.makeup_staff_id) jobs.push(['makeup', booking.makeup_staff_id]);
+  const jobs = [["photographer", booking.photographer_id]];
+  if (booking.makeup_staff_id) jobs.push(["makeup", booking.makeup_staff_id]);
   for (const [kind, staffId] of jobs) {
     await client.query(
       `INSERT INTO staff_jobs (id, booking_id, staff_id, kind, status, updated_at)
@@ -212,16 +235,16 @@ async function confirmSlot(client, booking, now) {
 // Decides what a verified deposit result means, applying the slot when it wins.
 async function resolveOutcome(client, booking, payment, params, now) {
   const { vnp_ResponseCode: responseCode, vnp_TransactionStatus: transactionStatus } = params;
-  if (responseCode !== '00' || transactionStatus !== '00') {
-    const terminal = transactionStatus === '02' && !['00', '07'].includes(responseCode);
-    return terminal ? 'failed' : 'reconciliation_pending';
+  if (responseCode !== "00" || transactionStatus !== "00") {
+    const terminal = transactionStatus === "02" && !["00", "07"].includes(responseCode);
+    return terminal ? "failed" : "reconciliation_pending";
   }
 
   const paidAt = parsePayDate(params.vnp_PayDate);
-  if (!paidAt) return 'reconciliation_pending';
-  if (paidAt > payment.expires_at) return 'received_late';
+  if (!paidAt) return "reconciliation_pending";
+  if (paidAt > payment.expires_at) return "received_late";
 
-  return payment.kind === 'remaining'
+  return payment.kind === "remaining"
     ? resolveRemaining(client, booking)
     : resolveDeposit(client, booking, now);
 }
@@ -231,12 +254,12 @@ async function resolveOutcome(client, booking, payment, params, now) {
 async function resolveRemaining(client, booking) {
   const state = await loadBookingTransitionState(client, booking.id);
   try {
-    assertBookingTransition(state, 'confirm_remaining');
+    assertBookingTransition(state, "confirm_remaining");
   } catch (error) {
-    if (error instanceof ApiError && error.status === 409) return 'captured_extra';
+    if (error instanceof ApiError && error.status === 409) return "captured_extra";
     throw error;
   }
-  return 'paid';
+  return "paid";
 }
 
 async function resolveDeposit(client, booking, now) {
@@ -245,7 +268,7 @@ async function resolveDeposit(client, booking, now) {
      WHERE booking_id = $1 AND kind = 'deposit' AND status IN ('paid', 'paid_unapplied')`,
     [booking.id],
   );
-  if (captured.length > 0 || booking.status !== 'Chờ cọc 30%') return 'captured_extra';
+  if (captured.length > 0 || booking.status !== "Chờ cọc 30%") return "captured_extra";
 
   await lockScheduleResources(client, booking.shoot_date, [
     booking.photographer_id,
@@ -253,22 +276,22 @@ async function resolveDeposit(client, booking, now) {
     booking.room_id,
   ]);
   const slot = await checkSlot(client, booking);
-  if (slot.invalid || slot.clash) return 'paid_unapplied';
+  if (slot.invalid || slot.clash) return "paid_unapplied";
 
   await confirmSlot(client, booking, now);
-  return 'paid';
+  return "paid";
 }
 
 async function describeResult(client, bookingId, payment, alreadyApplied) {
-  const booking = await lockBooking(client, 'id', bookingId);
+  const booking = await lockBooking(client, "id", bookingId);
   const { rows } = await client.query(
     "SELECT kind FROM payments WHERE booking_id = $1 AND status = 'paid'",
     [bookingId],
   );
   const paid = new Set(rows.map((row) => row.kind));
-  let paymentStatus = 'Chưa cọc';
-  if (paid.has('deposit')) paymentStatus = 'Đã cọc 30%';
-  if (paid.has('remaining')) paymentStatus = 'Đã thanh toán đủ';
+  let paymentStatus = "Chưa cọc";
+  if (paid.has("deposit")) paymentStatus = "Đã cọc 30%";
+  if (paid.has("remaining")) paymentStatus = "Đã thanh toán đủ";
 
   const result = {
     already_applied: alreadyApplied,
@@ -282,16 +305,16 @@ async function describeResult(client, bookingId, payment, alreadyApplied) {
     booking: { id: booking.code, status: booking.status, paymentStatus },
   };
   if (alreadyApplied) result.booking.date = booking.shoot_date;
-  if (paid.has('remaining')) result.booking.selectionLocked = true;
+  if (paid.has("remaining")) result.booking.selectionLocked = true;
 
-  if (payment.status === 'failed') {
-    result.message = 'Payment cancelled or failed; you can retry.';
+  if (payment.status === "failed") {
+    result.message = "Payment cancelled or failed; you can retry.";
     result.retryable = true;
-  } else if (payment.status === 'reconciliation_pending') {
+  } else if (payment.status === "reconciliation_pending") {
     result.retryable = false;
-  } else if (payment.status === 'received_late') {
-    result.message = 'Payment was received after its deadline and was not applied to the booking.';
-  } else if (payment.status === 'paid_unapplied') {
+  } else if (payment.status === "received_late") {
+    result.message = "Payment was received after its deadline and was not applied to the booking.";
+  } else if (payment.status === "paid_unapplied") {
     const slot = await checkSlot(client, booking);
     result.slot_conflict = true;
     result.booking.unappliedDeposit = {
@@ -302,7 +325,7 @@ async function describeResult(client, bookingId, payment, alreadyApplied) {
     // The slot may be free again by the time of a replay; the deposit is still unapplied.
     result.explanation = slot.clash
       ? slot.explanation
-      : 'Đã nhận tiền cọc nhưng lịch chưa được giữ, studio sẽ liên hệ để đổi giờ hoặc xác nhận lại.';
+      : "Đã nhận tiền cọc nhưng lịch chưa được giữ, studio sẽ liên hệ để đổi giờ hoặc xác nhận lại.";
     result.suggestions = slot.suggestions ?? [];
   }
   return result;
@@ -311,32 +334,33 @@ async function describeResult(client, bookingId, payment, alreadyApplied) {
 async function applyReturn(client, req, now) {
   const params = req.body;
   const txnRef = params.vnp_TxnRef;
-  const found = txnRef.includes('\0')
+  const found = txnRef.includes("\0")
     ? undefined
-    : (await client.query('SELECT booking_id FROM payments WHERE txn_ref = $1', [txnRef])).rows[0];
-  if (!found) throw new ApiError(404, 'Transaction not found');
+    : (await client.query("SELECT booking_id FROM payments WHERE txn_ref = $1", [txnRef])).rows[0];
+  if (!found) throw new ApiError(404, "Transaction not found");
 
-  const booking = await lockBooking(client, 'id', found.booking_id);
+  const booking = await lockBooking(client, "id", found.booking_id);
   assertOwner(req.auth, booking.customer_id);
-  const { rows: [payment] } = await client.query(
-    'SELECT * FROM payments WHERE txn_ref = $1 FOR UPDATE',
-    [txnRef],
-  );
+  const {
+    rows: [payment],
+  } = await client.query("SELECT * FROM payments WHERE txn_ref = $1 FOR UPDATE", [txnRef]);
 
   if (params.vnp_Amount !== String(payment.amount_vnd * 100)) {
-    throw new ApiError(400, 'Payment amount does not match booking', {
-      vnp_Amount: 'Amount does not match expected booking amount',
+    throw new ApiError(400, "Payment amount does not match booking", {
+      vnp_Amount: "Amount does not match expected booking amount",
     });
   }
   // Expired and unresolved checkouts can still receive their first conclusive result.
-  if (!['pending', 'expired', 'reconciliation_pending'].includes(payment.status)) {
+  if (!["pending", "expired", "reconciliation_pending"].includes(payment.status)) {
     return describeResult(client, booking.id, payment, true);
   }
 
   const status = await resolveOutcome(client, booking, payment, params, now);
   if (status === payment.status) return describeResult(client, booking.id, payment, true);
 
-  const { rows: [updated] } = await client.query(
+  const {
+    rows: [updated],
+  } = await client.query(
     `UPDATE payments SET status = $1, provider_paid_at = $2, processed_at = $3
      WHERE txn_ref = $4
      RETURNING *`,
@@ -350,12 +374,14 @@ function createPaymentsRouter({ paymentClock = () => new Date() } = {}) {
   const router = Router();
 
   router.post(
-    '/deposit',
+    "/deposit",
     requireAuth,
-    validate(paymentSchema, 'body', 'Invalid payment payload'),
+    validate(paymentSchema, "body", "Invalid payment payload"),
     async (req, res, next) => {
       try {
-        const payment = await withTransaction((client) => createCheckout(client, req, paymentClock(), 'deposit'));
+        const payment = await withTransaction((client) =>
+          createCheckout(client, req, paymentClock(), "deposit"),
+        );
         return res.status(200).json({ payment });
       } catch (error) {
         return next(error);
@@ -364,12 +390,14 @@ function createPaymentsRouter({ paymentClock = () => new Date() } = {}) {
   );
 
   router.post(
-    '/remaining',
+    "/remaining",
     requireAuth,
-    validate(paymentSchema, 'body', 'Invalid payment payload'),
+    validate(paymentSchema, "body", "Invalid payment payload"),
     async (req, res, next) => {
       try {
-        const payment = await withTransaction((client) => createCheckout(client, req, paymentClock(), 'remaining'));
+        const payment = await withTransaction((client) =>
+          createCheckout(client, req, paymentClock(), "remaining"),
+        );
         return res.status(200).json({ payment });
       } catch (error) {
         return next(error);
@@ -378,15 +406,15 @@ function createPaymentsRouter({ paymentClock = () => new Date() } = {}) {
   );
 
   router.post(
-    '/vnpay/return',
+    "/vnpay/return",
     requireAuth,
-    validate(returnSchema, 'body', 'Invalid VNPay return payload'),
+    validate(returnSchema, "body", "Invalid VNPay return payload"),
     async (req, res, next) => {
       try {
         // Nothing is read or written until the signature is verified.
         if (!verifyReturn(req.body, gatewayConfig())) {
-          throw new ApiError(400, 'Invalid VNPay signature', {
-            vnp_SecureHash: 'Signature verification failed',
+          throw new ApiError(400, "Invalid VNPay signature", {
+            vnp_SecureHash: "Signature verification failed",
           });
         }
         const result = await withTransaction((client) => applyReturn(client, req, paymentClock()));

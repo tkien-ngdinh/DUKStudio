@@ -1,13 +1,13 @@
-import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { getHomePathForRole, useAuth } from '../context/AuthContext.jsx';
+import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { getHomePathForRole, useAuth } from "../context/AuthContext.jsx";
 
 export default function NotFoundPage() {
   const { isAuthenticated, user } = useAuth();
-  const homePath = isAuthenticated ? getHomePathForRole(user?.role) : '/';
+  const homePath = isAuthenticated ? getHomePathForRole(user?.role) : "/";
 
   useEffect(() => {
-    document.title = 'DUKStudio — Không tìm thấy trang (404)';
+    document.title = "DUKStudio — Không tìm thấy trang (404)";
   }, []);
 
   return (
@@ -20,7 +20,7 @@ export default function NotFoundPage() {
         </p>
         <div className="state-actions">
           <Link className="blue-cta" to={homePath}>
-            {isAuthenticated ? 'Về trang chính của tôi' : 'Về trang Dịch vụ'}
+            {isAuthenticated ? "Về trang chính của tôi" : "Về trang Dịch vụ"}
           </Link>
           {isAuthenticated && (
             <Link className="pink-cta" to="/">

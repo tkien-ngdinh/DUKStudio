@@ -1,36 +1,36 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { getHomePathForRole, useAuth } from '../context/AuthContext.jsx';
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { getHomePathForRole, useAuth } from "../context/AuthContext.jsx";
 
 const NAV_BY_ROLE = {
   visitor: [
-    { to: '/', label: 'Dịch vụ', end: true },
-    { to: '/login', label: 'Đăng nhập', end: true }
+    { to: "/", label: "Dịch vụ", end: true },
+    { to: "/login", label: "Đăng nhập", end: true },
   ],
   customer: [
-    { to: '/', label: 'Dịch vụ', end: true },
-    { to: '/chat', label: 'Tư vấn', end: true },
-    { to: '/my-bookings', label: 'Lịch chụp của tôi', end: true }
+    { to: "/", label: "Dịch vụ", end: true },
+    { to: "/chat", label: "Tư vấn", end: true },
+    { to: "/my-bookings", label: "Lịch chụp của tôi", end: true },
   ],
   admin: [
-    { to: '/admin/conversations', label: 'Hội thoại', end: false },
-    { to: '/admin/bookings', label: 'Quản lý booking', end: false },
-    { to: '/', label: 'Dịch vụ', end: true }
+    { to: "/admin/conversations", label: "Hội thoại", end: false },
+    { to: "/admin/bookings", label: "Quản lý booking", end: false },
+    { to: "/", label: "Dịch vụ", end: true },
   ],
-  staff: [{ to: '/staff/jobs', label: 'Công việc của tôi', end: true }],
-  superadmin: [{ to: '/superadmin/settings', label: 'Tài khoản & Cài đặt', end: true }]
+  staff: [{ to: "/staff/jobs", label: "Công việc của tôi", end: true }],
+  superadmin: [{ to: "/superadmin/settings", label: "Tài khoản & Cài đặt", end: true }],
 };
 
 export default function Layout({ children }) {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
 
-  const roleKey = isAuthenticated && user?.role ? user.role : 'visitor';
+  const roleKey = isAuthenticated && user?.role ? user.role : "visitor";
   const navItems = NAV_BY_ROLE[roleKey] || NAV_BY_ROLE.visitor;
-  const homePath = isAuthenticated ? getHomePathForRole(user?.role) : '/';
+  const homePath = isAuthenticated ? getHomePathForRole(user?.role) : "/";
 
   const handleLogout = () => {
     // Navigate to /login before clearing auth so ProtectedRoute does not record the old route in state.from
-    navigate('/login', { replace: true, state: null });
+    navigate("/login", { replace: true, state: null });
     void logout();
   };
 
@@ -50,7 +50,7 @@ export default function Layout({ children }) {
               key={item.to}
               to={item.to}
               end={item.end}
-              className={({ isActive }) => (isActive ? 'nav-link is-active' : 'nav-link')}
+              className={({ isActive }) => (isActive ? "nav-link is-active" : "nav-link")}
             >
               {item.label}
             </NavLink>
@@ -62,7 +62,7 @@ export default function Layout({ children }) {
             <>
               <div className="user-badge">
                 <div className="user-avatar" aria-hidden="true">
-                  <span>{(user.name || user.email || '?').slice(0, 1).toUpperCase()}</span>
+                  <span>{(user.name || user.email || "?").slice(0, 1).toUpperCase()}</span>
                   <span className="online-dot" />
                 </div>
                 <div className="user-meta">

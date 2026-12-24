@@ -1,29 +1,29 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { apiFetch } from '../api/client.js';
-import { EmptyState, ErrorState, LoadingState } from '../components/DataStates.jsx';
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { apiFetch } from "../api/client.js";
+import { EmptyState, ErrorState, LoadingState } from "../components/DataStates.jsx";
 
 /**
  * Currency formatter following project brief conventions (e.g. 1.800.000đ)
  */
 function formatVND(amount) {
-  if (typeof amount !== 'number') return '';
-  return new Intl.NumberFormat('vi-VN').format(amount) + 'đ';
+  if (typeof amount !== "number") return "";
+  return new Intl.NumberFormat("vi-VN").format(amount) + "đ";
 }
 
 /**
  * Assign package visual theme based on package identifier or sequential index
  */
-const PACKAGE_THEMES = ['package--lime', 'package--blue', 'package--pink'];
+const PACKAGE_THEMES = ["package--lime", "package--blue", "package--pink"];
 
 function resolvePackageTheme(pkgId, index) {
-  if (pkgId?.includes('premium') || pkgId?.includes('tot-nghiep')) return 'package--blue';
-  if (pkgId?.includes('ky-yeu')) return 'package--lime';
-  if (pkgId?.includes('chan-dung')) return 'package--pink';
+  if (pkgId?.includes("premium") || pkgId?.includes("tot-nghiep")) return "package--blue";
+  if (pkgId?.includes("ky-yeu")) return "package--lime";
+  if (pkgId?.includes("chan-dung")) return "package--pink";
   return PACKAGE_THEMES[index % PACKAGE_THEMES.length];
 }
 
-const PACKAGE_MARKS = ['✳', '✦', '✿', '★'];
+const PACKAGE_MARKS = ["✳", "✦", "✿", "★"];
 
 // Deduplicate concurrent /api/catalog calls across React 18 StrictMode double-mounts
 let inflightCatalogPromise = null;
@@ -35,7 +35,7 @@ function fetchCatalogOnce(force = false) {
   if (inflightCatalogPromise) {
     return inflightCatalogPromise;
   }
-  inflightCatalogPromise = apiFetch('/api/catalog').finally(() => {
+  inflightCatalogPromise = apiFetch("/api/catalog").finally(() => {
     inflightCatalogPromise = null;
   });
   return inflightCatalogPromise;
@@ -57,7 +57,7 @@ export default function HomePage() {
         setCatalog(data);
       })
       .catch((err) => {
-        setError(err?.message || 'Không thể tải danh mục dịch vụ. Vui lòng thử lại.');
+        setError(err?.message || "Không thể tải danh mục dịch vụ. Vui lòng thử lại.");
       })
       .finally(() => {
         setLoading(false);
@@ -76,7 +76,7 @@ export default function HomePage() {
       })
       .catch((err) => {
         if (!ignore) {
-          setError(err?.message || 'Không thể tải danh mục dịch vụ. Vui lòng thử lại.');
+          setError(err?.message || "Không thể tải danh mục dịch vụ. Vui lòng thử lại.");
         }
       })
       .finally(() => {
@@ -105,8 +105,8 @@ export default function HomePage() {
         <div className="hero-copy">
           <h1 id="hero-title">Lưu lại ngày ra trường</h1>
           <p>
-            Trang phục chỉn chu, ảnh chụp tự nhiên, nhận ảnh đúng hẹn. Tư vấn qua chat ngay bên
-            dưới hoặc chọn gói trước.
+            Trang phục chỉn chu, ảnh chụp tự nhiên, nhận ảnh đúng hẹn. Tư vấn qua chat ngay bên dưới
+            hoặc chọn gói trước.
           </p>
           <div className="hero-actions">
             <a className="pink-cta" href="#dich-vu">
@@ -143,7 +143,11 @@ export default function HomePage() {
       ) : (
         <div className="catalog-content">
           {/* Section: Services & Grouped Packages */}
-          <section className="section services-section" id="dich-vu" aria-labelledby="services-title">
+          <section
+            className="section services-section"
+            id="dich-vu"
+            aria-labelledby="services-title"
+          >
             <div className="section-intro">
               <p className="eyebrow">&lt; Dịch vụ &gt;</p>
               <h2 id="services-title">Dịch vụ & Gói chụp tốt nghiệp</h2>
@@ -183,7 +187,7 @@ export default function HomePage() {
                       service.packages.map((pkg, idx) => {
                         const theme = resolvePackageTheme(pkg.id, idx);
                         const mark = PACKAGE_MARKS[idx % PACKAGE_MARKS.length];
-                        const stepNum = String(idx + 1).padStart(2, '0');
+                        const stepNum = String(idx + 1).padStart(2, "0");
 
                         return (
                           <article key={pkg.id} className={`package ${theme}`}>
@@ -211,15 +215,19 @@ export default function HomePage() {
                               )}
 
                               <div className="package-deposit-info">
-                                <span>Cọc 30%: <strong>{formatVND(pkg.deposit30)}</strong></span>
-                                <span>Còn lại: <strong>{formatVND(pkg.remaining70)}</strong></span>
+                                <span>
+                                  Cọc 30%: <strong>{formatVND(pkg.deposit30)}</strong>
+                                </span>
+                                <span>
+                                  Còn lại: <strong>{formatVND(pkg.remaining70)}</strong>
+                                </span>
                               </div>
                             </div>
 
                             <div className="package-bottom">
                               <p className="package-price">
                                 Từ <strong>{formatVND(pkg.price)}</strong>
-                                {service.unit === 'người' ? <small>/người</small> : ''}
+                                {service.unit === "người" ? <small>/người</small> : ""}
                               </p>
                               <Link
                                 to="/chat"
@@ -279,11 +287,7 @@ export default function HomePage() {
           </section>
 
           {/* Section: Sample Photos (No real people photos - abstract illustration placeholder) */}
-          <section
-            className="section samples-section"
-            id="anh-mau"
-            aria-labelledby="samples-title"
-          >
+          <section className="section samples-section" id="anh-mau" aria-labelledby="samples-title">
             <div className="section-intro">
               <p className="eyebrow">&lt; Portfolio &gt;</p>
               <h2 id="samples-title">Ảnh mẫu & Concept thực hiện</h2>
@@ -331,7 +335,9 @@ export default function HomePage() {
                           className="sample-image"
                           src={photo.url}
                           alt={photo.description || photo.title}
-                          onError={({ currentTarget }) => { currentTarget.hidden = true; }}
+                          onError={({ currentTarget }) => {
+                            currentTarget.hidden = true;
+                          }}
                         />
                       )}
                       <span className="sample-category-tag">{photo.category}</span>
@@ -356,7 +362,8 @@ export default function HomePage() {
               <p className="eyebrow">&lt; Đánh giá &gt;</p>
               <h2 id="reviews-title">Cảm nhận từ khách hàng</h2>
               <p className="section-microcopy">
-                Phản hồi chân thực từ các bạn học sinh, sinh viên đã trải nghiệm dịch vụ tại DUKStudio.
+                Phản hồi chân thực từ các bạn học sinh, sinh viên đã trải nghiệm dịch vụ tại
+                DUKStudio.
               </p>
             </div>
 
@@ -381,8 +388,8 @@ export default function HomePage() {
                           aria-label={`Đánh giá ${starCount} trên 5 sao`}
                         >
                           <span className="review-stars" aria-hidden="true">
-                            {'★'.repeat(starCount)}
-                            {'☆'.repeat(emptyStars)}
+                            {"★".repeat(starCount)}
+                            {"☆".repeat(emptyStars)}
                           </span>
                         </div>
                       </div>

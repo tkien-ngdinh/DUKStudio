@@ -1,20 +1,15 @@
-'use strict';
+"use strict";
 
-const { randomUUID } = require('node:crypto');
-const { Router } = require('express');
-const { z } = require('zod');
-const clock = require('../config/clock');
-const pool = require('../db/pool');
-const { requireAuth, requireRole } = require('../middleware/auth');
-const { ApiError } = require('../middleware/error');
-const { validate } = require('../middleware/validate');
+const { randomUUID } = require("node:crypto");
+const { Router } = require("express");
+const { z } = require("zod");
+const clock = require("../config/clock");
+const pool = require("../db/pool");
+const { requireAuth, requireRole } = require("../middleware/auth");
+const { ApiError } = require("../middleware/error");
+const { validate } = require("../middleware/validate");
 
-const ALLOWED_STATUSES = new Set([
-  'Chưa trả lời',
-  'Đang tư vấn',
-  'Đã chốt lịch',
-  'Hoàn thành',
-]);
+const ALLOWED_STATUSES = new Set(["Chưa trả lời", "Đang tư vấn", "Đã chốt lịch", "Hoàn thành"]);
 
 const PG_INT4_MAX = 2147483647;
 
@@ -29,7 +24,7 @@ function parseTimeRange(value) {
   if (!match) return null;
   const [, start, end] = match;
   const isValidClock = (t) => {
-    const [hh, mm] = t.split(':').map(Number);
+    const [hh, mm] = t.split(":").map(Number);
     return hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59;
   };
   if (!isValidClock(start) || !isValidClock(end) || start >= end) return null;
@@ -46,73 +41,73 @@ function isValidTime(value) {
 
 function normalizeOptionalString(value) {
   if (value === undefined || value === null) return null;
-  if (typeof value !== 'string') return value;
+  if (typeof value !== "string") return value;
   const trimmed = value.trim();
   return trimmed.length === 0 ? null : trimmed;
 }
 
 const createConversationSchema = z.object({
-  packageId: z.string({ error: 'Package ID is required' }).trim().min(1, 'Package ID is required'),
+  packageId: z.string({ error: "Package ID is required" }).trim().min(1, "Package ID is required"),
   preferredDate: z
-    .string({ error: 'Preferred shoot date is required' })
+    .string({ error: "Preferred shoot date is required" })
     .trim()
-    .min(1, 'Preferred shoot date is required')
-    .refine(isValidCalendarDate, 'Preferred shoot date must be YYYY-MM-DD'),
-  message: z.string({ error: 'Inquiry message is required' }).trim().min(1, 'Inquiry message is required'),
+    .min(1, "Preferred shoot date is required")
+    .refine(isValidCalendarDate, "Preferred shoot date must be YYYY-MM-DD"),
+  message: z
+    .string({ error: "Inquiry message is required" })
+    .trim()
+    .min(1, "Inquiry message is required"),
   preferredTime: z
     .string()
     .trim()
-    .refine((val) => val === '' || isValidTime(val), 'Preferred time must be HH:MM')
+    .refine((val) => val === "" || isValidTime(val), "Preferred time must be HH:MM")
     .optional(),
   extras: z.array(z.string().trim().min(1)).optional().default([]),
   participantCount: z
     .number()
-    .int('Participant count must be an integer')
-    .positive('Participant count must be a positive integer')
-    .max(PG_INT4_MAX, 'Participant count is out of range')
+    .int("Participant count must be an integer")
+    .positive("Participant count must be a positive integer")
+    .max(PG_INT4_MAX, "Participant count is out of range")
     .nullable()
     .optional(),
   notes: z.string().trim().nullable().optional(),
 });
 
 const sendMessageSchema = z.object({
-  text: z.string({ error: 'Message text is required' }).trim().min(1, 'Message text is required'),
+  text: z.string({ error: "Message text is required" }).trim().min(1, "Message text is required"),
 });
 
 const proposeTimeSchema = z.object({
   date: z
-    .string({ error: 'Shoot date is required' })
+    .string({ error: "Shoot date is required" })
     .trim()
-    .min(1, 'Shoot date is required')
-    .refine(isValidCalendarDate, 'Shoot date must be YYYY-MM-DD'),
+    .min(1, "Shoot date is required")
+    .refine(isValidCalendarDate, "Shoot date must be YYYY-MM-DD"),
   makeup: z
     .union([z.string(), z.null()])
     .optional()
     .transform(normalizeOptionalString)
-    .refine((val) => val === null || parseTimeRange(val) !== null, 'Makeup timeslot must be HH:MM - HH:MM'),
+    .refine(
+      (val) => val === null || parseTimeRange(val) !== null,
+      "Makeup timeslot must be HH:MM - HH:MM",
+    ),
   shoot: z
-    .string({ error: 'Shoot timeslot is required' })
+    .string({ error: "Shoot timeslot is required" })
     .trim()
-    .min(1, 'Shoot timeslot is required')
-    .refine((val) => parseTimeRange(val) !== null, 'Shoot timeslot must be HH:MM - HH:MM'),
-  room: z
-    .union([z.string(), z.null()])
-    .optional()
-    .transform(normalizeOptionalString),
-  photographerId: z
-    .union([z.string(), z.null()])
-    .optional()
-    .transform(normalizeOptionalString),
-  makeupStaffId: z
-    .union([z.string(), z.null()])
-    .optional()
-    .transform(normalizeOptionalString),
+    .min(1, "Shoot timeslot is required")
+    .refine((val) => parseTimeRange(val) !== null, "Shoot timeslot must be HH:MM - HH:MM"),
+  room: z.union([z.string(), z.null()]).optional().transform(normalizeOptionalString),
+  photographerId: z.union([z.string(), z.null()]).optional().transform(normalizeOptionalString),
+  makeupStaffId: z.union([z.string(), z.null()]).optional().transform(normalizeOptionalString),
   text: z.string().trim().optional(),
 });
 
 const respondProposalSchema = z.object({
-  proposalId: z.string({ error: 'Proposal ID is required' }).trim().min(1, 'Proposal ID is required'),
-  decision: z.enum(['accept', 'decline'], {
+  proposalId: z
+    .string({ error: "Proposal ID is required" })
+    .trim()
+    .min(1, "Proposal ID is required"),
+  decision: z.enum(["accept", "decline"], {
     error: "Decision must be either 'accept' or 'decline'",
   }),
 });
@@ -120,7 +115,7 @@ const respondProposalSchema = z.object({
 async function safeRollback(client) {
   if (!client) return;
   try {
-    await client.query('ROLLBACK');
+    await client.query("ROLLBACK");
   } catch {
     // Preserve the original failure for the shared error handler.
   }
@@ -128,10 +123,10 @@ async function safeRollback(client) {
 
 async function nextMessageId(client, conversationId) {
   const { rows } = await client.query(
-    'SELECT count(*)::int AS count FROM messages WHERE conversation_id = $1',
+    "SELECT count(*)::int AS count FROM messages WHERE conversation_id = $1",
     [conversationId],
   );
-  const seq = String(rows[0].count + 1).padStart(6, '0');
+  const seq = String(rows[0].count + 1).padStart(6, "0");
   return `m-z-${seq}-${randomUUID().slice(0, 8)}`;
 }
 
@@ -142,7 +137,7 @@ async function nextProposalId(client) {
      FROM proposals`,
   );
   const seq = rows[0].max_seq + 1;
-  return `prop-${String(seq).padStart(2, '0')}`;
+  return `prop-${String(seq).padStart(2, "0")}`;
 }
 
 function formatProposal(row) {
@@ -160,11 +155,11 @@ function formatProposal(row) {
 }
 
 function formatMessage(row, proposalMap) {
-  const isAdmin = row.sender_role === 'admin' || row.sender_id === null;
+  const isAdmin = row.sender_role === "admin" || row.sender_id === null;
   const formatted = {
     id: row.id,
-    sender: isAdmin ? 'admin' : 'customer',
-    senderName: isAdmin ? 'DUKStudio' : row.sender_name,
+    sender: isAdmin ? "admin" : "customer",
+    senderName: isAdmin ? "DUKStudio" : row.sender_name,
     text: row.body,
     timestamp: row.created_at.toISOString(),
   };
@@ -197,7 +192,7 @@ async function fetchConversationDetail(client, conversationId) {
   const conv = convResult.rows[0];
 
   const extrasResult = await client.query(
-    'SELECT extra_id FROM conversation_extras WHERE conversation_id = $1 ORDER BY extra_id ASC',
+    "SELECT extra_id FROM conversation_extras WHERE conversation_id = $1 ORDER BY extra_id ASC",
     [conversationId],
   );
   const proposalsResult = await client.query(
@@ -235,20 +230,20 @@ async function fetchConversationDetail(client, conversationId) {
   const proposals = proposalsResult.rows.map(formatProposal);
   const proposalMap = new Map(proposals.map((p) => [p.id, p]));
   const messages = messagesResult.rows.map((m) => formatMessage(m, proposalMap));
-  const lastMessageAt = messages.length > 0
-    ? messages[messages.length - 1].timestamp
-    : conv.created_at.toISOString();
+  const lastMessageAt =
+    messages.length > 0 ? messages[messages.length - 1].timestamp : conv.created_at.toISOString();
 
-  const request = conv.package_id === null
-    ? null
-    : {
-      packageId: conv.package_id,
-      preferredDate: conv.preferred_date,
-      preferredTime: conv.preferred_time ?? null,
-      extras: extrasResult.rows.map((r) => r.extra_id),
-      notes: conv.notes ?? null,
-      participantCount: conv.participant_count ?? null,
-    };
+  const request =
+    conv.package_id === null
+      ? null
+      : {
+          packageId: conv.package_id,
+          preferredDate: conv.preferred_date,
+          preferredTime: conv.preferred_time ?? null,
+          extras: extrasResult.rows.map((r) => r.extra_id),
+          notes: conv.notes ?? null,
+          participantCount: conv.participant_count ?? null,
+        };
 
   return {
     id: conv.id,
@@ -267,8 +262,10 @@ async function listConversations(req, res, next) {
   try {
     let statusFilter = null;
     if (req.query.status !== undefined) {
-      if (typeof req.query.status !== 'string' || !ALLOWED_STATUSES.has(req.query.status.trim())) {
-        return next(new ApiError(400, 'Invalid status filter', { status: 'Invalid conversation status' }));
+      if (typeof req.query.status !== "string" || !ALLOWED_STATUSES.has(req.query.status.trim())) {
+        return next(
+          new ApiError(400, "Invalid status filter", { status: "Invalid conversation status" }),
+        );
       }
       statusFilter = req.query.status.trim();
     }
@@ -276,7 +273,7 @@ async function listConversations(req, res, next) {
     const conditions = [];
     const params = [];
 
-    if (req.auth.role === 'customer') {
+    if (req.auth.role === "customer") {
       params.push(req.auth.userId);
       conditions.push(`c.customer_id = $${params.length}`);
     }
@@ -285,7 +282,7 @@ async function listConversations(req, res, next) {
       conditions.push(`c.status = $${params.length}`);
     }
 
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
     const result = await pool.query(
       `SELECT c.id,
               c.customer_id,
@@ -316,15 +313,16 @@ async function listConversations(req, res, next) {
       status: row.status,
       lastMessageAt: row.last_message_at.toISOString(),
       bookingId: row.booking_code ?? null,
-      request: row.package_id === null
-        ? null
-        : {
-          packageId: row.package_id,
-          preferredDate: row.preferred_date,
-          preferredTime: row.preferred_time ?? null,
-          notes: row.notes ?? null,
-          participantCount: row.participant_count ?? null,
-        },
+      request:
+        row.package_id === null
+          ? null
+          : {
+              packageId: row.package_id,
+              preferredDate: row.preferred_date,
+              preferredTime: row.preferred_time ?? null,
+              notes: row.notes ?? null,
+              participantCount: row.participant_count ?? null,
+            },
     }));
 
     return res.json({ conversations });
@@ -335,19 +333,20 @@ async function listConversations(req, res, next) {
 
 async function getConversation(req, res, next) {
   try {
-    if (req.params.id.includes('\0')) {
+    if (req.params.id.includes("\0")) {
       return next(new ApiError(404, `Conversation ${req.params.id} not found`));
     }
     // Check conversation ownership before fetching messages and proposals.
-    const accessRes = await pool.query(
-      'SELECT id, customer_id FROM conversations WHERE id = $1',
-      [req.params.id],
-    );
+    const accessRes = await pool.query("SELECT id, customer_id FROM conversations WHERE id = $1", [
+      req.params.id,
+    ]);
     if (accessRes.rowCount === 0) {
       return next(new ApiError(404, `Conversation ${req.params.id} not found`));
     }
-    if (req.auth.role === 'customer' && accessRes.rows[0].customer_id !== req.auth.userId) {
-      return next(new ApiError(403, 'Access denied. You are not authorized to view this conversation'));
+    if (req.auth.role === "customer" && accessRes.rows[0].customer_id !== req.auth.userId) {
+      return next(
+        new ApiError(403, "Access denied. You are not authorized to view this conversation"),
+      );
     }
 
     const conversation = await fetchConversationDetail(pool, req.params.id);
@@ -365,41 +364,49 @@ async function createConversation(req, res, next) {
   let client;
   try {
     client = await pool.connect();
-    await client.query('BEGIN');
+    await client.query("BEGIN");
 
-    const { packageId, preferredDate, message, preferredTime, extras, participantCount, notes } = req.body;
+    const { packageId, preferredDate, message, preferredTime, extras, participantCount, notes } =
+      req.body;
     const pkgResult = await client.query(
-      'SELECT id, price_vnd, price_unit FROM packages WHERE id = $1',
+      "SELECT id, price_vnd, price_unit FROM packages WHERE id = $1",
       [packageId],
     );
     if (pkgResult.rowCount === 0) {
       await safeRollback(client);
-      return next(new ApiError(400, 'Invalid conversation payload', { packageId: 'Unknown package ID' }));
+      return next(
+        new ApiError(400, "Invalid conversation payload", { packageId: "Unknown package ID" }),
+      );
     }
     const pkg = pkgResult.rows[0];
-    if (pkg.price_unit === 'người') {
+    if (pkg.price_unit === "người") {
       if (participantCount === undefined || participantCount === null) {
         await safeRollback(client);
-        return next(new ApiError(400, 'Invalid conversation payload', {
-          participantCount: 'Participant count is required for per-person packages',
-        }));
+        return next(
+          new ApiError(400, "Invalid conversation payload", {
+            participantCount: "Participant count is required for per-person packages",
+          }),
+        );
       }
       if (pkg.price_vnd * participantCount > PG_INT4_MAX) {
         await safeRollback(client);
-        return next(new ApiError(400, 'Invalid conversation payload', {
-          participantCount: 'Participant count exceeds maximum supported booking total',
-        }));
+        return next(
+          new ApiError(400, "Invalid conversation payload", {
+            participantCount: "Participant count exceeds maximum supported booking total",
+          }),
+        );
       }
     }
 
     if (extras.length > 0) {
-      const extrasResult = await client.query(
-        'SELECT id FROM extras WHERE id = ANY($1::text[])',
-        [extras],
-      );
+      const extrasResult = await client.query("SELECT id FROM extras WHERE id = ANY($1::text[])", [
+        extras,
+      ]);
       if (extrasResult.rowCount !== new Set(extras).size) {
         await safeRollback(client);
-        return next(new ApiError(400, 'Invalid conversation payload', { extras: 'Unknown extra ID' }));
+        return next(
+          new ApiError(400, "Invalid conversation payload", { extras: "Unknown extra ID" }),
+        );
       }
     }
 
@@ -418,14 +425,14 @@ async function createConversation(req, res, next) {
     let latestHasBooking = false;
     if (latest) {
       const bookingCheck = await client.query(
-        'SELECT id FROM bookings WHERE conversation_id = $1',
+        "SELECT id FROM bookings WHERE conversation_id = $1",
         [latest.id],
       );
       latestHasBooking = bookingCheck.rowCount > 0;
     }
     let conversationId;
 
-    if (latest && latest.status !== 'Hoàn thành' && !latestHasBooking) {
+    if (latest && latest.status !== "Hoàn thành" && !latestHasBooking) {
       conversationId = latest.id;
       await client.query(
         `UPDATE conversations
@@ -436,9 +443,18 @@ async function createConversation(req, res, next) {
              notes = $5,
              status = 'Chưa trả lời'
          WHERE id = $6`,
-        [packageId, preferredDate, preferredTime || null, participantCount ?? null, notes ?? null, conversationId],
+        [
+          packageId,
+          preferredDate,
+          preferredTime || null,
+          participantCount ?? null,
+          notes ?? null,
+          conversationId,
+        ],
       );
-      await client.query('DELETE FROM conversation_extras WHERE conversation_id = $1', [conversationId]);
+      await client.query("DELETE FROM conversation_extras WHERE conversation_id = $1", [
+        conversationId,
+      ]);
       await client.query(
         "UPDATE proposals SET status = 'replaced' WHERE conversation_id = $1 AND status IN ('pending', 'agreed', 'declined')",
         [conversationId],
@@ -465,7 +481,7 @@ async function createConversation(req, res, next) {
 
     for (const extraId of new Set(extras)) {
       await client.query(
-        'INSERT INTO conversation_extras (conversation_id, extra_id) VALUES ($1, $2)',
+        "INSERT INTO conversation_extras (conversation_id, extra_id) VALUES ($1, $2)",
         [conversationId, extraId],
       );
     }
@@ -478,8 +494,9 @@ async function createConversation(req, res, next) {
     );
 
     const conversation = await fetchConversationDetail(client, conversationId);
-    const { proposals: _proposals, ...conversationWithoutProposals } = conversation;
-    await client.query('COMMIT');
+    const conversationWithoutProposals = { ...conversation };
+    delete conversationWithoutProposals.proposals;
+    await client.query("COMMIT");
     return res.status(201).json({ conversation: conversationWithoutProposals });
   } catch (error) {
     await safeRollback(client);
@@ -490,13 +507,13 @@ async function createConversation(req, res, next) {
 }
 
 async function sendMessage(req, res, next) {
-  if (req.params.id.includes('\0')) {
+  if (req.params.id.includes("\0")) {
     return next(new ApiError(404, `Conversation ${req.params.id} not found`));
   }
   let client;
   try {
     client = await pool.connect();
-    await client.query('BEGIN');
+    await client.query("BEGIN");
 
     const convResult = await client.query(
       `SELECT id, customer_id, status
@@ -511,14 +528,16 @@ async function sendMessage(req, res, next) {
     }
 
     const conv = convResult.rows[0];
-    if (req.auth.role === 'customer' && conv.customer_id !== req.auth.userId) {
+    if (req.auth.role === "customer" && conv.customer_id !== req.auth.userId) {
       await safeRollback(client);
-      return next(new ApiError(403, 'Access denied. You are not authorized to message this conversation'));
+      return next(
+        new ApiError(403, "Access denied. You are not authorized to message this conversation"),
+      );
     }
 
     const now = clock.now();
 
-    if (req.auth.role === 'customer' && conv.status === 'Hoàn thành') {
+    if (req.auth.role === "customer" && conv.status === "Hoàn thành") {
       const newConversationId = `c-${randomUUID()}`;
       await client.query(
         `INSERT INTO conversations (id, customer_id, status, created_at)
@@ -534,15 +553,14 @@ async function sendMessage(req, res, next) {
       );
 
       const conversation = await fetchConversationDetail(client, newConversationId);
-      await client.query('COMMIT');
+      await client.query("COMMIT");
       return res.status(201).json({ conversation });
     }
 
-    if (req.auth.role === 'admin' && conv.status === 'Chưa trả lời') {
-      await client.query(
-        "UPDATE conversations SET status = 'Đang tư vấn' WHERE id = $1",
-        [conv.id],
-      );
+    if (req.auth.role === "admin" && conv.status === "Chưa trả lời") {
+      await client.query("UPDATE conversations SET status = 'Đang tư vấn' WHERE id = $1", [
+        conv.id,
+      ]);
     }
 
     const messageId = await nextMessageId(client, conv.id);
@@ -552,16 +570,18 @@ async function sendMessage(req, res, next) {
       [messageId, conv.id, req.auth.userId, req.body.text, now],
     );
 
-    const userResult = await client.query('SELECT name, role FROM users WHERE id = $1', [req.auth.userId]);
+    const userResult = await client.query("SELECT name, role FROM users WHERE id = $1", [
+      req.auth.userId,
+    ]);
     const sender = userResult.rows[0];
-    await client.query('COMMIT');
+    await client.query("COMMIT");
 
-    const isAdmin = sender.role === 'admin';
+    const isAdmin = sender.role === "admin";
     return res.status(201).json({
       message: {
         id: messageId,
-        sender: isAdmin ? 'admin' : 'customer',
-        senderName: isAdmin ? 'DUKStudio' : sender.name,
+        sender: isAdmin ? "admin" : "customer",
+        senderName: isAdmin ? "DUKStudio" : sender.name,
         text: req.body.text,
         timestamp: now.toISOString(),
       },
@@ -575,13 +595,13 @@ async function sendMessage(req, res, next) {
 }
 
 async function proposeTime(req, res, next) {
-  if (req.params.id.includes('\0')) {
+  if (req.params.id.includes("\0")) {
     return next(new ApiError(404, `Conversation ${req.params.id} not found`));
   }
   let client;
   try {
     client = await pool.connect();
-    await client.query('BEGIN');
+    await client.query("BEGIN");
 
     const convResult = await client.query(
       `SELECT c.id,
@@ -602,23 +622,30 @@ async function proposeTime(req, res, next) {
 
     const conv = convResult.rows[0];
     const bookingCheck = await client.query(
-      'SELECT code FROM bookings WHERE conversation_id = $1',
+      "SELECT code FROM bookings WHERE conversation_id = $1",
       [conv.id],
     );
-    if (conv.status === 'Hoàn thành' || bookingCheck.rowCount > 0) {
+    if (conv.status === "Hoàn thành" || bookingCheck.rowCount > 0) {
       await safeRollback(client);
-      return next(new ApiError(409, 'Cannot propose a new time for a booked or completed conversation'));
+      return next(
+        new ApiError(409, "Cannot propose a new time for a booked or completed conversation"),
+      );
     }
     if (conv.package_id === null) {
       await safeRollback(client);
-      return next(new ApiError(409, 'Cannot propose a shoot time for a conversation without a booking request'));
+      return next(
+        new ApiError(
+          409,
+          "Cannot propose a shoot time for a conversation without a booking request",
+        ),
+      );
     }
 
     const parsed = proposeTimeSchema.safeParse(req.body);
     const fieldErrors = {};
     if (!parsed.success) {
       for (const { path, message } of parsed.error.issues) {
-        const key = path.join('.') || 'body';
+        const key = path.join(".") || "body";
         if (!fieldErrors[key]) fieldErrors[key] = message;
       }
     }
@@ -629,15 +656,15 @@ async function proposeTime(req, res, next) {
     const rawRoom = normalizeOptionalString(req.body?.room);
 
     if (requiresMakeup && !fieldErrors.makeup && !rawMakeup) {
-      fieldErrors.makeup = 'Makeup timeslot is required';
+      fieldErrors.makeup = "Makeup timeslot is required";
     }
     if (requiresRoom && !fieldErrors.room && !rawRoom) {
-      fieldErrors.room = 'Studio room is required';
+      fieldErrors.room = "Studio room is required";
     }
 
     if (Object.keys(fieldErrors).length > 0) {
       await safeRollback(client);
-      return next(new ApiError(400, 'Invalid proposal payload', fieldErrors));
+      return next(new ApiError(400, "Invalid proposal payload", fieldErrors));
     }
 
     const data = parsed.data;
@@ -645,12 +672,12 @@ async function proposeTime(req, res, next) {
     let room = null;
     if (data.room) {
       const roomResult = await client.query(
-        'SELECT id, name FROM rooms WHERE id = $1 OR name = $1 LIMIT 1',
+        "SELECT id, name FROM rooms WHERE id = $1 OR name = $1 LIMIT 1",
         [data.room],
       );
       if (roomResult.rowCount === 0) {
         await safeRollback(client);
-        return next(new ApiError(400, 'Invalid proposal payload', { room: 'Unknown studio room' }));
+        return next(new ApiError(400, "Invalid proposal payload", { room: "Unknown studio room" }));
       }
       room = roomResult.rows[0];
     }
@@ -676,7 +703,7 @@ async function proposeTime(req, res, next) {
     }
     if (Object.keys(staffErrors).length > 0) {
       await safeRollback(client);
-      return next(new ApiError(400, 'Invalid proposal payload', staffErrors));
+      return next(new ApiError(400, "Invalid proposal payload", staffErrors));
     }
 
     const makeupRange = data.makeup ? parseTimeRange(data.makeup) : null;
@@ -710,17 +737,19 @@ async function proposeTime(req, res, next) {
       ],
     );
 
-    await client.query(
-      "UPDATE conversations SET status = 'Đang tư vấn' WHERE id = $1",
-      [req.params.id],
-    );
+    await client.query("UPDATE conversations SET status = 'Đang tư vấn' WHERE id = $1", [
+      req.params.id,
+    ]);
 
     const summaryParts = [];
     if (makeupRange) summaryParts.push(`makeup ${makeupRange.start} - ${makeupRange.end}`);
-    summaryParts.push(`chụp ${shootRange.start} - ${shootRange.end}${room ? ` (${room.name})` : ''}`);
-    const messageText = data.text && data.text.length > 0
-      ? data.text
-      : `Studio đề xuất lịch chụp: ${summaryParts.join(' và ')} ngày ${data.date}.`;
+    summaryParts.push(
+      `chụp ${shootRange.start} - ${shootRange.end}${room ? ` (${room.name})` : ""}`,
+    );
+    const messageText =
+      data.text && data.text.length > 0
+        ? data.text
+        : `Studio đề xuất lịch chụp: ${summaryParts.join(" và ")} ngày ${data.date}.`;
     const messageId = await nextMessageId(client, req.params.id);
 
     await client.query(
@@ -729,7 +758,7 @@ async function proposeTime(req, res, next) {
       [messageId, req.params.id, req.auth.userId, proposalId, messageText, now],
     );
 
-    await client.query('COMMIT');
+    await client.query("COMMIT");
 
     const proposal = formatProposal({
       id: proposalId,
@@ -741,15 +770,15 @@ async function proposeTime(req, res, next) {
       room_name: room ? room.name : null,
       photographer_id: data.photographerId ?? null,
       makeup_staff_id: data.makeupStaffId ?? null,
-      status: 'pending',
+      status: "pending",
     });
 
     return res.status(200).json({
       proposal,
       message: {
         id: messageId,
-        sender: 'admin',
-        senderName: 'DUKStudio',
+        sender: "admin",
+        senderName: "DUKStudio",
         text: messageText,
         timestamp: now.toISOString(),
         proposal,
@@ -764,16 +793,16 @@ async function proposeTime(req, res, next) {
 }
 
 async function respondProposal(req, res, next) {
-  if (req.params.id.includes('\0')) {
+  if (req.params.id.includes("\0")) {
     return next(new ApiError(404, `Conversation ${req.params.id} not found`));
   }
   let client;
   try {
     client = await pool.connect();
-    await client.query('BEGIN');
+    await client.query("BEGIN");
 
     const convResult = await client.query(
-      'SELECT id, customer_id FROM conversations WHERE id = $1 FOR UPDATE',
+      "SELECT id, customer_id FROM conversations WHERE id = $1 FOR UPDATE",
       [req.params.id],
     );
     if (convResult.rowCount === 0) {
@@ -784,17 +813,21 @@ async function respondProposal(req, res, next) {
     const conv = convResult.rows[0];
     if (conv.customer_id !== req.auth.userId) {
       await safeRollback(client);
-      return next(new ApiError(403, 'Access denied. Only the customer who owns this conversation can respond to the proposal'));
+      return next(
+        new ApiError(
+          403,
+          "Access denied. Only the customer who owns this conversation can respond to the proposal",
+        ),
+      );
     }
 
     const parsed = respondProposalSchema.safeParse(req.body);
     if (!parsed.success) {
       await safeRollback(client);
-      const fields = Object.fromEntries(parsed.error.issues.map(({ path, message }) => [
-        path.join('.') || 'body',
-        message,
-      ]));
-      return next(new ApiError(400, 'Invalid proposal response', fields));
+      const fields = Object.fromEntries(
+        parsed.error.issues.map(({ path, message }) => [path.join(".") || "body", message]),
+      );
+      return next(new ApiError(400, "Invalid proposal response", fields));
     }
     const { proposalId, decision } = parsed.data;
 
@@ -816,31 +849,39 @@ async function respondProposal(req, res, next) {
       [proposalId, req.params.id],
     );
 
-    if (propResult.rowCount === 0 || propResult.rows[0].status !== 'pending') {
+    if (propResult.rowCount === 0 || propResult.rows[0].status !== "pending") {
       await safeRollback(client);
-      return next(new ApiError(409, 'This proposal is no longer the latest pending proposal'));
+      return next(new ApiError(409, "This proposal is no longer the latest pending proposal"));
     }
 
-    const accepted = decision === 'accept';
-    const nextProposalStatus = accepted ? 'agreed' : 'declined';
-    const nextConversationStatus = accepted ? 'Đã chốt lịch' : 'Đang tư vấn';
+    const accepted = decision === "accept";
+    const nextProposalStatus = accepted ? "agreed" : "declined";
+    const nextConversationStatus = accepted ? "Đã chốt lịch" : "Đang tư vấn";
     const replyText = accepted
-      ? 'Dạ em đồng ý lịch này ạ!'
-      : 'Khung giờ này em bận mất rồi, studio còn giờ nào khác không ạ?';
+      ? "Dạ em đồng ý lịch này ạ!"
+      : "Khung giờ này em bận mất rồi, studio còn giờ nào khác không ạ?";
     const now = clock.now();
     const messageId = await nextMessageId(client, req.params.id);
 
-    await client.query('UPDATE proposals SET status = $1 WHERE id = $2', [nextProposalStatus, proposalId]);
-    await client.query('UPDATE conversations SET status = $1 WHERE id = $2', [nextConversationStatus, req.params.id]);
+    await client.query("UPDATE proposals SET status = $1 WHERE id = $2", [
+      nextProposalStatus,
+      proposalId,
+    ]);
+    await client.query("UPDATE conversations SET status = $1 WHERE id = $2", [
+      nextConversationStatus,
+      req.params.id,
+    ]);
     await client.query(
       `INSERT INTO messages (id, conversation_id, sender_id, body, created_at)
        VALUES ($1, $2, $3, $4, $5)`,
       [messageId, req.params.id, req.auth.userId, replyText, now],
     );
 
-    const userResult = await client.query('SELECT name FROM users WHERE id = $1', [req.auth.userId]);
+    const userResult = await client.query("SELECT name FROM users WHERE id = $1", [
+      req.auth.userId,
+    ]);
     const customerName = userResult.rows[0].name;
-    await client.query('COMMIT');
+    await client.query("COMMIT");
 
     const proposalRow = { ...propResult.rows[0], status: nextProposalStatus };
     return res.status(200).json({
@@ -848,7 +889,7 @@ async function respondProposal(req, res, next) {
       proposal: formatProposal(proposalRow),
       message: {
         id: messageId,
-        sender: 'customer',
+        sender: "customer",
         senderName: customerName,
         text: replyText,
         timestamp: now.toISOString(),
@@ -865,34 +906,24 @@ async function respondProposal(req, res, next) {
 function createConversationsRouter() {
   const router = Router();
 
-  router.get('/', requireAuth, requireRole('customer', 'admin'), listConversations);
+  router.get("/", requireAuth, requireRole("customer", "admin"), listConversations);
   router.post(
-    '/',
+    "/",
     requireAuth,
-    requireRole('customer'),
-    validate(createConversationSchema, 'body', 'Invalid conversation payload'),
+    requireRole("customer"),
+    validate(createConversationSchema, "body", "Invalid conversation payload"),
     createConversation,
   );
-  router.get('/:id', requireAuth, requireRole('customer', 'admin'), getConversation);
+  router.get("/:id", requireAuth, requireRole("customer", "admin"), getConversation);
   router.post(
-    '/:id/messages',
+    "/:id/messages",
     requireAuth,
-    requireRole('customer', 'admin'),
-    validate(sendMessageSchema, 'body', 'Invalid message payload'),
+    requireRole("customer", "admin"),
+    validate(sendMessageSchema, "body", "Invalid message payload"),
     sendMessage,
   );
-  router.post(
-    '/:id/propose-time',
-    requireAuth,
-    requireRole('admin'),
-    proposeTime,
-  );
-  router.post(
-    '/:id/respond-proposal',
-    requireAuth,
-    requireRole('customer'),
-    respondProposal,
-  );
+  router.post("/:id/propose-time", requireAuth, requireRole("admin"), proposeTime);
+  router.post("/:id/respond-proposal", requireAuth, requireRole("customer"), respondProposal);
 
   return router;
 }

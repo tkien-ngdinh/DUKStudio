@@ -1,20 +1,20 @@
-'use strict';
+"use strict";
 
-const assert = require('node:assert/strict');
-const { beforeEach, test } = require('node:test');
-const pool = require('../src/db/pool');
-const { resetDb, startApp } = require('./helpers');
+const assert = require("node:assert/strict");
+const { beforeEach, test } = require("node:test");
+const pool = require("../src/db/pool");
+const { resetDb, startApp } = require("./helpers");
 
-const seedDay = '2026-10-24';
-const otherDay = '2026-10-25';
-const approvedKhoaId = 'u-staff3';
+const seedDay = "2026-10-24";
+const otherDay = "2026-10-25";
+const approvedKhoaId = "u-staff3";
 const schedulePath = (date) => `/schedule?${new URLSearchParams({ date })}`;
 
 beforeEach(() => resetDb());
 
-test('daily schedule loads only the requested day with Admin access', async (t) => {
+test("daily schedule loads only the requested day with Admin access", async (t) => {
   const { api, login } = await startApp(t);
-  const [thao, linh, tuan] = await Promise.all([login('thao'), login('linh'), login('tuan')]);
+  const [thao, linh, tuan] = await Promise.all([login("thao"), login("linh"), login("tuan")]);
   assert.equal((await api()(schedulePath(seedDay))).status, 401);
   for (const token of [linh, tuan]) {
     assert.equal((await api(token)(schedulePath(seedDay))).status, 403);
@@ -23,19 +23,32 @@ test('daily schedule loads only the requested day with Admin access', async (t) 
   const firstDay = await api(thao)(schedulePath(seedDay));
   assert.equal(firstDay.status, 200);
   assert.equal(firstDay.body.date, seedDay);
-  assert.deepEqual(firstDay.body.openingHours, { start: '08:00', end: '19:00' });
-  assert.deepEqual(firstDay.body.staff.toSorted((a, b) => a.id.localeCompare(b.id)), [
-    { id: approvedKhoaId, name: 'Khoa', role: 'photographer' },
-    { id: 'u-mai', name: 'Mai', role: 'makeup' },
-    { id: 'u-tuan', name: 'Tuấn', role: 'photographer' },
-  ].toSorted((a, b) => a.id.localeCompare(b.id)));
-  assert.deepEqual(firstDay.body.rooms.toSorted((a, b) => a.id.localeCompare(b.id)), [
-    { id: 'room-a', name: 'Phòng A' }, { id: 'room-b', name: 'Phòng B' },
+  assert.deepEqual(firstDay.body.openingHours, { start: "08:00", end: "19:00" });
+  assert.deepEqual(
+    firstDay.body.staff.toSorted((a, b) => a.id.localeCompare(b.id)),
+    [
+      { id: approvedKhoaId, name: "Khoa", role: "photographer" },
+      { id: "u-mai", name: "Mai", role: "makeup" },
+      { id: "u-tuan", name: "Tuấn", role: "photographer" },
+    ].toSorted((a, b) => a.id.localeCompare(b.id)),
+  );
+  assert.deepEqual(
+    firstDay.body.rooms.toSorted((a, b) => a.id.localeCompare(b.id)),
+    [
+      { id: "room-a", name: "Phòng A" },
+      { id: "room-b", name: "Phòng B" },
+    ],
+  );
+  assert.deepEqual(firstDay.body.busy, [
+    {
+      resourceId: "u-mai",
+      resourceName: "Mai",
+      start: "08:00",
+      end: "12:00",
+      reason: "Trang điểm nhóm 4 người",
+      bookingId: null,
+    },
   ]);
-  assert.deepEqual(firstDay.body.busy, [{
-    resourceId: 'u-mai', resourceName: 'Mai', start: '08:00', end: '12:00',
-    reason: 'Trang điểm nhóm 4 người', bookingId: null,
-  }]);
 
   const secondDay = await api(thao)(schedulePath(otherDay));
   assert.equal(secondDay.status, 200);
@@ -61,26 +74,36 @@ async function insertBooking(conversationId, customerId, proposalId, status) {
   return rows[0].code;
 }
 
-test('daily schedule shows confirmed booking blocks and excludes pending or cancelled bookings', async (t) => {
-  const confirmed = await insertBooking('c-linh-06', 'u-linh', 'schedule-confirmed', 'Đã đặt lịch');
+test("daily schedule shows confirmed booking blocks and excludes pending or cancelled bookings", async (t) => {
+  const confirmed = await insertBooking("c-linh-06", "u-linh", "schedule-confirmed", "Đã đặt lịch");
   await pool.query(
-    'INSERT INTO conversations (id, customer_id, package_id, preferred_date) VALUES ($1, $2, $3, $4)',
-    ['c-schedule-pending', 'u-customer2', 'pkg-tn-premium', seedDay],
+    "INSERT INTO conversations (id, customer_id, package_id, preferred_date) VALUES ($1, $2, $3, $4)",
+    ["c-schedule-pending", "u-customer2", "pkg-tn-premium", seedDay],
   );
-  await insertBooking('c-schedule-pending', 'u-customer2', 'schedule-pending', 'Chờ cọc 30%');
+  await insertBooking("c-schedule-pending", "u-customer2", "schedule-pending", "Chờ cọc 30%");
   const { api, login } = await startApp(t);
-  const get = api(await login('thao'));
+  const get = api(await login("thao"));
   const first = await get(schedulePath(seedDay));
   assert.equal(first.status, 200);
   const blocks = first.body.busy.filter(({ bookingId }) => bookingId !== null);
   assert.equal(blocks.length, 3);
-  assert.ok(blocks.every(({ bookingId, reason }) => bookingId === confirmed && typeof reason === 'string' && reason.length > 0));
+  assert.ok(
+    blocks.every(
+      ({ bookingId, reason }) =>
+        bookingId === confirmed && typeof reason === "string" && reason.length > 0,
+    ),
+  );
   assert.deepEqual(blocks.map(({ resourceId, start, end }) => [resourceId, start, end]).sort(), [
-    ['room-b', '14:00', '16:00'], ['u-mai', '13:00', '14:00'], ['u-tuan', '14:00', '16:00'],
+    ["room-b", "14:00", "16:00"],
+    ["u-mai", "13:00", "14:00"],
+    ["u-tuan", "14:00", "16:00"],
   ]);
 
   await pool.query("UPDATE bookings SET status = 'Đã hủy' WHERE code = $1", [confirmed]);
   const afterCancellation = await get(schedulePath(seedDay));
   assert.equal(afterCancellation.status, 200);
-  assert.deepEqual(afterCancellation.body.busy, first.body.busy.filter(({ bookingId }) => bookingId === null));
+  assert.deepEqual(
+    afterCancellation.body.busy,
+    first.body.busy.filter(({ bookingId }) => bookingId === null),
+  );
 });

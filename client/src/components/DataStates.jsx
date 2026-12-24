@@ -3,7 +3,7 @@
  * LoadingState, ErrorState (with in-place Retry), and EmptyState.
  */
 
-export function LoadingState({ label = 'Đang tải dữ liệu...' }) {
+export function LoadingState({ label = "Đang tải dữ liệu..." }) {
   return (
     <section className="state-card state-card--loading" role="status" aria-live="polite">
       <div className="loading-row">
@@ -16,24 +16,19 @@ export function LoadingState({ label = 'Đang tải dữ liệu...' }) {
 }
 
 export function ErrorState({
-  title = 'Không thể tải dữ liệu',
-  message = 'Đã xảy ra lỗi khi kết nối máy chủ. Vui lòng thử lại.',
+  title = "Không thể tải dữ liệu",
+  message = "Đã xảy ra lỗi khi kết nối máy chủ. Vui lòng thử lại.",
   onRetry,
-  retrying = false
+  retrying = false,
 }) {
   return (
     <section className="state-card state-card--error" role="alert">
       <h2>{title}</h2>
       <p>{message}</p>
-      {typeof onRetry === 'function' && (
+      {typeof onRetry === "function" && (
         <div className="state-actions">
-          <button
-            type="button"
-            className="blue-cta"
-            onClick={onRetry}
-            disabled={retrying}
-          >
-            {retrying ? 'Đang thử lại...' : 'Thử lại'}
+          <button type="button" className="blue-cta" onClick={onRetry} disabled={retrying}>
+            {retrying ? "Đang thử lại..." : "Thử lại"}
           </button>
         </div>
       )}
@@ -42,9 +37,9 @@ export function ErrorState({
 }
 
 export function EmptyState({
-  title = 'Chưa có dữ liệu',
-  description = 'Hiện chưa có mục nào để hiển thị.',
-  action = null
+  title = "Chưa có dữ liệu",
+  description = "Hiện chưa có mục nào để hiển thị.",
+  action = null,
 }) {
   return (
     <section className="state-card state-card--empty" aria-live="polite">

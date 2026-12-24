@@ -1,0 +1,20 @@
+{
+  "name": "dukstudio-gradstudio",
+  "private": true,
+  "type": "module",
+  "description": "Root quality gates and CI entry points for GradStudio (client + server).",
+  "scripts": {
+    "format:check": "prettier --check \"client/src/**/*.{js,jsx,css}\" \"client/vite.config.js\" \"server/{src,scripts,test}/**/*.js\" \"eslint.config.mjs\"",
+    "lint": "eslint .",
+    "test": "npm --prefix server test",
+    "check": "npm run format:check && npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "eslint-plugin-react": "^7.37.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.4.0"
+  }
+}

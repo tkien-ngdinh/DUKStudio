@@ -1,6 +1,6 @@
-'use strict';
+"use strict";
 
-const pool = require('./pool');
+const pool = require("./pool");
 
 async function readDailySchedule(date) {
   const [settings, staff, rooms, busy] = await Promise.all([
@@ -14,7 +14,7 @@ async function readDailySchedule(date) {
        JOIN users u ON u.id = s.user_id
        ORDER BY array_position(ARRAY['u-mai', 'u-tuan', 'u-staff3']::text[], s.user_id), s.user_id`,
     ),
-    pool.query('SELECT id, name FROM rooms ORDER BY id'),
+    pool.query("SELECT id, name FROM rooms ORDER BY id"),
     pool.query(
       `WITH busy_blocks AS (
          SELECT sb.staff_id AS resource_id, u.name AS resource_name, sb.starts_at, sb.ends_at,
@@ -50,7 +50,7 @@ async function readDailySchedule(date) {
   ]);
 
   const [openingHours] = settings.rows;
-  if (!openingHours) throw new Error('Studio opening hours are not configured');
+  if (!openingHours) throw new Error("Studio opening hours are not configured");
 
   return { date, openingHours, staff: staff.rows, rooms: rooms.rows, busy: busy.rows };
 }

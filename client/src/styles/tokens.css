@@ -2,8 +2,10 @@
 
 @font-face {
   font-family: "DUK Malika";
-  src: local("1FTV VIP Malika"), local("1FTVVIPMalika-Regular"),
-       url("/assets/1FTV-VIP-Malika.ttf") format("truetype");
+  src:
+    local("1FTV VIP Malika"),
+    local("1FTVVIPMalika-Regular"),
+    url("/assets/1FTV-VIP-Malika.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -60,7 +62,9 @@
   --round: 20px;
 
   /* Typography: local Malika for h1-h3 only; system font stack for body & UI */
-  --font-display: "DUK Malika", "1FTV VIP Malika", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display:
+    "DUK Malika", "1FTV VIP Malika", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
   --font-chat: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-chakra: var(--font-chat);
   --font: var(--font-chat);

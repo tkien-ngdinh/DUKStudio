@@ -1,0 +1,16 @@
+node_modules/
+client/dist/
+**/uploads/
+local-notes/
+checks/
+screenshots/
+package-lock.json
+**/package-lock.json
+AI-LOG.md
+brief.md
+BACKEND.md
+FRONTEND.md
+AGENTS.md
+docs/
+mock/
+assets/

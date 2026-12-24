@@ -1,10 +1,10 @@
-'use strict';
+"use strict";
 
 // `npm run reminders`: sends every appointment reminder that is due at APP_NOW (R9).
-const clock = require('../src/config/clock');
-const env = require('../src/config/env');
-const pool = require('../src/db/pool');
-const { dispatchDueReminders } = require('../src/services/reminder');
+const clock = require("../src/config/clock");
+const env = require("../src/config/env");
+const pool = require("../src/db/pool");
+const { dispatchDueReminders } = require("../src/services/reminder");
 
 function smtpConfig() {
   return {
@@ -20,7 +20,7 @@ async function main() {
   const config = smtpConfig();
   const validPort = Number.isInteger(config.port) && config.port >= 1 && config.port <= 65535;
   if (!config.host?.trim() || !validPort || !config.from?.trim()) {
-    console.error('SMTP_HOST, SMTP_PORT (1-65535) and MAIL_FROM are required to send reminders.');
+    console.error("SMTP_HOST, SMTP_PORT (1-65535) and MAIL_FROM are required to send reminders.");
     return 1;
   }
 
@@ -40,7 +40,9 @@ async function main() {
 
 if (require.main === module) {
   main().then(
-    (code) => { process.exitCode = code; },
+    (code) => {
+      process.exitCode = code;
+    },
     (error) => {
       console.error(`Reminder run failed: ${error.message}`);
       process.exitCode = 1;

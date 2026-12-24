@@ -1,4 +1,4 @@
-import { formatDate } from '../../utils/format.js';
+import { formatDate } from "../../utils/format.js";
 
 /**
  * The customer's booking request of a conversation, exactly the `request` fields of
@@ -13,19 +13,23 @@ import { formatDate } from '../../utils/format.js';
 export default function BookingRequestCard({ request, catalog }) {
   if (!request) return null;
 
-  const services = catalog.phase === 'ready' && Array.isArray(catalog.data?.services) ? catalog.data.services : [];
-  const extrasCatalog = catalog.phase === 'ready' && Array.isArray(catalog.data?.extras) ? catalog.data.extras : [];
+  const services =
+    catalog.phase === "ready" && Array.isArray(catalog.data?.services) ? catalog.data.services : [];
+  const extrasCatalog =
+    catalog.phase === "ready" && Array.isArray(catalog.data?.extras) ? catalog.data.extras : [];
   const service = services.find((s) => (s.packages || []).some((p) => p.id === request.packageId));
   const pkg = service?.packages.find((p) => p.id === request.packageId);
 
   const fromCatalog = (name, id) => {
     if (name) return name;
-    if (catalog.phase === 'loading') return 'Đang tải…';
-    return id ? `${id} (không có trong danh mục)` : 'Chưa có';
+    if (catalog.phase === "loading") return "Đang tải…";
+    return id ? `${id} (không có trong danh mục)` : "Chưa có";
   };
 
   const extras = Array.isArray(request.extras) ? request.extras : [];
-  const extraNames = extras.map((id) => fromCatalog(extrasCatalog.find((e) => e.id === id)?.name, id));
+  const extraNames = extras.map((id) =>
+    fromCatalog(extrasCatalog.find((e) => e.id === id)?.name, id),
+  );
 
   return (
     <section className="chat-request-banner admin-request" aria-labelledby="admin-request-title">
@@ -35,7 +39,7 @@ export default function BookingRequestCard({ request, catalog }) {
       <dl className="request-banner-grid admin-request-list">
         <div>
           <dt>Loại chụp</dt>
-          <dd>{service?.title || (catalog.phase === 'loading' ? 'Đang tải…' : 'Chưa rõ')}</dd>
+          <dd>{service?.title || (catalog.phase === "loading" ? "Đang tải…" : "Chưa rõ")}</dd>
         </div>
         <div>
           <dt>Gói chụp</dt>
@@ -43,11 +47,11 @@ export default function BookingRequestCard({ request, catalog }) {
         </div>
         <div>
           <dt>Ngày chụp mong muốn</dt>
-          <dd>{formatDate(request.preferredDate) || 'Chưa chọn'}</dd>
+          <dd>{formatDate(request.preferredDate) || "Chưa chọn"}</dd>
         </div>
         <div>
           <dt>Giờ bắt đầu mong muốn</dt>
-          <dd>{request.preferredTime || 'Chưa chọn'}</dd>
+          <dd>{request.preferredTime || "Chưa chọn"}</dd>
         </div>
         {request.participantCount != null && (
           <div>
@@ -57,7 +61,7 @@ export default function BookingRequestCard({ request, catalog }) {
         )}
         <div>
           <dt>Dịch vụ phối hợp thêm</dt>
-          <dd>{extraNames.length ? extraNames.join(', ') : 'Không có'}</dd>
+          <dd>{extraNames.length ? extraNames.join(", ") : "Không có"}</dd>
         </div>
         {request.notes && (
           <div className="request-banner-full">
@@ -67,7 +71,7 @@ export default function BookingRequestCard({ request, catalog }) {
         )}
       </dl>
 
-      {catalog.phase === 'error' && (
+      {catalog.phase === "error" && (
         <div className="admin-request-error" role="alert">
           <p>Không tải được danh mục gói nên đang hiện mã gói. {catalog.message}</p>
           <button type="button" className="blue-cta" onClick={catalog.onRetry}>
