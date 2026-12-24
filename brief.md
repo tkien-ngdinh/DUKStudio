@@ -1788,3 +1788,18 @@ Review Diệp’s PR #50 from the perspective of my assigned PA5 work. Check Tas
 #### Review record
 
 Reviewed `fbfcb396` against `374f01c`. Use the submitted archive, rule history, local gate runs and GitHub Actions step results to distinguish the author’s claims from independently verified outcomes. The matching PA5 AI-log entry is A4. [Published review](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8019798017)
+
+### B5 - Review the test gate and Diệp’s PA5 deliverables in PR #50
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+Date: 2026-12-24 (ICT)
+Tool: Codex
+Model: 6.2 Astra
+
+#### Prompt
+
+Extend the review in B4 to Diệp’s own PA5 tracker assignments in PR #50. Review the test gate (5), her share of preparation and AI evidence (1 and 11), and readiness for the harness timeline and incident review (9) and final checks (13). Review her contributions to Uyên’s formatter and pre-commit hook (3 and 7). For both rounds, identify what works, what needs fixing, what the team must agree on and which evidence is still due. Post the findings on the PR and commit the paired review records to its branch.
+
+#### Review record
+
+Reviewed `ccb78e7`. A4 covers the earlier review of Kiên’s assignments. A5 records the clean-database test, historical R9 replay, hook controls and follow-up owners. [Follow-up review](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8020095043)
