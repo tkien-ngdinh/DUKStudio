@@ -3652,3 +3652,49 @@ Checks (disposable clones on Windows, `core.autocrlf=true`, Node `v24.21.0`):
 - Redacted secret/env scan across `--all` (`530` commits): `0` tracked env/key files (excluding `.env.example`), `0` historical env/key paths, `0` secret pattern hits at `HEAD`.
 
 Evidence: `e5f76cd`, `44e951e`, and [PR #50 follow-up comment](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8021840489).
+
+### A7 - 2026-12-24 (retrospective for 2026-12-23) - Set up PA#5 gates, CI, hook and red-to-green baseline
+
+Contributor: Dương Thị Bích Diệp (24120247)
+
+Tool: Antigravity
+
+Model: Gemini Helium (Medium)
+
+Asked for: Recorded afterwards on 2026-12-24 after Uyên's review noted the missing 2026-12-23 entry. On 2026-12-23, set up the shared PA#5 gates (Prettier, ESLint, root scripts, GitHub Actions CI with PostgreSQL 17, pre-commit hook) on top of `main` (`374f01c`, tag `pa4`), cherry-pick Kiên's eight one-line `AGENTS.md` commits, verify the red baseline, then fix the lint and formatting errors without weakening any gate.
+
+Kept: Separate commits per gate (`9b01f7d` Prettier, `2b0e7ee` ESLint, `46424e7`/`f291f35` root manifest and lockfile, `5b3de85` CI workflow, `9bcef69` pre-commit hook), Kiên's eight cherry-picked `AGENTS.md` commits (`719c3c3`..`d5ff7f2`) preserving original authorship, and the red-to-green fix pair (`d390aa1` lint, `fbfcb39` formatting).
+
+Changed: Preserved the red CI baseline (`51253176499`) before turning the branch green in follow-up commits instead of squashing or fixing inline.
+
+Rejected: Adding `eslint-disable` comments, turning off lint rules, modifying `AI-LOG.md` PA#2–PA#4 entries, or moving the `pa4` tag.
+
+Checks (recorded on 2026-12-23; verified by Kiên and Uyên on 2026-12-24):
+- Formatter gate: `npm run format:check` failed on `104` files before `fbfcb39` (CI red run `51253176499`), then passed (CI green run `51254457004`).
+- Lint gate: `npm run lint` failed at `d5ff7f2` with `4` errors (`no-unused-vars`, `react-hooks/exhaustive-deps`), then passed at `d390aa1` and `fbfcb39`.
+- Test gate: no `.skip`, `.only`, or `.todo` under `server/test`; `207/207` tests passed in CI (`51254457004`) and in fresh PostgreSQL 17 runs.
+
+Evidence: `9b01f7d`..`fbfcb39` on `pa5/gates-ci-setup`, [red push `51253176499`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51253176499), and [green push `51254457004`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51254457004).
+
+### A8 - 2026-12-24 - Address Uyên's PR #50 review on lockfile ignores and *.env blocking
+
+Contributor: Dương Thị Bích Diệp (24120247)
+
+Tool: Antigravity
+
+Model: Gemini Helium (Medium)
+
+Asked for: After reading Uyên's PR #50 review of tasks 1–7 (`b102d81`), I confirmed two fixes in my scope to make now: add `package-lock.json` and `**/package-lock.json` to `.prettierignore`, and extend `.githooks/pre-commit` to block `*.env` files such as `server/prod.env` (while keeping `*.env.example` allowed), each with a clear commit body explaining why. Left `AGENTS.md`, repository merge settings, and `HARNESS.md` items to their owners.
+
+Kept: Adding `package-lock.json` and `**/package-lock.json` to `.prettierignore` (`6e57942`), adding `*.env` to `.githooks/pre-commit` while keeping `*.env.example` allowed (`d011ff9`), and adding commit bodies explaining why each change was made.
+
+Changed: Scoped this update to `.prettierignore`, `.githooks/pre-commit`, and `AI-LOG.md`, leaving `AGENTS.md`, repository merge settings, and `HARNESS.md` items to their owners.
+
+Rejected: Rewriting the earlier 23 commits to add bodies, renaming the open `pa5/gates-ci-setup` branch, and expanding `eslint.config.mjs` to `mock/` and `tools/` in this PR.
+
+Checks (disposable clone on Windows):
+- `server/prod.env` staged → exit `1` (blocked).
+- `local.env` staged → exit `1` (blocked).
+- `server/.env.example` staged → exit `0` (allowed).
+
+Evidence: `6e57942` (`.prettierignore`) and `d011ff9` (`.githooks/pre-commit`).
