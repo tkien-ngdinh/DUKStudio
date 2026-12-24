@@ -8,6 +8,7 @@ Sources of truth: `docs/api/` (preserve relative `/api`), `BACKEND.md` (PA#4 run
 - Use React and Vite in `client/`.
 - Use Node.js 22, CommonJS, Express 4 (`/api`), and local PostgreSQL 17 (`DATABASE_URL`; no cloud/committed DB) in `server/`; keep app setup separate from listening.
 - Approved server packages: `express`, `pg`, `jsonwebtoken`, `bcryptjs`, `zod`, `multer`, `nodemailer` (commit lockfiles). Store money as integer VND.
+- Read `process.env` only in `server/src/config/env.js` (require `JWT_SECRET`, no fallback); read time via `server/src/config/clock.js`/`APP_NOW` (UTC+07:00).
 
 ## Ownership and Git workflow
 
