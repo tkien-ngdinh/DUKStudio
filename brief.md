@@ -1836,3 +1836,35 @@ Review all CI runs and teammate review comments on PR #50 (branch `pa5/gates-ci-
 Verify `AGENTS.md` word count fits a 2-minute read, confirm exact parity of install and gate commands with `package.json` and `.github/workflows/ci.yml`, verify both incident-linked rules (`c135b92`, `e90ac2b`) remain verbatim, verify each `AGENTS.md` addition commit adds exactly one nonblank line with `0` deletions and passes `git diff --cached --check`, verify `git diff -- server/test` is empty, and verify all confirmed incident SHAs resolve cleanly in Git.
 
 Related AI-log entry: `A9`. Commit evidence: `e01fba3`..`2b03ab5` (`AGENTS.md`), followed by the separate commits for `brief.md` (`B9`) and `AI-LOG.md` (`A9`).
+
+### B10 - Initialize HARNESS.md sections 1, 2, 3, and 7 for PA5 Task 8
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+Date: 2026-12-24 (ICT)
+Tool: Antigravity
+Model: Gemini Helium (High)
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PA5 Task 8 | PA5 team tracker | Initialize `HARNESS.md` sections 1 (Team), 2 (The gates with red-to-green evidence), 3 (How to run them and Actions link), and 7 (What we would change) |
+| PA5 Task 9 | PA5 team tracker | Downstream teammate task (Diệp): `HARNESS.md` sections 4 (Rules file timeline) and 5 (Self-review) |
+| PA5 Task 10 | PA5 team tracker | Downstream teammate task (Uyên): `HARNESS.md` section 6 (Human gates) and `server/.env.example` check |
+
+#### Prompt
+
+Read the project repository state, course rubrics, and PA#5 team tracker to complete PA5 Task 8 (`HARNESS.md` sections 1, 2, 3, and 7) on a clean branch from `origin/main` (`d8c647c`), leaving sections 4, 5, and 6 pending for their assigned owners. Do not modify `AGENTS.md` (the optional five-line restoration noted under Task 9 was excluded), source code, or tests. Record paired evidence in `brief.md` and `AI-LOG.md` under `## PA#5`, commit each file separately with English commit bodies explaining why, run three end-to-end verification passes against the task requirements and repository evidence before pushing, push the branch, open a detailed pull request requesting Uyên (`nguyenthanhhauyen`) to review, and update the PA#5 tracking sheet.
+
+#### Execution decisions
+
+- Worked strictly in a fresh branch `kien/pa5-task8-harness` created from `origin/main` (`d8c647c`) to keep an unrelated checkout untouched.
+- Scoped `HARNESS.md` strictly to Task 8 (sections 1, 2, 3, and 7) and left sections 4, 5, and 6 as pending handoff placeholders for Diệp (Task 9) and Uyên (Task 10).
+- Explicitly requested `nguyenthanhhauyen` (Uyên) as the PR reviewer per Kiên’s instruction rather than the default `Kiên -> Diệp` rotation; left merging unauthorized.
+- Preserved `AI-LOG.md` PA#2–PA#4 entries and earlier PA#5 entries (`A4`–`A9`); documented the factual discrepancy found in `A7` (CI log reports `102` unformatted files, not `104`) inside `HARNESS.md` rather than editing Diệp’s historical entry.
+
+#### Checking instructions
+
+Confirm every commit SHA, test count, CI run ID, and file reference in `HARNESS.md` resolves directly in Git or GitHub Actions; confirm section 3 matches `AGENTS.md`, `package.json`, `BACKEND.md`, and `.github/workflows/ci.yml` verbatim (including `git config core.hooksPath .githooks`, both `--ignore-scripts` installs, and `server/.env.example` variables without values); confirm `HARNESS.md` has LF endings and passes `git diff --cached --check`; confirm `git diff -- server/test` and `git diff -- AGENTS.md` are empty; confirm `brief.md` (`B10`) and `AI-LOG.md` (`A10`) are in separate commits with matching cross-references; and verify the PR, reviewer request, and PA#5 tracker row after pushing.
+
+Related AI-log entry: `A10`. Commit evidence: `caefe49` (`HARNESS.md`), followed by separate commits for `brief.md` (`B10`) and `AI-LOG.md` (`A10`).
