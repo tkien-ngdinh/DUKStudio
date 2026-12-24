@@ -1803,3 +1803,36 @@ Extend the review in B4 to Diệp’s own PA5 tracker assignments in PR #50. Rev
 #### Review record
 
 Reviewed `ccb78e7`. A4 covers the earlier review of Kiên’s assignments. A5 records the clean-database test, historical R9 replay, hook controls and follow-up owners. [Follow-up review](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8020095043)
+
+### B9 - Address PR #50 review items for PA5 Tasks 1–7
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+Date: 2026-12-24 (ICT)
+Tool: Antigravity
+Model: Gemini Helium (High)
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PA5 Task 1 | PA5 team tracker | Shared preparation: Git identity, PA2–PA4 log check, `pa4` tag provenance, secret scan, and gate/incident decisions |
+| PA5 Task 2 | PA5 team tracker | `AGENTS.md`: concise 2-minute rules file with exact gate commands, one nonblank line per commit, and incident-linked rules |
+| PA5 Task 4 | PA5 team tracker | ESLint gate (`eslint.config.mjs`, `npm run lint`, and red-to-green verification) |
+| PA5 Task 6 | PA5 team tracker | CI workflow (`.github/workflows/ci.yml`) aligned with the exact documented commands |
+
+#### Prompt
+
+Review all CI runs and teammate review comments on PR #50 (branch `pa5/gates-ci-setup`) through Diệp’s final response at `cdec07a`. Verify which items assigned to Kiên are valid against the PA5 rubric and current repository state, and fix only the valid items inside PA5 Tasks 1–7 (leave Tasks 8+ and teammates’ files untouched). Record the paired execution evidence in `brief.md` and `AI-LOG.md` under `## PA#5`, commit with English commit bodies explaining why (keeping one nonblank line per commit for `AGENTS.md`), push to PR #50, and post a detailed reply explaining every change, confirmation, and deferred item.
+
+#### Execution decisions
+
+- Kept edits strictly within Kiên’s Tasks 1–7 scope: updated `AGENTS.md` (Tasks 2 and 6 command alignment), verified the four proposed Self-review incident commits before confirming them, and recorded team decisions in the PR #50 reply.
+- Left Task 8 (`HARNESS.md`, including `git config core.hooksPath .githooks`, subject-only commit rationale, and hook block-to-pass transcript) out of scope as requested.
+- Left `eslint.config.mjs` expansion to `mock/` and `tools/` out of scope (Task 4 already passed review and was not requested in the final comment) and left GitHub repository merge settings (`allow_squash_merge`, `allow_rebase_merge`) as an explicit manual admin action for Kiên rather than mutating repo settings automatically.
+- Preserved the existing `pa4` tag (`374f01c`), all PA#2–PA#4 `AI-LOG.md` entries, and earlier PR #50 history.
+
+#### Checking instructions
+
+Verify `AGENTS.md` word count fits a 2-minute read, confirm exact parity of install and gate commands with `package.json` and `.github/workflows/ci.yml`, verify both incident-linked rules (`c135b92`, `e90ac2b`) remain verbatim, verify each `AGENTS.md` addition commit adds exactly one nonblank line with `0` deletions and passes `git diff --cached --check`, verify `git diff -- server/test` is empty, and verify all confirmed incident SHAs resolve cleanly in Git.
+
+Related AI-log entry: `A9`. Commit evidence: `e01fba3`..`2b03ab5` (`AGENTS.md`), followed by the separate commits for `brief.md` (`B9`) and `AI-LOG.md` (`A9`).
