@@ -11,6 +11,8 @@ Sources of truth: `docs/api/` (preserve relative `/api`), `BACKEND.md` (PA#4 run
 - Read `process.env` only in `server/src/config/env.js` (require `JWT_SECRET`, no fallback); read time via `server/src/config/clock.js`/`APP_NOW` (UTC+07:00).
 - Use one error handler matching `docs/api/`; never expose stack traces.
 
+## Shared commands (repo root)
+
 ## Ownership and Git workflow
 
 ## Never list
