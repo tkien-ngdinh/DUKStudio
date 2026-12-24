@@ -37,3 +37,4 @@ Sources of truth: `docs/api/` (preserve relative `/api`), `BACKEND.md` (PA#4 run
 - Inspect `git diff -- server/test` and staged paths before committing; report unrun checks as pending.
 
 ## Evidence and private working records
+- Preserve submitted PA#2–PA#4 entries in root `AI-LOG.md`; append dated `## PA#5` entries in separate commits and keep `AI-LOG.md`, `brief.md`, and `SELF_ASSESSMENT_REPORT.md` tracked (no private files/PDFs).
