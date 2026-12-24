@@ -34,5 +34,6 @@ Sources of truth: `docs/api/` (preserve relative `/api`), `BACKEND.md` (PA#4 run
 ## Completion and handover checks
 - When changing HTML semantics, run the W3C Nu validator on the rendered markup and check accessible names.
 - For client auth changes, verify direct-route recovery from a `401` and that stale responses cannot overwrite a newer session.
+- Inspect `git diff -- server/test` and staged paths before committing; report unrun checks as pending.
 
 ## Evidence and private working records
