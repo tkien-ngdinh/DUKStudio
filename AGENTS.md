@@ -28,6 +28,7 @@ Sources of truth: `docs/api/` (preserve relative `/api`), `BACKEND.md` (PA#4 run
 - NEVER edit, `.skip`/`.only`/`todo`, or weaken tests, contracts, seeds, lint rules, or CI checks to go green.
 - NEVER add dependencies without team approval or packages with install scripts.
 - NEVER call payment gateways outside the documented sandbox or trust upload filenames/MIME types (check magic bytes, save in `UPLOAD_DIR`).
+- NEVER modify schema outside `server/db/schema.sql`, edit `docs/pa1/`, or auto-run `git commit`/push/merge without explicit authorization.
 
 ## Completion and handover checks
 - When changing HTML semantics, run the W3C Nu validator on the rendered markup and check accessible names.
