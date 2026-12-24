@@ -2,6 +2,7 @@
 
 Team: **DUKStudio** | Product: **GradStudio** | Course: **CSC13008** (HCMUS, HK1 2026–2027).
 Owner (`AGENTS.md`): Nguyễn Đình Trung Kiên (24120195). Members: Kiên (24120195), Nguyễn Thanh Hạ Uyên (24120243), Dương Thị Bích Diệp (24120247).
+Sources of truth: `docs/api/` (preserve relative `/api`), `BACKEND.md` (PA#4 runbook, R1–R9, S1–S5), and `docs/pa1/` (read-only).
 
 ## Server stack and configuration
 - Use React and Vite in `client/`.
