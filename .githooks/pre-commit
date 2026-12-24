@@ -23,7 +23,7 @@ while IFS= read -r path; do
   case "$path" in
     *.env.example)
       ;;
-    .env|.env.*|*/.env|*/.env.*|marking.env|*/marking.env|*.pem|*.key)
+    .env|.env.*|*/.env|*/.env.*|*.env|marking.env|*/marking.env|*.pem|*.key)
       if [ "$blocked_found" -eq 0 ]; then
         echo "pre-commit: blocked secret or env file(s):" >&2
         blocked_found=1
