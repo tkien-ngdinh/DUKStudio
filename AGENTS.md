@@ -1,5 +1,7 @@
 # DUKStudio PA#5 - GradStudio Harness and Assistant Rules
 
+Team: **DUKStudio** | Product: **GradStudio** | Course: **CSC13008** (HCMUS, HK1 2026–2027).
+
 ## Server stack and configuration
 - Use React and Vite in `client/`.
 
