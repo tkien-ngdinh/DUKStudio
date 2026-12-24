@@ -7,6 +7,7 @@ Sources of truth: `docs/api/` (preserve relative `/api`), `BACKEND.md` (PA#4 run
 ## Server stack and configuration
 - Use React and Vite in `client/`.
 - Use Node.js 22, CommonJS, Express 4 (`/api`), and local PostgreSQL 17 (`DATABASE_URL`; no cloud/committed DB) in `server/`; keep app setup separate from listening.
+- Approved server packages: `express`, `pg`, `jsonwebtoken`, `bcryptjs`, `zod`, `multer`, `nodemailer` (commit lockfiles). Store money as integer VND.
 
 ## Ownership and Git workflow
 
