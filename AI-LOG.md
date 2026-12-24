@@ -3698,3 +3698,37 @@ Checks (disposable clone on Windows):
 - `server/.env.example` staged → exit `0` (allowed).
 
 Evidence: `6e57942` (`.prettierignore`) and `d011ff9` (`.githooks/pre-commit`).
+
+### A9 - 2026-12-24 - Trim AGENTS.md, align shared commands, and confirm Task 1/6 decisions on PR #50
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Antigravity
+
+Model: Gemini Helium (High)
+
+Asked for: After reading all CI runs and review comments on PR #50 through `cdec07a` ([Diệp’s final response](https://github.com/tkien-ngdinh/DUKStudio/pull/50)), evaluate every review item assigned to Kiên against the PA5 rubric, fix valid items strictly within PA5 Tasks 1–7, log the work in `brief.md` and `AI-LOG.md` under `## PA#5`, commit with English bodies explaining why, push, and reply in detail on PR #50. See `B9` under `## PA#5` in `brief.md`.
+
+Kept: Preserved the `AGENTS.md` title, core section headings, React/Vite client line, both incident-linked rules verbatim (`c135b92` W3C Nu markup check and `e90ac2b` client `401`/stale session check), all product-specific rules and Never-list protections, `pa4` tag (`374f01c`), PA#2–PA#4 `AI-LOG.md` entries, and earlier PR #50 commit history.
+
+Changed:
+- Trimmed `AGENTS.md` from `1,184` words (`62` lines, ~5 min read) to `471` words (`40` lines, ~2 min read) while moving repeated PA#4 runbook details to pointers to `BACKEND.md` and `docs/api/`.
+- Added a dedicated `## Shared commands (repo root)` section listing the exact install commands (`npm ci --ignore-scripts`, `npm --prefix server ci --ignore-scripts`) and gate commands (`npm run format:check`, `npm run lint`, `npm test`) matching `package.json` and `.github/workflows/ci.yml` verbatim (resolving both Task 2 and Task 6 alignment gaps).
+- Updated the Never list secret-file rule to explicitly block `*.env` (except `.env.example`), matching Diệp’s `.githooks/pre-commit` fix (`d011ff9`), and documented commit bodies explaining *why* alongside the test-first rule.
+- Followed the repository’s one-line-per-commit `AGENTS.md` rule: one pure removal commit (`e01fba3`, `0` insertions / `55` deletions), followed by `24` individual single-line addition commits (`99a9a46`..`2b03ab5`), each with a descriptive English subject and a commit body explaining why.
+- Verified the four proposed Self-review incident candidates via `git show --stat` before confirming them on PR #50 (`4b619fe` → `c135b92`, `697f42d` → `e90ac2b`, `d234aae` → `15d35c6`, and `d390aa1` fixing the 4 lint errors at `d5ff7f2`; also verified `cf8f760` retires the superseded skeleton test).
+
+Rejected:
+- Editing `HARNESS.md` or documenting `git config core.hooksPath .githooks` inside Task 8 (outside Tasks 1–7 scope).
+- Expanding `eslint.config.mjs` to `mock/` and `tools/` (Task 4 already passed Uyên’s review and Diệp’s final comment did not request it).
+- Changing GitHub repository merge settings (`allow_squash_merge`, `allow_rebase_merge`, both currently `true`) automatically via API; left for Kiên as a manual repository admin action.
+- Editing Diệp’s PR #50 description or rewriting earlier subject-only commits/branch names.
+
+Checks:
+- `AGENTS.md` commit history check: `e01fba3` has `0` additions and `55` deletions; each of `99a9a46`..`2b03ab5` passed `git diff --cached --check` and added exactly `1` nonblank line with `0` deletions.
+- Final `AGENTS.md` count: `40` lines, `471` words (LF endings; no CRLF).
+- `git diff -- server/test` against `cdec07a`: empty (zero source or test files modified).
+- Verified `gh pr checks 50` at `cdec07a` (`gates` passed in `3m35s` and `3m27s`), repo merge settings via `gh api repos/tkien-ngdinh/DUKStudio` (`allow_merge_commit: true`, `allow_squash_merge: true`, `allow_rebase_merge: true`), and all cited incident SHAs via `git show --stat`.
+- Pending / not run in this session: fresh CI run on the new pushed head (will trigger on push), manual GitHub toggle to disable squash/rebase merging, Task 8 (`HARNESS.md`), and Uyên’s re-check of `cdec07a` + Task 1 confirmations.
+
+Evidence: `e01fba3`..`2b03ab5` on `pa5/gates-ci-setup`, followed by the separate `brief.md` (`B9`) and `AI-LOG.md` (`A9`) commits, and the PR #50 reply comment.
