@@ -3604,3 +3604,28 @@ Checks and findings at fbfcb396 against 374f01c:
 - Task 6, CI verified. The [red push](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51253176499) stopped at formatting. The [green push](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51254457004) passed all gates on Node 22 and PostgreSQL 17, with 207 tests passing. On Windows the same head failed npm run format:check on 105 files. Git showed LF in the index and CRLF in the worktree. The check passed with --end-of-line auto as a diagnostic. Recommended a scoped line-ending policy and a fresh checkout test with the original command.
 
 Evidence: [Published review on PR #50](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8019798017). The review also requested confirmation of root package ownership and the integration target.
+
+### A5 - 2026-12-24 - Review Diệp’s PA5 test gate, hook contribution and remaining deliverables
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Codex
+
+Model: 6.2 Astra
+
+Asked for: Extend B4 to Diệp’s tracker assignments and contributions, and publish the fixes, team decisions and missing evidence from both reviews. See B5 in brief.md (`0b85186`).
+
+Kept: Diệp’s R9 test-first pair and the existing CI history. The tracked server tests had no matches for `\.(skip|only|todo)\b`. The green Linux push ran all three gates.
+
+Changed: Qualified the PR’s staged-file hook claim after checking a partially staged file. Recorded Task 3 and Task 7 under Uyên’s tracker ownership, with Diệp credited for the implementation.
+
+Rejected: Treating the dummy environment-file rejection as proof that the hook checks staged source. A green Linux CI run also leaves the Windows checkout discrepancy open.
+
+Checks at `ccb78e7`:
+
+- Task 5, test gate. On Windows with Node 22.23.5 and PostgreSQL 17.12, installed locked server dependencies from the npm cache with install scripts disabled. On an empty disposable database the root `npm test` exited 0 with 207 passes, zero failures, zero skipped tests and zero TODOs. The focused R9 SMTP-port test failed at `d234aae` on the port-zero assertion and passed at `15d35c6`. The test source was identical across that pair.
+- Tasks 3 and 7, formatter and hook. The Windows formatter finding from A4 affects 105 files. Proposed scoped LF attributes and fresh Windows and Linux checks. A hook control rejected a dummy staged `marking.env` with exit 1. A second control staged unformatted JS and formatted only the working copy. The hook exited 0 while `git show :path` still showed the unformatted content. Requested checking the index, supporting paths with spaces and documenting local setup.
+- Tasks 1, 2, 4 and 6, follow-up to A4. Asked the team to document archive provenance and the reported scan scope, confirm identities, agree on commands and dependencies, and select the integration branch. Kiên still needs to make the exact commands easy to find in AGENTS.md. The lint and Linux CI red-to-green histories are available for the harness.
+- Tasks 9, 11 and 13, outstanding. Diệp can collect incident SHAs before Kiên’s Task 8 harness sections land. Diệp’s own dated AI entry is still due. The final run screenshot, clean-clone transcript, conditional client rebuild and final tag follow the tracker dependencies on Tasks 6, 10 and 12.
+
+Codex published both technical reviews on Kiên’s behalf. [First review](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8019798017) · [Follow-up review](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8020095043)
