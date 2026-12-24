@@ -3577,3 +3577,30 @@ Assistant got wrong:
 Checks: Verified `git diff --check` clean, PA#2/PA#3 byte-for-byte unchanged, all 64 prior PA#4 entries complete (Kiên `41`, Diệp `11`, Uyên `12`, counted by `Contributor:` line; `22` entries documenting agent mistakes; `11` entries noting `git diff -- server/test`), all 24 added commit hashes resolving via `git`, PR #28/#29/#31/#45/#46 and referenced comments verified via `gh api`, `a7bb971:docs/api/README.md` confirmed at `31` endpoints, and `Trang tính2!E38:J39` read back clean after batch update.
 
 Evidence: [PR #46](https://github.com/tkien-ngdinh/DUKStudio/pull/46) on `kien/pa4-ai-log-sync` (`292c1ff`, `379bf9d`, plus the separate commits for `B53-task34-ai-log-sync` and this entry) and [PA4 tracker STT 34](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=685535778&range=E38:H38). Review and merge by `nguyenthanhhauyen` remain pending.
+
+## PA#5
+
+### A4 - 2026-12-24 - Review PA5 preparation, rules, lint and CI in PR #50
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Codex
+
+Model: 6.2 Astra
+
+Asked for: Review Diệp’s work on Kiên’s PA5 Tasks 1, 2, 4 and 6, verify task coverage and publish a technical review. See B4 under PA5 in brief.md.
+
+Kept: Recommended retaining the existing red-to-green history and the eight one-line rules commits with Kiên’s authorship.
+
+Changed: Updated the assessment after checking the PR head. The description still listed lint fixes as future work, but they had already landed. Codex published the findings on Kiên’s behalf.
+
+Rejected: Counting the red formatter CI run as lint failure evidence. That run skipped lint. A matching AI log also cannot establish the exact submitted Git commit.
+
+Checks and findings at fbfcb396 against 374f01c:
+
+- Task 1, partial. The available PA4 ZIP’s AI log matched the reported SHA-256. Its embedded Git HEAD resolved to a32a6da, while the published pa4 tag resolved to 374f01c. The archived working copy of BACKEND.md matched the later commit. Requested identification of the uploaded archive, the team confirmations and the scope of the redacted scan.
+- Task 2, partial. Verified eight one-line rules commits. The markup and session rules trace to fixes 4b619fe and 697f42d. The approximately 1,184-word AGENTS.md still needed the root formatter and lint commands and a readability pass.
+- Task 4, verified. On Windows with Node 24.21.0 and a locked install with scripts disabled, npm run lint produced four errors at d5ff7f2, then passed at d390aa1 and fbfcb396. The edited missing-signature test retained its rejection assertion and positive control.
+- Task 6, CI verified. The [red push](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51253176499) stopped at formatting. The [green push](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51254457004) passed all gates on Node 22 and PostgreSQL 17, with 207 tests passing. On Windows the same head failed npm run format:check on 105 files. Git showed LF in the index and CRLF in the worktree. The check passed with --end-of-line auto as a diagnostic. Recommended a scoped line-ending policy and a fresh checkout test with the original command.
+
+Evidence: [Published review on PR #50](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8019798017). The review also requested confirmation of root package ownership and the integration target.
