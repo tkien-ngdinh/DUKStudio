@@ -18,6 +18,7 @@ Sources of truth: `docs/api/` (preserve relative `/api`), `BACKEND.md` (PA#4 run
 
 ## Ownership and Git workflow
 - Respect task owners, verify git identity, use `kien/...`, `diep/...`, `uyen/...` branches (no history rewrite), and follow `Kiên -> Diệp -> Uyên -> Kiên` review.
+- Use test-first for rules (failing test commit, then fix), focused English commits explaining *why*, and checkpoint before each request.
 
 ## Never list
 
