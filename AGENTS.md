@@ -23,6 +23,7 @@ Sources of truth: `docs/api/` (preserve relative `/api`), `BACKEND.md` (PA#4 run
 - Add each new nonblank `AGENTS.md` line in a separate commit; keep removals of obsolete rules separate.
 
 ## Never list
+- NEVER commit `.env`, `*.env` (except `.env.example`), `marking.env`, keys, or real credentials.
 
 ## Completion and handover checks
 - When changing HTML semantics, run the W3C Nu validator on the rendered markup and check accessible names.
