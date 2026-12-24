@@ -4,6 +4,8 @@ client/dist/
 local-notes/
 checks/
 screenshots/
+package-lock.json
+**/package-lock.json
 AI-LOG.md
 brief.md
 BACKEND.md
