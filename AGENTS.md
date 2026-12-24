@@ -12,6 +12,7 @@ Sources of truth: `docs/api/` (preserve relative `/api`), `BACKEND.md` (PA#4 run
 - Use one error handler matching `docs/api/`; never expose stack traces.
 
 ## Shared commands (repo root)
+- Install from lockfiles: `npm ci --ignore-scripts` and `npm --prefix server ci --ignore-scripts`.
 
 ## Ownership and Git workflow
 
