@@ -3629,3 +3629,26 @@ Checks at `ccb78e7`:
 - Tasks 9, 11 and 13, outstanding. Diệp can collect incident SHAs before Kiên’s Task 8 harness sections land. Diệp’s own dated AI entry is still due. The final run screenshot, clean-clone transcript, conditional client rebuild and final tag follow the tracker dependencies on Tasks 6, 10 and 12.
 
 Codex published both technical reviews on Kiên’s behalf. [First review](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8019798017) · [Follow-up review](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8020095043)
+
+### A6 - 2026-12-24 - Fix pre-commit hook and Windows LF line endings in PR #50
+
+Contributor: Dương Thị Bích Diệp (24120247)
+
+Tool: Antigravity
+
+Model: Gemini Helium (Medium)
+
+Asked for: Pull Kiên's latest review commits on `pa5/gates-ci-setup` and fix the two technical issues from PR #50 — the pre-commit hook checking the working copy instead of the index, and Prettier failing on Windows CRLF checkouts — without touching `AGENTS.md` or `brief.md`.
+
+Kept: The rewrite of `.githooks/pre-commit` (`44e951e`) checking exact staged bytes via `git show ":$path"`, handling spaces in paths, blocking `.env`/`marking.env`/`*.pem`/`*.key` (`.env.example` allowed), and failing with exit `1` when local tools are missing on staged code files; plus the scoped `.gitattributes` (`e5f76cd`) enforcing LF on `*.js`, `*.jsx`, `*.css`, `*.mjs`, and `.githooks/*`.
+
+Changed: Kept the scope strictly to `.githooks/pre-commit` and `.gitattributes` and posted the open team items as proposed defaults for Kiên and Uyên to confirm on PR #50.
+
+Rejected: Editing `AGENTS.md` or `brief.md`, and any workaround that weakens the gates (`--end-of-line auto`, loosening Prettier/ESLint rules, or silently skipping hook checks when local tools are missing).
+
+Checks (disposable clones on Windows, `core.autocrlf=true`, Node `v24.21.0`):
+- Pre-commit hook: blocked staged `marking.env` (exit `1`), blocked an unformatted staged JS file with a formatted working copy (exit `1`), handled a path with spaces (unformatted exit `1`, formatted exit `0`), and blocked a staged `no-unused-vars` error with a clean working copy (exit `1`).
+- Fresh Windows checkout: `npm run format:check` went from `105` CRLF failures before `.gitattributes` to exit `0`; `npm run lint` also exited `0`.
+- Redacted secret/env scan across `--all` (`530` commits): `0` tracked env/key files (excluding `.env.example`), `0` historical env/key paths, `0` secret pattern hits at `HEAD`.
+
+Evidence: `e5f76cd`, `44e951e`, and [PR #50 follow-up comment](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8021840489).
