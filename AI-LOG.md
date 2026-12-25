@@ -3806,3 +3806,33 @@ Checks:
 - **Pending:** Committing and pushing these review-fix edits, fresh CI run on the new pushed head, and Kiên's re-review and merge of PR #52.
 
 Evidence: [PR #52](https://github.com/tkien-ngdinh/DUKStudio/pull/52) (`diep/pa5-task9-harness`): `28db74b`, `bd64efc`, `051535c`, followed by separate forward commits updating `HARNESS.md` and `AI-LOG.md` (`A11`).
+
+### A12 - 2026-12-25 - Write HARNESS.md section 6 and check server/.env.example (PA5 Task 10)
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243)
+
+Tool: Claude Code in VS Code
+
+Model: Claude Sonnet 5.6
+
+Asked for: Recorded in `brief.md` > `B12`.
+
+Kept: `HARNESS.md` sections 1-5 and 7, `AGENTS.md`, all source and test files, the `pa4` tag and all earlier `AI-LOG.md` entries.
+
+Changed:
+- Filled `HARNESS.md` section 6: human-gate table, non-delegated work, safeguards and their limits, secret-history scan and the `pa4` tag note.
+- Commented out the six example values in `server/.env.example` (`PORT`, `APP_NOW`, `UPLOAD_DIR`, `VNP_RETURN_URL`, `SMTP_HOST`, `SMTP_PORT`), after Uyên agreed.
+- Updated `BACKEND.md` section 2 to say which values to uncomment.
+
+Assistant got wrong:
+- Proposed commenting out the values without yet knowing that `npm test` needs `APP_NOW`. A test run on a temporary clone showed 205 of 207 passing without it (`R5` and `R6` compare live-clock timestamps a few milliseconds apart) and 207 of 207 with it, so the setup steps now say to uncomment it.
+
+Rejected:
+- Changing or weakening the two time-sensitive tests.
+- Committing, pushing, or changing repository settings.
+
+Checks:
+- Secret scan of all local blob, commit and tag objects after fetching 52 pull request heads: no real secret found; the only env file in history is `server/.env.example`.
+- Temporary clone, throwaway `postgres:17` container, Node.js 22.24.0: `npm test` 207/207 with `APP_NOW` uncommented, 205/207 without.
+- `npm run format:check` and `npm run lint` passed on the same clone with the edited `HARNESS.md` and `BACKEND.md`.
+- Pending: commits, pull request and Kiên's review. `HARNESS.md` section 3 and line 5 are outside Task 10 and still need their owner: section 3 does not mention uncommenting `APP_NOW`, and line 5 still calls sections 4-6 pending.

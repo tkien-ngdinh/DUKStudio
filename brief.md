@@ -1868,3 +1868,52 @@ Read the project repository state, course rubrics, and PA#5 team tracker to comp
 Confirm every commit SHA, test count, CI run ID, and file reference in `HARNESS.md` resolves directly in Git or GitHub Actions; confirm section 1 lists completed work only (including PA#2 pages and separating Uyên’s Task 3/7 ownership from Diệp’s PR #50 implementation); confirm section 2 states the true `ci.yml` trigger (push on all branches, PRs into `main`), cites `46424e7` for `format:check`/`lint` scripts, reconciles the `102`-file Prettier failure against `fbfcb39` while marking `104` in `A7` unrecorded, omits unverified offline/masking claims, and records the real blocked `git commit` output on dummy `marking.env` plus passing retry SHA `9b79ebb`; confirm section 3 matches `AGENTS.md`, `package.json`, `BACKEND.md`, and `ci.yml` verbatim (including `git config core.hooksPath .githooks`, both `--ignore-scripts` installs, `createdb -U postgres gradstudio_test`, `DATABASE_URL` example, and all `server/.env.example` variable names without real secrets); confirm section 7 names a single first gate (formatter check in CI) and states it catches format errors early; confirm `marking.env` is absent from disk and history; confirm LF endings and zero UTF-8 replacement characters; and confirm `git diff origin/main...HEAD` touches only `HARNESS.md`, `brief.md`, and `AI-LOG.md`.
 
 Related AI-log entry: `A10`. Commit evidence: `caefe49` (initial `HARNESS.md`), `9b79ebb` (PR #51 round 1 fixes and retry pass), `b6f590f` (hook block output and retry SHA), `2b2bc14` (PR #51 round 2 wording fixes), and the separate forward commits updating `brief.md` (`B10`) and `AI-LOG.md` (`A10`).
+
+### B12 - Write HARNESS.md section 6 and check server/.env.example (PA5 Task 10)
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243)
+Date: 2026-12-25 (ICT)
+Tool: Claude Code in VS Code
+Model: Claude Sonnet 5.6
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PA5 Task 10 | PA5 team tracker | `HARNESS.md` section 6 (Human gates) and the `server/.env.example` check |
+
+#### Prompt
+
+You are helping me with task 10 of PA#5 (CSC13008), repository DUKStudio: write section 6 "Human gates" of HARNESS.md and check .env.example. Work from the latest main on a new branch. Read the PA#5 rubric (criterion 5), AGENTS.md, HARNESS.md and AI-LOG.md first. Do not commit or push: I will.
+
+RULES
+- Use only facts you can verify in the repo, git history or repo settings. Never invent who did something. If you need a fact from me, ask first.
+- If you cannot verify a claim, write "NOT VERIFIED" and tell me.
+- Do not edit sections 1-5 or 7, or any existing AI-LOG.md entry.
+
+SECTION 6 - Human gates
+- A table: step | why it cannot be undone with one command | who ran it | where that is recorded (commit, never-list line, hook, CI or repo setting).
+- Consider: database reset/seed/migration, pushing or merging to main, sending reminder mail to a real address, payments outside the VNPay sandbox. Say so if a step never happened; do not imply that it did.
+- At least one piece of work the team chose NOT to delegate to AI, and why, matching a "Tool: none" or "Rejected" entry in AI-LOG.md. Show me the candidates and let me choose. If there is none, tell me.
+- Describe the existing safeguards after verifying them: only merge commits are allowed (allow_squash_merge=false, allow_rebase_merge=false); the .githooks/pre-commit hook blocks .env, *.env, marking.env, *.pem, *.key and exits 1 when a local tool is missing. State their limits honestly (for example git commit --no-verify skips the hook).
+- Note that tag pa4 (374f01c) differs from .git/HEAD in the PA4 ZIP (a32a6da), while BACKEND.md matches 374f01c. Keep the tag unchanged.
+
+SECRETS AND .env.example
+- Scan the whole git history for secrets and .env files. Report the commands and results without printing any secret value.
+- The rubric says .env.example lists variables without values. Report every variable that has a value, and whether tests or the setup steps depend on it. Do not change the file until I agree.
+
+OUTPUT
+The section 6 draft in English, the check results, and a list of questions for me. Keep it specific to this project, with no generic statements.
+
+#### Execution decisions
+
+- Worked on `uyen/pa5-human-gates`, created from `main` (`d0196aa`); no commit or push by the assistant.
+- Uyên chose the non-delegated work: writing other members' `AI-LOG.md` entries (PA#3 Entry 46).
+- Uyên agreed to comment out the six example values in `server/.env.example`.
+- Updated `BACKEND.md` section 2 so the setup steps still work; left `HARNESS.md` sections 1-5 and 7 unchanged.
+
+#### Checking instructions
+
+Check each row of section 6 against the cited commit, `AI-LOG.md` entry or repository setting. Copy `server/.env.example` to `server/.env`, set `DATABASE_URL` and `JWT_SECRET`, uncomment `APP_NOW`, and run `npm test` against a disposable database.
+
+Related AI-log entry: `A12`.
