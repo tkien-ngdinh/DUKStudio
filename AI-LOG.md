@@ -3772,3 +3772,37 @@ Checks:
 - **Pending:** Final push and PR #51 reply for round 2, fresh CI run on the new pushed head, Uyên’s final check and merge commit, updating PA#5 sheet row 8 to `Hoàn thành` after merge, and downstream Tasks 9–10.
 
 Evidence: [PR #51](https://github.com/tkien-ngdinh/DUKStudio/pull/51) (`kien/pa5-task8-harness`): `caefe49` (initial `HARNESS.md`), `1b44aab` (initial `B10`), `19a5ae5` (initial `A10`), `9b79ebb` (round 1 fixes & hook retry pass), `b6f590f` (hook block output & `9b79ebb`), `2b2bc14` (round 2 wording fixes), followed by separate forward commits updating `brief.md` (`B10`) and `AI-LOG.md` (`A10`).
+
+### A11 - 2026-12-25 - Complete HARNESS.md sections 4 and 5 (PA5 Task 9)
+
+Contributor: Dương Thị Bích Diệp (24120247)
+
+Tool: Antigravity
+
+Model: Gemini Helium (Medium)
+
+Asked for: Complete PA#5 Task 9 by filling in `HARNESS.md` Section 4 (`## 4. Rules file timeline` from `git log --follow -p -- AGENTS.md`) and Section 5 (`## 5. Self-review` covering verified incidents across PA#2–PA#5), open [PR #52](https://github.com/tkien-ngdinh/DUKStudio/pull/52) requesting Kiên (`tkien-ngdinh`), and address all 5 should-fix items and 2 non-blocking suggestions from Kiên's PR #52 review (`CHANGES_REQUESTED` at `051535c`).
+
+Kept: Preserved `origin/main` (`9424014`), `AGENTS.md`, `server/.env.example`, `HARNESS.md` sections 1, 2, 3, 6, and 7, all gate configs, all source/test files, all PA#2–PA#4 `AI-LOG.md` entries, and earlier PA#5 entries (`A4`–`A10`) without rewriting history.
+
+Changed:
+- **Initial Sections 4 and 5 (`28db74b`, 2026-12-25):** Added the full 99-commit `AGENTS.md` timeline grouped by milestone (PA#2 `3`, PA#3 `4`, PA#4 `59`, PA#5 rule additions `8`, PA#5 trim `25`), documented the 23 subject-only commits in `374f01c..b102d81` and the 5 condensed/omitted minor items from the PA#5 trim (`e01fba3`–`2b03ab5`), and documented 4 core verified incidents across 4 milestones (`4b619fe` → `c135b92`, `697f42d` → `e90ac2b`, `d234aae` → `15d35c6`, `d5ff7f2` → `d390aa1`) plus optional incident #5 (`99f413c` → `cf8f760` → `a2c17a2`).
+- **Self-review accuracy fixes (`bd64efc` and `051535c`, 2026-12-25):** Corrected `AGENTS.md` line counts from `70`/`41` to `69`/`40` (matching `git show d5ff7f2:AGENTS.md` and `git show 2b03ab5:AGENTS.md`), clarified `374f01c..b102d81` is exclusive of `374f01c` (`11 + 8 + 4 = 23`), distinguished inclusive en-dash milestone ranges from exclusive git range notation, noted PA#4 line-by-line commits began at `5a36111` (recorded as a rule in `4a07a12`), and clarified the optional R9 skeleton retirement (`cf8f760`).
+- **PR #52 review fixes (follow-up commit on `diep/pa5-task9-harness`, 2026-12-25):** Addressed Kiên's 5 should-fix findings and 2 non-blocking suggestions:
+  - Fixed Incident 2 detection method to match `AI-LOG.md` Entry 19 (automated headless Chromium CDP QA suite caught the `isInitializing` hang after first fix `185a8be`; initial PR #5 race condition flagged by Diệp's review).
+  - Fixed Incident 4 `ClashCheckPanel.jsx` description (`useEffect` depending only on `[schedule]` referenced derived arrays declared outside the effect, triggering `react-hooks/exhaustive-deps`; `d390aa1` moved derivation inside the effect from `schedule.data`).
+  - Added AI tool/model attribution, `AI-LOG.md` references (Entries 8, 19, `A43-task22`, `A46-task22`, `A4`, `A7`), originating commits (`d14ea10`, `a398ff9`, `e96e2dd`, `0bf692b`), and explicit rule rationale (including why no new `AGENTS.md` rule was added for Incidents 3–5); clarified Incident 3 was caught first by Diệp's PR #40 review before TDD reproduction in `d234aae`.
+  - Updated line 93 to `"each new, modified, or removed nonblank rule line"`, added trigger cross-references in Section 4 (`c135b92`, `e90ac2b`, `5dc7c9b`/`2291287`, `d2c720c` from `d011ff9`, `2231785`, `e01fba3`–`2b03ab5`), noted subsection tables share the heading date, sharpened `"All 59 PA#4 AGENTS.md commits"`, and noted Task 10's separate `server/.env.example` audit.
+  - Added this `A11` entry in a separate `AI-LOG.md` commit.
+
+Rejected:
+- Rewriting git history (`rebase`, `amend`, or force-push) on `28db74b`, `bd64efc`, or `051535c`.
+- Editing `AGENTS.md` to restore the 5 condensed minor items during Task 9 (left for Kiên as `AGENTS.md` owner).
+- Merging [PR #52](https://github.com/tkien-ngdinh/DUKStudio/pull/52) before Kiên's re-review.
+
+Checks:
+- **SHAs verified (`git cat-file -t`):** All unique commit SHAs referenced in `HARNESS.md` resolve cleanly in Git (`0` invalid; 5 other numeric tokens are GitHub Actions run IDs in Section 2). Verified newly cited SHAs (`185a8be`, `d14ea10`, `a398ff9`, `e96e2dd`, `0bf692b`, `d011ff9`, `73fc763`, `a36bf6b`) directly against `git log -1`.
+- **CI verified on PR #52 at `051535c`:** Both `gates` runs passed (`51743783591`, `51743760206`).
+- **Pending:** Committing and pushing these review-fix edits, fresh CI run on the new pushed head, and Kiên's re-review and merge of PR #52.
+
+Evidence: [PR #52](https://github.com/tkien-ngdinh/DUKStudio/pull/52) (`diep/pa5-task9-harness`): `28db74b`, `bd64efc`, `051535c`, followed by separate forward commits updating `HARNESS.md` and `AI-LOG.md` (`A11`).
