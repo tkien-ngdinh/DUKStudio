@@ -17,7 +17,7 @@ Database: PostgreSQL 17, reached only through `DATABASE_URL`. Runtime: Node.js 2
 ```sh
 cd server
 rm -rf node_modules && npm ci --ignore-scripts
-cp .env.example .env      # then set DATABASE_URL and a long random JWT_SECRET
+cp .env.example .env      # then set DATABASE_URL and a long random JWT_SECRET, and uncomment APP_NOW
 npm test                  # against the empty database in DATABASE_URL
 npm run seed              # creates the tables and loads the starting data; safe to run again
 npm start                 # listens on PORT, API under /api
@@ -25,6 +25,8 @@ npm run reminders         # sends the reminders that are due at APP_NOW (R9)
 ```
 
 `npm run seed` drops and recreates every table from `server/db/schema.sql`, so an empty and a seeded database end in the same state. The seed creates no booking; the first booking is `GS-1024`.
+
+`server/.env.example` carries no active values: example values are commented out. Uncomment `APP_NOW` before `npm test` (with the live clock, two tests compare timestamps a few milliseconds apart and fail), `VNP_RETURN_URL` (and set `VNP_TMN_CODE`, `VNP_HASH_SECRET` and `VNP_URL`) before taking a payment, and `SMTP_HOST` and `SMTP_PORT` (and set `MAIL_FROM`) before `npm run reminders`. Do not leave `PORT=` or `APP_NOW=` empty: comment the line out instead.
 
 Variables of `server/.env.example` (`server/src/config/env.js` is the only module that reads the environment):
 
