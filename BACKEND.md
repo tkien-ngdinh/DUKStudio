@@ -26,7 +26,7 @@ npm run reminders         # sends the reminders that are due at APP_NOW (R9)
 
 `npm run seed` drops and recreates every table from `server/db/schema.sql`, so an empty and a seeded database end in the same state. The seed creates no booking; the first booking is `GS-1024`.
 
-`server/.env.example` carries no active values: example values are commented out. Uncomment `APP_NOW` before `npm test` (with the live clock, two tests compare timestamps a few milliseconds apart and fail), `VNP_RETURN_URL` before taking a payment, and `SMTP_HOST` and `SMTP_PORT` (and set `MAIL_FROM`) before `npm run reminders`. Do not leave `PORT=` or `APP_NOW=` empty: comment the line out instead.
+`server/.env.example` carries no active values: example values are commented out. Uncomment `APP_NOW` before `npm test` (with the live clock, two tests compare timestamps a few milliseconds apart and fail), `VNP_RETURN_URL` (and set `VNP_TMN_CODE`, `VNP_HASH_SECRET` and `VNP_URL`) before taking a payment, and `SMTP_HOST` and `SMTP_PORT` (and set `MAIL_FROM`) before `npm run reminders`. Do not leave `PORT=` or `APP_NOW=` empty: comment the line out instead.
 
 Variables of `server/.env.example` (`server/src/config/env.js` is the only module that reads the environment):
 
