@@ -3733,7 +3733,7 @@ Checks:
 
 Evidence: `e01fba3`..`2b03ab5` on `pa5/gates-ci-setup`, followed by the separate `brief.md` (`B9`) and `AI-LOG.md` (`A9`) commits, and the PR #50 reply comment.
 
-### A10 - 2026-12-24 - Initialize HARNESS.md sections 1, 2, 3, and 7 (PA5 Task 8)
+### A10 - 2026-12-24 to 2026-12-25 - Initialize and finalize HARNESS.md sections 1, 2, 3, and 7 (PA5 Task 8)
 
 Contributor: Nguyễn Đình Trung Kiên (24120195)
 
@@ -3741,30 +3741,34 @@ Tool: Antigravity
 
 Model: Gemini Helium (High)
 
-Asked for: Complete PA5 Task 8 by creating root `HARNESS.md` (sections 1 Team, 2 The gates with red-to-green evidence, 3 How to run them plus Actions link, and 7 What we would change) on a clean branch from `origin/main` (`d8c647c`), write paired `brief.md` (`B10`) and `AI-LOG.md` (`A10`) records, run three end-to-end checks before pushing, push the branch, open a detailed PR assigned to Uyên (`nguyenthanhhauyen`) for review, and update the PA#5 tracker. See `B10` under `## PA#5` in `brief.md`.
+Asked for: Complete PA5 Task 8 by creating root `HARNESS.md` (sections 1 Team, 2 The gates with red-to-green evidence, 3 How to run them plus Actions link, and 7 What we would change) on a clean branch from `origin/main` (`d8c647c`), run three end-to-end verification passes before pushing, open [PR #51](https://github.com/tkien-ngdinh/DUKStudio/pull/51) assigned to Uyên (`nguyenthanhhauyen`), update the PA#5 tracker, and verify and address all valid findings across Uyên’s two PR #51 review rounds (including a real blocked `git commit` and retry SHA for the pre-commit hook) before replying for final check. See `B10` under `## PA#5` in `brief.md`.
 
-Kept: Preserved `origin/main` (`d8c647c`, PR #50 merge commit), `AGENTS.md`, all gate configs, all source/test files, `pa4` tag (`374f01c`), and all earlier `AI-LOG.md` entries (PA#2–PA#4 and PA#5 `A4`–`A9`). Left `HARNESS.md` sections 4, 5, and 6 clearly marked pending for Diệp (Task 9) and Uyên (Task 10).
+Kept: Preserved `origin/main` (`d8c647c`), `AGENTS.md`, `server/.env.example`, all gate configs, all source/test files, `pa4` tag (`374f01c`), all PA#2–PA#4 entries, all earlier PA#5 entries (`A4`–`A9`), and earlier PR #51 git commits without rewriting history. Kept `HARNESS.md` sections 4, 5, and 6 marked pending for Diệp (Task 9) and Uyên (Task 10).
 
 Changed:
-- Created root `HARNESS.md` (`caefe49`) with:
-  - Section 1 (Team): full names, student IDs, and verified PA#3–PA#5 areas for Kiên, Uyên, and Diệp.
-  - Section 2 (The gates): Formatter (Prettier), Linter (ESLint flat config), Tests (`node --test` + PostgreSQL 17, `32` `*.test.js` files, zero `.skip`/`.only`/`.todo`, `207/207` passing), GitHub Actions CI, and Pre-commit hook (including block-to-pass evidence from `A6`/`A8` and passing commits `44e951e` and `d011ff9`). Explicitly noted that red CI run `51253176499` failed on the **formatter** step (skipping lint and test), while lint red-to-green is local `d5ff7f2` → `d390aa1`.
-  - Section 3 (How to run them): fresh-copy setup matching `AGENTS.md`, `BACKEND.md`, `package.json`, and `.github/workflows/ci.yml` verbatim, including `git config core.hooksPath .githooks`, both `npm ci --ignore-scripts` and `npm --prefix server ci --ignore-scripts`, `server/.env.example` variables (names only, no secrets), exact gate commands, Windows `npm.cmd` note, and the Actions link.
-  - Section 7 (What we would change): one concise paragraph on introducing CI, formatting with scoped LF attributes, and a disposable-DB smoke test from commit 1.
-- Caught and corrected two factual errors during verification before committing `HARNESS.md`:
-  - First draft cited `0330fb4` as adding the `server` `npm test` script; `git show 0330fb4:server/package.json` showed no `scripts` block, so it was corrected to `be3da18` (with `.env` loading in `f7176a4`, root alias in `46424e7`, and first test file `f9392c7`).
-  - Verified the actual failure log of CI run `51253176499`: Prettier printed `Code style issues found in 102 files` (not `104` as recorded in `A7`). Recorded `102` and transparently noted the `A7` discrepancy without altering Diệp’s historical entry.
+- **Initial `HARNESS.md` (`caefe49`, 2026-12-24):** Created sections 1, 2, 3, and 7 using verified repository facts, opened [PR #51](https://github.com/tkien-ngdinh/DUKStudio/pull/51) requesting `nguyenthanhhauyen`, and set PA#5 tracker row 8 (`PA#5!E10:H10`) to `Đang feedback`. Caught two factual errors before committing:
+  - Corrected the `server` `npm test` script commit from `0330fb4` (no `scripts` block) to `be3da18` (with `.env` loading in `f7176a4`, root alias in `46424e7`, and first test file `f9392c7`).
+  - Checked the failure log of CI run `51253176499` (`d5ff7f2`): Prettier printed `Code style issues found in 102 files` (not `104` as recorded in `A7`). Recorded `102` without altering Diệp’s historical `A7` entry.
+- **PR #51 round 1 review fixes (`9b79ebb`, `b6f590f`, 2026-12-25):** Uyên’s review at `19a5ae5` (`CHANGES_REQUESTED`) caught 1 blocker, 6 should-fix items, and 4 suggestions. Verified all 11 against the repository and rubric and fixed every one:
+  - **Pre-commit hook blocker:** Earlier hook-fix SHAs (`44e951e`, `d011ff9`) only modified `.githooks/pre-commit` and did not exercise the hook on a blocked commit. Enabled `core.hooksPath=.githooks`, staged a dummy `marking.env` (`git add -f`) alongside `HARNESS.md`, and ran `git commit` — blocked with `exit 1` (`pre-commit: blocked secret or env file(s):` / `  marking.env`). Removed `marking.env` (`git rm --cached marking.env` and deleted from disk) and retried `git commit`, which passed at `9b79ebb` (`exit 0`). Recorded both the blocked output and `9b79ebb` in `b6f590f`.
+  - **Section 1:** Added PA#2 pages (`booking.html`, `studio.html`, `index.html`), clarified Uyên owns Tasks 3 and 7 while Diệp implemented them in PR #50 (matching `A5`), and removed unstarted/pending items.
+  - **Section 2:** Fixed `ci.yml` trigger wording to `every push on all branches and PRs into main` (matching `branches: ["**"]`, noting `51253176499` was a push to `pa5/gates-ci-setup`), cited `46424e7` for `format:check`/`lint` scripts, tied the `102`-file Prettier failure to `fbfcb39` (`102` files changed) while marking `104` in `A7` unrecorded, and removed the unverified "offline setup" claim.
+  - **Section 3:** Added `createdb -U postgres gradstudio_test` and placeholder `DATABASE_URL` / `JWT_SECRET` examples.
+  - **Section 7:** Narrowed to one first gate — the formatter check (`npm run format:check`) running in CI with scoped LF rules from commit 1 — backed by the `102`-file and CRLF failures.
+  - Posted the item-by-item response in [PR #51 comment](https://github.com/tkien-ngdinh/DUKStudio/pull/51#issuecomment-8055657969) and re-requested `nguyenthanhhauyen`.
+- **PR #51 round 2 re-review fixes (`2b2bc14`, 2026-12-25):** Uyên approved at `b6f590f` with 1 should-fix (log the review-fix round) and 2 wording suggestions. Dropped the unverified `"without external service calls"` phrase in the Tests row (since `A5` only verifies a cached locked install) and replaced `"never masked by style failures"` in section 7 (since sequential CI steps still skip lint and tests on a format failure) with catching format errors early while they are small.
+- **Evidence consolidation (forward commits, no history rewrite):** Updated the unmerged `B10` (`1b44aab`) and `A10` (`19a5ae5`) entries in place via separate forward commits so the full Task 8 session reads as one complete entry once PR #51 merges, while preserving `1b44aab` and `19a5ae5` in git history and leaving all merged/submitted entries untouched.
 
 Rejected:
-- Editing Diệp’s historical `A7` entry to change `104` to `102` (earlier entries must stay intact; discrepancies are noted in new work).
-- Writing `HARNESS.md` sections 4, 5, or 6 (owned by Diệp and Uyên in Tasks 9–10).
-- Bundling the optional 5-line `AGENTS.md` restoration noted in Task 9 (kept strictly to Task 8 as requested).
-- Merging the PR or altering repository settings (only push, PR creation, Uyên review request, and PA#5 sheet update were authorized).
+- Rewriting git history (`rebase`, `amend`, or force-push) on `caefe49`, `1b44aab`, or `19a5ae5` to hide earlier drafts or fatten commit bodies.
+- Editing Diệp’s historical `A7` entry to change `104` to `102`.
+- Writing `HARNESS.md` sections 4, 5, or 6 (Tasks 9–10), editing `server/.env.example` defaults (Task 10), or bundling the optional 5-line `AGENTS.md` restoration noted under Task 9.
+- Merging PR #51 (Uyên explicitly asked not to self-merge).
 
 Checks:
-- Verified every cited commit SHA (`9b01f7d`, `2b0e7ee`, `46424e7`, `f291f35`, `5b3de85`, `9bcef69`, `d5ff7f2`, `d390aa1`, `fbfcb39`, `e5f76cd`, `44e951e`, `6e57942`, `d011ff9`, `e01fba3`, `2b03ab5`, `d8c647c`, `374f01c`, `be3da18`, `f7176a4`, `f9392c7`, `34d5206`, `d234aae`, `15d35c6`, `4b619fe`, `697f42d`, `75a1e05`) resolves cleanly in Git.
-- Verified GitHub Actions runs `51253176499` (red on formatter, `102` files), `51254457004`, `51534935309`, `51534940316`, and `51596822692` (`207` tests, `207` pass, `0` fail, `0` skipped, `0` todo) via `gh run view`.
-- Confirmed zero `\.(skip|only|todo)\b` matches across `32` `server/test/**/*.test.js` files; confirmed `HARNESS.md` uses LF line endings (`Has CR: False`, `Ends with LF: True`) and passed `git diff --cached --check`.
-- Pending at commit time: three final E2E verification passes, push to `origin/kien/pa5-task8-harness`, PR creation requesting `nguyenthanhhauyen`, CI on the new PR head, PA#5 sheet update for STT 8, and downstream Tasks 9–10.
+- **SHAs & scope:** All `21` unique 7-hex SHAs in `HARNESS.md` resolve cleanly in Git (`0` bad). `marking.env` absent on disk (`False`) and in history (`0` commits). Non-Task-8 paths (`AGENTS.md`, `server/`, `client/`, `.github/`, `.githooks/`, `docs/`) have empty diff against `origin/main`.
+- **CI runs verified (Linux, Node.js 22, PostgreSQL 17):** Historical red [`51253176499`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51253176499) (formatter failed on `102` files; lint/test skipped), historical green [`51254457004`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51254457004) and [`51596822692`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51596822692) (`207/207` tests, `0` fail, `0` skipped, `0` todo); PR #51 green at `19a5ae5` (`51598764938`, `51598824689`) and at `b6f590f` (`51723091662`, `51723097100`). Note: the blocked `git commit` hook run occurred locally on Windows and cannot be replayed remotely in CI (noted by Uyên).
+- **Formatting, parity & encoding:** All `15` `server/.env.example` variable names documented without real secrets; exact gate command parity verified across `AGENTS.md`, `package.json`, `ci.yml`, and `HARNESS.md`; zero `\.(skip|only|todo)\b` matches across `32` `server/test/**/*.test.js` files; LF line endings on `HARNESS.md`; zero `U+FFFD` replacement characters across `HARNESS.md`, `brief.md`, and `AI-LOG.md`; `git diff --cached --check` passed on every commit.
+- **Pending:** Final push and PR #51 reply for round 2, fresh CI run on the new pushed head, Uyên’s final check and merge commit, updating PA#5 sheet row 8 to `Hoàn thành` after merge, and downstream Tasks 9–10.
 
-Evidence: `caefe49` (`HARNESS.md`) on `kien/pa5-task8-harness`, followed by separate commits for `brief.md` (`B10`) and `AI-LOG.md` (`A10`).
+Evidence: [PR #51](https://github.com/tkien-ngdinh/DUKStudio/pull/51) (`kien/pa5-task8-harness`): `caefe49` (initial `HARNESS.md`), `1b44aab` (initial `B10`), `19a5ae5` (initial `A10`), `9b79ebb` (round 1 fixes & hook retry pass), `b6f590f` (hook block output & `9b79ebb`), `2b2bc14` (round 2 wording fixes), followed by separate forward commits updating `brief.md` (`B10`) and `AI-LOG.md` (`A10`).
