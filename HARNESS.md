@@ -309,7 +309,43 @@ This section documents **4 verified incidents across 4 milestones** (plus 1 opti
 
 ## 6. Human gates
 
-*Pending — assigned to Nguyễn Thanh Hạ Uyên (PA#5 Task 10).*
+"Who ran it" separates the person from the assistant working for that person. Git records a configured identity and GitHub records an account; neither shows which of the two typed a command. `AI-LOG.md` is cited where it does.
+
+| Step | Why one command cannot undo it | Who ran it | Where it is recorded |
+| --- | --- | --- | --- |
+| Database reset (`npm run seed`; `npm test` also resets) | `server/db/schema.sql` drops the tables; rows added since the last seed are gone. | **Not kept for humans.** Assistants ran it on disposable databases (`AI-LOG.md` `A13-task8`, Codex for Kiên; `A24-task16-impl`, Antigravity for Diệp). CI tests use a throwaway `postgres:17` service. | `BACKEND.md` sections 2 and 5.4 (record committed by Uyên, `92a5b63`). Only instructions protect a real database (`AGENTS.md` local-database rule, "disposable" in `BACKEND.md`); neither `seed.js` nor the test helpers check what `DATABASE_URL` points to. |
+| Schema migration | An applied migration would need a written reverse step. | **Never happened.** The repository has no migration files. | `AGENTS.md` Never list: no schema change outside `server/db/schema.sql`. |
+| Merging into `main` | The merge is public at once; taking it back needs a revert commit. | PR #50 and #52: account `tkien-ngdinh` (Kiên). PR #51: account `nguyenthanhhauyen` (Uyên). Earlier, Codex merged PR #19 at Kiên's request (`A20`). | GitHub pull requests and merge commits `d8c647c`, `9424014`, `d0196aa`. `AGENTS.md` Never list requires explicit authorization (`d2d7242`). |
+| Pushing directly to `main`, including force-push | A force-push replaces shared history. | Direct pushes: Diệp's account (`374f01c`, 2026-12-23), Uyên's (`e27081e`, 2026-12-02). Force-pushes: Uyên's account (2026-11-07), Diệp's (2026-11-08), Kiên's (2026-11-24, run by Antigravity, `AI-LOG.md` PA#3 Entry 1). | GitHub activity log for `main`. **Nothing blocks this today:** no branch protection and no ruleset (checked 2026-12-25). |
+| Reminder mail to a real address | A delivered message cannot be recalled. | **No send to a real address is recorded.** Recorded sends used a local capture (`A43-task22`, `A52-task29-vnpay-sandbox`); seeded accounts end in `@gradstudio.test`. | `BACKEND.md` names a local catcher for `SMTP_HOST`. No Never-list line and no code check stops another SMTP server. |
+| Payment outside the VNPay sandbox | Returning money needs a refund through the gateway. | **None recorded.** Sandbox only: Uyên's first test transaction (`A14-task5`, as reported by Uyên); successful 30% and 70% payments run by Codex for Kiên (`A53-task29-live-payments`). | `AGENTS.md` Never list (`3abc059`). `client/src/utils/payments.js` redirects only to the two sandbox hosts (`82170a1`). The server does not check `VNP_URL`. |
+
+### Work not delegated to the assistant
+
+**Writing other members' `AI-LOG.md` entries.** While Uyên was preparing `FRONTEND.md` with Claude Code, merging in the entries of Kiên and Diệp and the PA#2 section was rejected: they were not in the file, and the assistant must not write them for their owners. The three logs were joined by hand. Recorded in `AI-LOG.md`, PA#3 Entry 46 ("FRONTEND.md: routes, decisions, libraries and open items"), under **Rejected**.
+
+### Safeguards and their limits
+
+- **Merge method.** The repository allows merge commits only (`allow_merge_commit=true`, `allow_squash_merge=false`, `allow_rebase_merge=false`; checked 2026-12-25). This keeps individual commits through a pull request. It does not require a pull request or a review, and does not stop a direct or forced push.
+- **Pre-commit hook** (`.githooks/pre-commit`). It rejects staged `.env`, `.env.*`, `*.env`, `marking.env`, `*.pem` and `*.key` (`*.env.example` is allowed), and exits `1` when staged source files need Prettier or ESLint and the local tool is missing. Limits:
+  - it runs only in a clone where `git config core.hooksPath .githooks` was set;
+  - `git commit --no-verify` skips it, and CI does not repeat the secret check;
+  - it matches file names, not content, so a key pasted into source or `*.env.example` passes;
+  - the match is case-sensitive (`PROD.ENV` passes).
+
+### Secret history
+
+Scanned on 2026-12-25, after fetching all 52 pull request heads:
+
+- `git log --all --name-only --format=` filtered for `.env`, `marking.env`, `*.pem` and `*.key` paths lists only `server/.env.example`.
+- A pattern scan of every local blob, commit and tag object (595 commits) found no private key block and no AWS, GitHub, Google, Slack or `sk-` token.
+- Assigned secret variables and database URLs with a password appear only in CI, test and documentation files (disposable or placeholder values).
+- The VNPay terminal code and hash secret, and the local `JWT_SECRET` and `DATABASE_URL`, appear in none of those objects.
+- `server/.env.example` has no active values; its six non-secret example values are commented out, and `BACKEND.md` section 2 says which to uncomment.
+
+### PA#4 tag
+
+Tag `pa4` (annotated by Diệp, 2026-12-23) points to `374f01c`. The `.git/HEAD` inside the PA#4 ZIP was `a32a6da`, as recorded in `AI-LOG.md` `A4`, which also records that the ZIP's `BACKEND.md` matches `374f01c`. The two commits differ by one line of `BACKEND.md`. The tag is left unchanged.
 
 ## 7. What we would change
 
