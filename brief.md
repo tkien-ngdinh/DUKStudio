@@ -1977,3 +1977,32 @@ Prepare the independent PA5 Task 2 `AGENTS.md` updates in parallel on the local 
 Confirm each of the eight `AGENTS.md` commits touches only `AGENTS.md` and adds or replaces exactly one nonblank line; confirm the markup and session rules trace to `4b619fe` and `697f42d`; confirm PR #48 targeted `kien/pa5-integration` with `nguyenthanhhauyen` requested; and trace the cherry-picked commits on `main` (`719c3c3..d5ff7f2`).
 
 Related AI-log entry: `A14-pa5-task2`. Commit evidence: original PR #48 commits `1587ebe..9e35b6d` on `kien/pa5-task1-2-4` (PR #48 closed unmerged on `2026-12-24`); cherry-picked onto `main` in PR #50 as `719c3c3..d5ff7f2`.
+
+### B15-pa5-task4 - Prepare PA5 Task 4 ESLint flat configuration and open PR #48
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+Date: 2026-12-26 (retrospective for 2026-12-21, ICT)
+Tool: Codex
+Model: GPT-6.2 Sol
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PA5 Task 4 | PA5 team tracker | Create ESLint flat config (`eslint.config.mjs`) and `lint` script for `client/` and `server/`, with red-to-green evidence and no `eslint-disable` |
+
+#### Prompt
+
+Prepare the PA5 Task 4 ESLint flat configuration in parallel with Task 2 on the local PA#5 work branch while waiting for team approval of dev dependencies and shared root manifest ownership. Keep package manifests and lockfiles untouched, check configuration syntax and intended file scope statically, keep paired evidence on a separate local branch, then publish the work in PR #48 targeting `kien/pa5-integration` for Uyên to review and update Task 4 on the tracker in concise Vietnamese.
+
+#### Execution decisions
+
+- Kept `package.json` and `package-lock.json` unmodified pending explicit team approval of ESLint dev dependencies and coordination with Uyên's formatter task.
+- Combined Tasks 2 and 4 into [PR #48](https://github.com/tkien-ngdinh/DUKStudio/pull/48) targeting `kien/pa5-integration` with `nguyenthanhhauyen` requested; left installation, the `lint` script, and red-to-green execution pending until approval.
+- Kept this entry as a retrospective integration of the `2026-12-21` local draft (`B3` on `kien/pa5-ai-evidence`, `6b23e39`) plus the previously unrecorded PR #48 publication.
+
+#### Checking instructions
+
+Run `node --check eslint.config.mjs` and verify the static scope matches the tracked client, Vite config, and server files with generated/private folders excluded; confirm no packages or `server/test` files changed on `kien/pa5-task1-2-4`; and trace the landed ESLint config on `main` (`2b0e7ee` in PR #50).
+
+Related AI-log entry: `A15-pa5-task4`. Commit evidence: draft commit `8efd7b8` on `kien/pa5-task1-2-4` (PR #48 closed unmerged on `2026-12-24`); final ESLint gate landed on `main` in PR #50 (`2b0e7ee`, `46424e7`, `d390aa1`).
