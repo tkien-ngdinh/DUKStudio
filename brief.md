@@ -1947,3 +1947,33 @@ Read the project links, course materials, earlier milestone archives, and PA#5 t
 Confirm the effective Git identity matches recent `main` commits; confirm the PA#2 and PA#3 submission archive logs match `main` after normalizing BOM, line endings, and boundary whitespace; confirm fix commits `4b619fe`, `697f42d`, and `ec332ec` resolve in Git; and confirm `PA#5!H3` and its tooltip record the concise Vietnamese results and pending teammate confirmations.
 
 Related AI-log entry: `A13-pa5-task1`. Commit evidence: local draft `25641a9` (`kien/pa5-ai-evidence`, not on `main`); no source commit on `main`.
+
+### B14-pa5-task2 - Prepare PA5 Task 2 AGENTS.md rules and open PR #48
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+Date: 2026-12-26 (retrospective for 2026-12-21, ICT)
+Tool: Codex
+Model: GPT-6.2 Sol
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PA5 Task 2 | PA5 team tracker | Update `AGENTS.md` for PA#5 (2-minute readable rules, stack, gate commands, anti-weakening never list), one nonblank line per commit |
+| PA5 Task 1 | PA5 team tracker | Shared prerequisite where the team confirms exact gate commands and dependencies |
+
+#### Prompt
+
+Prepare the independent PA5 Task 2 `AGENTS.md` updates in parallel on the local PA#5 work branch while waiting for team confirmation of exact gate commands and tooling dependencies. Follow the one-line-per-commit rule for `AGENTS.md`, tie markup and session rules to verified PA#2/PA#3 incidents, keep the paired evidence on a separate local branch, and leave merging unauthorized. Later in the same session, push the branch and open a ready-for-review pull request targeting a separate PA#5 integration branch (before PA#4 is finalized) with a detailed description, request Uyên (`nguyenthanhhauyen`) to review, and update Task 2 on the tracker with a concise Vietnamese note.
+
+#### Execution decisions
+
+- Deferred exact gate command strings until team agreement in Task 1.
+- Initially authorized local commits only; later explicitly authorized pushing `kien/pa5-task1-2-4` and opening [PR #48](https://github.com/tkien-ngdinh/DUKStudio/pull/48) against `kien/pa5-integration` with Uyên requested as reviewer.
+- Kept this entry as a retrospective integration of the `2026-12-21` local draft (`B2` on `kien/pa5-ai-evidence`, `6b23e39`) plus the previously unrecorded PR #48 publication.
+
+#### Checking instructions
+
+Confirm each of the eight `AGENTS.md` commits touches only `AGENTS.md` and adds or replaces exactly one nonblank line; confirm the markup and session rules trace to `4b619fe` and `697f42d`; confirm PR #48 targeted `kien/pa5-integration` with `nguyenthanhhauyen` requested; and trace the cherry-picked commits on `main` (`719c3c3..d5ff7f2`).
+
+Related AI-log entry: `A14-pa5-task2`. Commit evidence: original PR #48 commits `1587ebe..9e35b6d` on `kien/pa5-task1-2-4` (PR #48 closed unmerged on `2026-12-24`); cherry-picked onto `main` in PR #50 as `719c3c3..d5ff7f2`.
