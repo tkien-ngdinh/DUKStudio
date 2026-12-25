@@ -1837,10 +1837,10 @@ Verify `AGENTS.md` word count fits a 2-minute read, confirm exact parity of inst
 
 Related AI-log entry: `A9`. Commit evidence: `e01fba3`..`2b03ab5` (`AGENTS.md`), followed by the separate commits for `brief.md` (`B9`) and `AI-LOG.md` (`A9`).
 
-### B10 - Initialize HARNESS.md sections 1, 2, 3, and 7 for PA5 Task 8
+### B10 - Initialize and finalize HARNESS.md sections 1, 2, 3, and 7 (PA5 Task 8)
 
 Contributor: Nguyễn Đình Trung Kiên (24120195)
-Date: 2026-12-24 (ICT)
+Date: 2026-12-24 to 2026-12-25 (ICT)
 Tool: Antigravity
 Model: Gemini Helium (High)
 
@@ -1854,17 +1854,17 @@ Model: Gemini Helium (High)
 
 #### Prompt
 
-Read the project repository state, course rubrics, and PA#5 team tracker to complete PA5 Task 8 (`HARNESS.md` sections 1, 2, 3, and 7) on a clean branch from `origin/main` (`d8c647c`), leaving sections 4, 5, and 6 pending for their assigned owners. Do not modify `AGENTS.md` (the optional five-line restoration noted under Task 9 was excluded), source code, or tests. Record paired evidence in `brief.md` and `AI-LOG.md` under `## PA#5`, commit each file separately with English commit bodies explaining why, run three end-to-end verification passes against the task requirements and repository evidence before pushing, push the branch, open a detailed pull request requesting Uyên (`nguyenthanhhauyen`) to review, and update the PA#5 tracking sheet.
+Read the project repository state, course rubrics, and PA#5 team tracker to complete PA5 Task 8 (`HARNESS.md` sections 1, 2, 3, and 7) on a clean branch from `origin/main` (`d8c647c`), leaving sections 4, 5, and 6 pending for their assigned owners. Do not modify `AGENTS.md` (the optional five-line restoration noted under Task 9 was excluded), `server/.env.example`, source code, or tests. Verify all cited evidence end to end three times before pushing, open a detailed pull request requesting Uyên (`nguyenthanhhauyen`) to review, update the PA#5 tracking sheet, verify and address every valid finding from Uyên’s two review rounds on PR #51 (including capturing a real blocked `git commit` and retry SHA for the pre-commit hook), push the fixes, and reply on PR #51 requesting final check before merge.
 
 #### Execution decisions
 
-- Worked strictly in a fresh branch `kien/pa5-task8-harness` created from `origin/main` (`d8c647c`) to keep an unrelated checkout untouched.
-- Scoped `HARNESS.md` strictly to Task 8 (sections 1, 2, 3, and 7) and left sections 4, 5, and 6 as pending handoff placeholders for Diệp (Task 9) and Uyên (Task 10).
-- Explicitly requested `nguyenthanhhauyen` (Uyên) as the PR reviewer per Kiên’s instruction rather than the default `Kiên -> Diệp` rotation; left merging unauthorized.
-- Preserved `AI-LOG.md` PA#2–PA#4 entries and earlier PA#5 entries (`A4`–`A9`); documented the factual discrepancy found in `A7` (CI log reports `102` unformatted files, not `104`) inside `HARNESS.md` rather than editing Diệp’s historical entry.
+- Worked strictly in a fresh branch `kien/pa5-task8-harness` created from `origin/main` (`d8c647c`) to keep an unrelated checkout untouched, with `core.hooksPath=.githooks` enabled locally for the review-fix commits.
+- Scoped `HARNESS.md` strictly to Task 8 (sections 1, 2, 3, and 7); left sections 4, 5, and 6 pending for Diệp (Task 9) and Uyên (Task 10), and left `server/.env.example` defaults to Task 10.
+- Explicitly requested `nguyenthanhhauyen` (Uyên) as the PR reviewer per Kiên’s instruction rather than the default `Kiên -> Diệp` rotation; left merging unauthorized so Uyên merges with **Create a merge commit** after final check.
+- Preserved all PA#2–PA#4 entries, all earlier PA#5 entries (`A4`–`A9`, `B4`–`B9`), and earlier PR #51 commits without rewriting history. The initial `B10` (`1b44aab`) and `A10` (`19a5ae5`) commits remain in git history on this unmerged branch; this forward update keeps one complete Task 8 record across the creation commit and both PR #51 review rounds.
 
 #### Checking instructions
 
-Confirm every commit SHA, test count, CI run ID, and file reference in `HARNESS.md` resolves directly in Git or GitHub Actions; confirm section 3 matches `AGENTS.md`, `package.json`, `BACKEND.md`, and `.github/workflows/ci.yml` verbatim (including `git config core.hooksPath .githooks`, both `--ignore-scripts` installs, and `server/.env.example` variables without values); confirm `HARNESS.md` has LF endings and passes `git diff --cached --check`; confirm `git diff -- server/test` and `git diff -- AGENTS.md` are empty; confirm `brief.md` (`B10`) and `AI-LOG.md` (`A10`) are in separate commits with matching cross-references; and verify the PR, reviewer request, and PA#5 tracker row after pushing.
+Confirm every commit SHA, test count, CI run ID, and file reference in `HARNESS.md` resolves directly in Git or GitHub Actions; confirm section 1 lists completed work only (including PA#2 pages and separating Uyên’s Task 3/7 ownership from Diệp’s PR #50 implementation); confirm section 2 states the true `ci.yml` trigger (push on all branches, PRs into `main`), cites `46424e7` for `format:check`/`lint` scripts, reconciles the `102`-file Prettier failure against `fbfcb39` while marking `104` in `A7` unrecorded, omits unverified offline/masking claims, and records the real blocked `git commit` output on dummy `marking.env` plus passing retry SHA `9b79ebb`; confirm section 3 matches `AGENTS.md`, `package.json`, `BACKEND.md`, and `ci.yml` verbatim (including `git config core.hooksPath .githooks`, both `--ignore-scripts` installs, `createdb -U postgres gradstudio_test`, `DATABASE_URL` example, and all `server/.env.example` variable names without real secrets); confirm section 7 names a single first gate (formatter check in CI) and states it catches format errors early; confirm `marking.env` is absent from disk and history; confirm LF endings and zero UTF-8 replacement characters; and confirm `git diff origin/main...HEAD` touches only `HARNESS.md`, `brief.md`, and `AI-LOG.md`.
 
-Related AI-log entry: `A10`. Commit evidence: `caefe49` (`HARNESS.md`), followed by separate commits for `brief.md` (`B10`) and `AI-LOG.md` (`A10`).
+Related AI-log entry: `A10`. Commit evidence: `caefe49` (initial `HARNESS.md`), `9b79ebb` (PR #51 round 1 fixes and retry pass), `b6f590f` (hook block output and retry SHA), `2b2bc14` (PR #51 round 2 wording fixes), and the separate forward commits updating `brief.md` (`B10`) and `AI-LOG.md` (`A10`).
