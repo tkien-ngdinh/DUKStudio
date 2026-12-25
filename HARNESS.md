@@ -90,7 +90,7 @@ To run the full PA#4 server runbook (`npm run seed`, `npm start`, `npm run remin
 
 ## 4. Rules file timeline
 
-Verified from `git log --follow -p -- AGENTS.md` (`99` commits total, `2026-11-06` to `2026-12-24`). Starting in PA#4 (`5a36111`–`a36bf6b`; formally recorded as a rule in `4a07a12`), each new nonblank rule line and each removal of obsolete rules was committed separately so every addition or deletion can be reviewed and audited individually.
+Verified from `git log --follow -p -- AGENTS.md` (`99` commits total, `2026-11-06` to `2026-12-24`). Starting in PA#4 (`5a36111`–`a36bf6b`; formally recorded as a rule in `4a07a12`), each new, modified, or removed nonblank rule line was committed separately so every change can be reviewed and audited individually.
 
 ### Milestone summary
 
@@ -190,15 +190,17 @@ The first commit (`5a36111`) removed the PA#3 front-end instructions; the remain
 
 ### PA#5 — Harness rule additions (8 commits, all 2026-12-21, Trung Kien)
 
+All commits in this table share the date in the heading above (`2026-12-21`).
+
 | SHA | What changed and why |
 | --- | --- |
 | `719c3c3` | Identify the PA#5 harness milestone. |
 | `c1ddb92` | State the PA#5 assignment scope. |
 | `e24b7de` | Record the React/Vite client stack in `client/`. |
 | `4baebfb` | Require shared local and CI gate commands aligned with `HARNESS.md`. |
-| `c135b92` | Require W3C Nu markup checks and accessible names after semantic HTML changes (from PA#2 `4b619fe`). |
-| `e90ac2b` | Require client auth recovery checks for `401` and stale responses (from PA#3 `697f42d`). |
-| `5dc7c9b` | Protect lint rules, source exclusions, and CI checks from weakening. |
+| `c135b92` | Require W3C Nu markup checks and accessible names after semantic HTML changes (Section 5 Incident 1 / `4b619fe` / `AI-LOG.md` Entry 8). |
+| `e90ac2b` | Require client auth recovery checks for `401` and stale responses (Section 5 Incident 2 / `697f42d` / `AI-LOG.md` Entry 19). |
+| `5dc7c9b` | Protect lint rules, source exclusions, and CI checks from weakening (PA#5 anti-weakening team decision). |
 | `d5ff7f2` | Protect submitted PA#2–PA#4 logs and track PA#5 entries under `## PA#5`. |
 
 ### Note on subject-only commits (`374f01c..b102d81`)
@@ -209,11 +211,11 @@ All `23` commits in the range `374f01c..b102d81` (exclusive of `374f01c`, starti
 - **PA#5 `AGENTS.md` rule additions (8 commits, Trung Kien):** `719c3c3`, `c1ddb92`, `e24b7de`, `4baebfb`, `c135b92`, `e90ac2b`, `5dc7c9b`, `d5ff7f2`.
 - **PR #50 review records (4 commits, Trung Kien):** `51c0149`, `ccb78e7`, `0b85186`, `5c591ab`.
 
-These commits were made before the trim commit `2231785` (`2026-12-24`) tightened the rule to require commit bodies explaining *why*. Earlier PA#4 `AGENTS.md` commits also used subject lines only; because `AGENTS.md` forbids rewriting shared history, none of these commits were amended.
+These commits were made before the trim commit `2231785` (`2026-12-24`) tightened the rule to require commit bodies explaining *why*. All `59` PA#4 `AGENTS.md` commits also used subject lines only (`0/59` have commit bodies); because `AGENTS.md` forbids rewriting shared history, none of these commits were amended.
 
 ### PA#5 — Trim (25 commits, all 2026-12-24, Trung Kien)
 
-The trim removed verbose PA#4 runbook prose (`e01fba3`) and re-added concise rules one nonblank line per commit (`99a9a46`..`2b03ab5`), reducing `AGENTS.md` from **`1,184` words (`69` lines at `d5ff7f2`) to `471` words (`40` lines at `2b03ab5`)**.
+The trim (PR #50 review / `AI-LOG.md` `A9`, shortening `AGENTS.md` to a ~2-minute read) removed verbose PA#4 runbook prose (`e01fba3`) and re-added concise rules one nonblank line per commit (`99a9a46`–`2b03ab5`), reducing `AGENTS.md` from **`1,184` words (`69` lines at `d5ff7f2`) to `471` words (`40` lines at `2b03ab5`)**. All commits in this table share the date in the heading above (`2026-12-24`).
 
 | SHA | What changed and why |
 | --- | --- |
@@ -230,12 +232,12 @@ The trim removed verbose PA#4 runbook prose (`e01fba3`) and re-added concise rul
 | `8c011c1` | List exact root format, lint, and test gate commands. |
 | `9191d20` | Point PA#4 server runbook commands to `BACKEND.md`. |
 | `a7e1655` | Condense ownership, identity, branch, and review rules. |
-| `2231785` | Require commit bodies explaining *why* alongside test-first rule. |
+| `2231785` | Require commit bodies explaining *why* alongside test-first rule (PR #50 review follow-up on subject-only commits). |
 | `114e280` | Retain contract-first update requirement. |
 | `7c3ecd5` | Retain one-line-per-commit `AGENTS.md` rule. |
-| `d2c720c` | Block `*.env` files in Never list matching `.githooks/pre-commit`. |
+| `d2c720c` | Block `*.env` files in Never list matching `.githooks/pre-commit` (triggered by Diệp's hook fix `d011ff9`). |
 | `e032a13` | Condense CORS, SQL parameterization, and JWT verification rules. |
-| `2291287` | Keep anti-weakening rule for tests, contracts, lint, and CI. |
+| `2291287` | Keep anti-weakening rule for tests, contracts, lint, and CI (PA#5 anti-weakening team decision). |
 | `de8a616` | Retain dependency approval and no-install-script rule. |
 | `3abc059` | Condense sandbox payment and upload validation rules. |
 | `d2d7242` | Condense schema, `docs/pa1/`, and git authorization guards. |
@@ -249,56 +251,61 @@ The trim removed verbose PA#4 runbook prose (`e01fba3`) and re-added concise rul
 2. **Upload size limit and server-generated filename** (`0cbd78a` condensed in `3abc059`): `d5ff7f2` explicitly required enforcing the upload size limit and storing files under server-generated names inside `UPLOAD_DIR`; `2b03ab5` kept only `(check magic bytes, save in UPLOAD_DIR)`.
 3. **Request validation** (`2e18cd4` condensed in `72935f8`): `d5ff7f2` required validating request fields alongside the single error handler; `2b03ab5` kept the single error handler and no-stack-trace rule without explicitly mentioning request validation.
 4. **No backdating or reconstructing commits** (`6e7ebdb`, `73fc763` omitted in `2231785` and `2b03ab5`): `d5ff7f2` explicitly forbade backdating entries or reconstructing commit sequences afterward; `2b03ab5` kept `checkpoint before each request` and `no history rewrite` only.
-5. **`.env.example` containing placeholders only** (`e73fcae` condensed in `d2c720c`): `d5ff7f2` explicitly required `.env.example` to contain placeholders only; `2b03ab5` exempted `.env.example` from the blocked file list without stating that placeholders-only rule.
+5. **`.env.example` containing placeholders only** (`e73fcae` condensed in `d2c720c`): `d5ff7f2` explicitly required `.env.example` to contain placeholders only; `2b03ab5` exempted `.env.example` from the blocked file list without stating that placeholders-only rule. (Task 10 by Uyên is separately auditing `server/.env.example` values, complementing this optional 1-line restoration.)
 
 ## 5. Self-review
 
-This section documents **4 verified incidents across 4 milestones** (plus 1 optional PA#4 TDD incident), including **2 core incidents (3 including optional incident 5) caught by automated gates** (`npm test` and `npm run lint`). Every commit SHA below has been verified in the repository.
+This section documents **4 verified incidents across 4 milestones** (plus 1 optional PA#4 TDD scaffold retirement), including **2 core incidents caught by automated gates** (the headless Chromium CDP QA suite in Incident 2 and `npm run lint` in Incident 4; plus `npm test` TDD reproduction in Incident 3 and the optional Incident 5 sequence). Every commit SHA below has been verified in the repository.
 
 ### 1. PA#2 — W3C `aria-label` validation error on `booking.html`
 
 - **Milestone:** PA#2 (static HTML/CSS prototype).
-- **Symptom / what went wrong:** W3C Nu HTML validation reported an error on `booking.html` because a generic `<div class="user-badge">` carried `aria-label="Tài khoản khách hàng đang đăng nhập"` without a corresponding ARIA role.
-- **Root cause:** `aria-label` is prohibited on generic `<div>` elements without a role that supports naming.
-- **How it was caught:** Manual W3C Nu HTML validator check (not an automated CI gate at PA#2).
+- **What the assistant produced:** Antigravity (`Gemini 3.8 Flash`, `AI-LOG.md` Entry 8) retained `aria-label="Tài khoản khách hàng đang đăng nhập"` directly on a generic `<div class="user-badge">` without a non-generic ARIA role.
+- **Symptom / what went wrong:** W3C Nu HTML validation reported an error on `booking.html` because `aria-label` was placed on a generic `<div>` without a corresponding role.
+- **Root cause:** `aria-label` is prohibited on generic `<div>` elements without a role that supports naming (HTML-ARIA).
+- **How it was caught:** Manual W3C Nu HTML validator check via file upload (not an automated CI gate at PA#2).
 - **Verified SHAs:** Fix `4b619fe` (`booking.html` adds `role="group"` alongside `aria-label`, plus validator screenshot evidence) → rule `c135b92`.
 - **Resulting rule / prevention:** Added `AGENTS.md` line in `c135b92`: *"When changing HTML semantics, run the W3C Nu validator on the rendered markup and check accessible names."*
 
 ### 2. PA#3 — Stuck `isInitializing` state and stale `401` session overwrite
 
 - **Milestone:** PA#3 (React front end).
-- **Symptom / what went wrong:** A `401` response from `/api/auth/me` could leave `ProtectedRoute` stuck in the loading state when `authEpoch` advanced mid-request, and a stale `401` from a previous or logged-out token could clear a newer active session.
+- **What the assistant produced:** Antigravity (`Gemini 4 Hydrogen` & `Claude Sonnet 4.6`, `AI-LOG.md` Entry 19) initially shipped `185a8be` gating `setIsInitializing(false)` inside `verifyCurrentSession()`'s `finally` block on `authEpoch.current === epochAtStart`, and left `unauthorizedHandler` unguarded against stale `401` responses from an older/cleared token.
+- **Symptom / what went wrong:** When `/api/auth/me` returned `401` for a tampered token, `clearAuth()` incremented `authEpoch.current` before `finally` ran, causing `finally` to skip `setIsInitializing(false)` and leaving `ProtectedRoute` stuck on `/staff/jobs` (`LoadingState`) instead of redirecting to `/login`; stale `401`s could also clear a newer active session.
 - **Root cause:** `clearAuth()` and `login()` in `client/src/context/AuthContext.jsx` did not reset `isInitializing` to `false`, and `apiFetch` in `client/src/api/client.js` invoked `unauthorizedHandler` without checking whether the failing request's `activeToken` still matched `getStoredSession()?.token`.
-- **How it was caught:** Manual client auth/session review during PA#3 front-end verification.
-- **Verified SHAs:** Fix `697f42d` (resets `isInitializing` in `clearAuth()`/`login()`, guards `unauthorizedHandler` on `(!activeToken || getStoredSession()?.token === activeToken)`, and rebuilds `client/dist`) → rule `e90ac2b`.
+- **How it was caught:** The initial PR #5 async race condition was flagged by Diệp's review; the `isInitializing` hang after first fix `185a8be` was caught by the **automated headless Chromium CDP QA suite** (tampered-token `401` redirect assertion timed out on `/staff/jobs`; `AI-LOG.md` Entry 19).
+- **Verified SHAs:** First fix attempt `185a8be` → final fix `697f42d` (resets `isInitializing` in `clearAuth()`/`login()`, guards `unauthorizedHandler` on `(!activeToken || getStoredSession()?.token === activeToken)`, and rebuilds `client/dist`) → rule `e90ac2b`.
 - **Resulting rule / prevention:** Added `AGENTS.md` line in `e90ac2b`: *"For client auth changes, verify direct-route recovery from a `401` and that stale responses cannot overwrite a newer session."*
 
 ### 3. PA#4 — Out-of-range SMTP port accepted before reminder dispatch
 
 - **Milestone:** PA#4 (back end, rule R9).
-- **Symptom / what went wrong:** `server/scripts/reminders.js` only checked `Number.isInteger(config.port)`, allowing out-of-range values outside `1–65535` (such as `0` or `70000`) to pass validation before attempting SMTP dispatch.
+- **What the assistant produced:** Claude Code (`Claude Sonnet 5.5`, `AI-LOG.md` `A43-task22`) originally wrote `server/scripts/reminders.js` checking only `Number.isInteger(config.port)` without range bounds.
+- **Symptom / what went wrong:** Out-of-range `SMTP_PORT` values outside `1–65535` (such as `0`, `65536`, or `70000`) passed config validation and exited `0` when no reminder was due.
 - **Root cause:** Missing range bounds check (`port >= 1 && port <= 65535`) in `main()` of `server/scripts/reminders.js`.
-- **How it was caught:** Automated gate `npm test` (TDD red-green pair).
+- **How it was caught:** **Caught first by Diệp's PR #40 review** (`AI-LOG.md` `A46-task22`), then reproduced with a failing TDD test in `npm test` (`d234aae`) before fix `15d35c6`.
 - **Verified SHAs:** Failing test `d234aae` (`server/test/r9-reminders.test.js`) → fix `15d35c6` (`server/scripts/reminders.js` enforces `config.port >= 1 && config.port <= 65535` and logs the valid range before returning exit code `1`).
-- **Resulting rule / prevention:** Test-first regression coverage in `server/test/r9-reminders.test.js` runs on every `npm test` execution locally and in CI.
+- **Resulting rule / prevention:** **No new `AGENTS.md` rule was needed** — bounds checking is already covered by existing config/input validation expectations and is locked in by the regression test in `server/test/r9-reminders.test.js`, which runs on every `npm test` execution locally and in CI.
 
 ### 4. PA#5 — Four ESLint errors on initial linter rollout
 
 - **Milestone:** PA#5 (harness gates and CI).
-- **Symptom / what went wrong:** `npm run lint` failed at `d5ff7f2` with `4` errors (`no-unused-vars` and `react-hooks/exhaustive-deps`) across 4 files: `client/src/App.jsx` (unused `RoutePlaceholder` import), `client/src/components/admin/ClashCheckPanel.jsx` (hook reading derived lists outside `useEffect`), `server/src/routes/conversations.js` (unused destructured `_proposals`), and `server/test/vnpay.test.js` (unused destructured `ignored`).
-- **Root cause:** Existing code predated the ESLint gate introduced in `2b0e7ee`, so unused bindings and missing hook dependencies had gone unnoticed.
-- **How it was caught:** Automated gate `npm run lint` (local run at `d5ff7f2`; CI run `51253176499` failed earlier on the formatter step and did not reach lint).
-- **Verified SHAs:** Red baseline at `d5ff7f2` → fix `d390aa1` (removed unused import, computed `dayStaff`/`dayRooms` inside `useEffect`, and used shallow copy + `delete` instead of unused rest-destructuring bindings — zero `eslint-disable` comments).
-- **Resulting rule / prevention:** `npm run lint` runs in both `.githooks/pre-commit` (staged JS/JSX/MJS) and `.github/workflows/ci.yml` on every push and PR, with anti-weakening protected by `AGENTS.md` (`5dc7c9b` / `2291287`).
+- **What the assistant produced:** Originating commits across PA#3–PA#4 introduced four bindings/effect issues that predated ESLint: `client/src/App.jsx` (`d14ea10`, unused `RoutePlaceholder` import), `client/src/components/admin/ClashCheckPanel.jsx` (`a398ff9`, `useEffect` depending only on `[schedule]` while referencing derived arrays declared outside the effect), `server/src/routes/conversations.js` (`e96e2dd`, unused destructured `_proposals`), and `server/test/vnpay.test.js` (`0bf692b`, unused destructured `ignored`).
+- **Symptom / what went wrong:** `npm run lint` failed at `d5ff7f2` with `4` errors (`no-unused-vars` and `react-hooks/exhaustive-deps`) across those 4 files.
+- **Root cause:** The codebase predated the ESLint gate introduced in `2b0e7ee`, so unused bindings and missing hook dependencies had gone unnoticed; specifically, in `ClashCheckPanel.jsx`, the `useEffect` dependency array was `[schedule]` while its body read derived arrays (`makeupStaff`, `photographers`, `rooms`) declared outside the effect, triggering `react-hooks/exhaustive-deps`.
+- **How it was caught:** **Automated gate `npm run lint`** (local run at `d5ff7f2`; `AI-LOG.md` `A4` and `A7` — CI run `51253176499` failed earlier on the formatter step and did not reach lint).
+- **Verified SHAs:** Red baseline at `d5ff7f2` → fix `d390aa1` (removed unused import, moved `dayStaff`/`dayRooms` derivation inside `useEffect` from `schedule.data`, and used shallow copy + `delete` instead of unused rest-destructuring bindings — zero `eslint-disable` comments).
+- **Resulting rule / prevention:** **No separate style rule was needed** — ESLint in `.githooks/pre-commit` (staged JS/JSX/MJS) and `.github/workflows/ci.yml` on every push and PR, paired with the anti-weakening rule in `AGENTS.md` (`5dc7c9b` / `2291287`), is sufficient to keep these defects out.
 
 ### 5. PA#4 (optional) — Superseded reminders skeleton test retired during R9 TDD
 
 - **Milestone:** PA#4 (back end, rule R9).
-- **Symptom / what went wrong:** When implementing real due-reminder dispatch and `GET /api/reminders` test-first, the old PA#4 scaffold test in `server/test/mail.test.js` (`R9 reminders skeleton accepts argv and exits with code 0`) still asserted that `main([])` returned `0` synchronously as a stub.
-- **Root cause:** The stub test locked in the placeholder exit code before real SMTP config validation and async dispatch existed.
-- **How it was caught:** TDD red-green sequence with `npm test` — the old skeleton test asserted a synchronous `0` return and would fail once real config validation and async dispatch replaced the stub, so it was retired in its own commit (`cf8f760`) before `a2c17a2`.
+- **What the assistant produced:** During TDD implementation of R9 reminders (`AI-LOG.md` `A43-task22`, Claude Code / `Claude Sonnet 5.5`), the old PA#4 scaffold test in `server/test/mail.test.js` (`R9 reminders skeleton accepts argv and exits with code 0`) was deliberately retired in its own commit before implementing real dispatch.
+- **Symptom / what went wrong:** Not an accidental production defect — the stub test asserted that `main([])` returned `0` synchronously as a placeholder, which became incompatible with real async dispatch and SMTP config validation.
+- **Root cause:** The earlier scaffold test locked in the placeholder exit code before real behavior existed.
+- **How it was caught:** Deliberate TDD red-green sequence with `npm test` — retiring the superseded stub in its own commit (`cf8f760`) before `a2c17a2` kept the change auditable and distinct from weakening active coverage.
 - **Verified SHAs:** Failing R9 test `99f413c` (`server/test/r9-reminders.test.js`) → retired superseded skeleton test `cf8f760` (`server/test/mail.test.js`) → implementation `a2c17a2` (`npm run reminders`, `GET /api/reminders`, `server/src/services/reminder.js`).
-- **Resulting rule / prevention:** Keeping test retirement in its own dedicated commit (`cf8f760`) preserves an auditable distinction between retiring a superseded stub and weakening an active requirement (aligned with the `AGENTS.md` test-diff inspection rule).
+- **Resulting rule / prevention:** **No new `AGENTS.md` rule was needed** — separating test retirement (`cf8f760`) already aligns with the existing `AGENTS.md` test-diff inspection and anti-weakening rules.
 
 ## 6. Human gates
 
