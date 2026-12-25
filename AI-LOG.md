@@ -3834,5 +3834,9 @@ Rejected:
 Checks:
 - Secret scan of all local blob, commit and tag objects after fetching 52 pull request heads: no real secret found; the only env file in history is `server/.env.example`.
 - Temporary clone, throwaway `postgres:17` container, Node.js 22.24.0: `npm test` 207/207 with `APP_NOW` uncommented, 205/207 without.
-- `npm run format:check` and `npm run lint` passed on the same clone with the edited `HARNESS.md` and `BACKEND.md`.
-- Pending: commits, pull request and Kiên's review. `HARNESS.md` section 3 and line 5 are outside Task 10 and still need their owner: section 3 does not mention uncommenting `APP_NOW`, and line 5 still calls sections 4-6 pending.
+- `npm run format:check` and `npm run lint` passed on the same clone after the edits (they cover JavaScript and CSS, not Markdown).
+- CI passed on PR #53 at `db8c1c8` (runs `51754212419`, `51754395772`).
+- Review fixes (2026-12-25): Diệp's review of PR #53 found that section 6 named only two direct pushes and no earlier merges by all three accounts, omitted `cb40bb1`, and cited an ambiguous `A4`. Checked against the GitHub activity log and merged pull requests, then fixed, with smaller wording changes in section 6, `BACKEND.md` section 2 and this entry.
+- Pending: commit of the review fixes, re-review and merge of PR #53. `HARNESS.md` section 3 and line 5 are outside Task 10 and still need their owner: section 3 does not mention uncommenting `APP_NOW`, and line 5 still calls sections 4-6 pending.
+
+Evidence: [PR #53](https://github.com/tkien-ngdinh/DUKStudio/pull/53) (`uyen/pa5-human-gates`): `5fe4e33`, `08f2796`, `db8c1c8`, followed by commits for the review fixes.
