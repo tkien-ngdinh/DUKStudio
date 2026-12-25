@@ -90,18 +90,20 @@ To run the full PA#4 server runbook (`npm run seed`, `npm start`, `npm run remin
 
 ## 4. Rules file timeline
 
-Verified from `git log --follow -p -- AGENTS.md` (`99` commits total, `2026-11-06` to `2026-12-24`). Starting in PA#4 (`4a07a12`), each new nonblank rule line and each removal of obsolete rules was committed separately so every addition or deletion can be reviewed and audited individually.
+Verified from `git log --follow -p -- AGENTS.md` (`99` commits total, `2026-11-06` to `2026-12-24`). Starting in PA#4 (`5a36111`–`a36bf6b`; formally recorded as a rule in `4a07a12`), each new nonblank rule line and each removal of obsolete rules was committed separately so every addition or deletion can be reviewed and audited individually.
 
 ### Milestone summary
 
+Ranges in the table below are **inclusive** (both endpoints counted).
+
 | Milestone | Commit range | Count | Date(s) | Author(s) | What changed and why |
 | --- | --- | ---: | --- | --- | --- |
-| PA#2 (prototype) | `37988ec`..`49a207f` | 3 | 2026-11-06 to 2026-11-09 | Trung Kien | Created `AGENTS.md` with static HTML/CSS prototype conventions, then aligned page names, stylesheet, spacing scale, fonts, `#dich-vu` anchor, 2x2 studio grid/table, and booking CTA text. |
-| PA#3 (front end) | `64a5cc0`..`cb9c26d` | 4 | 2026-11-24 to 2026-11-27 | Trung Kien, nguyenthanhhauyen, bicdiep | Replaced prototype rules with React/Vite front-end rules, UX states, brief status names and button labels, the 30-endpoint contract list, and corrected contract/PO status notes. |
-| PA#4 (back end) | `5a36111`..`a36bf6b` | 59 | 2026-12-09 | Trung Kien | Removed obsolete PA#3 instructions (`5a36111`) and built the PA#4 server harness rules line by line: scope, Node/Express/PostgreSQL stack, Git workflow, Never list, completion checks, and evidence policy. |
-| PA#5 (rule additions) | `719c3c3`..`d5ff7f2` | 8 | 2026-12-21 | Trung Kien | Added PA#5 harness scope, client stack, shared local/CI commands, markup and client auth recovery checks, anti-weakening guard for lint/CI gates, and PA#5 `AI-LOG.md` tracking rules. |
-| PA#5 (trim) | `e01fba3`..`2b03ab5` | 25 | 2026-12-24 | Trung Kien | Trimmed `AGENTS.md` from `1,184` words (`69` lines at `d5ff7f2`) to `471` words (`40` lines at `2b03ab5`) so assistant context stays concise and aligned with `.githooks/pre-commit`, `BACKEND.md`, and CI. |
-| **Total** | `37988ec`..`2b03ab5` | **99** | 2026-11-06 to 2026-12-24 | All 3 team members | Full `AGENTS.md` evolution tracked without history rewrites. |
+| PA#2 (prototype) | `37988ec`–`49a207f` | 3 | 2026-11-06 to 2026-11-09 | Trung Kien | Created `AGENTS.md` with static HTML/CSS prototype conventions, then aligned page names, stylesheet, spacing scale, fonts, `#dich-vu` anchor, 2x2 studio grid/table, and booking CTA text. |
+| PA#3 (front end) | `64a5cc0`–`cb9c26d` | 4 | 2026-11-24 to 2026-11-27 | Trung Kien, nguyenthanhhauyen, bicdiep | Replaced prototype rules with React/Vite front-end rules, UX states, brief status names and button labels, the 30-endpoint contract list, and corrected contract/PO status notes. |
+| PA#4 (back end) | `5a36111`–`a36bf6b` | 59 | 2026-12-09 | Trung Kien | Removed obsolete PA#3 instructions (`5a36111`) and built the PA#4 server harness rules line by line: scope, Node/Express/PostgreSQL stack, Git workflow, Never list, completion checks, and evidence policy. |
+| PA#5 (rule additions) | `719c3c3`–`d5ff7f2` | 8 | 2026-12-21 | Trung Kien | Added PA#5 harness scope, client stack, shared local/CI commands, markup and client auth recovery checks, anti-weakening guard for lint/CI gates, and PA#5 `AI-LOG.md` tracking rules. |
+| PA#5 (trim) | `e01fba3`–`2b03ab5` | 25 | 2026-12-24 | Trung Kien | Trimmed `AGENTS.md` from `1,184` words (`69` lines at `d5ff7f2`) to `471` words (`40` lines at `2b03ab5`) so assistant context stays concise and aligned with `.githooks/pre-commit`, `BACKEND.md`, and CI. |
+| **Total** | `37988ec`–`2b03ab5` | **99** | 2026-11-06 to 2026-12-24 | All 3 team members | Full `AGENTS.md` evolution tracked without history rewrites. |
 
 ### PA#2 — Static prototype rules (3 commits)
 
@@ -122,7 +124,7 @@ Verified from `git log --follow -p -- AGENTS.md` (`99` commits total, `2026-11-0
 
 ### PA#4 — Back-end rules built line by line (59 commits, all 2026-12-09, Trung Kien)
 
-All 59 commits replaced the PA#3 front-end instructions with focused, individually reviewable PA#4 server rules.
+The first commit (`5a36111`) removed the PA#3 front-end instructions; the remaining 58 added or refined focused, individually reviewable PA#4 server rules.
 
 | SHA | What changed and why |
 | --- | --- |
@@ -294,7 +296,7 @@ This section documents **4 verified incidents across 4 milestones** (plus 1 opti
 - **Milestone:** PA#4 (back end, rule R9).
 - **Symptom / what went wrong:** When implementing real due-reminder dispatch and `GET /api/reminders` test-first, the old PA#4 scaffold test in `server/test/mail.test.js` (`R9 reminders skeleton accepts argv and exits with code 0`) still asserted that `main([])` returned `0` synchronously as a stub.
 - **Root cause:** The stub test locked in the placeholder exit code before real SMTP config validation and async dispatch existed.
-- **How it was caught:** Automated gate `npm test` (TDD red-green sequence when adding `server/test/r9-reminders.test.js`).
+- **How it was caught:** TDD red-green sequence with `npm test` — the old skeleton test asserted a synchronous `0` return and would fail once real config validation and async dispatch replaced the stub, so it was retired in its own commit (`cf8f760`) before `a2c17a2`.
 - **Verified SHAs:** Failing R9 test `99f413c` (`server/test/r9-reminders.test.js`) → retired superseded skeleton test `cf8f760` (`server/test/mail.test.js`) → implementation `a2c17a2` (`npm run reminders`, `GET /api/reminders`, `server/src/services/reminder.js`).
 - **Resulting rule / prevention:** Keeping test retirement in its own dedicated commit (`cf8f760`) preserves an auditable distinction between retiring a superseded stub and weakening an active requirement (aligned with the `AGENTS.md` test-diff inspection rule).
 
