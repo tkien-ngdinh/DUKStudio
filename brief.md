@@ -1917,3 +1917,33 @@ The section 6 draft in English, the check results, and a list of questions for m
 Check each row of section 6 against the cited commit, `AI-LOG.md` entry or repository setting. Copy `server/.env.example` to `server/.env`, set `DATABASE_URL` and `JWT_SECRET`, uncomment `APP_NOW`, and run `npm test` against a disposable database.
 
 Related AI-log entry: `A12`.
+
+### B13-pa5-task1 - Verify Kiên's share of PA5 Task 1 and post the Vietnamese tracker handoff
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+Date: 2026-12-26 (retrospective for 2026-12-21, ICT)
+Tool: Codex
+Model: GPT-6.2 Sol
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PA5 Task 1 | PA5 team tracker | Shared preparation: Git identity, PA#2–PA#4 `AI-LOG.md` preservation, `pa4` tag and secret scan (Diệp), and agreement on the three gates and Self-review incidents |
+
+#### Prompt
+
+Read the project links, course materials, earlier milestone archives, and PA#5 team tracker. Plan and execute my share of PA5 Task 1 using the schedule in the tracker (ignoring conflicting older PDF deadlines). Verify my Git identity, compare the submitted PA#2 and PA#3 logs with `main`, verify candidate Self-review fix commits, keep any prepared PA#5 work and evidence on separate local branches without pushing or merging, and report what remains for teammates. Draft a confirmation message for Uyên and Diệp, then replace everything added to Task 1 cell `H3` and its tooltip on the tracker with concise Vietnamese reporting my completed results and the items each teammate still needs to confirm.
+
+#### Execution decisions
+
+- Followed the PA#5 team tracker schedule rather than the earlier dates in the downloaded PA#5/PA#6 PDFs.
+- Kept the PA#4 baseline and pending PA#4 report untouched; created separate local preparation branches from `5f54ed4` (after PR #46 merged) without pushing or merging.
+- Replaced the initial English Task 1 cell text with Vietnamese in both `PA#5!H3` and its tooltip, leaving the shared Task 1 status at `Đang làm` on `2026-12-21` while teammates confirmed their items.
+- Kept this entry as a retrospective integration of the `2026-12-21` local draft (`B1` on unmerged branch `kien/pa5-ai-evidence`, `25641a9`) plus the previously unrecorded tracker-handoff step.
+
+#### Checking instructions
+
+Confirm the effective Git identity matches recent `main` commits; confirm the PA#2 and PA#3 submission archive logs match `main` after normalizing BOM, line endings, and boundary whitespace; confirm fix commits `4b619fe`, `697f42d`, and `ec332ec` resolve in Git; and confirm `PA#5!H3` and its tooltip record the concise Vietnamese results and pending teammate confirmations.
+
+Related AI-log entry: `A13-pa5-task1`. Commit evidence: local draft `25641a9` (`kien/pa5-ai-evidence`, not on `main`); no source commit on `main`.
