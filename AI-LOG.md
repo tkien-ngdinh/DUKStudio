@@ -3928,3 +3928,28 @@ Checks:
 - Verified `PA#5!E6:H6` set to `Đang feedback` with the PR #48 link.
 
 Evidence: [PR #48](https://github.com/tkien-ngdinh/DUKStudio/pull/48) (closed unmerged; `8efd7b8` on `kien/pa5-task1-2-4`), local draft `bdebcf1` / `6b23e39` (`kien/pa5-ai-evidence`, not on `main`), [PA#5 tracker `E6:H6`](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=168395081&range=E6:H6), and landed PR #50 commits `2b0e7ee` / `46424e7` / `d390aa1` on `main`.
+
+### A16-pa5-closeout - 2026-12-26 - Record missing PR #50 notice and PR #51 final closeout facts
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Codex (PR #50 notice) / Antigravity (PR #51 session)
+
+Model: 6.2 Astra (PR #50 notice); Gemini Helium (Medium) and Gemini Helium (High) (PR #51)
+
+Asked for: Append final factual closeout metadata omitted or left pending in merged `A5` (PR #50 reviews) and `A10` (PR #51 Task 8) without editing those merged entries in place.
+
+Kept: Left merged `A4`, `A5`, `B4`, `B5`, `A10`, and `B10` untouched.
+
+Changed:
+- **PR #50 closeout (`A5` addendum):** Recorded the pushed PR #50 evidence head `5c591ab` and the short commit-notice comment published on Kiên's behalf: [PR #50 commit notice](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8020121405) (`2026-12-24T04:12:34Z`).
+- **PR #51 closeout (`A10` / `B10` addendum):**
+  - Clarified Turn 1 (`2026-12-24`) ran on `Gemini Helium (Medium)` to read context, inspect remaining PA#5 task dependencies (identifying the optional 5-line `AGENTS.md` restoration noted in Task 9), and plan Task 8 while deferring `AI-LOG.md`/`brief.md` updates until explicitly requested; Turn 2+ execution and both review rounds ran on `Gemini Helium (High)`.
+  - Recorded the final forward-commit SHAs referenced generically in `A10` and `B10`: `bfc08f8` (`brief.md`, `B10`) and `549ae4a` (`AI-LOG.md`, `A10`).
+  - Replaced `A10`'s then-pending state with actual outcomes: round 2 reply [PR #51 comment](https://github.com/tkien-ngdinh/DUKStudio/pull/51#issuecomment-8056752456), CI green at `549ae4a` ([`51729651789`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51729651789) push, [`51729658557`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51729658557) pull_request), Uyên's final approval (`2026-12-25T05:21:08Z`), merge commit `9424014` (`2026-12-25T05:21:17Z`), and PA#5 tracker row 8 (`PA#5!E10`) updated to `Hoàn thành`.
+
+Rejected: Editing merged `A5`, `A10`, or `B10` in place to replace pending text or add the Turn 1 model retroactively.
+
+Checks: Verified `5c591ab`, `bfc08f8`, `549ae4a`, and `9424014` exist on `origin/main`; verified PR #50 comment `8020121405`, PR #51 comment `8056752456`, CI runs `51729651789` and `51729658557` (`success`), PR #51 merge metadata, and `PA#5!E10` = `Hoàn thành`.
+
+Evidence: [PR #50 notice](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8020121405), [PR #51 reply](https://github.com/tkien-ngdinh/DUKStudio/pull/51#issuecomment-8056752456), `bfc08f8`, `549ae4a`, and `9424014` on `main`.
