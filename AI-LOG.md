@@ -3840,3 +3840,34 @@ Checks:
 - Pending: commit of the review fixes, re-review and merge of PR #53. `HARNESS.md` section 3 and line 5 are outside Task 10 and still need their owner: section 3 does not mention uncommenting `APP_NOW`, and line 5 still calls sections 4-6 pending.
 
 Evidence: [PR #53](https://github.com/tkien-ngdinh/DUKStudio/pull/53) (`uyen/pa5-human-gates`): `5fe4e33`, `08f2796`, `db8c1c8`, followed by commits for the review fixes.
+
+### A13-pa5-task1 - 2026-12-26 (retrospective for 2026-12-21) - Verify Kiên's share of PA5 Task 1 and update Vietnamese tracker handoff
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Codex
+
+Model: GPT-6.2 Sol
+
+Asked for: Recorded afterwards on `2026-12-26` to bring the unmerged `2026-12-21` local entry (`A1` on `kien/pa5-ai-evidence`, `aafdd97`) onto `main` and add the omitted tracker-handoff step. On `2026-12-21`, verify Kiên's share of PA5 Task 1 (Git identity, PA#2–PA#4 log comparison, candidate Self-review incidents), prepare a teammate confirmation note, and rewrite the added Task 1 tracker note and tooltip in concise Vietnamese reporting Kiên's results and pending confirmations. See `B13-pa5-task1` under `## PA#5` in `brief.md`.
+
+Kept: Preserved PA#2, PA#3, and PA#4 evidence through `5f54ed4` (PR #46 merged), kept the existing `server/package.json` `test` script as the proposed test gate, kept the PA#4 checkout and report intact, and kept the shared Task 1 status at `Đang làm` on `2026-12-21` until teammate confirmations closed it.
+
+Changed:
+- Created separate local work and evidence branches from `5f54ed4` and confirmed `BACKEND.md` already contained the setup instructions after PR #46 merged.
+- Drafted the teammate confirmation message and proposed three root gate commands (`npm run format:check`, `npm run lint`, `npm --prefix server test`) plus three verified incident candidates (`4b619fe`, `697f42d`, `ec332ec`).
+- Updated [PA#5 tracker Task 1 (`PA#5!H3`)](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=168395081&range=H3) and initially wrote English/overly strong wording asking teammates to confirm the commands "work". Corrected that after Kiên's feedback by rewriting both cell `H3` and its tooltip in concise Vietnamese reporting what Kiên verified and what Uyên/Diệp still needed to confirm.
+
+Rejected:
+- Treating the latest merge (`5f54ed4`) as the submitted PA#4 snapshot before verifying the actual PA#4 archive.
+- Treating proposed formatter/lint commands as approved gates before Task 1 team agreement.
+- Keeping English text in `PA#5!H3` or asking teammates to prove commands work during Task 1 (proving gates belongs to Tasks 3–5).
+
+Checks:
+- Compared `AI-LOG.md` inside the confirmed PA#2 and PA#3 submission archives with the merged log (normalizing BOM, CRLF/LF, and boundary whitespace): PA#2 matched as a prefix and PA#3 matched through its milestone boundary.
+- Verified configured Git `user.name`/`user.email` against recent `main` commits; checked local/remote refs for `pa4` (none present on `2026-12-21`).
+- Verified fix commits `4b619fe` (PA#2 W3C semantics), `697f42d` (PA#3 browser session recovery), and `ec332ec` (PA#4 contract validation). `git diff -- server/test` was empty.
+- Verified `PA#5!H3` and its tooltip readback in Vietnamese on Google Sheets (`Đang làm` on `2026-12-21`).
+- Retrospective note: the later PA#4 archive check, `pa4` tag (`374f01c`), and secret scan were completed in PR #50 and recorded in `A4`–`A8`.
+
+Evidence: Baseline `5f54ed4`, [PR #46](https://github.com/tkien-ngdinh/DUKStudio/pull/46), local draft `aafdd97` / `25641a9` (`kien/pa5-ai-evidence`, not on `main`), and [PA#5 tracker `H3`](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=168395081&range=H3).
