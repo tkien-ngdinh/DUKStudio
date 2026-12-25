@@ -100,7 +100,7 @@ Verified from `git log --follow -p -- AGENTS.md` (`99` commits total, `2026-11-0
 | PA#3 (front end) | `64a5cc0`..`cb9c26d` | 4 | 2026-11-24 to 2026-11-27 | Trung Kien, nguyenthanhhauyen, bicdiep | Replaced prototype rules with React/Vite front-end rules, UX states, brief status names and button labels, the 30-endpoint contract list, and corrected contract/PO status notes. |
 | PA#4 (back end) | `5a36111`..`a36bf6b` | 59 | 2026-12-09 | Trung Kien | Removed obsolete PA#3 instructions (`5a36111`) and built the PA#4 server harness rules line by line: scope, Node/Express/PostgreSQL stack, Git workflow, Never list, completion checks, and evidence policy. |
 | PA#5 (rule additions) | `719c3c3`..`d5ff7f2` | 8 | 2026-12-21 | Trung Kien | Added PA#5 harness scope, client stack, shared local/CI commands, markup and client auth recovery checks, anti-weakening guard for lint/CI gates, and PA#5 `AI-LOG.md` tracking rules. |
-| PA#5 (trim) | `e01fba3`..`2b03ab5` | 25 | 2026-12-24 | Trung Kien | Trimmed `AGENTS.md` from `1,184` words (`70` lines at `d5ff7f2`) to `471` words (`41` lines at `2b03ab5`) so assistant context stays concise and aligned with `.githooks/pre-commit`, `BACKEND.md`, and CI. |
+| PA#5 (trim) | `e01fba3`..`2b03ab5` | 25 | 2026-12-24 | Trung Kien | Trimmed `AGENTS.md` from `1,184` words (`69` lines at `d5ff7f2`) to `471` words (`40` lines at `2b03ab5`) so assistant context stays concise and aligned with `.githooks/pre-commit`, `BACKEND.md`, and CI. |
 | **Total** | `37988ec`..`2b03ab5` | **99** | 2026-11-06 to 2026-12-24 | All 3 team members | Full `AGENTS.md` evolution tracked without history rewrites. |
 
 ### PA#2 — Static prototype rules (3 commits)
@@ -201,9 +201,9 @@ All 59 commits replaced the PA#3 front-end instructions with focused, individual
 
 ### Note on subject-only commits (`374f01c..b102d81`)
 
-All `23` commits in the range `374f01c..b102d81` (`2026-12-21` to `2026-12-24`) contain only a subject line with **no commit body** explaining *why* the change was made:
+All `23` commits in the range `374f01c..b102d81` (exclusive of `374f01c`, starting at `9b01f7d`; `2026-12-21` to `2026-12-24`) contain only a subject line with **no commit body** explaining *why* the change was made:
 
-- **Gate/CI setup and fixes (10 commits, Duong Thi Bich Diep):** `9b01f7d`, `2b0e7ee`, `46424e7`, `f291f35`, `5b3de85`, `9bcef69`, `d390aa1`, `fbfcb39`, `e5f76cd`, `44e951e` (plus log commit `b102d81`).
+- **Gate/CI setup, fixes, and log (11 commits, Duong Thi Bich Diep):** `9b01f7d`, `2b0e7ee`, `46424e7`, `f291f35`, `5b3de85`, `9bcef69`, `d390aa1`, `fbfcb39`, `e5f76cd`, `44e951e`, `b102d81`.
 - **PA#5 `AGENTS.md` rule additions (8 commits, Trung Kien):** `719c3c3`, `c1ddb92`, `e24b7de`, `4baebfb`, `c135b92`, `e90ac2b`, `5dc7c9b`, `d5ff7f2`.
 - **PR #50 review records (4 commits, Trung Kien):** `51c0149`, `ccb78e7`, `0b85186`, `5c591ab`.
 
@@ -211,7 +211,7 @@ These commits were made before the trim commit `2231785` (`2026-12-24`) tightene
 
 ### PA#5 — Trim (25 commits, all 2026-12-24, Trung Kien)
 
-The trim removed verbose PA#4 runbook prose (`e01fba3`) and re-added concise rules one nonblank line per commit (`99a9a46`..`2b03ab5`), reducing `AGENTS.md` from **`1,184` words (`70` lines at `d5ff7f2`) to `471` words (`41` lines at `2b03ab5`)**.
+The trim removed verbose PA#4 runbook prose (`e01fba3`) and re-added concise rules one nonblank line per commit (`99a9a46`..`2b03ab5`), reducing `AGENTS.md` from **`1,184` words (`69` lines at `d5ff7f2`) to `471` words (`40` lines at `2b03ab5`)**.
 
 | SHA | What changed and why |
 | --- | --- |
@@ -251,7 +251,7 @@ The trim removed verbose PA#4 runbook prose (`e01fba3`) and re-added concise rul
 
 ## 5. Self-review
 
-This section documents **4 verified incidents across 4 milestones** (plus 1 optional PA#4 TDD incident), including **3 incidents caught by automated gates** (`npm test` and `npm run lint`). Every commit SHA below has been verified in the repository.
+This section documents **4 verified incidents across 4 milestones** (plus 1 optional PA#4 TDD incident), including **2 core incidents (3 including optional incident 5) caught by automated gates** (`npm test` and `npm run lint`). Every commit SHA below has been verified in the repository.
 
 ### 1. PA#2 — W3C `aria-label` validation error on `booking.html`
 
