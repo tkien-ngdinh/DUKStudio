@@ -3900,3 +3900,31 @@ Checks:
 - Verified PR #48 opened ready for review against `kien/pa5-integration` with `nguyenthanhhauyen` requested and `PA#5!E4:H4` set to `Đang feedback`.
 
 Evidence: [PR #48](https://github.com/tkien-ngdinh/DUKStudio/pull/48) (closed unmerged; `1587ebe..9e35b6d` on `kien/pa5-task1-2-4`), local draft `cac999c` / `6b23e39` (`kien/pa5-ai-evidence`, not on `main`), [PA#5 tracker `E4:H4`](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=168395081&range=E4:H4), and cherry-picked commits `719c3c3..d5ff7f2` on `main` (PR #50).
+
+### A15-pa5-task4 - 2026-12-26 (retrospective for 2026-12-21) - Prepare PA5 Task 4 ESLint config and publish PR #48
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Codex
+
+Model: GPT-6.2 Sol
+
+Asked for: Recorded afterwards on `2026-12-26` to bring the unmerged `2026-12-21` local entry (`A3` on `kien/pa5-ai-evidence`, `bdebcf1`) onto `main` and add the omitted PR #48 publication and tracker update. On `2026-12-21`, draft `eslint.config.mjs` in parallel with Task 2 without installing unapproved packages or editing shared manifests, publish it in PR #48 requesting Uyên, and update Task 4 on the tracker in Vietnamese. See `B15-pa5-task4` under `## PA#5` in `brief.md`.
+
+Kept: Preserved `package.json`, `package-lock.json`, and `server/` manifests/tests untouched pending team dependency approval and coordination with Uyên's formatter task.
+
+Changed:
+- Added `eslint.config.mjs` (`8efd7b8` on `kien/pa5-task1-2-4`) with separate browser JSX, Vite Node-builtin, and CommonJS server scopes covering client source, Vite config, and server source/scripts/tests while excluding `client/dist/`, uploads, and local notes.
+- Published `8efd7b8` alongside Task 2 in ready-for-review [PR #48](https://github.com/tkien-ngdinh/DUKStudio/pull/48) targeting `kien/pa5-integration` (`nguyenthanhhauyen` requested), and updated PA#5 tracker Task 4 (`E6:H6`) to `Đang feedback` with a concise Vietnamese note and PR link.
+- Subsequent history: PR #48 was closed unmerged on `2026-12-24T03:52:08Z`; the final ESLint gate and red-to-green verification landed on `main` via PR #50 (`2b0e7ee`, `46424e7`, `d390aa1`).
+
+Rejected:
+- Adding dev dependencies or wiring an `npm run lint` script before explicit team approval.
+- Treating a syntax check and static scope check as proof of a working ESLint run.
+
+Checks:
+- `node --check eslint.config.mjs` and `git diff --check 5f54ed4..HEAD` passed.
+- Static Node module check with fixture imports matched `98` tracked source files to one group each (`33` client, `1` Vite config, `64` server); ESLint itself and plugin compatibility were **not** run in this preparation step.
+- Verified `PA#5!E6:H6` set to `Đang feedback` with the PR #48 link.
+
+Evidence: [PR #48](https://github.com/tkien-ngdinh/DUKStudio/pull/48) (closed unmerged; `8efd7b8` on `kien/pa5-task1-2-4`), local draft `bdebcf1` / `6b23e39` (`kien/pa5-ai-evidence`, not on `main`), [PA#5 tracker `E6:H6`](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=168395081&range=E6:H6), and landed PR #50 commits `2b0e7ee` / `46424e7` / `d390aa1` on `main`.
