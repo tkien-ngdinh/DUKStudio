@@ -3871,3 +3871,32 @@ Checks:
 - Retrospective note: the later PA#4 archive check, `pa4` tag (`374f01c`), and secret scan were completed in PR #50 and recorded in `A4`–`A8`.
 
 Evidence: Baseline `5f54ed4`, [PR #46](https://github.com/tkien-ngdinh/DUKStudio/pull/46), local draft `aafdd97` / `25641a9` (`kien/pa5-ai-evidence`, not on `main`), and [PA#5 tracker `H3`](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=168395081&range=H3).
+
+### A14-pa5-task2 - 2026-12-26 (retrospective for 2026-12-21) - Prepare PA5 Task 2 AGENTS.md rules and publish PR #48
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Codex
+
+Model: GPT-6.2 Sol
+
+Asked for: Recorded afterwards on `2026-12-26` to bring the unmerged `2026-12-21` local entry (`A2` on `kien/pa5-ai-evidence`, `cac999c`) onto `main` and add the omitted PR #48 publication and tracker update. On `2026-12-21`, prepare independent `AGENTS.md` updates one nonblank line per commit while waiting for team command agreement, then open ready-for-review PR #48 against `kien/pa5-integration` requesting Uyên and update Task 2 on the tracker in Vietnamese. See `B14-pa5-task2` under `## PA#5` in `brief.md`.
+
+Kept: Preserved existing PA#4 backend rules, test-first requirements, and cross-review policy; left exact gate command strings out until team confirmation; left PR #48 unmerged.
+
+Changed:
+- Added eight one-line `AGENTS.md` commits on `kien/pa5-task1-2-4` (`1587ebe`, `ba00183`, `55eafbc`, `7b4d276`, `f01e8e2`, `eb0d346`, `88a6e67`, `9e35b6d`) covering the PA#5 milestone/scope, React/Vite client stack, local/CI command parity, anti-weakening guard for lint/CI, milestone log preservation, and two incident-linked rules (`f01e8e2` → PA#2 `4b619fe`; `eb0d346` → PA#3 `697f42d`).
+- After Kiên authorized publication, pushed `kien/pa5-task1-2-4`, created integration branch `kien/pa5-integration`, opened ready-for-review [PR #48](https://github.com/tkien-ngdinh/DUKStudio/pull/48) with `nguyenthanhhauyen` requested as reviewer, and updated PA#5 tracker Task 2 (`E4:H4`) to `Đang feedback` with a concise Vietnamese note and PR link.
+- Subsequent history: PR #48 was closed unmerged on `2026-12-24T03:52:08Z` after Diệp cherry-picked all eight rules commits into PR #50 (`719c3c3..d5ff7f2` on `main`, with `f01e8e2` → `c135b92` and `eb0d346` → `e90ac2b`).
+
+Rejected:
+- Inserting unconfirmed gate command strings before Task 1 team agreement.
+- Rewriting `AGENTS.md` in one combined commit instead of one nonblank line per commit.
+- Merging PR #48 before review.
+
+Checks:
+- Verified each staged commit touched only `AGENTS.md`, added one nonblank line, removed at most one replaced line, and passed `git diff --cached --check`.
+- No `server/test` or package manifest changes on `kien/pa5-task1-2-4`.
+- Verified PR #48 opened ready for review against `kien/pa5-integration` with `nguyenthanhhauyen` requested and `PA#5!E4:H4` set to `Đang feedback`.
+
+Evidence: [PR #48](https://github.com/tkien-ngdinh/DUKStudio/pull/48) (closed unmerged; `1587ebe..9e35b6d` on `kien/pa5-task1-2-4`), local draft `cac999c` / `6b23e39` (`kien/pa5-ai-evidence`, not on `main`), [PA#5 tracker `E4:H4`](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=168395081&range=E4:H4), and cherry-picked commits `719c3c3..d5ff7f2` on `main` (PR #50).
