@@ -3953,3 +3953,31 @@ Rejected: Editing merged `A5`, `A10`, or `B10` in place to replace pending text 
 Checks: Verified `5c591ab`, `bfc08f8`, `549ae4a`, and `9424014` exist on `origin/main`; verified PR #50 comment `8020121405`, PR #51 comment `8056752456`, CI runs `51729651789` and `51729658557` (`success`), PR #51 merge metadata, and `PA#5!E10` = `Hoàn thành`.
 
 Evidence: [PR #50 notice](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8020121405), [PR #51 reply](https://github.com/tkien-ngdinh/DUKStudio/pull/51#issuecomment-8056752456), `bfc08f8`, `549ae4a`, and `9424014` on `main`.
+
+### A17-pr50-review - 2026-12-26 (retrospective for 2026-12-24) - Review PA5 tasks 1-7 in PR #50
+
+Contributor: Nguyễn Thanh Hạ Uyên (24120243)
+
+Tool: Claude Code
+
+Model: Claude Sonnet 5.6
+
+Asked for: Recorded afterwards on `2026-12-26`: the log entry was not pushed on the day of the review, so it is pushed later. This work was review only, with no code changes. Review tasks 1-7 of PR #50 against `AGENTS.md`, the PA5 rubric and a per-task checklist, report only, with no file edits, commits or pushes during the review. See `B17-pr50-review` under `## PA#5` in `brief.md`.
+
+Kept: The existing gates and red-to-green history. The lint pair and both R9 test-first pairs behaved as claimed when replayed, and `fbfcb39` was reproduced as formatting only.
+
+Changed: No product or gate file was changed by the review. The assistant first reported two CSS files failing `format:check`; its own procedure (clone `main`, then switch branch) had left them CRLF. A direct clone of the PR branch passed, so the finding was lowered to a suggestion about existing clones.
+
+Rejected:
+- Treating `cf8f760` as a weakened gate: the removed skeleton test has a stated reason in its commit message.
+- Claiming `pa4` is the submitted commit without the uploaded ZIP, or that the tests ran fully offline with the network still connected. Both were reported as NOT VERIFIED.
+
+Checks at `b102d81` (Windows, Node 22.24.0, PostgreSQL 17.6):
+- Both locked installs, `npm run format:check` and `npm run lint` passed on a direct clone.
+- `npm test` passed twice, 207/207 with no skipped or TODO tests.
+- Replayed `d5ff7f2` (4 errors) -> `d390aa1` (0), `d234aae` (6/7) -> `15d35c6` (7/7) and `99f413c` (0/6) -> `a2c17a2` (6/6).
+- The hook blocked `marking.env`, `server/.env`, an unformatted staged file, a lint error under a path with a space and a missing-tools case. It allowed `server/.env.example` and also `server/prod.env`.
+
+Findings: Two blockers under the checklist's general rules (subject-only commits; no SHA or CI run showing the hook blocking and then passing). Should-fix items covered `AGENTS.md` commands and length, lockfiles in `.prettierignore`, hook setup documentation, a missing log entry and merge settings. Verdict: tasks 1, 4 and 5 PASS; tasks 2, 3, 6 and 7 FAIL.
+
+Evidence: [Published review on PR #50](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8023702652).

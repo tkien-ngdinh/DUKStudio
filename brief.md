@@ -2006,3 +2006,81 @@ Prepare the PA5 Task 4 ESLint flat configuration in parallel with Task 2 on the 
 Run `node --check eslint.config.mjs` and verify the static scope matches the tracked client, Vite config, and server files with generated/private folders excluded; confirm no packages or `server/test` files changed on `kien/pa5-task1-2-4`; and trace the landed ESLint config on `main` (`2b0e7ee` in PR #50).
 
 Related AI-log entry: `A15-pa5-task4`. Commit evidence: draft commit `8efd7b8` on `kien/pa5-task1-2-4` (PR #48 closed unmerged on `2026-12-24`); final ESLint gate landed on `main` in PR #50 (`2b0e7ee`, `46424e7`, `d390aa1`).
+
+### B17-pr50-review - Review PA5 tasks 1-7 in PR #50
+
+Date: 2026-12-26 (retrospective for 2026-12-24, ICT)
+Tool: Claude Code
+Model: Claude Sonnet 5.6
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PA5 Tasks 1-7 | PA5 team tracker | Preparation, `AGENTS.md`, Prettier, ESLint, tests, CI and pre-commit hook, as delivered in PR #50 |
+
+#### Prompt
+
+```text
+https://github.com/tkien-ngdinh/DUKStudio/pull/50
+
+You are reviewing PA#5 (CSC13008), repository DUKStudio. Review the changes for
+tasks 1–7. REVIEW AND REPORT ONLY: do not edit files, commit or push.
+Read AGENTS.md and the PA#5 rubric first. If you cannot verify something, write
+"NOT VERIFIED" instead of guessing.
+
+GENERAL RULES (any violation = BLOCKER)
+- No weakened gates: no .skip/.only/todo, no deleted tests, no loosened assertions,
+  no eslint-disable, no disabled rules, no CI step that cannot fail
+  (continue-on-error, || true). Any exception must be justified in the commit
+  message or HARNESS.md.
+- No secrets or .env files in the code or anywhere in git history.
+- Do not modify the PA#2–PA#4 entries in AI-LOG.md. Do not rewrite history.
+- Each change to the rules file, a gate or AI-LOG.md is its own commit, with a
+  message saying what changed and why. PRs must not be squash-merged.
+- Each gate must have a commit SHA or CI run where it failed, followed by the
+  commit that made it pass.
+
+PER TASK
+1. Preparation: commit author name/email match who did the work; tag pa4 points to
+   the submitted commit; a secret scan has been done.
+2. AGENTS.md: readable in 2 minutes; stack and commands match the repo; the never
+   list is specific to this product; one commit per added or changed line.
+3. Prettier: format:check only checks (--check, not --write); the config commit is
+   separate from any reformatting commit; .prettierignore includes AI-LOG.md,
+   client/dist and lockfiles; line endings are consistently LF (.gitattributes) so
+   the check does not fail on Windows.
+4. ESLint: flat config covers both client/ and server/; ignore patterns do not
+   exclude real source code; the lint script does not use --fix.
+5. Tests: npm test runs offline on a clean database; no .skip/.only/todo; the
+   test-first red -> green SHAs actually exist and behave as claimed.
+6. CI: runs on every push; uses PostgreSQL 17 and npm ci --ignore-scripts; runs
+   exactly the same format:check, lint and test commands as AGENTS.md and local;
+   no real secrets in CI env; at least one red run followed by a green one.
+7. Pre-commit hook: blocks .env and marking.env (but allows .env.example); checks
+   staged files only; does not auto-fix files; setup is documented
+   (git config core.hooksPath .githooks); the hook file uses LF and is executable;
+   no install scripts added.
+
+VERIFICATION
+On a fresh clone, run the documented commands and paste their output. Run
+git log --follow -p on each gate file to look for any weakening.
+
+OUTPUT FORMAT
+A table: Task | Severity (BLOCKER / SHOULD FIX / SUGGESTION) | File:line or SHA |
+Problem | Fix. End with a verdict for each task: PASS / FAIL.
+
+Explain in Vietnamese
+```
+
+#### Execution decisions
+
+- Reviewed head `b102d81` against `374f01c` without editing, committing or pushing repository files.
+- Read the official PA5 rubric from Google Drive because no copy was in the repository.
+- Ran the checks in disposable clones, with a portable PostgreSQL 17.6 outside the repository.
+
+#### Checking instructions
+
+At `b102d81`, run both locked installs, `npm run format:check`, `npm run lint` and `npm test` on a fresh clone with the `ci.yml` environment. Replay `d5ff7f2` -> `d390aa1`, `d234aae` -> `15d35c6` and `99f413c` -> `a2c17a2`, and exercise `.githooks/pre-commit` in a throwaway clone.
+
+Related AI-log entry: `A17-pr50-review`.
