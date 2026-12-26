@@ -1917,3 +1917,92 @@ The section 6 draft in English, the check results, and a list of questions for m
 Check each row of section 6 against the cited commit, `AI-LOG.md` entry or repository setting. Copy `server/.env.example` to `server/.env`, set `DATABASE_URL` and `JWT_SECRET`, uncomment `APP_NOW`, and run `npm test` against a disposable database.
 
 Related AI-log entry: `A12`.
+
+### B13-pa5-task1 - Verify Kiên's share of PA5 Task 1 and post the Vietnamese tracker handoff
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+Date: 2026-12-26 (retrospective for 2026-12-21, ICT)
+Tool: Codex
+Model: GPT-6.2 Sol
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PA5 Task 1 | PA5 team tracker | Shared preparation: Git identity, PA#2–PA#4 `AI-LOG.md` preservation, `pa4` tag and secret scan (Diệp), and agreement on the three gates and Self-review incidents |
+
+#### Prompt
+
+Read the project links, course materials, earlier milestone archives, and PA#5 team tracker. Plan and execute my share of PA5 Task 1 using the schedule in the tracker (ignoring conflicting older PDF deadlines). Verify my Git identity, compare the submitted PA#2 and PA#3 logs with `main`, verify candidate Self-review fix commits, keep any prepared PA#5 work and evidence on separate local branches without pushing or merging, and report what remains for teammates. Draft a confirmation message for Uyên and Diệp, then replace everything added to Task 1 cell `H3` and its tooltip on the tracker with concise Vietnamese reporting my completed results and the items each teammate still needs to confirm.
+
+#### Execution decisions
+
+- Followed the PA#5 team tracker schedule rather than the earlier dates in the downloaded PA#5/PA#6 PDFs.
+- Kept the PA#4 baseline and pending PA#4 report untouched; created separate local preparation branches from `5f54ed4` (after PR #46 merged) without pushing or merging.
+- Replaced the initial English Task 1 cell text with Vietnamese in both `PA#5!H3` and its tooltip, leaving the shared Task 1 status at `Đang làm` on `2026-12-21` while teammates confirmed their items.
+- Kept this entry as a retrospective integration of the `2026-12-21` local draft (`B1` on unmerged branch `kien/pa5-ai-evidence`, `25641a9`) plus the previously unrecorded tracker-handoff step.
+
+#### Checking instructions
+
+Confirm the effective Git identity matches recent `main` commits; confirm the PA#2 and PA#3 submission archive logs match `main` after normalizing BOM, line endings, and boundary whitespace; confirm fix commits `4b619fe`, `697f42d`, and `ec332ec` resolve in Git; and confirm `PA#5!H3` and its tooltip record the concise Vietnamese results and pending teammate confirmations.
+
+Related AI-log entry: `A13-pa5-task1`. Commit evidence: local draft `25641a9` (`kien/pa5-ai-evidence`, not on `main`); no source commit on `main`.
+
+### B14-pa5-task2 - Prepare PA5 Task 2 AGENTS.md rules and open PR #48
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+Date: 2026-12-26 (retrospective for 2026-12-21, ICT)
+Tool: Codex
+Model: GPT-6.2 Sol
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PA5 Task 2 | PA5 team tracker | Update `AGENTS.md` for PA#5 (2-minute readable rules, stack, gate commands, anti-weakening never list), one nonblank line per commit |
+| PA5 Task 1 | PA5 team tracker | Shared prerequisite where the team confirms exact gate commands and dependencies |
+
+#### Prompt
+
+Prepare the independent PA5 Task 2 `AGENTS.md` updates in parallel on the local PA#5 work branch while waiting for team confirmation of exact gate commands and tooling dependencies. Follow the one-line-per-commit rule for `AGENTS.md`, tie markup and session rules to verified PA#2/PA#3 incidents, keep the paired evidence on a separate local branch, and leave merging unauthorized. Later in the same session, push the branch and open a ready-for-review pull request targeting a separate PA#5 integration branch (before PA#4 is finalized) with a detailed description, request Uyên (`nguyenthanhhauyen`) to review, and update Task 2 on the tracker with a concise Vietnamese note.
+
+#### Execution decisions
+
+- Deferred exact gate command strings until team agreement in Task 1.
+- Initially authorized local commits only; later explicitly authorized pushing `kien/pa5-task1-2-4` and opening [PR #48](https://github.com/tkien-ngdinh/DUKStudio/pull/48) against `kien/pa5-integration` with Uyên requested as reviewer.
+- Kept this entry as a retrospective integration of the `2026-12-21` local draft (`B2` on `kien/pa5-ai-evidence`, `6b23e39`) plus the previously unrecorded PR #48 publication.
+
+#### Checking instructions
+
+Confirm each of the eight `AGENTS.md` commits touches only `AGENTS.md` and adds or replaces exactly one nonblank line; confirm the markup and session rules trace to `4b619fe` and `697f42d`; confirm PR #48 targeted `kien/pa5-integration` with `nguyenthanhhauyen` requested; and trace the cherry-picked commits on `main` (`719c3c3..d5ff7f2`).
+
+Related AI-log entry: `A14-pa5-task2`. Commit evidence: original PR #48 commits `1587ebe..9e35b6d` on `kien/pa5-task1-2-4` (PR #48 closed unmerged on `2026-12-24`); cherry-picked onto `main` in PR #50 as `719c3c3..d5ff7f2`.
+
+### B15-pa5-task4 - Prepare PA5 Task 4 ESLint flat configuration and open PR #48
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+Date: 2026-12-26 (retrospective for 2026-12-21, ICT)
+Tool: Codex
+Model: GPT-6.2 Sol
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PA5 Task 4 | PA5 team tracker | Create ESLint flat config (`eslint.config.mjs`) and `lint` script for `client/` and `server/`, with red-to-green evidence and no `eslint-disable` |
+
+#### Prompt
+
+Prepare the PA5 Task 4 ESLint flat configuration in parallel with Task 2 on the local PA#5 work branch while waiting for team approval of dev dependencies and shared root manifest ownership. Keep package manifests and lockfiles untouched, check configuration syntax and intended file scope statically, keep paired evidence on a separate local branch, then publish the work in PR #48 targeting `kien/pa5-integration` for Uyên to review and update Task 4 on the tracker in concise Vietnamese.
+
+#### Execution decisions
+
+- Kept `package.json` and `package-lock.json` unmodified pending explicit team approval of ESLint dev dependencies and coordination with Uyên's formatter task.
+- Combined Tasks 2 and 4 into [PR #48](https://github.com/tkien-ngdinh/DUKStudio/pull/48) targeting `kien/pa5-integration` with `nguyenthanhhauyen` requested; left installation, the `lint` script, and red-to-green execution pending until approval.
+- Kept this entry as a retrospective integration of the `2026-12-21` local draft (`B3` on `kien/pa5-ai-evidence`, `6b23e39`) plus the previously unrecorded PR #48 publication.
+
+#### Checking instructions
+
+Run `node --check eslint.config.mjs` and verify the static scope matches the tracked client, Vite config, and server files with generated/private folders excluded; confirm no packages or `server/test` files changed on `kien/pa5-task1-2-4`; and trace the landed ESLint config on `main` (`2b0e7ee` in PR #50).
+
+Related AI-log entry: `A15-pa5-task4`. Commit evidence: draft commit `8efd7b8` on `kien/pa5-task1-2-4` (PR #48 closed unmerged on `2026-12-24`); final ESLint gate landed on `main` in PR #50 (`2b0e7ee`, `46424e7`, `d390aa1`).

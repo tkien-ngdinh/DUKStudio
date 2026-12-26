@@ -3840,3 +3840,116 @@ Checks:
 - Pending: commit of the review fixes, re-review and merge of PR #53. `HARNESS.md` section 3 and line 5 are outside Task 10 and still need their owner: section 3 does not mention uncommenting `APP_NOW`, and line 5 still calls sections 4-6 pending.
 
 Evidence: [PR #53](https://github.com/tkien-ngdinh/DUKStudio/pull/53) (`uyen/pa5-human-gates`): `5fe4e33`, `08f2796`, `db8c1c8`, followed by commits for the review fixes.
+
+### A13-pa5-task1 - 2026-12-26 (retrospective for 2026-12-21) - Verify Kiên's share of PA5 Task 1 and update Vietnamese tracker handoff
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Codex
+
+Model: GPT-6.2 Sol
+
+Asked for: Recorded afterwards on `2026-12-26` to bring the unmerged `2026-12-21` local entry (`A1` on `kien/pa5-ai-evidence`, `aafdd97`) onto `main` and add the omitted tracker-handoff step. On `2026-12-21`, verify Kiên's share of PA5 Task 1 (Git identity, PA#2–PA#4 log comparison, candidate Self-review incidents), prepare a teammate confirmation note, and rewrite the added Task 1 tracker note and tooltip in concise Vietnamese reporting Kiên's results and pending confirmations. See `B13-pa5-task1` under `## PA#5` in `brief.md`.
+
+Kept: Preserved PA#2, PA#3, and PA#4 evidence through `5f54ed4` (PR #46 merged), kept the existing `server/package.json` `test` script as the proposed test gate, kept the PA#4 checkout and report intact, and kept the shared Task 1 status at `Đang làm` on `2026-12-21` until teammate confirmations closed it.
+
+Changed:
+- Created separate local work and evidence branches from `5f54ed4` and confirmed `BACKEND.md` already contained the setup instructions after PR #46 merged.
+- Drafted the teammate confirmation message and proposed three root gate commands (`npm run format:check`, `npm run lint`, `npm --prefix server test`) plus three verified incident candidates (`4b619fe`, `697f42d`, `ec332ec`).
+- Updated [PA#5 tracker Task 1 (`PA#5!H3`)](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=168395081&range=H3) and initially wrote English/overly strong wording asking teammates to confirm the commands "work". Corrected that after Kiên's feedback by rewriting both cell `H3` and its tooltip in concise Vietnamese reporting what Kiên verified and what Uyên/Diệp still needed to confirm.
+
+Rejected:
+- Treating the latest merge (`5f54ed4`) as the submitted PA#4 snapshot before verifying the actual PA#4 archive.
+- Treating proposed formatter/lint commands as approved gates before Task 1 team agreement.
+- Keeping English text in `PA#5!H3` or asking teammates to prove commands work during Task 1 (proving gates belongs to Tasks 3–5).
+
+Checks:
+- Compared `AI-LOG.md` inside the confirmed PA#2 and PA#3 submission archives with the merged log (normalizing BOM, CRLF/LF, and boundary whitespace): PA#2 matched as a prefix and PA#3 matched through its milestone boundary.
+- Verified configured Git `user.name`/`user.email` against recent `main` commits; checked local/remote refs for `pa4` (none present on `2026-12-21`).
+- Verified fix commits `4b619fe` (PA#2 W3C semantics), `697f42d` (PA#3 browser session recovery), and `ec332ec` (PA#4 contract validation). `git diff -- server/test` was empty.
+- Verified `PA#5!H3` and its tooltip readback in Vietnamese on Google Sheets (`Đang làm` on `2026-12-21`).
+- Retrospective note: the later PA#4 archive check, `pa4` tag (`374f01c`), and secret scan were completed in PR #50 and recorded in `A4`–`A8`.
+
+Evidence: Baseline `5f54ed4`, [PR #46](https://github.com/tkien-ngdinh/DUKStudio/pull/46), local draft `aafdd97` / `25641a9` (`kien/pa5-ai-evidence`, not on `main`), and [PA#5 tracker `H3`](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=168395081&range=H3).
+
+### A14-pa5-task2 - 2026-12-26 (retrospective for 2026-12-21) - Prepare PA5 Task 2 AGENTS.md rules and publish PR #48
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Codex
+
+Model: GPT-6.2 Sol
+
+Asked for: Recorded afterwards on `2026-12-26` to bring the unmerged `2026-12-21` local entry (`A2` on `kien/pa5-ai-evidence`, `cac999c`) onto `main` and add the omitted PR #48 publication and tracker update. On `2026-12-21`, prepare independent `AGENTS.md` updates one nonblank line per commit while waiting for team command agreement, then open ready-for-review PR #48 against `kien/pa5-integration` requesting Uyên and update Task 2 on the tracker in Vietnamese. See `B14-pa5-task2` under `## PA#5` in `brief.md`.
+
+Kept: Preserved existing PA#4 backend rules, test-first requirements, and cross-review policy; left exact gate command strings out until team confirmation; left PR #48 unmerged.
+
+Changed:
+- Added eight one-line `AGENTS.md` commits on `kien/pa5-task1-2-4` (`1587ebe`, `ba00183`, `55eafbc`, `7b4d276`, `f01e8e2`, `eb0d346`, `88a6e67`, `9e35b6d`) covering the PA#5 milestone/scope, React/Vite client stack, local/CI command parity, anti-weakening guard for lint/CI, milestone log preservation, and two incident-linked rules (`f01e8e2` → PA#2 `4b619fe`; `eb0d346` → PA#3 `697f42d`).
+- After Kiên authorized publication, pushed `kien/pa5-task1-2-4`, created integration branch `kien/pa5-integration`, opened ready-for-review [PR #48](https://github.com/tkien-ngdinh/DUKStudio/pull/48) with `nguyenthanhhauyen` requested as reviewer, and updated PA#5 tracker Task 2 (`E4:H4`) to `Đang feedback` with a concise Vietnamese note and PR link.
+- Subsequent history: PR #48 was closed unmerged on `2026-12-24T03:52:08Z` after Diệp cherry-picked all eight rules commits into PR #50 (`719c3c3..d5ff7f2` on `main`, with `f01e8e2` → `c135b92` and `eb0d346` → `e90ac2b`).
+
+Rejected:
+- Inserting unconfirmed gate command strings before Task 1 team agreement.
+- Rewriting `AGENTS.md` in one combined commit instead of one nonblank line per commit.
+- Merging PR #48 before review.
+
+Checks:
+- Verified each staged commit touched only `AGENTS.md`, added one nonblank line, removed at most one replaced line, and passed `git diff --cached --check`.
+- No `server/test` or package manifest changes on `kien/pa5-task1-2-4`.
+- Verified PR #48 opened ready for review against `kien/pa5-integration` with `nguyenthanhhauyen` requested and `PA#5!E4:H4` set to `Đang feedback`.
+
+Evidence: [PR #48](https://github.com/tkien-ngdinh/DUKStudio/pull/48) (closed unmerged; `1587ebe..9e35b6d` on `kien/pa5-task1-2-4`), local draft `cac999c` / `6b23e39` (`kien/pa5-ai-evidence`, not on `main`), [PA#5 tracker `E4:H4`](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=168395081&range=E4:H4), and cherry-picked commits `719c3c3..d5ff7f2` on `main` (PR #50).
+
+### A15-pa5-task4 - 2026-12-26 (retrospective for 2026-12-21) - Prepare PA5 Task 4 ESLint config and publish PR #48
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Codex
+
+Model: GPT-6.2 Sol
+
+Asked for: Recorded afterwards on `2026-12-26` to bring the unmerged `2026-12-21` local entry (`A3` on `kien/pa5-ai-evidence`, `bdebcf1`) onto `main` and add the omitted PR #48 publication and tracker update. On `2026-12-21`, draft `eslint.config.mjs` in parallel with Task 2 without installing unapproved packages or editing shared manifests, publish it in PR #48 requesting Uyên, and update Task 4 on the tracker in Vietnamese. See `B15-pa5-task4` under `## PA#5` in `brief.md`.
+
+Kept: Preserved `package.json`, `package-lock.json`, and `server/` manifests/tests untouched pending team dependency approval and coordination with Uyên's formatter task.
+
+Changed:
+- Added `eslint.config.mjs` (`8efd7b8` on `kien/pa5-task1-2-4`) with separate browser JSX, Vite Node-builtin, and CommonJS server scopes covering client source, Vite config, and server source/scripts/tests while excluding `client/dist/`, uploads, and local notes.
+- Published `8efd7b8` alongside Task 2 in ready-for-review [PR #48](https://github.com/tkien-ngdinh/DUKStudio/pull/48) targeting `kien/pa5-integration` (`nguyenthanhhauyen` requested), and updated PA#5 tracker Task 4 (`E6:H6`) to `Đang feedback` with a concise Vietnamese note and PR link.
+- Subsequent history: PR #48 was closed unmerged on `2026-12-24T03:52:08Z`; the final ESLint gate and red-to-green verification landed on `main` via PR #50 (`2b0e7ee`, `46424e7`, `d390aa1`).
+
+Rejected:
+- Adding dev dependencies or wiring an `npm run lint` script before explicit team approval.
+- Treating a syntax check and static scope check as proof of a working ESLint run.
+
+Checks:
+- `node --check eslint.config.mjs` and `git diff --check 5f54ed4..HEAD` passed.
+- Static Node module check with fixture imports matched `98` tracked source files to one group each (`33` client, `1` Vite config, `64` server); ESLint itself and plugin compatibility were **not** run in this preparation step.
+- Verified `PA#5!E6:H6` set to `Đang feedback` with the PR #48 link.
+
+Evidence: [PR #48](https://github.com/tkien-ngdinh/DUKStudio/pull/48) (closed unmerged; `8efd7b8` on `kien/pa5-task1-2-4`), local draft `bdebcf1` / `6b23e39` (`kien/pa5-ai-evidence`, not on `main`), [PA#5 tracker `E6:H6`](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=168395081&range=E6:H6), and landed PR #50 commits `2b0e7ee` / `46424e7` / `d390aa1` on `main`.
+
+### A16-pa5-closeout - 2026-12-26 - Record missing PR #50 notice and PR #51 final closeout facts
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Codex (PR #50 notice) / Antigravity (PR #51 session)
+
+Model: 6.2 Astra (PR #50 notice); Gemini Helium (Medium) and Gemini Helium (High) (PR #51)
+
+Asked for: Append final factual closeout metadata omitted or left pending in merged `A5` (PR #50 reviews) and `A10` (PR #51 Task 8) without editing those merged entries in place.
+
+Kept: Left merged `A4`, `A5`, `B4`, `B5`, `A10`, and `B10` untouched.
+
+Changed:
+- **PR #50 closeout (`A5` addendum):** Recorded the pushed PR #50 evidence head `5c591ab` and the short commit-notice comment published on Kiên's behalf: [PR #50 commit notice](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8020121405) (`2026-12-24T04:12:34Z`).
+- **PR #51 closeout (`A10` / `B10` addendum):**
+  - Clarified Turn 1 (`2026-12-24`) ran on `Gemini Helium (Medium)` to read context, inspect remaining PA#5 task dependencies (identifying the optional 5-line `AGENTS.md` restoration noted in Task 9), and plan Task 8 while deferring `AI-LOG.md`/`brief.md` updates until explicitly requested; Turn 2+ execution and both review rounds ran on `Gemini Helium (High)`.
+  - Recorded the final forward-commit SHAs referenced generically in `A10` and `B10`: `bfc08f8` (`brief.md`, `B10`) and `549ae4a` (`AI-LOG.md`, `A10`).
+  - Replaced `A10`'s then-pending state with actual outcomes: round 2 reply [PR #51 comment](https://github.com/tkien-ngdinh/DUKStudio/pull/51#issuecomment-8056752456), CI green at `549ae4a` ([`51729651789`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51729651789) push, [`51729658557`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/51729658557) pull_request), Uyên's final approval (`2026-12-25T05:21:08Z`), merge commit `9424014` (`2026-12-25T05:21:17Z`), and PA#5 tracker row 8 (`PA#5!E10`) updated to `Hoàn thành`.
+
+Rejected: Editing merged `A5`, `A10`, or `B10` in place to replace pending text or add the Turn 1 model retroactively.
+
+Checks: Verified `5c591ab`, `bfc08f8`, `549ae4a`, and `9424014` exist on `origin/main`; verified PR #50 comment `8020121405`, PR #51 comment `8056752456`, CI runs `51729651789` and `51729658557` (`success`), PR #51 merge metadata, and `PA#5!E10` = `Hoàn thành`.
+
+Evidence: [PR #50 notice](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8020121405), [PR #51 reply](https://github.com/tkien-ngdinh/DUKStudio/pull/51#issuecomment-8056752456), `bfc08f8`, `549ae4a`, and `9424014` on `main`.
