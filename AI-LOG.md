@@ -4015,3 +4015,27 @@ Checks:
 - Local `npm run format:check`, `npm run lint`, and `npm test` were not run for these Markdown-only changes (`.prettierignore` excludes `AI-LOG.md` and `brief.md`, and Prettier/ESLint globs exclude `HARNESS.md`). CI `gates` on the pushed branch and pull request remain pending verification before merge.
 
 Evidence: Branch `kien/pa5-harness-post-pr53` from `c649d49`; commits `15f28e5` (`HARNESS.md`), `afddb06` (initial `A18-harness-post-pr53`), `1061104` (`brief.md`, `B18-harness-post-pr53`), and this forward `AI-LOG.md` commit. Pull request creation, CI green verification, and merge into `main` remain pending at commit time.
+
+### A19-pa5-task13 - 2026-12-26 - Rebuild client bundle and capture PA5 Task 13 final checks
+
+Contributor: Dương Thị Bích Diệp (24120247)
+
+Tool: Antigravity
+
+Model: Gemini Neon (High)
+
+Asked for: Plan and assist with PA5 Task 13 Phase 13A on `diep/pa5-task13-final-checks`: sync `main`, rebuild `client/dist/`, save the full-resolution `checks/ci-runs.png`, clean UTF-8/LF encoding in `checks/gates-final.txt` after the fresh-clone run.
+
+Kept: Left `server/test/`, gate configs, `HARNESS.md` (patched by Kiên in PR #57 `f8a2eeb`), and all earlier `AI-LOG.md` entries untouched; deferred `git tag final` until `SELF_ASSESSMENT_REPORT.md` (Task 14) merges onto `main`.
+
+Changed:
+- Rebuilt `client/dist/` (`80e4be9`) with `npm --prefix client ci --ignore-scripts` and `npm --prefix client run build` (`index-D8-pkPRI.js` -> `index-Da8yBWWE.js`).
+- Saved full-resolution `checks/ci-runs.png` (`2560x4752`, 25/25 push runs from red `51253176499` -> green `51254457004` through PR #56) and normalized UTF-8/LF in `checks/gates-final.txt` (`57b2106`, captured from fresh clone at `3e9ce7e`).
+
+Rejected: Editing `HARNESS.md` on this branch before Kiên's PR #57 patch merged.
+
+Checks:
+- Fresh clone at `3e9ce7e` (Windows, Node v24.21.0, disposable PostgreSQL 17.12 Docker container) following `HARNESS.md` section 3 with `APP_NOW=2026-10-23T14:00`: `npm run format:check` exited `0`, `npm run lint` exited `0`, `npm test` exited `0` (`207/207` passed, `0` failed/skipped/todo).
+- Manual inspection of `checks/ci-runs.png`, `checks/gates-final.txt`, and final branch diff before committing/pushing.
+
+Evidence: `80e4be9`, `3e9ce7e`, and `57b2106` on `diep/pa5-task13-final-checks` (merged `origin/main` `f8a2eeb`).
