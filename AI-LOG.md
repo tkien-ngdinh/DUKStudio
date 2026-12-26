@@ -3981,3 +3981,35 @@ Rejected: Editing merged `A5`, `A10`, or `B10` in place to replace pending text 
 Checks: Verified `5c591ab`, `bfc08f8`, `549ae4a`, and `9424014` exist on `origin/main`; verified PR #50 comment `8020121405`, PR #51 comment `8056752456`, CI runs `51729651789` and `51729658557` (`success`), PR #51 merge metadata, and `PA#5!E10` = `Hoàn thành`.
 
 Evidence: [PR #50 notice](https://github.com/tkien-ngdinh/DUKStudio/pull/50#issuecomment-8020121405), [PR #51 reply](https://github.com/tkien-ngdinh/DUKStudio/pull/51#issuecomment-8056752456), `bfc08f8`, `549ae4a`, and `9424014` on `main`.
+
+### A18-harness-post-pr53 - 2026-12-26 - Update HARNESS.md pending line, APP_NOW setup, and PR #52-#56 status
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Antigravity
+
+Model: Gemini Helium (XHigh)
+
+Asked for: Verify the follow-up message referencing PR #56 and PR #53, then open a `kien/...` branch PR from latest `main` (`c649d49`) to patch `HARNESS.md` line 5 and section 3 (`APP_NOW`), optionally update section 1 (Team table) and section 4 minor item #5, and merge into `main` with a merge commit.
+
+Kept: Left `AGENTS.md`, `BACKEND.md`, `server/.env.example`, `brief.md`, all source/test files, and all earlier `AI-LOG.md` entries untouched.
+
+Changed:
+- **`HARNESS.md` (`15f28e5`):**
+  - Replaced the line 5 pending clause with the completed PRs and merge commits: Task 8 (PR #51, `9424014`), Task 9 (PR #52, `d0196aa`), and Task 10 (PR #53, `803d371`).
+  - Updated section 3 fresh-copy setup and the `APP_NOW` table row to instruct uncommenting `APP_NOW` before `npm test` (and not leaving `PORT=` or `APP_NOW=` empty), explaining the live-clock fallback in `server/src/config/clock.js` and the 2/207 failing assertions (`server/test/r5-gallery-select.test.js:497` and `server/test/r6-booking-state.test.js:261`, PR #53).
+  - Updated section 1 Team rows with merged PA#5 work: Kiên (Task 8 PR #51, Task 11 PR #54), Uyên (Task 10 PR #53, PR #55, PR #56), and Diệp (Task 9 PR #52). Noted that PR #56's review still requested the Task 12 audit note rather than marking Task 12 finished.
+  - Updated section 4 minor item #5 from present tense to completed (Task 10, PR #53, `5fe4e33`, merged at `803d371`).
+
+Rejected:
+- Adding a Vietnamese prompt to `brief.md` (`AGENTS.md` requires English-only repository documentation; no paired `B18` entry was added).
+- Marking PA#5 Task 12 fully complete in section 1 while Diệp's PR #56 review still requests the Task 12 audit note.
+- Modifying `server/test/` or `server/.env.example`.
+
+Checks:
+- Verified PR #56 merged at `c649d49` (`merged_by: bicdiep`), PR #53 (`5fe4e33`, `803d371`) commented out `APP_NOW` and recorded 205/207 without `APP_NOW` vs 207/207 with it, and `clock.js`, `r5-gallery-select.test.js:497`, `r6-booking-state.test.js:261`, and `BACKEND.md` section 2 match.
+- Verified `9424014`, `d0196aa`, `803d371`, `5fe4e33`, `c649d49`, `f89de88`, and `ec0e2af` resolve via `git cat-file -t`.
+- `git diff --cached --check` passed for `15f28e5`; `server/test` untouched.
+- Local `npm run format:check`, `npm run lint`, and `npm test` were not re-run for this Markdown-only patch (pending CI on push/PR; `.prettierignore` excludes `AI-LOG.md` and Prettier globs exclude `HARNESS.md`).
+
+Evidence: Branch `kien/pa5-harness-post-pr53` from `c649d49`, commit `15f28e5` (`HARNESS.md`), followed by this `AI-LOG.md` commit and the pull request into `main`.
