@@ -2085,3 +2085,45 @@ The section 6 draft in English, the check results, and a list of questions for m
 Check each row of section 6 against the cited commit, `AI-LOG.md` entry or repository setting. Copy `server/.env.example` to `server/.env`, set `DATABASE_URL` and `JWT_SECRET`, uncomment `APP_NOW`, and run `npm test` against a disposable database.
 
 Related AI-log entry: `A12`.
+
+### B18-harness-post-pr53 - Update HARNESS.md pending line, APP_NOW setup, and PR #52-#56 status
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+Date: 2026-12-26 (ICT)
+Tool: Antigravity
+Model: Gemini Helium (XHigh)
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PA5 Task 8 | PA5 team tracker | Initialize `HARNESS.md` sections 1 (Team), 2 (The gates), 3 (How to run them), and 7 (What we would change), merged in PR #51 (`9424014`) |
+| PA5 Task 9 | PA5 team tracker | `HARNESS.md` sections 4 (Rules file timeline) and 5 (Self-review) by Diệp, merged in PR #52 (`d0196aa`) |
+| PA5 Task 10 | PA5 team tracker | `HARNESS.md` section 6 (Human gates) and `server/.env.example` check by Uyên, merged in PR #53 (`803d371`) |
+| PA5 Task 11 | PA5 team tracker | Kiên's retrospective PA#5 Task 1/2/4 log entries and PR #50/#51 closeout in `AI-LOG.md` and `brief.md`, merged in PR #54 (`f89de88`) |
+| PA5 Task 12 | PA5 team tracker | PA#5 `AI-LOG.md` / `brief.md` audit and chronological ordering by Uyên; PR #56 (`c649d49`) merged the reorder, with the Task 12 audit note still requested in Diệp's PR #56 review |
+| PA5 Task 13 | PA5 team tracker | Diệp's final verification work: rebuilding `client/dist/`, capturing `checks/ci-runs.png`, and running a fresh clone to save `checks/gates-final.txt` |
+
+#### Prompt
+
+Verify whether the teammate follow-up after PR #56 merged is accurate, and if so carry it out and report back when finished. From the latest `main` (`c649d49`), open a separate `kien/...` pull request to patch the two `HARNESS.md` gaps noted during PR #53:
+
+- Remove the line 5 statement that sections 4, 5, and 6 remain pending for their assigned owners.
+- Update section 3 (Fresh-copy setup) to instruct uncommenting `APP_NOW` in `server/.env`, because PR #53 commented out `APP_NOW` in `server/.env.example` and leaving it commented causes 2/207 tests (`R5` and `R6`) to fail.
+- Optionally refresh the section 1 Team table (adding Diệp's Task 9 and Uyên's Task 10/12 work) and update section 4 minor item #5 to show Task 10 is finished.
+
+Merge the pull request into `main` with a merge commit so Diệp can pull `main` and run the fresh-clone check for `checks/gates-final.txt` on Task 13.
+
+#### Execution decisions
+
+- Verified PR #56 merge state (`c649d49`), PR #53 body/reviews/diff (`5fe4e33`, `803d371`), `server/.env.example`, `server/src/config/clock.js`, `server/test/r5-gallery-select.test.js:497`, `server/test/r6-booking-state.test.js:261`, and `BACKEND.md` section 2 before editing.
+- Created a separate branch `kien/pa5-harness-post-pr53` from `origin/main` (`c649d49`), leaving an unrelated local checkout untouched.
+- Applied the optional section 1 Team table and section 4 minor item #5 updates strictly from merged PR evidence: Kiên (Task 8 PR #51, Task 11 PR #54), Uyên (Task 10 PR #53, PR #55, PR #56; noted that PR #56's review still requested the Task 12 audit note rather than marking Task 12 finished), and Diệp (Task 9 PR #52).
+- Explicit authorization in the request covered committing, pushing `kien/pa5-harness-post-pr53`, opening a pull request into `main`, and merging with a merge commit after CI passes.
+- Kept `AGENTS.md`, `BACKEND.md`, `server/.env.example`, and all source/test files unchanged.
+
+#### Checking instructions
+
+Verify every cited commit SHA (`9424014`, `d0196aa`, `803d371`, `5fe4e33`, `f89de88`, `ec0e2af`, `c649d49`) resolves in Git; verify `HARNESS.md` line 5 and section 3 match `server/.env.example`, `clock.js`, `r5-gallery-select.test.js:497`, `r6-booking-state.test.js:261`, and `BACKEND.md` section 2; verify `git diff --cached --check` passes and `server/test/` is untouched; and confirm CI `gates` passes on the pull request before merging into `main` with a merge commit.
+
+Related AI-log entry: `A18-harness-post-pr53`. Commit evidence: `15f28e5` (`HARNESS.md`), `afddb06` (initial `AI-LOG.md` entry), followed by the separate forward commits for `brief.md` (`B18-harness-post-pr53`) and the updated `AI-LOG.md` entry (`A18-harness-post-pr53`).

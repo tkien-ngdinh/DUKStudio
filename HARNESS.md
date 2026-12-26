@@ -2,15 +2,15 @@
 
 Product name: **GradStudio**. Team project name: **DUKStudio**. Course: **CSC13008 Web Application Development** (HCMUS, HK1 2026–2027).
 
-This dossier documents the harness that checks GradStudio across the final build (`client/` and `server/`). Sections 1, 2, 3, and 7 are completed in PA#5 Task 8; sections 4, 5, and 6 remain pending for their assigned owners.
+This dossier documents the harness that checks GradStudio across the final build (`client/` and `server/`). Sections 1, 2, 3, and 7 were completed in PA#5 Task 8 (PR #51, `9424014`), sections 4 and 5 in Task 9 (PR #52, `d0196aa`), and section 6 in Task 10 (PR #53, `803d371`).
 
 ## 1. Team
 
 | Name | Student ID | GradStudio areas worked on |
 | --- | --- | --- |
-| Nguyễn Đình Trung Kiên | 24120195 | **PA#2 (prototype):** `booking.html` appointment review and deposit screen. **PA#3 (front end):** architecture, mock server (`mock/server.mjs`), auth and roles (G2), staff jobs (G8), admin accounts and settings (G11). **PA#4 (back end):** Express scaffold, PostgreSQL schema/seed (`server/db/schema.sql`, `server/scripts/seed.js`), `env.js`/S2, auth/G2/S4, catalog/schedule/S1, G11, client-to-Express integration, contract-check verification, TDD audit. **PA#5:** `AGENTS.md` rules file and trim, ESLint/CI review and coordination, `HARNESS.md` sections 1, 2, 3, and 7. |
-| Nguyễn Thanh Hạ Uyên | 24120243 | **PA#2 (prototype):** `studio.html` studio detail screen. **PA#3 (front end):** admin conversations (G4), clash check (G5), agreement and booking creation (G6), manage bookings (G10). **PA#4 (back end):** VNPay sandbox and SMTP/Mailpit integration, deposit/remaining payment flows (R4, R8, S5/uploads support), reminders CLI and endpoint (R9), `BACKEND.md`, AI-log format/audit. **PA#5:** tracker owner for formatter (Task 3) and pre-commit hook (Task 7), implemented by Diệp in PR #50 (see `AI-LOG.md` `A5`); PR #50 review approval. |
-| Dương Thị Bích Diệp | 24120247 | **PA#2 (prototype):** `index.html` landing, services, and chat screen. **PA#3 (front end):** home and catalogue (G1), customer chat and requests (G3), my bookings and deposit (G7), gallery and completion (G9). **PA#4 (back end):** API contract checks, clash check (R1/G5), booking creation and rules (R2, R3, R7), gallery selection and state transitions (R5, R6), ownership checks (S4), staff jobs (G8), sequential proposal IDs. **PA#5:** `pa4` tag, Prettier/ESLint/CI/pre-commit implementation in PR #50, `.gitattributes` LF fix, `*.env` hook guard, lockfile ignore update. |
+| Nguyễn Đình Trung Kiên | 24120195 | **PA#2 (prototype):** `booking.html` appointment review and deposit screen. **PA#3 (front end):** architecture, mock server (`mock/server.mjs`), auth and roles (G2), staff jobs (G8), admin accounts and settings (G11). **PA#4 (back end):** Express scaffold, PostgreSQL schema/seed (`server/db/schema.sql`, `server/scripts/seed.js`), `env.js`/S2, auth/G2/S4, catalog/schedule/S1, G11, client-to-Express integration, contract-check verification, TDD audit. **PA#5:** `AGENTS.md` rules file and trim, ESLint/CI review and coordination, `HARNESS.md` sections 1, 2, 3, and 7 (Task 8, PR #51), retrospective Task 1/2/4 logs and PR #50/#51 closeout (Task 11, PR #54). |
+| Nguyễn Thanh Hạ Uyên | 24120243 | **PA#2 (prototype):** `studio.html` studio detail screen. **PA#3 (front end):** admin conversations (G4), clash check (G5), agreement and booking creation (G6), manage bookings (G10). **PA#4 (back end):** VNPay sandbox and SMTP/Mailpit integration, deposit/remaining payment flows (R4, R8, S5/uploads support), reminders CLI and endpoint (R9), `BACKEND.md`, AI-log format/audit. **PA#5:** tracker owner for formatter (Task 3) and pre-commit hook (Task 7), implemented by Diệp in PR #50 (see `AI-LOG.md` `A5`); PR #50 review approval; `HARNESS.md` section 6 and `server/.env.example` audit (Task 10, PR #53); retrospective PR #50 review log (PR #55); PA#5 `AI-LOG.md`/`brief.md` date reordering (PR #56; Task 12 audit note requested in PR #56 review). |
+| Dương Thị Bích Diệp | 24120247 | **PA#2 (prototype):** `index.html` landing, services, and chat screen. **PA#3 (front end):** home and catalogue (G1), customer chat and requests (G3), my bookings and deposit (G7), gallery and completion (G9). **PA#4 (back end):** API contract checks, clash check (R1/G5), booking creation and rules (R2, R3, R7), gallery selection and state transitions (R5, R6), ownership checks (S4), staff jobs (G8), sequential proposal IDs. **PA#5:** `pa4` tag, Prettier/ESLint/CI/pre-commit implementation in PR #50, `.gitattributes` LF fix, `*.env` hook guard, lockfile ignore update, `HARNESS.md` sections 4 and 5 (Task 9, PR #52). |
 
 ## 2. The gates
 
@@ -51,11 +51,12 @@ createdb -U postgres gradstudio_test
 cp server/.env.example server/.env
 ```
 
-Fill in `server/.env` with local/disposable values (do not use real credentials). For example:
+Fill in `server/.env` with local/disposable values (do not use real credentials) and uncomment `APP_NOW` before running `npm test` (do not leave `PORT=` or `APP_NOW=` empty; comment them out instead). Without `APP_NOW`, `server/src/config/clock.js` falls back to the live clock and 2/207 tests fail when timestamps tick a few milliseconds apart (`server/test/r5-gallery-select.test.js:497` and `server/test/r6-booking-state.test.js:261`, see PR #53 and `BACKEND.md` section 2). For example:
 
 ```sh
 DATABASE_URL=postgresql://postgres:<password>@127.0.0.1:5432/gradstudio_test
 JWT_SECRET=<long-random-local-secret>
+APP_NOW=2026-10-23T14:00
 ```
 
 `server/src/config/env.js` is the only module that reads `process.env`.
@@ -65,7 +66,7 @@ JWT_SECRET=<long-random-local-secret>
 | `PORT` | HTTP port for `npm start` (integer `0–65535`, default `3001`). |
 | `DATABASE_URL` | Required local PostgreSQL 17 connection URL (use a disposable DB for `npm test`). |
 | `JWT_SECRET` | Required long random signing secret; server refuses to start if missing or blank (S2). |
-| `APP_NOW` | Application clock timestamp in Vietnam time (`UTC+07:00`), e.g. `2026-10-23T14:00`. |
+| `APP_NOW` | Application clock timestamp in Vietnam time (`UTC+07:00`), e.g. `2026-10-23T14:00` (commented out in `server/.env.example`; uncomment before `npm test`, and do not leave `APP_NOW=` empty). |
 | `UPLOAD_DIR` | Directory for uploaded preview photos outside `server/src/` (default `./uploads`). |
 | `CORS_ORIGIN` | Present in template but unused by `server/src/config/env.js`; no CORS header is emitted because the app uses the Vite proxy (S3). |
 | `VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_URL`, `VNP_RETURN_URL` | VNPay **sandbox** values for payment tests and return URL (`http://localhost:4173/thanh-toan/ket-qua`). Use only the documented sandbox host. |
@@ -251,7 +252,7 @@ The trim (PR #50 review / `AI-LOG.md` `A9`, shortening `AGENTS.md` to a ~2-minut
 2. **Upload size limit and server-generated filename** (`0cbd78a` condensed in `3abc059`): `d5ff7f2` explicitly required enforcing the upload size limit and storing files under server-generated names inside `UPLOAD_DIR`; `2b03ab5` kept only `(check magic bytes, save in UPLOAD_DIR)`.
 3. **Request validation** (`2e18cd4` condensed in `72935f8`): `d5ff7f2` required validating request fields alongside the single error handler; `2b03ab5` kept the single error handler and no-stack-trace rule without explicitly mentioning request validation.
 4. **No backdating or reconstructing commits** (`6e7ebdb`, `73fc763` omitted in `2231785` and `2b03ab5`): `d5ff7f2` explicitly forbade backdating entries or reconstructing commit sequences afterward; `2b03ab5` kept `checkpoint before each request` and `no history rewrite` only.
-5. **`.env.example` containing placeholders only** (`e73fcae` condensed in `d2c720c`): `d5ff7f2` explicitly required `.env.example` to contain placeholders only; `2b03ab5` exempted `.env.example` from the blocked file list without stating that placeholders-only rule. (Task 10 by Uyên is separately auditing `server/.env.example` values, complementing this optional 1-line restoration.)
+5. **`.env.example` containing placeholders only** (`e73fcae` condensed in `d2c720c`): `d5ff7f2` explicitly required `.env.example` to contain placeholders only; `2b03ab5` exempted `.env.example` from the blocked file list without stating that placeholders-only rule. (Task 10 by Uyên completed the separate `server/.env.example` audit in PR #53, `5fe4e33`, merged at `803d371`, complementing this optional 1-line restoration.)
 
 ## 5. Self-review
 
