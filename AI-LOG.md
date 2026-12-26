@@ -3990,26 +3990,28 @@ Tool: Antigravity
 
 Model: Gemini Helium (XHigh)
 
-Asked for: Verify the follow-up message referencing PR #56 and PR #53, then open a `kien/...` branch PR from latest `main` (`c649d49`) to patch `HARNESS.md` line 5 and section 3 (`APP_NOW`), optionally update section 1 (Team table) and section 4 minor item #5, and merge into `main` with a merge commit.
+Asked for: Verify the post-PR #56 follow-up referencing PR #53's `HARNESS.md` notes, then open a `kien/...` pull request from latest `main` (`c649d49`) to patch `HARNESS.md` line 5 and section 3 (`APP_NOW`), optionally update section 1 (Team table) and section 4 minor item #5, and merge into `main` with a merge commit after CI passes. See `B18-harness-post-pr53` in `brief.md`.
 
-Kept: Left `AGENTS.md`, `BACKEND.md`, `server/.env.example`, `brief.md`, all source/test files, and all earlier `AI-LOG.md` entries untouched.
+Kept: Left `AGENTS.md`, `BACKEND.md`, `server/.env.example`, all source/test files, and all earlier `AI-LOG.md` and `brief.md` entries untouched. Preserved pushed branch history (`afddb06`) without amending or force-pushing.
 
 Changed:
 - **`HARNESS.md` (`15f28e5`):**
-  - Replaced the line 5 pending clause with the completed PRs and merge commits: Task 8 (PR #51, `9424014`), Task 9 (PR #52, `d0196aa`), and Task 10 (PR #53, `803d371`).
-  - Updated section 3 fresh-copy setup and the `APP_NOW` table row to instruct uncommenting `APP_NOW` before `npm test` (and not leaving `PORT=` or `APP_NOW=` empty), explaining the live-clock fallback in `server/src/config/clock.js` and the 2/207 failing assertions (`server/test/r5-gallery-select.test.js:497` and `server/test/r6-booking-state.test.js:261`, PR #53).
+  - Replaced the line 5 pending clause with the completed PRs and merge commits: PA5 Task 8 (PR #51, `9424014`), PA5 Task 9 (PR #52, `d0196aa`), and PA5 Task 10 (PR #53, `803d371`).
+  - Updated section 3 fresh-copy setup and the `APP_NOW` table row to instruct uncommenting `APP_NOW` before `npm test` (and not leaving `PORT=` or `APP_NOW=` empty), explaining the live-clock fallback in `server/src/config/clock.js` and the 2/207 failing assertions (`server/test/r5-gallery-select.test.js:497` and `server/test/r6-booking-state.test.js:261`, as recorded in PR #53 and `BACKEND.md` section 2).
   - Updated section 1 Team rows with merged PA#5 work: Kiên (Task 8 PR #51, Task 11 PR #54), Uyên (Task 10 PR #53, PR #55, PR #56), and Diệp (Task 9 PR #52). Noted that PR #56's review still requested the Task 12 audit note rather than marking Task 12 finished.
   - Updated section 4 minor item #5 from present tense to completed (Task 10, PR #53, `5fe4e33`, merged at `803d371`).
+- **Evidence records (`brief.md` `1061104`, this `AI-LOG.md` commit):**
+  - Added the paired English prompt brief `B18-harness-post-pr53` (`1061104`) with a work-identifiers table explaining PA5 Tasks 8–13, replacing the earlier un-paired state recorded in `afddb06` by forward commit.
 
 Rejected:
-- Adding a Vietnamese prompt to `brief.md` (`AGENTS.md` requires English-only repository documentation; no paired `B18` entry was added).
-- Marking PA#5 Task 12 fully complete in section 1 while Diệp's PR #56 review still requests the Task 12 audit note.
-- Modifying `server/test/` or `server/.env.example`.
+- Marking PA5 Task 12 fully complete in section 1 while Diệp's PR #56 review still requests the Task 12 audit note.
+- Modifying `server/test/`, `server/.env.example`, or earlier submitted/merged `AI-LOG.md` and `brief.md` entries.
+- Rewriting pushed commit `afddb06` on `kien/pa5-harness-post-pr53`.
 
 Checks:
-- Verified PR #56 merged at `c649d49` (`merged_by: bicdiep`), PR #53 (`5fe4e33`, `803d371`) commented out `APP_NOW` and recorded 205/207 without `APP_NOW` vs 207/207 with it, and `clock.js`, `r5-gallery-select.test.js:497`, `r6-booking-state.test.js:261`, and `BACKEND.md` section 2 match.
+- Verified via Git and GitHub metadata that PR #56 merged at `c649d49` (`merged_by: bicdiep`), PR #53 (`5fe4e33`, merged at `803d371`) commented out `APP_NOW` and recorded 205/207 without `APP_NOW` vs 207/207 with it, and `server/src/config/clock.js`, `server/test/r5-gallery-select.test.js:497`, `server/test/r6-booking-state.test.js:261`, and `BACKEND.md` section 2 match.
 - Verified `9424014`, `d0196aa`, `803d371`, `5fe4e33`, `c649d49`, `f89de88`, and `ec0e2af` resolve via `git cat-file -t`.
-- `git diff --cached --check` passed for `15f28e5`; `server/test` untouched.
-- Local `npm run format:check`, `npm run lint`, and `npm test` were not re-run for this Markdown-only patch (pending CI on push/PR; `.prettierignore` excludes `AI-LOG.md` and Prettier globs exclude `HARNESS.md`).
+- `git diff --cached --check` passed on `15f28e5` (`HARNESS.md`) and `1061104` (`brief.md`); `server/test/` is untouched.
+- Local `npm run format:check`, `npm run lint`, and `npm test` were not run for these Markdown-only changes (`.prettierignore` excludes `AI-LOG.md` and `brief.md`, and Prettier/ESLint globs exclude `HARNESS.md`). CI `gates` on the pushed branch and pull request remain pending verification before merge.
 
-Evidence: Branch `kien/pa5-harness-post-pr53` from `c649d49`, commit `15f28e5` (`HARNESS.md`), followed by this `AI-LOG.md` commit and the pull request into `main`.
+Evidence: Branch `kien/pa5-harness-post-pr53` from `c649d49`; commits `15f28e5` (`HARNESS.md`), `afddb06` (initial `A18-harness-post-pr53`), `1061104` (`brief.md`, `B18-harness-post-pr53`), and this forward `AI-LOG.md` commit. Pull request creation, CI green verification, and merge into `main` remain pending at commit time.
