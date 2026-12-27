@@ -42,6 +42,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check for tracked secret or env files
+        shell: bash
+        run: |
+          set -euo pipefail
+          list="$(mktemp)"
+          git ls-files -z > "$list"
+          found=0
+          while IFS= read -r -d '' path; do
+            name="${path##*/}"
+            # Lower-case before matching; *.env also covers marking.env.
+            case "${name,,}" in
+              *.env.example) ;;
+              .env | .env.* | *.env | *.key | *.pem)
+                printf 'Tracked secret or env file: %s\n' "$path" >&2
+                found=1
+                ;;
+            esac
+          done < "$list"
+          rm -f "$list"
+          exit "$found"
+
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:

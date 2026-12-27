@@ -4072,3 +4072,36 @@ Checks:
 - Pending at commit time: push `kien/pa5-task16-ruleset-smtp`, open the pull request into `main`, verify GitHub Actions CI `gates` passes, complete peer review and merge with **Create a merge commit**, and update PA#5 tracker row 16.
 
 Evidence: Branch `kien/pa5-task16-ruleset-smtp` from `797d4d7`; GitHub ruleset [`main-protection`](https://github.com/tkien-ngdinh/DUKStudio/rules/30588167) (ID `30588167`); commits `dca0815` (`AGENTS.md`), `d5a19de` (`HARNESS.md`), `146b401` (`brief.md`, `B20-pa5-task16`), and this `AI-LOG.md` commit.
+
+### A21-pa5-task17 - 2026-12-27 - Make the secret-file guard case-insensitive and repeat it in CI (O2)
+
+Contributor: Nguyen Thanh Ha Uyen (24120243)
+
+Tool: Claude Code
+
+Model: Claude Sonnet 5.6
+
+Asked for: Carry out PA#5 Task 17 (O2): block secret and env files in any letter case in the pre-commit hook, fail CI when such a file is tracked, update `HARNESS.md` sections 2, 4 and 6, verify both checks with dummy files, and open a pull request into `main` without merging it. See `B21-pa5-task17` in `brief.md`.
+
+Kept: The existing CI gate steps, the `*.env.example` exception, the hook's formatter and linter part, `server/test/`, earlier `AI-LOG.md` and `brief.md` entries, and the untracked `SELF_ASSESSMENT_REPORT.md` (Task 14).
+
+Changed:
+- `.githooks/pre-commit` (`a86914d`): the block list is matched against a lower-cased copy of each staged path; the message still prints the original path.
+- `.github/workflows/ci.yml` (`d8bd85c`): new step `Check for tracked secret or env files` right after checkout, matching the lower-cased base name of every path from `git ls-files -z`.
+- `HARNESS.md` (`cd6bfb1`): updated the CI and hook rows and added the secret-file check row in section 2; updated the hook limits and added the CI check limits in section 6; moved the Task 16 table below the five minor items in section 4.
+- `brief.md` (`424defc`): added `B21-pa5-task17`.
+
+Rejected:
+- Pushing a branch with a dummy env or key file to obtain a red CI run: the request forbids it, so `HARNESS.md` states that the red result is local only.
+- Describing the CI check as preventing a leak: it runs after the push, so `HARNESS.md` says a real secret would already be published and must be rotated.
+- Scanning file contents or commit history with an added scanner: outside Task 17 and a new dependency would need team approval. Both gaps stay listed as limits.
+- Running `prettier --write` on `client/src/styles/staff-admin.css` and `states.css` after the local format check failed: only the local CRLF working copies failed, the committed LF bytes pass, and the files are outside this task.
+
+Checks:
+- Disposable clone with its remote removed and `core.hooksPath=.githooks`: `git commit` of dummy `PROD.ENV`, `SERVER.KEY`, `Marking.env`, and of `PROD.ENV` with `SERVER.KEY` together, each exited `1` with `pre-commit: blocked secret or env file(s):`; `Prod.ENV.Example` committed.
+- The CI step's script, extracted from `ci.yml` and run with Git Bash: exit `0` on the clean tree (tracking `server/.env.example`) and with a dummy `server/Other.Env.Example`; exit `1` for each of `.env`, `server/.env.local`, `PROD.ENV`, `server/Marking.env`, `SERVER.KEY` and `dir with space/cert.PEM`.
+- After `npm ci --ignore-scripts`: `npm run lint` exited `0`. `npm run format:check` exited `1` on the two CSS files named above (CRLF in this Windows working copy; `git ls-files --eol` shows LF in the index).
+- `git diff --cached --check` passed for the `HARNESS.md` and `brief.md` commits.
+- Pending at commit time: local `npm test` (no `DATABASE_URL` set), the push, the pull request, the CI runs and Kiên's review.
+
+Evidence: Branch `uyen/pa5-secret-guards` from `33d1824`; commits `a86914d`, `d8bd85c`, `cd6bfb1`, `424defc` and this `AI-LOG.md` commit.

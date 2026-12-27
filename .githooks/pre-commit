@@ -18,9 +18,11 @@ if [ ! -s "$staged_list" ]; then
 fi
 
 # Block secret/environment files from being committed (keep .env.example allowed).
+# Match a lower-cased copy of the path so that PROD.ENV or SERVER.KEY cannot slip through.
 blocked_found=0
 while IFS= read -r path; do
-  case "$path" in
+  lower_path="$(printf '%s' "$path" | tr '[:upper:]' '[:lower:]')"
+  case "$lower_path" in
     *.env.example)
       ;;
     .env|.env.*|*/.env|*/.env.*|*.env|marking.env|*/marking.env|*.pem|*.key)
