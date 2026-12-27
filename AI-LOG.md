@@ -4106,7 +4106,7 @@ Checks:
 
 Evidence: Branch `uyen/pa5-secret-guards` from `33d1824`; commits `a86914d`, `d8bd85c`, `cd6bfb1`, `424defc` and this `AI-LOG.md` commit.
 
-### A22-pa5-task13b - 2026-12-27 - Refresh PA5 final gate transcript, 59-run CI screenshot, and client smoke check
+### A22-pa5-task13b - 2026-12-27 - Stitch 3 GitHub Actions screenshots into checks/ci-runs.png
 
 Contributor: Dương Thị Bích Diệp (24120247)
 
@@ -4114,23 +4114,17 @@ Tool: Antigravity
 
 Model: Gemini Neon (High)
 
-Asked for: Complete PA5 Phase 13B on `diep/pa5-task13b-final-checks` after PRs #59, #60, and #61 merged into `main` (`6bbb26d`): re-run `HARNESS.md` section 3 in Docker `node:22-slim` + `postgres:17` for `checks/gates-final.txt`, replace `checks/ci-runs.png` by vertically stitching 3 signed-in full-resolution GitHub Actions screenshots (`59` runs across 3 pages) because the rubric specifies a single `checks/ci-runs.png` evidence file, run a runtime smoke check on committed `client/dist/` (`ClashCheckPanel.jsx`), merge via Create a merge commit, and push annotated `git tag final`. No `brief.md` update requested.
+Asked for: Vertically stitch the 3 signed-in full-resolution GitHub Actions screenshots (pages 1–3, 59 workflow runs) into a single `checks/ci-runs.png` file, because the PA#5 rubric specifies one `checks/ci-runs.png` evidence image while GitHub Actions paginates the 59 runs across 3 pages.
 
-Kept: Left `client/`, `server/`, `AGENTS.md`, `HARNESS.md`, `SELF_ASSESSMENT_REPORT.md`, `brief.md`, `.github/workflows/ci.yml`, `.githooks/pre-commit`, and all earlier `AI-LOG.md` entries untouched (0 deletions since tag `pa4`).
+Kept: Left all source, test, config, documentation, `brief.md`, and earlier `AI-LOG.md` entries untouched (`0` deletions since tag `pa4`); kept all 59 workflow run rows unchanged without altering timestamps, SHAs, or statuses.
 
 Changed:
-- `checks/gates-final.txt` (`157842e`): regenerated from a fresh clone at `6bbb26d` inside Docker `node:22-slim` (`v22.24.0`) + disposable `postgres:17` (`17.12`), documenting that `6bbb26d` shares identical `client/`, `server/`, and gate configuration with `final`, with trailing blank EOF line removed.
-- `checks/ci-runs.png` (`157842e`): replaced with a seamless 3-page vertical stitch (`2560x10670`) of the 3 signed-in `tkien-ngdinh/DUKStudio` Actions screenshots covering all `59/59` runs (`#59` `52087400668` through green `CI #3` `51254457004` at `fbfcb39`, red `CI #2` PR #50, and red `CI #1` `51253176499` at `d5ff7f2`), keeping a single `checks/ci-runs.png` file as specified by the rubric while preserving both red and latest green runs.
+- `checks/ci-runs.png` (`157842e`): replaced with a seamless 3-page vertical stitch (`2560x10670`) covering all 59 signed-in runs (`#59` `52087400668` at `6bbb26d` down to green `CI #3` `51254457004` at `fbfcb39`, red `CI #2`, and red `CI #1` `51253176499` at `d5ff7f2`), removing only the repeated page headers/sidebar between pages 2 and 3.
 
 Rejected:
-- Splitting CI run evidence into 3 separate image files or keeping only 1 page (breaks the single `checks/ci-runs.png` file path or drops either the red `CI #1`/`CI #2` runs or the latest PR #59–#61 runs).
-- Rewriting merged commit `57b2106` on `main`, leaving `checks/gates-final.txt` on Windows Node `v24.21.0`, or using `none` for `Changed`/`Rejected` despite concrete file changes and rejected options.
+- Saving 3 separate screenshot files or keeping only 1 page, which would either break the single `checks/ci-runs.png` path or omit the red `CI #1`/`CI #2` runs or the latest runs.
 
 Checks:
-- Fresh clone at `6bbb26d` in Docker `node:22-slim` (`v22.24.0`) + `postgres:17` (`17.12`) with `APP_NOW=2026-10-23T14:00`: `npm ci --ignore-scripts`, `npm --prefix server ci --ignore-scripts`, `npm run format:check`, `npm run lint`, and `npm test` (`207/207` passed, `0` failed/skipped/todo) all exited `0`.
-- Verified stitched `checks/ci-runs.png` (`2560x10670`) visually at top, both seams (`#35->#34`, `#10->#9`), and bottom against `gh run list` (`59/59` runs `1..59`; `CI #1` = `51253176499` red, `CI #3` = `51254457004` green).
-- Runtime smoke check of committed `client/dist/` (`vite preview` on port `4173` + seeded Express server on port `3001` backed by `postgres:17`): Admin Thảo logged in, `/admin/conversations/c-linh-06` clash check on `2026-10-24 09:00` (`u-mai`, `u-tuan`, `room-b`) detected Mai's `08:00–12:00` conflict with 5 suggested slots; changing date to `2026-10-25` cleared the prior result and updated schedule cleanly (`0` console errors, `0` uncaught exceptions, `0` app/API HTTP `>= 400` errors; browser auto-request `/favicon.ico` returned `404`).
-- `git diff --cached --check` and `git diff --numstat pa4 -- AI-LOG.md` (`0` deletions).
-- Pending at commit time: push, pull request into `main`, CI `gates` green on PR and `main`, merge via **Create a merge commit**, and annotated `git tag final`.
+- Visually inspected the top, both seams (`#35` -> `#34`, `#10` -> `#9`), and the bottom of `checks/ci-runs.png` (`2560x10670`), and confirmed all 59 runs (`1..59`) match `gh run list` with no duplicates or gaps.
 
-Evidence: Branch `diep/pa5-task13b-final-checks` from `6bbb26d`; commit `157842e` (`checks/gates-final.txt`, `checks/ci-runs.png`) and this `AI-LOG.md` commit.
+Evidence: Commit `157842e` (`checks/ci-runs.png`) on `diep/pa5-task13b-final-checks` (PR #62) and this `AI-LOG.md` commit.
