@@ -4128,3 +4128,29 @@ Checks:
 - Visually inspected the top, both seams (`#35` -> `#34`, `#10` -> `#9`), and the bottom of `checks/ci-runs.png` (`2560x10670`), and confirmed all 59 runs (`1..59`) match `gh run list` with no duplicates or gaps.
 
 Evidence: Commit `157842e` (`checks/ci-runs.png`) on `diep/pa5-task13b-final-checks` (PR #62) and this `AI-LOG.md` commit.
+
+### A23-pa5-task13b-checks - 2026-12-27 - Record Docker Node 22 gate run and client/dist smoke check
+
+Contributor: Dương Thị Bích Diệp (24120247)
+
+Tool: Antigravity
+
+Model: Gemini Neon (High)
+
+Asked for: Record the remaining PA#5 Phase 13B checks alongside `A22-pa5-task13b` so the final `AI-LOG.md` covers the Docker Node 22 `checks/gates-final.txt` run and the `client/dist/` runtime smoke check after PR #62 review.
+
+Kept: Left `A22-pa5-task13b`, earlier `AI-LOG.md` entries, `brief.md`, `SELF_ASSESSMENT_REPORT.md`, and all code/config files untouched (`0` deletions since tag `pa4`).
+
+Changed:
+- `checks/gates-final.txt` (`157842e`): regenerated from a fresh clone at `6bbb26d` inside Docker `node:22-slim` (`v22.24.0`) + disposable `postgres:17` (`17.12`) following `HARNESS.md` section 3 with `APP_NOW=2026-10-23T14:00`, removing the trailing blank EOF line.
+
+Rejected:
+- Leaving `checks/gates-final.txt` on Windows Node `v24.21.0` instead of Node 22.
+- Rewriting merged commit `57b2106` on `main` or re-running the 7-minute Docker test just to reword line 3 of `checks/gates-final.txt` (both `checks/` and `AI-LOG.md` are excluded from code/test gates).
+
+Checks:
+- Fresh clone (`6bbb26d`) in Docker `node:22-slim` (`v22.24.0`) + `postgres:17` (`17.12`): `npm ci --ignore-scripts`, `npm --prefix server ci --ignore-scripts`, `npm run format:check`, `npm run lint`, and `npm test` (`207/207` passed, `0` failed/skipped/todo) all exited `0`.
+- Smoke check on committed `client/dist/` (`vite preview` `127.0.0.1:4173` + seeded Express API `127.0.0.1:3001` on `postgres:17`): signed in as Admin Thảo, checked `/admin/conversations/c-linh-06` on `2026-10-24 09:00` (`u-mai`, `u-tuan`, `room-b`) — flagged Mai's `08:00–12:00` clash with 5 suggested slots; switching date to `2026-10-25` cleared the result and updated the schedule cleanly (`0` console errors, `0` uncaught exceptions, `0` app/API HTTP `>= 400` errors; browser `/favicon.ico` returned `404`).
+- Note: `checks/ci-runs.png` stops at run `#59` (`6bbb26d`) and does not include PR #62's own runs (`#60`+).
+
+Evidence: Commit `157842e` (`checks/gates-final.txt`), PR #62 (`diep/pa5-task13b-final-checks`), and this `AI-LOG.md` commit.
