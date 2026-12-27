@@ -2127,3 +2127,43 @@ Merge the pull request into `main` with a merge commit so Diệp can pull `main`
 Verify every cited commit SHA (`9424014`, `d0196aa`, `803d371`, `5fe4e33`, `f89de88`, `ec0e2af`, `c649d49`) resolves in Git; verify `HARNESS.md` line 5 and section 3 match `server/.env.example`, `clock.js`, `r5-gallery-select.test.js:497`, `r6-booking-state.test.js:261`, and `BACKEND.md` section 2; verify `git diff --cached --check` passes and `server/test/` is untouched; and confirm CI `gates` passes on the pull request before merging into `main` with a merge commit.
 
 Related AI-log entry: `A18-harness-post-pr53`. Commit evidence: `15f28e5` (`HARNESS.md`), `afddb06` (initial `AI-LOG.md` entry), followed by the separate forward commits for `brief.md` (`B18-harness-post-pr53`) and the updated `AI-LOG.md` entry (`A18-harness-post-pr53`).
+
+### B20-pa5-task16 - Enable main branch ruleset (O1) and add real-SMTP rule to AGENTS.md (O5)
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+Date: 2026-12-27 (ICT)
+Tool: Antigravity
+Model: Gemini Helium (High)
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PA5 Task 16 (O1 + O5) | PA5 team tracker | Improvement task assigned to Kiên: **O1** enables a GitHub branch ruleset on `main` (blocking force-push and deletion, requiring PRs and green CI gates without locking out remaining merges); **O5** adds one Never-list line in `AGENTS.md` forbidding `npm run reminders` against a real SMTP server; update `HARNESS.md` sections 4 and 6 |
+| PA5 Task 17 (O2) | PA5 team tracker | Uyên's follow-up task (depends on Task 16): case-insensitive `*.env` hook guard and CI secret-file check |
+| PA5 Task 14 | PA5 team tracker | Uyên's PA#5 `SELF_ASSESSMENT_REPORT.md` (depends on Tasks 16 and 17) |
+| PA5 Task 18 (Phase 13B) | PA5 team tracker | Diệp's final Node.js 22 fresh-clone verification, refreshed `checks/ci-runs.png`, `client/dist/` smoke check, and `git tag final` (depends on Task 14) |
+| PA5 Task 15 | PA5 team tracker | Kiên's final PA#5 submission archive packaging and Classroom turn-in (depends on Task 18) |
+
+#### Prompt
+
+Review the full project context and course requirements across PA#1 through PA#6 from the project links, team tracker, and course documents. Prepare a plan to complete PA5 Task 16 (`O1` and `O5`) and check whether any remaining PA#5 or PA#6 tasks have no pending dependencies and can be bundled safely; leave dependent or teammate-owned tasks untouched. Call out any manual steps that cannot be automated, and hold off on editing `AI-LOG.md` or `brief.md` until explicitly requested.
+
+Execute the approved PA5 Task 16 plan from a clean `kien/...` branch based on `origin/main` (`797d4d7`):
+
+- **O1 (GitHub ruleset):** Create an active branch ruleset `main-protection` on `refs/heads/main` with no bypass actors that blocks branch deletion and force-pushes, requires pull requests using merge commits only with `0` required approving reviews (so remaining team PRs can still merge smoothly), and requires the GitHub Actions `gates` status check.
+- **O5 (`AGENTS.md`):** Add one single Never-list line forbidding running `npm run reminders` against a real SMTP server in its own commit with an English body explaining *why*. Skip the five optional omitted trim items documented in `HARNESS.md` section 4 so the change stays strictly within Task 16.
+- **`HARNESS.md`:** Update section 4 (rules file timeline) with the new `AGENTS.md` commit and section 6 (human gates and safeguards) with the active `main-protection` ruleset details and the new real-SMTP rule reference, accurately stating remaining limits.
+- **GitHub PR:** Commit the `AGENTS.md` and `HARNESS.md` changes separately, push the branch, open a pull request against `main`, and verify CI `gates` runs green. Keep the pull request open for review rather than merging automatically.
+
+#### Execution decisions
+
+- Dependency scan confirmed no other PA#5 task (`17`, `14`, `18`, `15`) or PA#6 task (`1`–`15`) could be bundled safely because each waits on Task 16, teammate ownership, team kickoff decisions, or `git tag final`.
+- Created an isolated worktree and branch `kien/pa5-task16-ruleset-smtp` from `origin/main` (`797d4d7`) so the existing unrelated local checkout remained untouched.
+- Explicit authorization covered creating the `main-protection` ruleset on GitHub, making the focused local commits, pushing the branch, opening the pull request into `main`, and subsequently adding the paired `brief.md` (`B20-pa5-task16`) and `AI-LOG.md` (`A20-pa5-task16`) entries following the approved defaults (`0` required approving reviews, no bypass actors, skipping the five optional `AGENTS.md` restorations). Merging the pull request and updating the live team tracker were left for explicit follow-up after CI and review.
+
+#### Checking instructions
+
+Verify `gh api repos/tkien-ngdinh/DUKStudio/rulesets` shows `main-protection` (ID `30588167`) active on `refs/heads/main` with `deletion`, `non_fast_forward`, `pull_request` (`required_approving_review_count: 0`, `allowed_merge_methods: ["merge"]`), and `required_status_checks` (`gates`, `integration_id: 15368`); verify `git show dca0815` changes exactly one nonblank line in `AGENTS.md` (`100` total commits, `41` lines, `489` words); verify `git show d5a19de` accurately updates `HARNESS.md` sections 4 and 6; verify `git diff --cached --check` passes and no source/test files changed; and verify GitHub Actions CI (`gates`) passes on the pull request.
+
+Related AI-log entry: `A20-pa5-task16`. Commit evidence: `dca0815` (`AGENTS.md`), `d5a19de` (`HARNESS.md`), followed by the separate forward commits for `brief.md` (`B20-pa5-task16`) and `AI-LOG.md` (`A20-pa5-task16`).

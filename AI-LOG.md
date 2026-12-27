@@ -4039,3 +4039,36 @@ Checks:
 - Manual inspection of `checks/ci-runs.png`, `checks/gates-final.txt`, and final branch diff before committing/pushing.
 
 Evidence: `80e4be9`, `3e9ce7e`, and `57b2106` on `diep/pa5-task13-final-checks` (merged `origin/main` `f8a2eeb`).
+
+### A20-pa5-task16 - 2026-12-27 - Enable main branch ruleset (O1) and add real-SMTP rule to AGENTS.md (O5)
+
+Contributor: Nguyễn Đình Trung Kiên (24120195)
+
+Tool: Antigravity
+
+Model: Gemini Helium (High)
+
+Asked for: Plan and execute PA#5 Task 16 (`O1` and `O5`) after reviewing project links, course rubrics (PA#1–PA#6), and the live team tracker; confirm whether any remaining PA#5 or PA#6 tasks could be bundled safely; create the active `main-protection` GitHub branch ruleset on `refs/heads/main`, add one Never-list line to `AGENTS.md` forbidding `npm run reminders` against a real SMTP server, update `HARNESS.md` sections 4 and 6, open a pull request into `main` without auto-merging, and add the paired `brief.md` and `AI-LOG.md` entries. See `B20-pa5-task16` in `brief.md`.
+
+Kept: Preserved `origin/main` (`797d4d7`) history, the unrelated local checkout on `uyen/task35-ai-log-format`, all submitted PA#2–PA#4 and earlier PA#5 `AI-LOG.md` and `brief.md` entries, `server/test/`, source files, `.github/workflows/ci.yml`, `.githooks/pre-commit`, and the pre-commit hook's existing limits reserved for Uyên's PA#5 Task 17 (`O2`).
+
+Changed:
+- **O1 — GitHub branch ruleset (`main-protection`, ID `30588167`):** Created an active repository ruleset via `gh api -X POST repos/tkien-ngdinh/DUKStudio/rulesets` targeting `refs/heads/main` with `bypass_actors: []` (`current_user_can_bypass: never`). Enforces `deletion`, `non_fast_forward`, `pull_request` (`required_approving_review_count: 0`, `allowed_merge_methods: ["merge"]`, `dismiss_stale_reviews_on_push: false`, `require_code_owner_review: false`, `require_last_push_approval: false`, `required_review_thread_resolution: false`; GitHub also set its default `require_extra_approval_for_unattributed_changes: true`), and `required_status_checks` (`gates`, `integration_id: 15368`, `strict_required_status_checks_policy: false`).
+- **O5 — `AGENTS.md` (`dca0815`):** Added one single nonblank Never-list line: `- NEVER run \`npm run reminders\` against a real SMTP server (use a local catcher such as Mailpit).` Verified `git log --follow --oneline -- AGENTS.md` totals `100` commits and `AGENTS.md` has `41` lines / `489` words.
+- **`HARNESS.md` (`d5a19de`):** Updated section 4 (milestone summary table total `100` commits through `2026-12-27`, new Task 16/O5 table citing `dca0815`) and section 6 (replaced the "Nothing blocks this today" note for `main` pushes/force-pushes with `main-protection` ID `30588167`, linked `dca0815` on the real-SMTP row while keeping the no-code-check caveat, and added a `main-protection` bullet under `Safeguards and their limits`).
+- **Paired evidence (`brief.md` `146b401`, this `AI-LOG.md` commit):** Added `B20-pa5-task16` and this `A20-pa5-task16` entry in separate forward commits.
+
+Rejected:
+- Bundling PA#5 Tasks 17, 14, 18, or 15 or any PA#6 tasks into this PR: every other task depends on Task 16, teammate ownership, a team kickoff meeting, or `git tag final`.
+- Restoring the five optional omitted `AGENTS.md` lines noted in `HARNESS.md` section 4 (`4dd2007`, `0cbd78a`, `2e18cd4`, `6e7ebdb`/`73fc763`, `e73fcae`), keeping this PR strictly within PA#5 Task 16.
+- Modifying `server/test/`, `.githooks/pre-commit`, `.github/workflows/ci.yml`, or auto-merging the pull request before review and CI verification.
+- Reusing the bare ID `A20` (already used in PA#4 for PR #19); used `A20-pa5-task16` and `B20-pa5-task16` to avoid ambiguity.
+
+Checks:
+- Read-only repository and tracker audit: confirmed `origin/main` at `797d4d7`, repo `tkien-ngdinh/DUKStudio` is `PUBLIC`, `gates` check run on `797d4d7` (run `51939823372`) uses `app_id: 15368`, no pre-existing ruleset or branch protection (`404`), and `core.hooksPath` is `.githooks`.
+- Ruleset creation and read-back: `gh api repos/tkien-ngdinh/DUKStudio/rulesets` returned ID `30588167` (`main-protection`, `enforcement: active`, `current_user_can_bypass: never`).
+- Local Git checks on the clean Task 16 worktree: `git diff --check` passed on `dca0815`, `d5a19de`, and `146b401`; `AGENTS_COMMIT_COUNT=100`, `AGENTS_TOTAL_LINES=41`, `489` words verified; no source or test files modified.
+- Local `npm run format:check`, `npm run lint`, and `npm test` were not run in this Markdown-only worktree (`.prettierignore` excludes `AI-LOG.md` and `brief.md`, and Prettier/ESLint globs exclude `AGENTS.md` and `HARNESS.md`).
+- Pending at commit time: push `kien/pa5-task16-ruleset-smtp`, open the pull request into `main`, verify GitHub Actions CI `gates` passes, complete peer review and merge with **Create a merge commit**, and update PA#5 tracker row 16.
+
+Evidence: Branch `kien/pa5-task16-ruleset-smtp` from `797d4d7`; GitHub ruleset [`main-protection`](https://github.com/tkien-ngdinh/DUKStudio/rules/30588167) (ID `30588167`); commits `dca0815` (`AGENTS.md`), `d5a19de` (`HARNESS.md`), `146b401` (`brief.md`, `B20-pa5-task16`), and this `AI-LOG.md` commit.

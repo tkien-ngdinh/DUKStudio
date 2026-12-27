@@ -91,7 +91,7 @@ To run the full PA#4 server runbook (`npm run seed`, `npm start`, `npm run remin
 
 ## 4. Rules file timeline
 
-Verified from `git log --follow -p -- AGENTS.md` (`99` commits total, `2026-11-06` to `2026-12-24`). Starting in PA#4 (`5a36111`–`a36bf6b`; formally recorded as a rule in `4a07a12`), each new, modified, or removed nonblank rule line was committed separately so every change can be reviewed and audited individually.
+Verified from `git log --follow -p -- AGENTS.md` (`100` commits total, `2026-11-06` to `2026-12-27`). Starting in PA#4 (`5a36111`–`a36bf6b`; formally recorded as a rule in `4a07a12`), each new, modified, or removed nonblank rule line was committed separately so every change can be reviewed and audited individually.
 
 ### Milestone summary
 
@@ -104,7 +104,8 @@ Ranges in the table below are **inclusive** (both endpoints counted).
 | PA#4 (back end) | `5a36111`–`a36bf6b` | 59 | 2026-12-09 | Trung Kien | Removed obsolete PA#3 instructions (`5a36111`) and built the PA#4 server harness rules line by line: scope, Node/Express/PostgreSQL stack, Git workflow, Never list, completion checks, and evidence policy. |
 | PA#5 (rule additions) | `719c3c3`–`d5ff7f2` | 8 | 2026-12-21 | Trung Kien | Added PA#5 harness scope, client stack, shared local/CI commands, markup and client auth recovery checks, anti-weakening guard for lint/CI gates, and PA#5 `AI-LOG.md` tracking rules. |
 | PA#5 (trim) | `e01fba3`–`2b03ab5` | 25 | 2026-12-24 | Trung Kien | Trimmed `AGENTS.md` from `1,184` words (`69` lines at `d5ff7f2`) to `471` words (`40` lines at `2b03ab5`) so assistant context stays concise and aligned with `.githooks/pre-commit`, `BACKEND.md`, and CI. |
-| **Total** | `37988ec`–`2b03ab5` | **99** | 2026-11-06 to 2026-12-24 | All 3 team members | Full `AGENTS.md` evolution tracked without history rewrites. |
+| PA#5 (Task 16 / O5) | `dca0815` | 1 | 2026-12-27 | Trung Kien | Added Never-list rule forbidding `npm run reminders` against a real SMTP server (`489` words, `41` lines at `dca0815`). |
+| **Total** | `37988ec`–`dca0815` | **100** | 2026-11-06 to 2026-12-27 | All 3 team members | Full `AGENTS.md` evolution tracked without history rewrites. |
 
 ### PA#2 — Static prototype rules (3 commits)
 
@@ -246,6 +247,12 @@ The trim (PR #50 review / `AI-LOG.md` `A9`, shortening `AGENTS.md` to a ~2-minut
 | `9f528d4` | Retain diff inspection and honest pending-check rule. |
 | `2b03ab5` | Condense PA#5 evidence preservation and tracking rule. |
 
+### PA#5 — Task 16 (O5) SMTP rule addition (1 commit, 2026-12-27, Trung Kien)
+
+| SHA | Date | Author | What changed and why |
+| --- | --- | --- | --- |
+| `dca0815` | 2026-12-27 | Trung Kien | Add Never-list rule forbidding `npm run reminders` against a real SMTP server (use a local catcher such as Mailpit), closing the PA#5 Task 16 (O5) gap noted in Section 6. |
+
 #### Five minor items condensed or omitted during the trim (for Kiên to consider restoring, 1 line per commit)
 
 1. **Test naming by rule ID** (`4dd2007` omitted in `2291287`): `d5ff7f2` required prefixing rule tests with their rule ID (e.g., `R3`, `S2`); `2b03ab5` kept the `.skip`/`.only`/`todo` ban but dropped the naming convention.
@@ -317,8 +324,8 @@ This section documents **4 verified incidents across 4 milestones** (plus 1 opti
 | Database reset (`npm run seed`; `npm test` also resets) | `server/db/schema.sql` drops the tables; rows added since the last seed are gone. | **Not kept for humans.** Assistants ran it on disposable databases (`AI-LOG.md` `A13-task8`, Codex for Kiên; `A24-task16-impl`, Antigravity for Diệp). CI tests use a throwaway `postgres:17` service. | `BACKEND.md` sections 2 and 5.4 (record committed by Uyên, `92a5b63`). Only instructions protect a real database (`AGENTS.md` local-database rule, "disposable" in `BACKEND.md`); neither `seed.js` nor the test helpers check what `DATABASE_URL` points to. |
 | Schema migration | An applied migration would need a written reverse step. | **Never happened.** The repository has no migration files. | `AGENTS.md` Never list: no schema change outside `server/db/schema.sql`. |
 | Merging into `main` | The merge is public at once; taking it back needs a revert commit. | PA#5: PR #50 and #52 by account `tkien-ngdinh` (Kiên), PR #51 by `nguyenthanhhauyen` (Uyên). All three accounts merged pull requests in PA#3 and PA#4 (for example Diệp's account, #47 `64e1412` and #49 `a32a6da`). Codex merged PR #19 at Kiên's request (`A20`). | GitHub pull requests and merge commits `d8c647c`, `9424014`, `d0196aa`, `cb40bb1` (PR #19). `AGENTS.md` Never list requires explicit authorization (`d2d7242`). |
-| Pushing directly to `main`, including force-push | A force-push replaces shared history. | Direct pushes: 22 by all three accounts in PA#2 and early PA#3 (2026-11-06 to 2026-11-24); later, Uyên's account (`e27081e`, 2026-12-02) and Diệp's (`374f01c`, committed 2026-12-21, pushed 2026-12-23). Force-pushes: Uyên's account (2026-11-07), Diệp's (2026-11-08), Kiên's (2026-11-24, run by Antigravity, `AI-LOG.md` PA#3 Entry 1). | GitHub activity log for `main`. **Nothing blocks this today:** no branch protection and no ruleset (checked 2026-12-25). |
-| Reminder mail to a real address | A delivered message cannot be recalled. | **No send to a real address is recorded.** Recorded sends used a local capture (`A43-task22`, `A52-task29-vnpay-sandbox`); seeded accounts end in `@gradstudio.test`. | `BACKEND.md` names a local catcher for `SMTP_HOST`. No Never-list line and no code check stops another SMTP server. |
+| Pushing directly to `main`, including force-push | A force-push replaces shared history. | Direct pushes: 22 by all three accounts in PA#2 and early PA#3 (2026-11-06 to 2026-11-24); later, Uyên's account (`e27081e`, 2026-12-02) and Diệp's (`374f01c`, committed 2026-12-21, pushed 2026-12-23). Force-pushes: Uyên's account (2026-11-07), Diệp's (2026-11-08), Kiên's (2026-11-24, run by Antigravity, `AI-LOG.md` PA#3 Entry 1). | GitHub activity log for `main`. **Enforced since 2026-12-27 (PA#5 Task 16 / O1):** active repository ruleset [`main-protection`](https://github.com/tkien-ngdinh/DUKStudio/rules/30588167) (ID `30588167`, `bypass_actors: []`, `current_user_can_bypass: never`) blocks deletion and force-push, requires a pull request with merge commit only (`0` required approving reviews so remaining PRs merge normally), and requires the GitHub Actions `gates` status check. |
+| Reminder mail to a real address | A delivered message cannot be recalled. | **No send to a real address is recorded.** Recorded sends used a local capture (`A43-task22`, `A52-task29-vnpay-sandbox`); seeded accounts end in `@gradstudio.test`. | `BACKEND.md` names a local catcher for `SMTP_HOST`. `AGENTS.md` Never list forbids running `npm run reminders` against a real SMTP server (`dca0815`, PA#5 Task 16 / O5). No code-level check stops another SMTP server. |
 | Payment outside the VNPay sandbox | Returning money needs a refund through the gateway. | **None recorded.** Sandbox only: Uyên's first test transaction (`A14-task5`, as reported by Uyên); successful 30% and 70% payments run by Codex for Kiên (`A53-task29-live-payments`). | `AGENTS.md` Never list (`3abc059`). `client/src/utils/payments.js` redirects only to the two sandbox hosts (`82170a1`). The server does not check `VNP_URL`. |
 
 ### Work not delegated to the assistant
@@ -327,7 +334,10 @@ This section documents **4 verified incidents across 4 milestones** (plus 1 opti
 
 ### Safeguards and their limits
 
-- **Merge method.** The repository allows merge commits only (`allow_merge_commit=true`, `allow_squash_merge=false`, `allow_rebase_merge=false`; checked 2026-12-25). This keeps individual commits through a pull request. It does not require a pull request or a review, and does not stop a direct or forced push.
+- **Merge method.** The repository allows merge commits only (`allow_merge_commit=true`, `allow_squash_merge=false`, `allow_rebase_merge=false`; checked 2026-12-25). This keeps individual commits through a pull request.
+- **Branch ruleset (`main-protection`, ID `30588167`).** Enabled on `2026-12-27` (PA#5 Task 16 / O1) on `refs/heads/main` with `enforcement: active`, `bypass_actors: []`, and `current_user_can_bypass: never`. It blocks branch deletion and non-fast-forward force-pushes, requires pull requests with `allowed_merge_methods: ["merge"]` and `required_approving_review_count: 0` (GitHub also enabled its default `require_extra_approval_for_unattributed_changes: true`), and requires the `gates` status check from GitHub Actions (`integration_id: 15368`, `strict_required_status_checks_policy: false`). Limits:
+  - `required_approving_review_count: 0` intentionally avoids blocking the remaining team PRs; peer review remains a team convention (`Kiên -> Diệp -> Uyên -> Kiên`), not a ruleset gate;
+  - `refs/tags/*` is outside this branch ruleset so `git tag final` can still be pushed in Task 18.
 - **Pre-commit hook** (`.githooks/pre-commit`). It rejects staged `.env`, `.env.*`, `*.env`, `marking.env`, `*.pem` and `*.key` (`*.env.example` is allowed), and exits `1` when staged source files need Prettier or ESLint and the local tool is missing. Limits:
   - it runs only in a clone where `git config core.hooksPath .githooks` was set;
   - `git commit --no-verify` skips it, and CI does not repeat the secret check;
