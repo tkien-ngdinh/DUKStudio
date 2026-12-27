@@ -2167,3 +2167,55 @@ Execute the approved PA5 Task 16 plan from a clean `kien/...` branch based on `o
 Verify `gh api repos/tkien-ngdinh/DUKStudio/rulesets` shows `main-protection` (ID `30588167`) active on `refs/heads/main` with `deletion`, `non_fast_forward`, `pull_request` (`required_approving_review_count: 0`, `allowed_merge_methods: ["merge"]`), and `required_status_checks` (`gates`, `integration_id: 15368`); verify `git show dca0815` changes exactly one nonblank line in `AGENTS.md` (`100` total commits, `41` lines, `489` words); verify `git show d5a19de` accurately updates `HARNESS.md` sections 4 and 6; verify `git diff --cached --check` passes and no source/test files changed; and verify GitHub Actions CI (`gates`) passes on the pull request.
 
 Related AI-log entry: `A20-pa5-task16`. Commit evidence: `dca0815` (`AGENTS.md`), `d5a19de` (`HARNESS.md`), followed by the separate forward commits for `brief.md` (`B20-pa5-task16`) and `AI-LOG.md` (`A20-pa5-task16`).
+
+### B21-pa5-task17 - Make the secret-file guard case-insensitive and repeat it in CI (O2)
+
+Contributor: Nguyen Thanh Ha Uyen (24120243)
+Date: 2026-12-27 (ICT)
+Tool: Claude Code
+Model: Claude Sonnet 5.6
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PA5 Task 17 (O2) | PA5 team tracker | Uyên's improvement task: case-insensitive secret/env guard in `.githooks/pre-commit`, a matching CI check, and the `HARNESS.md` update |
+| PA5 Task 16 | PA5 team tracker | Kiên's `main-protection` ruleset and SMTP rule, merged in PR #59 (`33d1824`); prerequisite of Task 17 |
+| PA5 Task 14 | PA5 team tracker | Uyên's `SELF_ASSESSMENT_REPORT.md`, left untouched by this task |
+
+#### Prompt
+
+```text
+Carry out PA#5 Task 17 (O2) from the team tracker.
+
+Setup
+- Start from the latest origin/main (it must include PR #59) on a new branch uyen/pa5-secret-guards.
+- Verify git user.name and user.email are mine before committing.
+- Leave the untracked SELF_ASSESSMENT_REPORT.md alone; it belongs to Task 14.
+
+Changes
+1. .githooks/pre-commit: make the secret/env file block case-insensitive (PROD.ENV, Marking.env and SERVER.KEY must be blocked). *.env.example must stay allowed.
+2. .github/workflows/ci.yml: add a step that fails when a tracked file is .env, .env.*, *.env, marking.env, *.key or *.pem (case-insensitive, except *.env.example). Do not change or weaken the existing gate steps.
+3. HARNESS.md:
+   - section 2: document the new CI check and update the hook row;
+   - section 6: update the hook limits, keeping the ones that remain true (--no-verify still skips the hook locally, matching is by file name only);
+   - section 4: move the "PA#5 — Task 16" table below the "Five minor items" subsection, which belongs to the trim.
+
+Verification
+- In a disposable clone, try to commit dummy files PROD.ENV and SERVER.KEY with the hook enabled: both must be blocked. Show the real output.
+- Run the CI check script locally: it must fail when a dummy env file is tracked and pass on the clean tree, including server/.env.example.
+- Never put a real secret in any file, and never push a dummy env or key file to any branch.
+- Report anything you could not run as pending.
+
+Commits and PR
+- One commit each for the hook, the CI step, HARNESS.md, brief.md and AI-LOG.md, each with an English body explaining why.
+- Record this prompt in brief.md and add a paired entry under ## PA#5 in AI-LOG.md (contributor: Nguyen Thanh Ha Uyen, 24120243), with concrete Changed and Rejected lines. Do not edit earlier entries.
+- You are authorized to commit, push the branch and open a PR into main. Do not merge it; Kiên reviews.
+- After CI finishes, report the run IDs and results.
+```
+
+#### Checking instructions
+
+In a disposable clone with no remote, set `core.hooksPath` to `.githooks`, force-add dummy `PROD.ENV` and `SERVER.KEY`, and confirm `git commit` exits `1`. Run the script of the CI step `Check for tracked secret or env files` with a dummy env file tracked (exit `1`) and on the clean tree (exit `0`). Confirm the other `ci.yml` steps are unchanged and check the `HARNESS.md` rows against `a86914d` and `d8bd85c`.
+
+Related AI-log entry: `A21-pa5-task17`.
