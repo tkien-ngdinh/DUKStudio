@@ -1,8 +1,9 @@
 # PA#5 final gate verification (fresh clone)
-Commit: 3e9ce7e5e1ec350c043cb0fd6a5b42e9205f1a24
-Date (UTC): 2026-12-26T06:56:26Z
-Environment: Windows, Node v24.21.0, psql (PostgreSQL) 17.12 (Debian 17.12-1.pgdg13+1) (disposable Docker container)
-Setup: git config core.hooksPath .githooks; npm ci --ignore-scripts; npm --prefix server ci --ignore-scripts; cp server/.env.example server/.env (set disposable DATABASE_URL, JWT_SECRET, uncommented APP_NOW=2026-10-23T14:00)
+Commit: 6bbb26dfb805d230e2c8dbee5cacc0ab04226441
+Note: Parent commit on main with identical client/, server/, and gate configuration to tag final (only checks/ evidence files are updated on top of this commit).
+Date (UTC): 2026-12-27T09:47:04Z
+Environment: Docker node:22-slim (v22.24.0), psql (PostgreSQL) 17.12 (Debian 17.12-1.pgdg13+1) (disposable Docker postgres:17 container)
+Setup: git config core.hooksPath .githooks; npm ci --ignore-scripts; npm --prefix server ci --ignore-scripts; createdb -U postgres gradstudio_test; cp server/.env.example server/.env (set disposable DATABASE_URL, JWT_SECRET, uncommented APP_NOW=2026-10-23T14:00)
 
 === npm run format:check ===
 
@@ -28,264 +29,1410 @@ EXIT CODE: 0
 > dukstudio-server@1.0.0 test
 > node --env-file-if-exists=.env --test --test-concurrency=1 "test/**/*.test.js"
 
-✔ G11 lists only administrator accounts and exposes only the public account fields (791.2727ms)
-✔ G11 creates an administrator who can sign in and persists only the server-assigned role (1046.2424ms)
-✔ G11 returns field errors and rejects duplicate email addresses including concurrent requests (1056.435ms)
-✔ G11 returns the seed settings and persists updates for a new app and the daily schedule (920.6991ms)
-✔ G11 rejects missing, invalid or out-of-range settings without changing the stored configuration (742.1748ms)
-✔ G11 requires a Superadmin token on all four routes and denies writes from other roles (1083.4278ms)
-✔ G11 preserves the entire password when its UTF-8 encoding exceeds the bcrypt limit (956.0778ms)
-✔ catalog lists the seeded public offerings and integer VND amounts without a token (706.5467ms)
-✔ catalog filters related data and retains global extras and accessories (22.3622ms)
-✔ catalog reports invalid, empty and repeated service filters as field errors (18.9102ms)
-▶ Chat and Conversation API (/api/conversations)
-  ✔ GET /api/conversations enforces role access, ownership, and status filtering (1032.019ms)
-  ✔ GET /api/conversations/:id allows owner and admin, denies other customers, and 404s on unknown id (901.8864ms)
-  ✔ POST /api/conversations creates or reuses inquiry for customer, validates fields, and rejects non-customers (910.2282ms)
-  ✔ POST /api/conversations/:id/messages appends messages, advances status on admin reply, and enforces ownership/validation (913.9185ms)
-  ✔ POST /api/conversations/:id/propose-time creates proposal, replaces prior pending proposal, and enforces admin/validation/404 (837.3186ms)
-  ✔ POST /api/conversations/:id/respond-proposal handles accept, decline, stale 409, validation 400, and ownership 403 (941.3468ms)
-  ✔ GET /api/conversations and GET /api/conversations/:id return public booking code in bookingId (830.4281ms)
-  ✔ POST /api/conversations/:id/messages starts a new conversation when customer messages a completed thread (735.7268ms)
-  ✔ GET /api/conversations/:id preserves append order for messages and proposals under tied APP_NOW timestamps (998.4166ms)
-  ✔ R2 POST /api/conversations/:id/propose-time rejects booked or completed conversations with 409 (733.4115ms)
-  ✔ R2 POST /api/conversations/:id/propose-time supersedes agreed and declined proposals to replaced (851.8241ms)
-  ✔ POST /api/conversations rejects out-of-range participantCount with 400 instead of 500 (740.8411ms)
-  ✔ GET /api/conversations rejects repeated or empty status query parameters with 400 (741.8882ms)
-  ✔ POST /api/conversations/:id/messages on completed thread creates question-only conversation with request null (782.6666ms)
-  ✔ POST /api/conversations/:id/propose-time allows empty makeup/room for portrait and off-site yearbook while requiring them for Premium (867.5654ms)
-  ✔ R2 POST /api/conversations/:id/propose-time persists selected photographerId and makeupStaffId through acceptance (834.8449ms)
-  ✔ R2 POST /api/conversations/:id/propose-time rejects question-only conversation without booking request (858.9306ms)
-  ✔ R2 POST /api/conversations supersedes prior agreed proposal when reusing a thread with a new inquiry (856.2538ms)
-✔ Chat and Conversation API (/api/conversations) (15371.9718ms)
-✔ JWT no token gets 401 (702.4821ms)
-✔ JWT alg none is refused (17.2661ms)
-✔ JWT token signed with another secret (11.2696ms)
-✔ JWT expired token (10.1933ms)
-✔ JWT edited payload (11.0339ms)
-✔ JWT wrong password and unknown email answer the same (278.2616ms)
-✔ JWT role comes from the token (184.3023ms)
-✔ R9 sendReminderEmail builds the transport from the SMTP settings passed in (1.5765ms)
-✔ R9 sendReminderEmail message names the booking code, time and place (0.2677ms)
-✔ R9 sendReminderEmail rejects when the transport fails (0.6114ms)
-✔ R9 sendReminderEmail uses a secure connection only on port 465 (0.864ms)
-✔ R9 sendReminderEmail rejects invalid SMTP settings before building a transport (0.5695ms)
-✔ R9 sendReminderEmail never sends undefined values (0.5126ms)
-✔ PORT defaults to 3001 (51.94ms)
-✔ PORT accepts explicit TCP ports including 0 for an ephemeral listener (154.8757ms)
-✔ PORT refuses invalid values before starting the server (318.2067ms)
-✔ R1 clash at 09:00 names Mai and 08:00-12:00 (659.4272ms)
-✔ R1 free slot 13:00-14:00 is accepted (629.7908ms)
-✔ R1 cho_coc does not block (666.4629ms)
-✔ R1 clash-check requires Admin authentication (937.597ms)
-✔ R1 clash-check detects Mai 08:00-12:00 seeded busy block and suggests open slots (768.0383ms)
-✔ R1 clash-check accepts free slot and returns slot details (755.0231ms)
-✔ R1 clash-check excludes ignoreBookingId and rejects unknown ignoreBookingId (745.1854ms)
-✔ R1 clash-check returns 400 field errors for invalid payload (746.7402ms)
-✔ R1 clash-check rejects NUL bytes in string IDs with 400 BAD_REQUEST (748.7329ms)
-✔ R1 clash-check rejects non-empty inapplicable makeupArtistId and roomId while allowing empty or null (786.9084ms)
-✔ R1 clash-check route hardening rejects unknown keys, __proto__, non-object arrays, and enforces exact 403 message (899.2801ms)
-▶ R2 & Bookings API (/api/bookings)
-  ✔ R2 POST /api/bookings enforces auth, admin role, 400 validation, 404, and 409 conflicts (1102.4302ms)
-  ✔ R2 POST /api/bookings creates GS-1024 from agreed proposal, links conversation, and blocks duplicate booking with 409 (891.4823ms)
-  ✔ R2 GET /api/bookings enforces role scoping, omits previews/selectedPhotoIds, and sorts by id (1102.0552ms)
-  ✔ R2 GET /api/bookings/:id allows owner, admin, and assigned staff; denies others with 403 and 404s unknown id (1231.5662ms)
-  ✔ R2 PATCH /api/bookings/:id handles reschedule clash 409, reschedule 200, cancel 200, validation 400, 403, and 404 (998.5132ms)
-  ✔ R2 PATCH /api/bookings/:id Q4 paid reschedule ignores own busy block, keeps deposit, recalculates reminder, and notifies chat (866.9194ms)
-  ✔ R2 PATCH /api/bookings/:id Q2 recovery exposes unappliedDeposit, preserves state on clash, and applies deposit atomically on free slot (1004.7232ms)
-  ✔ R2 POST /api/bookings copies selected photographerId and makeupStaffId from agreed proposal (840.3592ms)
-  ✔ R2 POST /api/bookings/:id/final-link checks 400 invalid URL before 409 photoStatus and succeeds when Đã chọn ảnh (1018.0149ms)
-  ✔ R2 PATCH /api/bookings/:id serializes concurrent Q2 recoveries for the same staff and room (1512.45ms)
-  ✔ R2 concurrent POST /api/bookings and POST /api/conversations/:id/propose-time never leave a booked thread with a pending proposal (1293.4652ms)
-  ✔ R2 concurrent POST /api/bookings/:id/final-link allows only one 200 and rejects the second with 409 (1285.0425ms)
-✔ R2 & Bookings API (/api/bookings) (13149.6784ms)
-▶ R3 Server-side Pricing (/api/bookings)
-  ✔ R3 fixed-price package (pkg-tn-premium) computes integer VND { total: 1800000, deposit: 540000, remaining: 1260000 } (1556.3068ms)
-  ✔ R3 extras do not change fixed package price (1255.7554ms)
-  ✔ R3 per-person package (pkg-ky-yeu) computes total = price * participantCount, 30% deposit, and 70% remaining as integer VND (1290.5694ms)
-  ✔ R3 rejects or ignores client-supplied money/price fields on POST /api/bookings and never persists them (1232.5399ms)
-  ✔ R3 validates per-person computed total against PostgreSQL integer range at the upper boundary (1439.0392ms)
-✔ R3 Server-side Pricing (/api/bookings) (6776.9128ms)
-▶ R4 30% deposit (POST /api/payments/deposit)
-  ✔ R4 deposit success holds the slot (1921.7386ms)
-  ✔ R4 slot taken in the meantime stays cho_coc and says why (1732.0483ms)
-  ✔ R4 failed payment changes nothing (1603.8053ms)
-  ✔ R4 deposit amount comes from the booking (986.648ms)
-  ✔ R4 non-owner gets 403 while the owner succeeds (1041.9202ms)
-  ✔ R4 unknown booking gets 404 while a real one succeeds (993.2284ms)
-  ✔ R4 missing fields get 400 while a complete request succeeds (1011.939ms)
-  ✔ R4 second active deposit gets 409 after the first succeeds (1007.8363ms)
-  ✔ R4 activePayment is shown only to the owner and only until the deadline (1019.1761ms)
-  ✔ R4 expired checkout is marked expired and a new one succeeds (1025.1183ms)
-  ✔ R4 replay of an unapplied deposit on a freed slot does not call the slot free (1105.5752ms)
-✔ R4 30% deposit (POST /api/payments/deposit) (13452.2046ms)
-▶ R4 70% remaining payment (POST /api/payments/remaining)
-  ✔ R4 remaining success returns a VNPay URL with the server-computed amount (1167.2529ms)
-  ✔ R4 remaining amount comes from the booking (1065.9374ms)
-  ✔ R4 remaining before the shoot is done gets 409 while the finished shoot succeeds (1216.2701ms)
-  ✔ R4 remaining before photos are selected gets 409 while a selection succeeds (1571.097ms)
-  ✔ R4 remaining checks the shoot before the photo selection (1553.3129ms)
-  ✔ R4 remaining while the deposit is unpaid gets 409 while a paid deposit succeeds (1603.6131ms)
-  ✔ R4 second remaining while one is active gets 409 and the first stays usable (1375.6169ms)
-  ✔ R4 remaining on a fully paid booking gets 409 and creates nothing (1805.6238ms)
-  ✔ R4 remaining ignores an amount or status sent by the client (1517.6159ms)
-  ✔ R4 remaining missing fields get 400 while a complete request succeeds (1640.4948ms)
-  ✔ R4 remaining for an unknown booking gets 404 while the real one succeeds (1609.3658ms)
-  ✔ R4 only the booking customer can pay the remaining balance (1688.2055ms)
-✔ R4 70% remaining payment (POST /api/payments/remaining) (17820.3306ms)
-▶ R8 VNPay return for the 70% remaining payment
-  ✔ R8 signed remaining return marks the booking fully paid and locks the selection (1659.2434ms)
-  ✔ R8 remaining return with a tampered amount is refused and changes nothing (1544.3691ms)
-  ✔ R8 remaining return with a missing or wrong signature is refused (1629.6855ms)
-  ✔ R8 same remaining result twice is applied once (1536.1269ms)
-  ✔ R8 second timely remaining capture is recorded as captured_extra (1564.5042ms)
-  ✔ R8 late remaining payment is recorded as received_late and allows a new attempt (1584.3714ms)
-  ✔ R8 failed remaining return changes nothing and allows a retry (1566.9772ms)
-✔ R8 VNPay return for the 70% remaining payment (11086.3169ms)
-▶ R5 gallery photo selection (POST /api/gallery/:id/select)
-  ✔ R5 only booking owner selects photos; unauthenticated gets 401 and non-owners get 403 (2255.7581ms)
-  ✔ R5 accepts only previews belonging to the same booking and rejects foreign or unknown preview IDs (1430.6533ms)
-  ✔ R5 enforces maximum 30 photos on Premium package and package maxSelect 10 on Portrait package (1624.3933ms)
-  ✔ R5 validates payload fields, duplicates, unknown keys, missing or NUL booking IDs, and allows replacing selection (1332.9807ms)
-✔ R5 gallery photo selection (POST /api/gallery/:id/select) (6646.4579ms)
-▶ R5 & R6 review edge cases and hardening
-  ✔ R6 POST /api/gallery/:id/receive rejects non-empty non-JSON bodies with 400 while allowing truly bodyless POST (1097.8931ms)
-  ✔ R6 booking routes reject NUL bytes in :id with 404 instead of 500 (1017.9828ms)
-  ✔ R6 assertBookingTransition handles missing booking state with 404 and valid state succeeds (634.3237ms)
-  ✔ R5 & R6 reject empty photo_selections row without selected_photos and serialize concurrent mutations cleanly (973.1431ms)
-✔ R5 & R6 review edge cases and hardening (3724.6718ms)
-▶ R6 booking state transitions and order enforcement
-  ✔ R6 jump Cho coc 30% to Hoan thanh is refused with 409 and PATCH status override is refused, while valid full path completes with 200 (1497.4962ms)
-  ✔ R6 receive without final link is refused with 409 and succeeds with 200 once final link is attached (1340.6927ms)
-  ✔ R6 receive without 70% payment is refused with 409 even when final link is attached, then succeeds after 70% payment (1302.24ms)
-  ✔ R6 receive enforces auth, ownership, strict empty body, 404, cancelled or completed guards, and concurrency (1357.9849ms)
-  ✔ R6 selection, final-link, reschedule, and cancel obey the single state table (409 on illegal jumps, 200 on valid steps) (1396.1986ms)
-  ✔ R6 single transition table in services/booking-state.js enforces 70% payment gate and all lifecycle transitions (1968.2625ms)
-✔ R6 booking state transitions and order enforcement (8864.3692ms)
-▶ R7 Reschedule, Cancellation, and Clash Check
-  ✔ R7 admin reschedule runs R1 at new time, rejects clash with reason and preserves old slot, and updates blocks on free slot (1822.6872ms)
-  ✔ R7 cancelling a confirmed booking frees its staff and room and removes unsent reminders (1484.3169ms)
-  ✔ R7 refuses rescheduling or cancelling already cancelled or completed bookings with 409 (1501.7033ms)
-  ✔ R7 POST /api/schedule/clash-check enforces admin auth, validation, clash explanation, free slot, and ignoreBookingId (1423.9394ms)
-  ✔ R7 POST /api/schedule/clash-check handles malformed JSON, SQL-shaped inputs, __proto__ key, and outside opening hours (1032.1702ms)
-  ✔ R7 handles pkg-ky-yeu without makeup or room, paid_unapplied cancel guard, sent reminder preservation, and concurrent cancel vs reschedule (1535.6176ms)
-✔ R7 Reschedule, Cancellation, and Clash Check (8803.6896ms)
-▶ R8 VNPay return (POST /api/payments/vnpay/return)
-  ✔ R8 tampered amount is refused (1486.805ms)
-  ✔ R8 missing signature is refused (1483.9381ms)
-  ✔ R8 same result twice is applied once (1319.1217ms)
-  ✔ R8 late payment is recorded as received_late and shown to Admin only (1398.6876ms)
-  ✔ R8 late payment without a provider time does not break the Admin view (1227.3834ms)
-  ✔ R8 result without a pay date waits for reconciliation, then applies once (1259.5554ms)
-  ✔ R8 second timely capture is recorded as captured_extra (1398.346ms)
-✔ R8 VNPay return (POST /api/payments/vnpay/return) (9576.026ms)
-▶ R9 appointment reminders (npm run reminders)
-  ✔ R9 running reminders sends the due reminder once (2251.1057ms)
-  ✔ R9 running reminders twice sends once (2008.0684ms)
-  ✔ R9 a reminder that is not due yet by APP_NOW is not sent (2199.1007ms)
-  ✔ R9 cancelled booking gets none (2020.0925ms)
-  ✔ R9 GET /api/reminders shows the customer the same reminder (2060.0358ms)
-  ✔ R9 an SMTP port outside 1-65535 is refused even when nothing is due (2265.1771ms)
-  ✔ R9 a mail failure leaves sent_at unset so the reminder is retried (2695.9149ms)
-✔ R9 appointment reminders (npm run reminders) (15502.3415ms)
-✔ S1 catalog rejects SQL-shaped service filters and leaves valid responses intact (1264.3821ms)
-✔ S1 conversation status rejects SQL-shaped input and preserves customer scope (1385.6315ms)
-✔ S1 sign-in rejects a quoted SQL condition in either credential (1488.7667ms)
-✔ S1 sign-in rejects a SQL statement separator in either credential (400.3521ms)
-✔ S1 daily schedule rejects ambiguous, invalid and SQL-shaped dates (1485.147ms)
-✔ S2 loads configuration when JWT_SECRET is set (105.2329ms)
-✔ S2 refuses to load configuration without JWT_SECRET (98.1967ms)
-✔ S2 server entry point stops when JWT_SECRET is absent (105.1201ms)
-✔ S2 server entry point stops when JWT_SECRET is blank (98.4742ms)
-✔ S3 a cross-origin profile request gets no wildcard or reflected origin (1337.6281ms)
-✔ S3 an untrusted preflight reaches the profile route without CORS permission (164.6038ms)
-▶ S4 gallery and preview ownership (STT 17 parallel allocation)
-  ✔ S4 POST /api/gallery/:id/select enforces 401 on missing or invalid token, 403 pre-read ownership on customer2 and studio roles, and 200 for owner (2099.9479ms)
-  ✔ S4 POST /api/gallery/:id/receive enforces 401 on missing or invalid token, 403 pre-read ownership on customer2 and studio roles, and 200 for owner (2111.9174ms)
-  ✔ S4 POST /api/staff/jobs/:id/previews enforces 401 and assigned-staff 403 ownership with 201 positive control (2002.5826ms)
-  ✔ S4 GET /api/previews/:id enforces 401 and owner, assigned-staff, or admin 403 boundary with 200 positive controls (2199.968ms)
-✔ S4 gallery and preview ownership (STT 17 parallel allocation) (8416.2735ms)
-▶ S4 Ownership, Role Access, and List Scoping
-  ✔ S4 missing or invalid token gets 401 across booking, conversation, schedule, and staff job endpoints (1940.2217ms)
-  ✔ S4 GET /api/bookings, GET /api/conversations, and GET /api/staff/jobs return only records the caller may view (2055.0689ms)
-  ✔ S4 customer2 and unassigned staff3 cannot read GS-1024 or Linh conversation (1880.3049ms)
-  ✔ S4 linh and non-admins cannot create, reschedule, cancel a booking, attach final link, or run admin schedule endpoints (1975.8225ms)
-  ✔ S4 staff3 and non-assigned users cannot update GS-1024 jobs while assigned staff can (1875.1468ms)
-  ✔ S4 admin thao and non-superadmins cannot access superadmin account or settings endpoints (1535.8545ms)
-  ✔ S4 handles SQL-shaped ids, malformed job payloads, __proto__ key, missing resources 404, and yearbook job metadata (1553.7326ms)
-  ✔ S4 NUL byte (%00) in :id parameters answers 404 NOT_FOUND instead of 500 across jobs, bookings, and conversations (1483.5127ms)
-✔ S4 Ownership, Role Access, and List Scoping (14302.5075ms)
-▶ S5 review follow-up: preview ids
-  ✔ S5 preview ids keep counting past prev-99 and ignore other id formats (1594.7686ms)
-✔ S5 review follow-up: preview ids (1596.6654ms)
-▶ S5 review follow-up: rejected uploads
-  ✔ S5 a PDF named photo.png is refused by its magic bytes (1570.7459ms)
-  ✔ S5 an unexpected multipart field is refused and stores nothing (1559.2184ms)
-  ✔ S5 a malformed multipart body answers 400, not 500 (1498.3991ms)
-  ✔ S5 superadmin may neither upload nor download previews (1510.4607ms)
-✔ S5 review follow-up: rejected uploads (6140.522ms)
-▶ S5 review follow-up: default upload directory
-  ✔ S5 unset UPLOAD_DIR falls back to ./uploads outside server/src (101.7316ms)
-  ✔ S5 empty UPLOAD_DIR falls back to ./uploads outside server/src (84.2376ms)
-  ✔ S5 blank UPLOAD_DIR falls back to ./uploads outside server/src (97.0587ms)
-  ✔ S5 a configured UPLOAD_DIR is used as given (109.1017ms)
-✔ S5 review follow-up: default upload directory (392.9408ms)
-▶ S5 review round 2: UPLOAD_DIR startup guard
-  ✔ S5 startup refuses an UPLOAD_DIR inside server/src and accepts one outside it (486.8216ms)
-✔ S5 review round 2: UPLOAD_DIR startup guard (487.0763ms)
-▶ S5 review round 2: request edge cases
-  ✔ S5 a NUL byte in the job or preview id answers 404, not 500 (1541.9041ms)
-  ✔ S5 two files, a wrong field name and a plain text file field are refused (1596.6177ms)
-  ✔ S5 a JSON body on the upload endpoint answers 400 and stores nothing (1487.9794ms)
-  ✔ S5 a WebP upload downloads with the WebP type and the exact bytes (1537.5601ms)
-  ✔ S5 a preview whose file is missing from UPLOAD_DIR answers 404 (1542.0196ms)
-  ✔ S5 two parallel uploads get distinct sequential ids (1497.1582ms)
-✔ S5 review round 2: request edge cases (9204.1903ms)
-▶ S5 preview upload (POST /api/staff/jobs/:id/previews)
-  ✔ S5 upload stores a real PNG under a generated name and shows it on the booking (2000.8244ms)
-  ✔ S5 only the assigned staff member may upload (1270.3412ms)
-  ✔ S5 a file one byte over 5 MB is refused and the exact limit is accepted (1231.8712ms)
-  ✔ S5 an HTML file named photo.jpg and declared image/jpeg is refused (1168.0907ms)
-  ✔ S5 a real JPEG named ../../index.js is stored under a generated name inside UPLOAD_DIR (1185.3649ms)
-  ✔ S5 UPLOAD_DIR is outside server/src (667.6339ms)
-✔ S5 preview upload (POST /api/staff/jobs/:id/previews) (7526.2547ms)
-▶ S5 preview download (GET /api/previews/:id)
-  ✔ S5 download is limited to the booking customer, the assigned staff and admin (1271.9534ms)
-  ✔ S5 download type comes from the file bytes, not from the upload (1243.3428ms)
-✔ S5 preview download (GET /api/previews/:id) (2515.6398ms)
-✔ daily schedule loads only the requested day with Admin access (1086.8256ms)
-✔ daily schedule shows confirmed booking blocks and excludes pending or cancelled bookings (743.6446ms)
-▶ G8 Staff Jobs (GET /api/staff/jobs, PATCH /api/staff/jobs/:id)
-  ✔ G8 end-to-end job creation via deposit confirmation, chronological listing, and contract fields (1437.5725ms)
-  ✔ G8 integrates with preview upload count, R7 reschedule/cancel, and R6 70% payment unlock (1363.8603ms)
-  ✔ G8 enforces S1/S4 auth, ownership, and One Error Shape validation (1362.9378ms)
-✔ G8 Staff Jobs (GET /api/staff/jobs, PATCH /api/staff/jobs/:id) (4166.0736ms)
-✔ R8 buildPaymentUrl signs sorted params with HMAC-SHA512 (6.1009ms)
-✔ R8 buildPaymentUrl sends amount x 100 as an integer string (1.2165ms)
-✔ R8 buildPaymentUrl uses a unique txn_ref per call (1.9531ms)
-✔ R8 buildPaymentUrl takes create and expire dates from the injected payment clock in UTC+07:00, not APP_NOW (0.457ms)
-✔ R8 verifyReturn accepts a correctly signed return (0.8232ms)
-✔ R8 verifyReturn rejects a tampered vnp_Amount (0.2899ms)
-✔ R8 verifyReturn rejects a missing vnp_SecureHash (0.2605ms)
-✔ R8 verifyReturn rejects a wrong-length hash without throwing (0.3381ms)
-✔ R8 verifyReturn does not treat vnp_ResponseCode=00 as success when the signature is invalid (0.2977ms)
-✔ R8 verifyReturn ignores vnp_SecureHash and vnp_SecureHashType when signing (0.3026ms)
-✔ R8 buildPaymentUrl refuses an empty or blank hashSecret (0.5726ms)
-✔ R8 verifyReturn returns false for an empty or missing hashSecret without throwing (0.2506ms)
-✔ R8 verifyReturn signs only vnp_ parameters (0.1583ms)
-✔ R8 verifyReturn rejects params that are not a plain object (0.1875ms)
-✔ R8 verifyReturn rejects any vnp_ value that is not a string (0.3474ms)
-✔ R8 buildPaymentUrl rejects missing or blank required inputs (1.0025ms)
-✔ R8 buildPaymentUrl rejects an invalid clock (0.2999ms)
-✔ R8 buildPaymentUrl rejects an invalid expiry window (0.3149ms)
-✔ R8 buildPaymentUrl rejects an amount whose x 100 value is not a safe integer (0.2693ms)
-ℹ tests 207
-ℹ suites 22
-ℹ pass 207
-ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 232747.4452
+TAP version 13
+# Subtest: G11 lists only administrator accounts and exposes only the public account fields
+ok 1 - G11 lists only administrator accounts and exposes only the public account fields
+  ---
+  duration_ms: 1125.637568
+  type: 'test'
+  ...
+# Subtest: G11 creates an administrator who can sign in and persists only the server-assigned role
+ok 2 - G11 creates an administrator who can sign in and persists only the server-assigned role
+  ---
+  duration_ms: 1378.162689
+  type: 'test'
+  ...
+# Subtest: G11 returns field errors and rejects duplicate email addresses including concurrent requests
+ok 3 - G11 returns field errors and rejects duplicate email addresses including concurrent requests
+  ---
+  duration_ms: 1348.28521
+  type: 'test'
+  ...
+# Subtest: G11 returns the seed settings and persists updates for a new app and the daily schedule
+ok 4 - G11 returns the seed settings and persists updates for a new app and the daily schedule
+  ---
+  duration_ms: 1143.249866
+  type: 'test'
+  ...
+# Subtest: G11 rejects missing, invalid or out-of-range settings without changing the stored configuration
+ok 5 - G11 rejects missing, invalid or out-of-range settings without changing the stored configuration
+  ---
+  duration_ms: 932.575134
+  type: 'test'
+  ...
+# Subtest: G11 requires a Superadmin token on all four routes and denies writes from other roles
+ok 6 - G11 requires a Superadmin token on all four routes and denies writes from other roles
+  ---
+  duration_ms: 1340.555382
+  type: 'test'
+  ...
+# Subtest: G11 preserves the entire password when its UTF-8 encoding exceeds the bcrypt limit
+ok 7 - G11 preserves the entire password when its UTF-8 encoding exceeds the bcrypt limit
+  ---
+  duration_ms: 1187.294236
+  type: 'test'
+  ...
+# Subtest: catalog lists the seeded public offerings and integer VND amounts without a token
+ok 8 - catalog lists the seeded public offerings and integer VND amounts without a token
+  ---
+  duration_ms: 863.736604
+  type: 'test'
+  ...
+# Subtest: catalog filters related data and retains global extras and accessories
+ok 9 - catalog filters related data and retains global extras and accessories
+  ---
+  duration_ms: 21.100695
+  type: 'test'
+  ...
+# Subtest: catalog reports invalid, empty and repeated service filters as field errors
+ok 10 - catalog reports invalid, empty and repeated service filters as field errors
+  ---
+  duration_ms: 23.020338
+  type: 'test'
+  ...
+# Subtest: Chat and Conversation API (/api/conversations)
+    # Subtest: GET /api/conversations enforces role access, ownership, and status filtering
+    ok 1 - GET /api/conversations enforces role access, ownership, and status filtering
+      ---
+      duration_ms: 1390.005059
+      type: 'test'
+      ...
+    # Subtest: GET /api/conversations/:id allows owner and admin, denies other customers, and 404s on unknown id
+    ok 2 - GET /api/conversations/:id allows owner and admin, denies other customers, and 404s on unknown id
+      ---
+      duration_ms: 1123.701435
+      type: 'test'
+      ...
+    # Subtest: POST /api/conversations creates or reuses inquiry for customer, validates fields, and rejects non-customers
+    ok 3 - POST /api/conversations creates or reuses inquiry for customer, validates fields, and rejects non-customers
+      ---
+      duration_ms: 1114.47901
+      type: 'test'
+      ...
+    # Subtest: POST /api/conversations/:id/messages appends messages, advances status on admin reply, and enforces ownership/validation
+    ok 4 - POST /api/conversations/:id/messages appends messages, advances status on admin reply, and enforces ownership/validation
+      ---
+      duration_ms: 1109.483157
+      type: 'test'
+      ...
+    # Subtest: POST /api/conversations/:id/propose-time creates proposal, replaces prior pending proposal, and enforces admin/validation/404
+    ok 5 - POST /api/conversations/:id/propose-time creates proposal, replaces prior pending proposal, and enforces admin/validation/404
+      ---
+      duration_ms: 1049.629415
+      type: 'test'
+      ...
+    # Subtest: POST /api/conversations/:id/respond-proposal handles accept, decline, stale 409, validation 400, and ownership 403
+    ok 6 - POST /api/conversations/:id/respond-proposal handles accept, decline, stale 409, validation 400, and ownership 403
+      ---
+      duration_ms: 1144.815752
+      type: 'test'
+      ...
+    # Subtest: GET /api/conversations and GET /api/conversations/:id return public booking code in bookingId
+    ok 7 - GET /api/conversations and GET /api/conversations/:id return public booking code in bookingId
+      ---
+      duration_ms: 1027.422624
+      type: 'test'
+      ...
+    # Subtest: POST /api/conversations/:id/messages starts a new conversation when customer messages a completed thread
+    ok 8 - POST /api/conversations/:id/messages starts a new conversation when customer messages a completed thread
+      ---
+      duration_ms: 919.522712
+      type: 'test'
+      ...
+    # Subtest: GET /api/conversations/:id preserves append order for messages and proposals under tied APP_NOW timestamps
+    ok 9 - GET /api/conversations/:id preserves append order for messages and proposals under tied APP_NOW timestamps
+      ---
+      duration_ms: 1238.952526
+      type: 'test'
+      ...
+    # Subtest: R2 POST /api/conversations/:id/propose-time rejects booked or completed conversations with 409
+    ok 10 - R2 POST /api/conversations/:id/propose-time rejects booked or completed conversations with 409
+      ---
+      duration_ms: 914.76763
+      type: 'test'
+      ...
+    # Subtest: R2 POST /api/conversations/:id/propose-time supersedes agreed and declined proposals to replaced
+    ok 11 - R2 POST /api/conversations/:id/propose-time supersedes agreed and declined proposals to replaced
+      ---
+      duration_ms: 1029.118688
+      type: 'test'
+      ...
+    # Subtest: POST /api/conversations rejects out-of-range participantCount with 400 instead of 500
+    ok 12 - POST /api/conversations rejects out-of-range participantCount with 400 instead of 500
+      ---
+      duration_ms: 900.973748
+      type: 'test'
+      ...
+    # Subtest: GET /api/conversations rejects repeated or empty status query parameters with 400
+    ok 13 - GET /api/conversations rejects repeated or empty status query parameters with 400
+      ---
+      duration_ms: 877.1912
+      type: 'test'
+      ...
+    # Subtest: POST /api/conversations/:id/messages on completed thread creates question-only conversation with request null
+    ok 14 - POST /api/conversations/:id/messages on completed thread creates question-only conversation with request null
+      ---
+      duration_ms: 887.740291
+      type: 'test'
+      ...
+    # Subtest: POST /api/conversations/:id/propose-time allows empty makeup/room for portrait and off-site yearbook while requiring them for Premium
+    ok 15 - POST /api/conversations/:id/propose-time allows empty makeup/room for portrait and off-site yearbook while requiring them for Premium
+      ---
+      duration_ms: 1043.02144
+      type: 'test'
+      ...
+    # Subtest: R2 POST /api/conversations/:id/propose-time persists selected photographerId and makeupStaffId through acceptance
+    ok 16 - R2 POST /api/conversations/:id/propose-time persists selected photographerId and makeupStaffId through acceptance
+      ---
+      duration_ms: 1034.489173
+      type: 'test'
+      ...
+    # Subtest: R2 POST /api/conversations/:id/propose-time rejects question-only conversation without booking request
+    ok 17 - R2 POST /api/conversations/:id/propose-time rejects question-only conversation without booking request
+      ---
+      duration_ms: 1010.106712
+      type: 'test'
+      ...
+    # Subtest: R2 POST /api/conversations supersedes prior agreed proposal when reusing a thread with a new inquiry
+    ok 18 - R2 POST /api/conversations supersedes prior agreed proposal when reusing a thread with a new inquiry
+      ---
+      duration_ms: 1047.586894
+      type: 'test'
+      ...
+    1..18
+ok 11 - Chat and Conversation API (/api/conversations)
+  ---
+  duration_ms: 18865.55174
+  type: 'suite'
+  ...
+# Subtest: JWT no token gets 401
+ok 12 - JWT no token gets 401
+  ---
+  duration_ms: 859.216961
+  type: 'test'
+  ...
+# Subtest: JWT alg none is refused
+ok 13 - JWT alg none is refused
+  ---
+  duration_ms: 14.557126
+  type: 'test'
+  ...
+# Subtest: JWT token signed with another secret
+ok 14 - JWT token signed with another secret
+  ---
+  duration_ms: 13.441411
+  type: 'test'
+  ...
+# Subtest: JWT expired token
+ok 15 - JWT expired token
+  ---
+  duration_ms: 14.950193
+  type: 'test'
+  ...
+# Subtest: JWT edited payload
+ok 16 - JWT edited payload
+  ---
+  duration_ms: 16.992384
+  type: 'test'
+  ...
+# Subtest: JWT wrong password and unknown email answer the same
+ok 17 - JWT wrong password and unknown email answer the same
+  ---
+  duration_ms: 532.608452
+  type: 'test'
+  ...
+# Subtest: JWT role comes from the token
+ok 18 - JWT role comes from the token
+  ---
+  duration_ms: 225.72297
+  type: 'test'
+  ...
+# Subtest: R9 sendReminderEmail builds the transport from the SMTP settings passed in
+ok 19 - R9 sendReminderEmail builds the transport from the SMTP settings passed in
+  ---
+  duration_ms: 1.901452
+  type: 'test'
+  ...
+# Subtest: R9 sendReminderEmail message names the booking code, time and place
+ok 20 - R9 sendReminderEmail message names the booking code, time and place
+  ---
+  duration_ms: 0.316385
+  type: 'test'
+  ...
+# Subtest: R9 sendReminderEmail rejects when the transport fails
+ok 21 - R9 sendReminderEmail rejects when the transport fails
+  ---
+  duration_ms: 0.828513
+  type: 'test'
+  ...
+# Subtest: R9 sendReminderEmail uses a secure connection only on port 465
+ok 22 - R9 sendReminderEmail uses a secure connection only on port 465
+  ---
+  duration_ms: 0.268709
+  type: 'test'
+  ...
+# Subtest: R9 sendReminderEmail rejects invalid SMTP settings before building a transport
+ok 23 - R9 sendReminderEmail rejects invalid SMTP settings before building a transport
+  ---
+  duration_ms: 1.786264
+  type: 'test'
+  ...
+# Subtest: R9 sendReminderEmail never sends undefined values
+ok 24 - R9 sendReminderEmail never sends undefined values
+  ---
+  duration_ms: 0.705366
+  type: 'test'
+  ...
+# Subtest: PORT defaults to 3001
+ok 25 - PORT defaults to 3001
+  ---
+  duration_ms: 58.189313
+  type: 'test'
+  ...
+# Subtest: PORT accepts explicit TCP ports including 0 for an ephemeral listener
+ok 26 - PORT accepts explicit TCP ports including 0 for an ephemeral listener
+  ---
+  duration_ms: 155.1727
+  type: 'test'
+  ...
+# Subtest: PORT refuses invalid values before starting the server
+ok 27 - PORT refuses invalid values before starting the server
+  ---
+  duration_ms: 282.181013
+  type: 'test'
+  ...
+# Subtest: R1 clash at 09:00 names Mai and 08:00-12:00
+ok 28 - R1 clash at 09:00 names Mai and 08:00-12:00
+  ---
+  duration_ms: 835.61912
+  type: 'test'
+  ...
+# Subtest: R1 free slot 13:00-14:00 is accepted
+ok 29 - R1 free slot 13:00-14:00 is accepted
+  ---
+  duration_ms: 790.084308
+  type: 'test'
+  ...
+# Subtest: R1 cho_coc does not block
+ok 30 - R1 cho_coc does not block
+  ---
+  duration_ms: 807.932786
+  type: 'test'
+  ...
+# Subtest: R1 clash-check requires Admin authentication
+ok 31 - R1 clash-check requires Admin authentication
+  ---
+  duration_ms: 1348.50407
+  type: 'test'
+  ...
+# Subtest: R1 clash-check detects Mai 08:00-12:00 seeded busy block and suggests open slots
+ok 32 - R1 clash-check detects Mai 08:00-12:00 seeded busy block and suggests open slots
+  ---
+  duration_ms: 919.792073
+  type: 'test'
+  ...
+# Subtest: R1 clash-check accepts free slot and returns slot details
+ok 33 - R1 clash-check accepts free slot and returns slot details
+  ---
+  duration_ms: 912.145778
+  type: 'test'
+  ...
+# Subtest: R1 clash-check excludes ignoreBookingId and rejects unknown ignoreBookingId
+ok 34 - R1 clash-check excludes ignoreBookingId and rejects unknown ignoreBookingId
+  ---
+  duration_ms: 884.472523
+  type: 'test'
+  ...
+# Subtest: R1 clash-check returns 400 field errors for invalid payload
+ok 35 - R1 clash-check returns 400 field errors for invalid payload
+  ---
+  duration_ms: 896.967233
+  type: 'test'
+  ...
+# Subtest: R1 clash-check rejects NUL bytes in string IDs with 400 BAD_REQUEST
+ok 36 - R1 clash-check rejects NUL bytes in string IDs with 400 BAD_REQUEST
+  ---
+  duration_ms: 887.126186
+  type: 'test'
+  ...
+# Subtest: R1 clash-check rejects non-empty inapplicable makeupArtistId and roomId while allowing empty or null
+ok 37 - R1 clash-check rejects non-empty inapplicable makeupArtistId and roomId while allowing empty or null
+  ---
+  duration_ms: 907.405179
+  type: 'test'
+  ...
+# Subtest: R1 clash-check route hardening rejects unknown keys, __proto__, non-object arrays, and enforces exact 403 message
+ok 38 - R1 clash-check route hardening rejects unknown keys, __proto__, non-object arrays, and enforces exact 403 message
+  ---
+  duration_ms: 1090.545354
+  type: 'test'
+  ...
+# Subtest: R2 & Bookings API (/api/bookings)
+    # Subtest: R2 POST /api/bookings enforces auth, admin role, 400 validation, 404, and 409 conflicts
+    ok 1 - R2 POST /api/bookings enforces auth, admin role, 400 validation, 404, and 409 conflicts
+      ---
+      duration_ms: 1460.347207
+      type: 'test'
+      ...
+    # Subtest: R2 POST /api/bookings creates GS-1024 from agreed proposal, links conversation, and blocks duplicate booking with 409
+    ok 2 - R2 POST /api/bookings creates GS-1024 from agreed proposal, links conversation, and blocks duplicate booking with 409
+      ---
+      duration_ms: 1036.129494
+      type: 'test'
+      ...
+    # Subtest: R2 GET /api/bookings enforces role scoping, omits previews/selectedPhotoIds, and sorts by id
+    ok 3 - R2 GET /api/bookings enforces role scoping, omits previews/selectedPhotoIds, and sorts by id
+      ---
+      duration_ms: 1296.297778
+      type: 'test'
+      ...
+    # Subtest: R2 GET /api/bookings/:id allows owner, admin, and assigned staff; denies others with 403 and 404s unknown id
+    ok 4 - R2 GET /api/bookings/:id allows owner, admin, and assigned staff; denies others with 403 and 404s unknown id
+      ---
+      duration_ms: 1451.70986
+      type: 'test'
+      ...
+    # Subtest: R2 PATCH /api/bookings/:id handles reschedule clash 409, reschedule 200, cancel 200, validation 400, 403, and 404
+    ok 5 - R2 PATCH /api/bookings/:id handles reschedule clash 409, reschedule 200, cancel 200, validation 400, 403, and 404
+      ---
+      duration_ms: 1172.016401
+      type: 'test'
+      ...
+    # Subtest: R2 PATCH /api/bookings/:id Q4 paid reschedule ignores own busy block, keeps deposit, recalculates reminder, and notifies chat
+    ok 6 - R2 PATCH /api/bookings/:id Q4 paid reschedule ignores own busy block, keeps deposit, recalculates reminder, and notifies chat
+      ---
+      duration_ms: 1047.928889
+      type: 'test'
+      ...
+    # Subtest: R2 PATCH /api/bookings/:id Q2 recovery exposes unappliedDeposit, preserves state on clash, and applies deposit atomically on free slot
+    ok 7 - R2 PATCH /api/bookings/:id Q2 recovery exposes unappliedDeposit, preserves state on clash, and applies deposit atomically on free slot
+      ---
+      duration_ms: 1208.93832
+      type: 'test'
+      ...
+    # Subtest: R2 POST /api/bookings copies selected photographerId and makeupStaffId from agreed proposal
+    ok 8 - R2 POST /api/bookings copies selected photographerId and makeupStaffId from agreed proposal
+      ---
+      duration_ms: 1057.347055
+      type: 'test'
+      ...
+    # Subtest: R2 POST /api/bookings/:id/final-link checks 400 invalid URL before 409 photoStatus and succeeds when Đã chọn ảnh
+    ok 9 - R2 POST /api/bookings/:id/final-link checks 400 invalid URL before 409 photoStatus and succeeds when Đã chọn ảnh
+      ---
+      duration_ms: 1072.736503
+      type: 'test'
+      ...
+    # Subtest: R2 PATCH /api/bookings/:id serializes concurrent Q2 recoveries for the same staff and room
+    ok 10 - R2 PATCH /api/bookings/:id serializes concurrent Q2 recoveries for the same staff and room
+      ---
+      duration_ms: 1176.568832
+      type: 'test'
+      ...
+    # Subtest: R2 concurrent POST /api/bookings and POST /api/conversations/:id/propose-time never leave a booked thread with a pending proposal
+    ok 11 - R2 concurrent POST /api/bookings and POST /api/conversations/:id/propose-time never leave a booked thread with a pending proposal
+      ---
+      duration_ms: 1048.193318
+      type: 'test'
+      ...
+    # Subtest: R2 concurrent POST /api/bookings/:id/final-link allows only one 200 and rejects the second with 409
+    ok 12 - R2 concurrent POST /api/bookings/:id/final-link allows only one 200 and rejects the second with 409
+      ---
+      duration_ms: 1064.22492
+      type: 'test'
+      ...
+    1..12
+ok 39 - R2 & Bookings API (/api/bookings)
+  ---
+  duration_ms: 14094.359781
+  type: 'suite'
+  ...
+# Subtest: R3 Server-side Pricing (/api/bookings)
+    # Subtest: R3 fixed-price package (pkg-tn-premium) computes integer VND { total: 1800000, deposit: 540000, remaining: 1260000 }
+    ok 1 - R3 fixed-price package (pkg-tn-premium) computes integer VND { total: 1800000, deposit: 540000, remaining: 1260000 }
+      ---
+      duration_ms: 1325.434362
+      type: 'test'
+      ...
+    # Subtest: R3 extras do not change fixed package price
+    ok 2 - R3 extras do not change fixed package price
+      ---
+      duration_ms: 1080.4725
+      type: 'test'
+      ...
+    # Subtest: R3 per-person package (pkg-ky-yeu) computes total = price * participantCount, 30% deposit, and 70% remaining as integer VND
+    ok 3 - R3 per-person package (pkg-ky-yeu) computes total = price * participantCount, 30% deposit, and 70% remaining as integer VND
+      ---
+      duration_ms: 1024.882235
+      type: 'test'
+      ...
+    # Subtest: R3 rejects or ignores client-supplied money/price fields on POST /api/bookings and never persists them
+    ok 4 - R3 rejects or ignores client-supplied money/price fields on POST /api/bookings and never persists them
+      ---
+      duration_ms: 1011.813198
+      type: 'test'
+      ...
+    # Subtest: R3 validates per-person computed total against PostgreSQL integer range at the upper boundary
+    ok 5 - R3 validates per-person computed total against PostgreSQL integer range at the upper boundary
+      ---
+      duration_ms: 1166.557562
+      type: 'test'
+      ...
+    1..5
+ok 40 - R3 Server-side Pricing (/api/bookings)
+  ---
+  duration_ms: 5610.797461
+  type: 'suite'
+  ...
+# Subtest: R4 30% deposit (POST /api/payments/deposit)
+    # Subtest: R4 deposit success holds the slot
+    ok 1 - R4 deposit success holds the slot
+      ---
+      duration_ms: 1570.98897
+      type: 'test'
+      ...
+    # Subtest: R4 slot taken in the meantime stays cho_coc and says why
+    ok 2 - R4 slot taken in the meantime stays cho_coc and says why
+      ---
+      duration_ms: 1354.814822
+      type: 'test'
+      ...
+    # Subtest: R4 failed payment changes nothing
+    ok 3 - R4 failed payment changes nothing
+      ---
+      duration_ms: 1272.070269
+      type: 'test'
+      ...
+    # Subtest: R4 deposit amount comes from the booking
+    ok 4 - R4 deposit amount comes from the booking
+      ---
+      duration_ms: 1204.542871
+      type: 'test'
+      ...
+    # Subtest: R4 non-owner gets 403 while the owner succeeds
+    ok 5 - R4 non-owner gets 403 while the owner succeeds
+      ---
+      duration_ms: 1221.377815
+      type: 'test'
+      ...
+    # Subtest: R4 unknown booking gets 404 while a real one succeeds
+    ok 6 - R4 unknown booking gets 404 while a real one succeeds
+      ---
+      duration_ms: 1201.089148
+      type: 'test'
+      ...
+    # Subtest: R4 missing fields get 400 while a complete request succeeds
+    ok 7 - R4 missing fields get 400 while a complete request succeeds
+      ---
+      duration_ms: 1224.123764
+      type: 'test'
+      ...
+    # Subtest: R4 second active deposit gets 409 after the first succeeds
+    ok 8 - R4 second active deposit gets 409 after the first succeeds
+      ---
+      duration_ms: 1247.092028
+      type: 'test'
+      ...
+    # Subtest: R4 activePayment is shown only to the owner and only until the deadline
+    ok 9 - R4 activePayment is shown only to the owner and only until the deadline
+      ---
+      duration_ms: 1298.306752
+      type: 'test'
+      ...
+    # Subtest: R4 expired checkout is marked expired and a new one succeeds
+    ok 10 - R4 expired checkout is marked expired and a new one succeeds
+      ---
+      duration_ms: 1229.171458
+      type: 'test'
+      ...
+    # Subtest: R4 replay of an unapplied deposit on a freed slot does not call the slot free
+    ok 11 - R4 replay of an unapplied deposit on a freed slot does not call the slot free
+      ---
+      duration_ms: 1314.131063
+      type: 'test'
+      ...
+    1..11
+ok 41 - R4 30% deposit (POST /api/payments/deposit)
+  ---
+  duration_ms: 14139.679246
+  type: 'suite'
+  ...
+# Subtest: R4 70% remaining payment (POST /api/payments/remaining)
+    # Subtest: R4 remaining success returns a VNPay URL with the server-computed amount
+    ok 1 - R4 remaining success returns a VNPay URL with the server-computed amount
+      ---
+      duration_ms: 1622.934371
+      type: 'test'
+      ...
+    # Subtest: R4 remaining amount comes from the booking
+    ok 2 - R4 remaining amount comes from the booking
+      ---
+      duration_ms: 1347.75159
+      type: 'test'
+      ...
+    # Subtest: R4 remaining before the shoot is done gets 409 while the finished shoot succeeds
+    ok 3 - R4 remaining before the shoot is done gets 409 while the finished shoot succeeds
+      ---
+      duration_ms: 1311.054751
+      type: 'test'
+      ...
+    # Subtest: R4 remaining before photos are selected gets 409 while a selection succeeds
+    ok 4 - R4 remaining before photos are selected gets 409 while a selection succeeds
+      ---
+      duration_ms: 1310.554624
+      type: 'test'
+      ...
+    # Subtest: R4 remaining checks the shoot before the photo selection
+    ok 5 - R4 remaining checks the shoot before the photo selection
+      ---
+      duration_ms: 1251.91595
+      type: 'test'
+      ...
+    # Subtest: R4 remaining while the deposit is unpaid gets 409 while a paid deposit succeeds
+    ok 6 - R4 remaining while the deposit is unpaid gets 409 while a paid deposit succeeds
+      ---
+      duration_ms: 1282.021857
+      type: 'test'
+      ...
+    # Subtest: R4 second remaining while one is active gets 409 and the first stays usable
+    ok 7 - R4 second remaining while one is active gets 409 and the first stays usable
+      ---
+      duration_ms: 1280.181815
+      type: 'test'
+      ...
+    # Subtest: R4 remaining on a fully paid booking gets 409 and creates nothing
+    ok 8 - R4 remaining on a fully paid booking gets 409 and creates nothing
+      ---
+      duration_ms: 1337.560979
+      type: 'test'
+      ...
+    # Subtest: R4 remaining ignores an amount or status sent by the client
+    ok 9 - R4 remaining ignores an amount or status sent by the client
+      ---
+      duration_ms: 1347.866464
+      type: 'test'
+      ...
+    # Subtest: R4 remaining missing fields get 400 while a complete request succeeds
+    ok 10 - R4 remaining missing fields get 400 while a complete request succeeds
+      ---
+      duration_ms: 1250.520502
+      type: 'test'
+      ...
+    # Subtest: R4 remaining for an unknown booking gets 404 while the real one succeeds
+    ok 11 - R4 remaining for an unknown booking gets 404 while the real one succeeds
+      ---
+      duration_ms: 1272.114062
+      type: 'test'
+      ...
+    # Subtest: R4 only the booking customer can pay the remaining balance
+    ok 12 - R4 only the booking customer can pay the remaining balance
+      ---
+      duration_ms: 1266.122018
+      type: 'test'
+      ...
+    1..12
+ok 42 - R4 70% remaining payment (POST /api/payments/remaining)
+  ---
+  duration_ms: 15882.95439
+  type: 'suite'
+  ...
+# Subtest: R8 VNPay return for the 70% remaining payment
+    # Subtest: R8 signed remaining return marks the booking fully paid and locks the selection
+    ok 1 - R8 signed remaining return marks the booking fully paid and locks the selection
+      ---
+      duration_ms: 1347.029678
+      type: 'test'
+      ...
+    # Subtest: R8 remaining return with a tampered amount is refused and changes nothing
+    ok 2 - R8 remaining return with a tampered amount is refused and changes nothing
+      ---
+      duration_ms: 1292.846472
+      type: 'test'
+      ...
+    # Subtest: R8 remaining return with a missing or wrong signature is refused
+    ok 3 - R8 remaining return with a missing or wrong signature is refused
+      ---
+      duration_ms: 1284.144415
+      type: 'test'
+      ...
+    # Subtest: R8 same remaining result twice is applied once
+    ok 4 - R8 same remaining result twice is applied once
+      ---
+      duration_ms: 1423.020888
+      type: 'test'
+      ...
+    # Subtest: R8 second timely remaining capture is recorded as captured_extra
+    ok 5 - R8 second timely remaining capture is recorded as captured_extra
+      ---
+      duration_ms: 1278.310501
+      type: 'test'
+      ...
+    # Subtest: R8 late remaining payment is recorded as received_late and allows a new attempt
+    ok 6 - R8 late remaining payment is recorded as received_late and allows a new attempt
+      ---
+      duration_ms: 1290.645938
+      type: 'test'
+      ...
+    # Subtest: R8 failed remaining return changes nothing and allows a retry
+    ok 7 - R8 failed remaining return changes nothing and allows a retry
+      ---
+      duration_ms: 1292.462185
+      type: 'test'
+      ...
+    1..7
+ok 43 - R8 VNPay return for the 70% remaining payment
+  ---
+  duration_ms: 9209.088484
+  type: 'suite'
+  ...
+# Subtest: R5 gallery photo selection (POST /api/gallery/:id/select)
+    # Subtest: R5 only booking owner selects photos; unauthenticated gets 401 and non-owners get 403
+    ok 1 - R5 only booking owner selects photos; unauthenticated gets 401 and non-owners get 403
+      ---
+      duration_ms: 1946.737937
+      type: 'test'
+      ...
+    # Subtest: R5 accepts only previews belonging to the same booking and rejects foreign or unknown preview IDs
+    ok 2 - R5 accepts only previews belonging to the same booking and rejects foreign or unknown preview IDs
+      ---
+      duration_ms: 1689.312538
+      type: 'test'
+      ...
+    # Subtest: R5 enforces maximum 30 photos on Premium package and package maxSelect 10 on Portrait package
+    ok 3 - R5 enforces maximum 30 photos on Premium package and package maxSelect 10 on Portrait package
+      ---
+      duration_ms: 1926.260627
+      type: 'test'
+      ...
+    # Subtest: R5 validates payload fields, duplicates, unknown keys, missing or NUL booking IDs, and allows replacing selection
+    ok 4 - R5 validates payload fields, duplicates, unknown keys, missing or NUL booking IDs, and allows replacing selection
+      ---
+      duration_ms: 1620.528192
+      type: 'test'
+      ...
+    1..4
+ok 44 - R5 gallery photo selection (POST /api/gallery/:id/select)
+  ---
+  duration_ms: 7184.128758
+  type: 'suite'
+  ...
+# Subtest: R5 & R6 review edge cases and hardening
+    # Subtest: R6 POST /api/gallery/:id/receive rejects non-empty non-JSON bodies with 400 while allowing truly bodyless POST
+    ok 1 - R6 POST /api/gallery/:id/receive rejects non-empty non-JSON bodies with 400 while allowing truly bodyless POST
+      ---
+      duration_ms: 1510.98872
+      type: 'test'
+      ...
+    # Subtest: R6 booking routes reject NUL bytes in :id with 404 instead of 500
+    ok 2 - R6 booking routes reject NUL bytes in :id with 404 instead of 500
+      ---
+      duration_ms: 1196.410297
+      type: 'test'
+      ...
+    # Subtest: R6 assertBookingTransition handles missing booking state with 404 and valid state succeeds
+    ok 3 - R6 assertBookingTransition handles missing booking state with 404 and valid state succeeds
+      ---
+      duration_ms: 768.799022
+      type: 'test'
+      ...
+    # Subtest: R5 & R6 reject empty photo_selections row without selected_photos and serialize concurrent mutations cleanly
+    ok 4 - R5 & R6 reject empty photo_selections row without selected_photos and serialize concurrent mutations cleanly
+      ---
+      duration_ms: 1212.833897
+      type: 'test'
+      ...
+    1..4
+ok 45 - R5 & R6 review edge cases and hardening
+  ---
+  duration_ms: 4690.748791
+  type: 'suite'
+  ...
+# Subtest: R6 booking state transitions and order enforcement
+    # Subtest: R6 jump Cho coc 30% to Hoan thanh is refused with 409 and PATCH status override is refused, while valid full path completes with 200
+    ok 1 - R6 jump Cho coc 30% to Hoan thanh is refused with 409 and PATCH status override is refused, while valid full path completes with 200
+      ---
+      duration_ms: 2068.06165
+      type: 'test'
+      ...
+    # Subtest: R6 receive without final link is refused with 409 and succeeds with 200 once final link is attached
+    ok 2 - R6 receive without final link is refused with 409 and succeeds with 200 once final link is attached
+      ---
+      duration_ms: 1618.868553
+      type: 'test'
+      ...
+    # Subtest: R6 receive without 70% payment is refused with 409 even when final link is attached, then succeeds after 70% payment
+    ok 3 - R6 receive without 70% payment is refused with 409 even when final link is attached, then succeeds after 70% payment
+      ---
+      duration_ms: 1565.0558
+      type: 'test'
+      ...
+    # Subtest: R6 receive enforces auth, ownership, strict empty body, 404, cancelled or completed guards, and concurrency
+    ok 4 - R6 receive enforces auth, ownership, strict empty body, 404, cancelled or completed guards, and concurrency
+      ---
+      duration_ms: 1730.836465
+      type: 'test'
+      ...
+    # Subtest: R6 selection, final-link, reschedule, and cancel obey the single state table (409 on illegal jumps, 200 on valid steps)
+    ok 5 - R6 selection, final-link, reschedule, and cancel obey the single state table (409 on illegal jumps, 200 on valid steps)
+      ---
+      duration_ms: 1687.427506
+      type: 'test'
+      ...
+    # Subtest: R6 single transition table in services/booking-state.js enforces 70% payment gate and all lifecycle transitions
+    ok 6 - R6 single transition table in services/booking-state.js enforces 70% payment gate and all lifecycle transitions
+      ---
+      duration_ms: 1568.005177
+      type: 'test'
+      ...
+    1..6
+ok 46 - R6 booking state transitions and order enforcement
+  ---
+  duration_ms: 10240.124874
+  type: 'suite'
+  ...
+# Subtest: R7 Reschedule, Cancellation, and Clash Check
+    # Subtest: R7 admin reschedule runs R1 at new time, rejects clash with reason and preserves old slot, and updates blocks on free slot
+    ok 1 - R7 admin reschedule runs R1 at new time, rejects clash with reason and preserves old slot, and updates blocks on free slot
+      ---
+      duration_ms: 1642.806045
+      type: 'test'
+      ...
+    # Subtest: R7 cancelling a confirmed booking frees its staff and room and removes unsent reminders
+    ok 2 - R7 cancelling a confirmed booking frees its staff and room and removes unsent reminders
+      ---
+      duration_ms: 1267.334105
+      type: 'test'
+      ...
+    # Subtest: R7 refuses rescheduling or cancelling already cancelled or completed bookings with 409
+    ok 3 - R7 refuses rescheduling or cancelling already cancelled or completed bookings with 409
+      ---
+      duration_ms: 1234.691286
+      type: 'test'
+      ...
+    # Subtest: R7 POST /api/schedule/clash-check enforces admin auth, validation, clash explanation, free slot, and ignoreBookingId
+    ok 4 - R7 POST /api/schedule/clash-check enforces admin auth, validation, clash explanation, free slot, and ignoreBookingId
+      ---
+      duration_ms: 1177.684469
+      type: 'test'
+      ...
+    # Subtest: R7 POST /api/schedule/clash-check handles malformed JSON, SQL-shaped inputs, __proto__ key, and outside opening hours
+    ok 5 - R7 POST /api/schedule/clash-check handles malformed JSON, SQL-shaped inputs, __proto__ key, and outside opening hours
+      ---
+      duration_ms: 911.990727
+      type: 'test'
+      ...
+    # Subtest: R7 handles pkg-ky-yeu without makeup or room, paid_unapplied cancel guard, sent reminder preservation, and concurrent cancel vs reschedule
+    ok 6 - R7 handles pkg-ky-yeu without makeup or room, paid_unapplied cancel guard, sent reminder preservation, and concurrent cancel vs reschedule
+      ---
+      duration_ms: 1219.942103
+      type: 'test'
+      ...
+    1..6
+ok 47 - R7 Reschedule, Cancellation, and Clash Check
+  ---
+  duration_ms: 7456.10859
+  type: 'suite'
+  ...
+# Subtest: R8 VNPay return (POST /api/payments/vnpay/return)
+    # Subtest: R8 tampered amount is refused
+    ok 1 - R8 tampered amount is refused
+      ---
+      duration_ms: 1358.132439
+      type: 'test'
+      ...
+    # Subtest: R8 missing signature is refused
+    ok 2 - R8 missing signature is refused
+      ---
+      duration_ms: 1068.835063
+      type: 'test'
+      ...
+    # Subtest: R8 same result twice is applied once
+    ok 3 - R8 same result twice is applied once
+      ---
+      duration_ms: 1076.237109
+      type: 'test'
+      ...
+    # Subtest: R8 late payment is recorded as received_late and shown to Admin only
+    ok 4 - R8 late payment is recorded as received_late and shown to Admin only
+      ---
+      duration_ms: 1115.296366
+      type: 'test'
+      ...
+    # Subtest: R8 late payment without a provider time does not break the Admin view
+    ok 5 - R8 late payment without a provider time does not break the Admin view
+      ---
+      duration_ms: 1131.749253
+      type: 'test'
+      ...
+    # Subtest: R8 result without a pay date waits for reconciliation, then applies once
+    ok 6 - R8 result without a pay date waits for reconciliation, then applies once
+      ---
+      duration_ms: 1087.957585
+      type: 'test'
+      ...
+    # Subtest: R8 second timely capture is recorded as captured_extra
+    ok 7 - R8 second timely capture is recorded as captured_extra
+      ---
+      duration_ms: 1082.805802
+      type: 'test'
+      ...
+    1..7
+ok 48 - R8 VNPay return (POST /api/payments/vnpay/return)
+  ---
+  duration_ms: 7922.741312
+  type: 'suite'
+  ...
+# Subtest: R9 appointment reminders (npm run reminders)
+    # Subtest: R9 running reminders sends the due reminder once
+    ok 1 - R9 running reminders sends the due reminder once
+      ---
+      duration_ms: 3719.87637
+      type: 'test'
+      ...
+    # Subtest: R9 running reminders twice sends once
+    ok 2 - R9 running reminders twice sends once
+      ---
+      duration_ms: 4063.320981
+      type: 'test'
+      ...
+    # Subtest: R9 a reminder that is not due yet by APP_NOW is not sent
+    ok 3 - R9 a reminder that is not due yet by APP_NOW is not sent
+      ---
+      duration_ms: 4081.251484
+      type: 'test'
+      ...
+    # Subtest: R9 cancelled booking gets none
+    ok 4 - R9 cancelled booking gets none
+      ---
+      duration_ms: 4262.589097
+      type: 'test'
+      ...
+    # Subtest: R9 GET /api/reminders shows the customer the same reminder
+    ok 5 - R9 GET /api/reminders shows the customer the same reminder
+      ---
+      duration_ms: 3430.43198
+      type: 'test'
+      ...
+    # Subtest: R9 an SMTP port outside 1-65535 is refused even when nothing is due
+    ok 6 - R9 an SMTP port outside 1-65535 is refused even when nothing is due
+      ---
+      duration_ms: 4303.262617
+      type: 'test'
+      ...
+    # Subtest: R9 a mail failure leaves sent_at unset so the reminder is retried
+    ok 7 - R9 a mail failure leaves sent_at unset so the reminder is retried
+      ---
+      duration_ms: 7018.026159
+      type: 'test'
+      ...
+    1..7
+ok 49 - R9 appointment reminders (npm run reminders)
+  ---
+  duration_ms: 30881.703462
+  type: 'suite'
+  ...
+# Subtest: S1 catalog rejects SQL-shaped service filters and leaves valid responses intact
+ok 50 - S1 catalog rejects SQL-shaped service filters and leaves valid responses intact
+  ---
+  duration_ms: 1211.200452
+  type: 'test'
+  ...
+# Subtest: S1 conversation status rejects SQL-shaped input and preserves customer scope
+ok 51 - S1 conversation status rejects SQL-shaped input and preserves customer scope
+  ---
+  duration_ms: 1290.947461
+  type: 'test'
+  ...
+# Subtest: S1 sign-in rejects a quoted SQL condition in either credential
+ok 52 - S1 sign-in rejects a quoted SQL condition in either credential
+  ---
+  duration_ms: 1459.80218
+  type: 'test'
+  ...
+# Subtest: S1 sign-in rejects a SQL statement separator in either credential
+ok 53 - S1 sign-in rejects a SQL statement separator in either credential
+  ---
+  duration_ms: 326.967112
+  type: 'test'
+  ...
+# Subtest: S1 daily schedule rejects ambiguous, invalid and SQL-shaped dates
+ok 54 - S1 daily schedule rejects ambiguous, invalid and SQL-shaped dates
+  ---
+  duration_ms: 1354.113166
+  type: 'test'
+  ...
+# Subtest: S2 loads configuration when JWT_SECRET is set
+ok 55 - S2 loads configuration when JWT_SECRET is set
+  ---
+  duration_ms: 61.600851
+  type: 'test'
+  ...
+# Subtest: S2 refuses to load configuration without JWT_SECRET
+ok 56 - S2 refuses to load configuration without JWT_SECRET
+  ---
+  duration_ms: 44.95835
+  type: 'test'
+  ...
+# Subtest: S2 server entry point stops when JWT_SECRET is absent
+ok 57 - S2 server entry point stops when JWT_SECRET is absent
+  ---
+  duration_ms: 70.52132
+  type: 'test'
+  ...
+# Subtest: S2 server entry point stops when JWT_SECRET is blank
+ok 58 - S2 server entry point stops when JWT_SECRET is blank
+  ---
+  duration_ms: 68.944312
+  type: 'test'
+  ...
+# Subtest: S3 a cross-origin profile request gets no wildcard or reflected origin
+ok 59 - S3 a cross-origin profile request gets no wildcard or reflected origin
+  ---
+  duration_ms: 1189.301115
+  type: 'test'
+  ...
+# Subtest: S3 an untrusted preflight reaches the profile route without CORS permission
+ok 60 - S3 an untrusted preflight reaches the profile route without CORS permission
+  ---
+  duration_ms: 126.281131
+  type: 'test'
+  ...
+# Subtest: S4 gallery and preview ownership (STT 17 parallel allocation)
+    # Subtest: S4 POST /api/gallery/:id/select enforces 401 on missing or invalid token, 403 pre-read ownership on customer2 and studio roles, and 200 for owner
+    ok 1 - S4 POST /api/gallery/:id/select enforces 401 on missing or invalid token, 403 pre-read ownership on customer2 and studio roles, and 200 for owner
+      ---
+      duration_ms: 1932.435609
+      type: 'test'
+      ...
+    # Subtest: S4 POST /api/gallery/:id/receive enforces 401 on missing or invalid token, 403 pre-read ownership on customer2 and studio roles, and 200 for owner
+    ok 2 - S4 POST /api/gallery/:id/receive enforces 401 on missing or invalid token, 403 pre-read ownership on customer2 and studio roles, and 200 for owner
+      ---
+      duration_ms: 1709.789793
+      type: 'test'
+      ...
+    # Subtest: S4 POST /api/staff/jobs/:id/previews enforces 401 and assigned-staff 403 ownership with 201 positive control
+    ok 3 - S4 POST /api/staff/jobs/:id/previews enforces 401 and assigned-staff 403 ownership with 201 positive control
+      ---
+      duration_ms: 1591.78796
+      type: 'test'
+      ...
+    # Subtest: S4 GET /api/previews/:id enforces 401 and owner, assigned-staff, or admin 403 boundary with 200 positive controls
+    ok 4 - S4 GET /api/previews/:id enforces 401 and owner, assigned-staff, or admin 403 boundary with 200 positive controls
+      ---
+      duration_ms: 1562.282186
+      type: 'test'
+      ...
+    1..4
+ok 61 - S4 gallery and preview ownership (STT 17 parallel allocation)
+  ---
+  duration_ms: 6797.762747
+  type: 'suite'
+  ...
+# Subtest: S4 Ownership, Role Access, and List Scoping
+    # Subtest: S4 missing or invalid token gets 401 across booking, conversation, schedule, and staff job endpoints
+    ok 1 - S4 missing or invalid token gets 401 across booking, conversation, schedule, and staff job endpoints
+      ---
+      duration_ms: 1519.392564
+      type: 'test'
+      ...
+    # Subtest: S4 GET /api/bookings, GET /api/conversations, and GET /api/staff/jobs return only records the caller may view
+    ok 2 - S4 GET /api/bookings, GET /api/conversations, and GET /api/staff/jobs return only records the caller may view
+      ---
+      duration_ms: 1653.414093
+      type: 'test'
+      ...
+    # Subtest: S4 customer2 and unassigned staff3 cannot read GS-1024 or Linh conversation
+    ok 3 - S4 customer2 and unassigned staff3 cannot read GS-1024 or Linh conversation
+      ---
+      duration_ms: 1679.975562
+      type: 'test'
+      ...
+    # Subtest: S4 linh and non-admins cannot create, reschedule, cancel a booking, attach final link, or run admin schedule endpoints
+    ok 4 - S4 linh and non-admins cannot create, reschedule, cancel a booking, attach final link, or run admin schedule endpoints
+      ---
+      duration_ms: 1785.998662
+      type: 'test'
+      ...
+    # Subtest: S4 staff3 and non-assigned users cannot update GS-1024 jobs while assigned staff can
+    ok 5 - S4 staff3 and non-assigned users cannot update GS-1024 jobs while assigned staff can
+      ---
+      duration_ms: 1703.894514
+      type: 'test'
+      ...
+    # Subtest: S4 admin thao and non-superadmins cannot access superadmin account or settings endpoints
+    ok 6 - S4 admin thao and non-superadmins cannot access superadmin account or settings endpoints
+      ---
+      duration_ms: 1240.807641
+      type: 'test'
+      ...
+    # Subtest: S4 handles SQL-shaped ids, malformed job payloads, __proto__ key, missing resources 404, and yearbook job metadata
+    ok 7 - S4 handles SQL-shaped ids, malformed job payloads, __proto__ key, missing resources 404, and yearbook job metadata
+      ---
+      duration_ms: 1325.54476
+      type: 'test'
+      ...
+    # Subtest: S4 NUL byte (%00) in :id parameters answers 404 NOT_FOUND instead of 500 across jobs, bookings, and conversations
+    ok 8 - S4 NUL byte (%00) in :id parameters answers 404 NOT_FOUND instead of 500 across jobs, bookings, and conversations
+      ---
+      duration_ms: 1244.755984
+      type: 'test'
+      ...
+    1..8
+ok 62 - S4 Ownership, Role Access, and List Scoping
+  ---
+  duration_ms: 12155.500253
+  type: 'suite'
+  ...
+# Subtest: S5 review follow-up: preview ids
+    # Subtest: S5 preview ids keep counting past prev-99 and ignore other id formats
+    ok 1 - S5 preview ids keep counting past prev-99 and ignore other id formats
+      ---
+      duration_ms: 1552.11285
+      type: 'test'
+      ...
+    1..1
+ok 63 - S5 review follow-up: preview ids
+  ---
+  duration_ms: 1553.177447
+  type: 'suite'
+  ...
+# Subtest: S5 review follow-up: rejected uploads
+    # Subtest: S5 a PDF named photo.png is refused by its magic bytes
+    ok 1 - S5 a PDF named photo.png is refused by its magic bytes
+      ---
+      duration_ms: 1265.796032
+      type: 'test'
+      ...
+    # Subtest: S5 an unexpected multipart field is refused and stores nothing
+    ok 2 - S5 an unexpected multipart field is refused and stores nothing
+      ---
+      duration_ms: 1248.911573
+      type: 'test'
+      ...
+    # Subtest: S5 a malformed multipart body answers 400, not 500
+    ok 3 - S5 a malformed multipart body answers 400, not 500
+      ---
+      duration_ms: 1280.80685
+      type: 'test'
+      ...
+    # Subtest: S5 superadmin may neither upload nor download previews
+    ok 4 - S5 superadmin may neither upload nor download previews
+      ---
+      duration_ms: 1253.609581
+      type: 'test'
+      ...
+    1..4
+ok 64 - S5 review follow-up: rejected uploads
+  ---
+  duration_ms: 5049.703652
+  type: 'suite'
+  ...
+# Subtest: S5 review follow-up: default upload directory
+    # Subtest: S5 unset UPLOAD_DIR falls back to ./uploads outside server/src
+    ok 1 - S5 unset UPLOAD_DIR falls back to ./uploads outside server/src
+      ---
+      duration_ms: 81.624674
+      type: 'test'
+      ...
+    # Subtest: S5 empty UPLOAD_DIR falls back to ./uploads outside server/src
+    ok 2 - S5 empty UPLOAD_DIR falls back to ./uploads outside server/src
+      ---
+      duration_ms: 54.708078
+      type: 'test'
+      ...
+    # Subtest: S5 blank UPLOAD_DIR falls back to ./uploads outside server/src
+    ok 3 - S5 blank UPLOAD_DIR falls back to ./uploads outside server/src
+      ---
+      duration_ms: 57.127364
+      type: 'test'
+      ...
+    # Subtest: S5 a configured UPLOAD_DIR is used as given
+    ok 4 - S5 a configured UPLOAD_DIR is used as given
+      ---
+      duration_ms: 60.533989
+      type: 'test'
+      ...
+    1..4
+ok 65 - S5 review follow-up: default upload directory
+  ---
+  duration_ms: 254.480557
+  type: 'suite'
+  ...
+# Subtest: S5 review round 2: UPLOAD_DIR startup guard
+    # Subtest: S5 startup refuses an UPLOAD_DIR inside server/src and accepts one outside it
+    ok 1 - S5 startup refuses an UPLOAD_DIR inside server/src and accepts one outside it
+      ---
+      duration_ms: 313.819571
+      type: 'test'
+      ...
+    1..1
+ok 66 - S5 review round 2: UPLOAD_DIR startup guard
+  ---
+  duration_ms: 313.946767
+  type: 'suite'
+  ...
+# Subtest: S5 review round 2: request edge cases
+    # Subtest: S5 a NUL byte in the job or preview id answers 404, not 500
+    ok 1 - S5 a NUL byte in the job or preview id answers 404, not 500
+      ---
+      duration_ms: 1246.819053
+      type: 'test'
+      ...
+    # Subtest: S5 two files, a wrong field name and a plain text file field are refused
+    ok 2 - S5 two files, a wrong field name and a plain text file field are refused
+      ---
+      duration_ms: 1287.525228
+      type: 'test'
+      ...
+    # Subtest: S5 a JSON body on the upload endpoint answers 400 and stores nothing
+    ok 3 - S5 a JSON body on the upload endpoint answers 400 and stores nothing
+      ---
+      duration_ms: 1228.506901
+      type: 'test'
+      ...
+    # Subtest: S5 a WebP upload downloads with the WebP type and the exact bytes
+    ok 4 - S5 a WebP upload downloads with the WebP type and the exact bytes
+      ---
+      duration_ms: 1257.533167
+      type: 'test'
+      ...
+    # Subtest: S5 a preview whose file is missing from UPLOAD_DIR answers 404
+    ok 5 - S5 a preview whose file is missing from UPLOAD_DIR answers 404
+      ---
+      duration_ms: 1277.26201
+      type: 'test'
+      ...
+    # Subtest: S5 two parallel uploads get distinct sequential ids
+    ok 6 - S5 two parallel uploads get distinct sequential ids
+      ---
+      duration_ms: 1275.47148
+      type: 'test'
+      ...
+    1..6
+ok 67 - S5 review round 2: request edge cases
+  ---
+  duration_ms: 7573.759658
+  type: 'suite'
+  ...
+# Subtest: S5 preview upload (POST /api/staff/jobs/:id/previews)
+    # Subtest: S5 upload stores a real PNG under a generated name and shows it on the booking
+    ok 1 - S5 upload stores a real PNG under a generated name and shows it on the booking
+      ---
+      duration_ms: 1737.259654
+      type: 'test'
+      ...
+    # Subtest: S5 only the assigned staff member may upload
+    ok 2 - S5 only the assigned staff member may upload
+      ---
+      duration_ms: 1457.180195
+      type: 'test'
+      ...
+    # Subtest: S5 a file one byte over 5 MB is refused and the exact limit is accepted
+    ok 3 - S5 a file one byte over 5 MB is refused and the exact limit is accepted
+      ---
+      duration_ms: 1590.978948
+      type: 'test'
+      ...
+    # Subtest: S5 an HTML file named photo.jpg and declared image/jpeg is refused
+    ok 4 - S5 an HTML file named photo.jpg and declared image/jpeg is refused
+      ---
+      duration_ms: 1488.92211
+      type: 'test'
+      ...
+    # Subtest: S5 a real JPEG named ../../index.js is stored under a generated name inside UPLOAD_DIR
+    ok 5 - S5 a real JPEG named ../../index.js is stored under a generated name inside UPLOAD_DIR
+      ---
+      duration_ms: 1478.848788
+      type: 'test'
+      ...
+    # Subtest: S5 UPLOAD_DIR is outside server/src
+    ok 6 - S5 UPLOAD_DIR is outside server/src
+      ---
+      duration_ms: 786.532426
+      type: 'test'
+      ...
+    1..6
+ok 68 - S5 preview upload (POST /api/staff/jobs/:id/previews)
+  ---
+  duration_ms: 8541.3989
+  type: 'suite'
+  ...
+# Subtest: S5 preview download (GET /api/previews/:id)
+    # Subtest: S5 download is limited to the booking customer, the assigned staff and admin
+    ok 1 - S5 download is limited to the booking customer, the assigned staff and admin
+      ---
+      duration_ms: 1480.931887
+      type: 'test'
+      ...
+    # Subtest: S5 download type comes from the file bytes, not from the upload
+    ok 2 - S5 download type comes from the file bytes, not from the upload
+      ---
+      duration_ms: 1428.591917
+      type: 'test'
+      ...
+    1..2
+ok 69 - S5 preview download (GET /api/previews/:id)
+  ---
+  duration_ms: 2909.967344
+  type: 'suite'
+  ...
+# Subtest: daily schedule loads only the requested day with Admin access
+ok 70 - daily schedule loads only the requested day with Admin access
+  ---
+  duration_ms: 1481.466741
+  type: 'test'
+  ...
+# Subtest: daily schedule shows confirmed booking blocks and excludes pending or cancelled bookings
+ok 71 - daily schedule shows confirmed booking blocks and excludes pending or cancelled bookings
+  ---
+  duration_ms: 888.367877
+  type: 'test'
+  ...
+# Subtest: G8 Staff Jobs (GET /api/staff/jobs, PATCH /api/staff/jobs/:id)
+    # Subtest: G8 end-to-end job creation via deposit confirmation, chronological listing, and contract fields
+    ok 1 - G8 end-to-end job creation via deposit confirmation, chronological listing, and contract fields
+      ---
+      duration_ms: 1901.513668
+      type: 'test'
+      ...
+    # Subtest: G8 integrates with preview upload count, R7 reschedule/cancel, and R6 70% payment unlock
+    ok 2 - G8 integrates with preview upload count, R7 reschedule/cancel, and R6 70% payment unlock
+      ---
+      duration_ms: 1484.943044
+      type: 'test'
+      ...
+    # Subtest: G8 enforces S1/S4 auth, ownership, and One Error Shape validation
+    ok 3 - G8 enforces S1/S4 auth, ownership, and One Error Shape validation
+      ---
+      duration_ms: 1626.917938
+      type: 'test'
+      ...
+    1..3
+ok 72 - G8 Staff Jobs (GET /api/staff/jobs, PATCH /api/staff/jobs/:id)
+  ---
+  duration_ms: 5014.924465
+  type: 'suite'
+  ...
+# Subtest: R8 buildPaymentUrl signs sorted params with HMAC-SHA512
+ok 73 - R8 buildPaymentUrl signs sorted params with HMAC-SHA512
+  ---
+  duration_ms: 4.957244
+  type: 'test'
+  ...
+# Subtest: R8 buildPaymentUrl sends amount x 100 as an integer string
+ok 74 - R8 buildPaymentUrl sends amount x 100 as an integer string
+  ---
+  duration_ms: 1.162321
+  type: 'test'
+  ...
+# Subtest: R8 buildPaymentUrl uses a unique txn_ref per call
+ok 75 - R8 buildPaymentUrl uses a unique txn_ref per call
+  ---
+  duration_ms: 1.061768
+  type: 'test'
+  ...
+# Subtest: R8 buildPaymentUrl takes create and expire dates from the injected payment clock in UTC+07:00, not APP_NOW
+ok 76 - R8 buildPaymentUrl takes create and expire dates from the injected payment clock in UTC+07:00, not APP_NOW
+  ---
+  duration_ms: 0.743458
+  type: 'test'
+  ...
+# Subtest: R8 verifyReturn accepts a correctly signed return
+ok 77 - R8 verifyReturn accepts a correctly signed return
+  ---
+  duration_ms: 1.184156
+  type: 'test'
+  ...
+# Subtest: R8 verifyReturn rejects a tampered vnp_Amount
+ok 78 - R8 verifyReturn rejects a tampered vnp_Amount
+  ---
+  duration_ms: 0.347601
+  type: 'test'
+  ...
+# Subtest: R8 verifyReturn rejects a missing vnp_SecureHash
+ok 79 - R8 verifyReturn rejects a missing vnp_SecureHash
+  ---
+  duration_ms: 1.668331
+  type: 'test'
+  ...
+# Subtest: R8 verifyReturn rejects a wrong-length hash without throwing
+ok 80 - R8 verifyReturn rejects a wrong-length hash without throwing
+  ---
+  duration_ms: 0.578056
+  type: 'test'
+  ...
+# Subtest: R8 verifyReturn does not treat vnp_ResponseCode=00 as success when the signature is invalid
+ok 81 - R8 verifyReturn does not treat vnp_ResponseCode=00 as success when the signature is invalid
+  ---
+  duration_ms: 0.583644
+  type: 'test'
+  ...
+# Subtest: R8 verifyReturn ignores vnp_SecureHash and vnp_SecureHashType when signing
+ok 82 - R8 verifyReturn ignores vnp_SecureHash and vnp_SecureHashType when signing
+  ---
+  duration_ms: 0.651832
+  type: 'test'
+  ...
+# Subtest: R8 buildPaymentUrl refuses an empty or blank hashSecret
+ok 83 - R8 buildPaymentUrl refuses an empty or blank hashSecret
+  ---
+  duration_ms: 0.986051
+  type: 'test'
+  ...
+# Subtest: R8 verifyReturn returns false for an empty or missing hashSecret without throwing
+ok 84 - R8 verifyReturn returns false for an empty or missing hashSecret without throwing
+  ---
+  duration_ms: 0.470089
+  type: 'test'
+  ...
+# Subtest: R8 verifyReturn signs only vnp_ parameters
+ok 85 - R8 verifyReturn signs only vnp_ parameters
+  ---
+  duration_ms: 0.256193
+  type: 'test'
+  ...
+# Subtest: R8 verifyReturn rejects params that are not a plain object
+ok 86 - R8 verifyReturn rejects params that are not a plain object
+  ---
+  duration_ms: 0.242882
+  type: 'test'
+  ...
+# Subtest: R8 verifyReturn rejects any vnp_ value that is not a string
+ok 87 - R8 verifyReturn rejects any vnp_ value that is not a string
+  ---
+  duration_ms: 0.592635
+  type: 'test'
+  ...
+# Subtest: R8 buildPaymentUrl rejects missing or blank required inputs
+ok 88 - R8 buildPaymentUrl rejects missing or blank required inputs
+  ---
+  duration_ms: 1.2549
+  type: 'test'
+  ...
+# Subtest: R8 buildPaymentUrl rejects an invalid clock
+ok 89 - R8 buildPaymentUrl rejects an invalid clock
+  ---
+  duration_ms: 0.442701
+  type: 'test'
+  ...
+# Subtest: R8 buildPaymentUrl rejects an invalid expiry window
+ok 90 - R8 buildPaymentUrl rejects an invalid expiry window
+  ---
+  duration_ms: 0.377917
+  type: 'test'
+  ...
+# Subtest: R8 buildPaymentUrl rejects an amount whose x 100 value is not a safe integer
+ok 91 - R8 buildPaymentUrl rejects an amount whose x 100 value is not a safe integer
+  ---
+  duration_ms: 0.9656
+  type: 'test'
+  ...
+1..91
+# tests 207
+# suites 22
+# pass 207
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 419993.024399
 EXIT CODE: 0
-
