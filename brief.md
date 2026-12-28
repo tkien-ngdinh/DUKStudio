@@ -2245,3 +2245,29 @@ After approval, complete my part of STT 1 using the PA5 `final` commit as the ba
 
 Related AI-log entry: `A1-pa6-stt1`.
 Commit evidence: `ce62365` is the PA5 baseline. This preparation made no implementation commit.
+
+### B2-pa6-stt2 — Verify F2/F8/F11 on the real back end and add W2.3 test-weakening guard
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-28 ICT.
+Tool: Antigravity.
+Model: Gemini Helium (Medium) for planning; Gemini Helium (High) for execution.
+
+In the PA6 team tracker, STT 2 is Kiên’s verification of real-backend integration for authentication and roles (F2), staff jobs and preview uploads (F8), and Superadmin accounts and settings (F11), together with adding an automated check in CI and the pre-commit hook that blocks `.skip`, `.only`, and `todo` markers in `server/test/` (rubric criterion W2.3).
+
+**Prompt**
+
+Read `project-links.txt`, the project documents in the parent workspace, the linked tracking sheet, and the repository state to understand all PA6 requirements. Find my PA6 Task 2 (STT 2) and send a thorough plan for approval before making changes.
+
+After approval, decide the remaining implementation details according to the project conventions. Complete STT 2: audit and verify F2, F8, and F11 against the real Express API and PostgreSQL database (fixing any genuine bugs found), and add an automated guard in CI and the pre-commit hook to block `.skip`, `.only`, and `todo` markers in `server/test/`. Write the paired `brief.md` and `AI-LOG.md` entries following the `write-ai-evidence` procedure, include the uncommitted STT 1 branch (`kien/pa6-stt1`), open a pull request, and update the tracking sheet when finished.
+
+**Execution decisions**
+
+- Committed the existing STT 1 evidence (`brief.md` and `AI-LOG.md`) on `kien/pa6-stt1` as `4b6ffe3`, then branched `kien/pa6-task2-auth-staff-admin-w23` from it in a separate worktree so both tasks stay cleanly separated in one pull request.
+- Implemented the W2.3 guard as a single zero-dependency Node script (`tools/check-no-skipped-tests.mjs`) shared by `npm run test:guard`, `npm run check`, `.github/workflows/ci.yml`, and `.githooks/pre-commit`.
+- Left `HARNESS.md` updates for STT 7 (the dedicated W2/W3 evidence task) and kept `server/src/`, `client/src/`, `docs/api/`, seed data, and `server/test/` untouched because no defects were found in F2, F8, or F11.
+- Used a disposable local PostgreSQL 16 database for local verification and relied on GitHub Actions CI for Node 22 and PostgreSQL 17.
+- Kiên explicitly authorized committing, opening a pull request, and updating the PA6 tracking sheet upon completion.
+
+Related AI-log entry: `A2-pa6-stt2`.
+Commit evidence: `4b6ffe3` (STT 1 evidence) and `e437ad1` (W2.3 guard in script, `package.json`, CI, and pre-commit hook).
