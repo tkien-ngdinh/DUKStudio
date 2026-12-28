@@ -4209,3 +4209,34 @@ Checks:
 - Browser UI verification on the committed `client/dist/` bundle served at `http://127.0.0.1:4173` (proxying `/api` to `http://127.0.0.1:3001`): all 7 steps passed with no console or network errors — signed-out `/staff/jobs` redirected to `/login` with notice; signing in as `tuan` returned to `/staff/jobs` (`GS-1024`); updating status to `Đang làm` and uploading `sample-preview.png` (`prev-01`) persisted across full reload (`Đang làm`, `1 ảnh`); `tuan` visiting `/superadmin/settings` showed the `403` Forbidden view (`Bạn không có quyền mở trang này`); signing out redirected to `/login`; signing in as `superadmin`, creating `Admin Browser Check` (`admincheck@gradstudio.test`), and updating settings to `07:30 - 20:00` and `48` hours persisted across full reload (`Danh sách tài khoản (2)`, `07:30 - 20:00`, `48 giờ`); signing out redirected to `/login`.
 
 Evidence: Commits `4b6ffe3` (STT 1 evidence on `kien/pa6-stt1`) and `e437ad1` (W2.3 guard on `kien/pa6-task2-auth-staff-admin-w23`), plus the pull request to `main` and updated PA6 tracker row 4 (STT 2).
+
+### A3-pa6-stt2-review — 2026-12-29 — Close W2.3 guard bypasses from PR #63 review
+
+Date: 2026-12-29 ICT.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Antigravity.
+Model: Gemini Helium (High).
+
+Asked for: Evaluate Uyên’s review findings on PR #63, fix every valid issue, push the changes, and reply asking for follow-up review.
+
+Kept: Left `client/src/pages/LoginPage.jsx` unchanged (Uyên agreed `redirectTo` comes from router state, not the URL) and kept `server/src/`, `client/src/`, and `server/test/` untouched. Kept `A2-pa6-stt2` unchanged and appended this follow-up instead.
+
+Changed:
+
+- Fixed all five static bypasses reported by Uyên in `tools/check-no-skipped-tests.mjs` (commit `d3bd153`):
+  1. Added regex-literal lexing (including character classes `[...]`) so quotes or backticks inside `/.../` (e.g. `/'/`, `` /`/ ``, `/"/`) cannot start a fake string and hide later test markers.
+  2. Added bracket member detection (`test["skip"]`, `it['only']`, `describe["todo"]`, `suite[...]`, `t[...]`) using a comment-free view guarded against matching inside string literals.
+  3. Added quoted option key detection (`{ "skip": true }`, `{ 'todo': ... }`) using the same string-literal guard.
+  4. Added property-reference detection (`const later = test.skip`) and deduplicated it against `.skip(`.
+  5. Added shorthand option detection (`{ skip }`, `{ only }`, `{ todo }`) scoped to top-level object arguments of `test`/`it`/`describe`/`suite`/`t` calls so destructuring like `const { skip } = getFlags()` is ignored.
+- Updated `.github/workflows/ci.yml` (`Run test gate`) in `d3bd153` to tee `npm test` output to a temp file (removed via `trap`) and assert the real runner summary reports `tests >= 1`, `skipped 0`, `todo 0`, and `cancelled 0` (matching both TAP `#` and spec `ℹ` prefixes). Confirmed Node 22 CI run `52285962826` prints all four `#` lines.
+
+Rejected: Did not relax `only: "x"` or `skip: 1` from the static option check (Uyên’s non-blocking false-positive note), because `skip: "reason"` / `todo: "reason"` / truthy values genuinely disable or mark tests in `node:test`. Also noted explicitly that the guard does not catch edited or deleted assertions — the `AGENTS.md` rule to inspect `git diff -- server/test` remains essential for W2.3.
+
+Checks:
+
+- Local checks at `d3bd153`: `npm run test:guard` exit `0` (`33` repo test files clean), Prettier check on `tools/check-no-skipped-tests.mjs` exit `0`, `npm run format:check` exit `0`, `npm run lint` exit `0`.
+- Disposable red/green test files: all 8 forbidden cases (`test["skip"]`, `it['only']`, `{ "skip": true }`, `{ skip }`, `const later = test.skip`, and `.skip(`/`.only(`/`.todo(` after `/'/`, `` /`/ ``, `/"/`) exited `1` with single non-duplicate reports; clean file with comments, string literals, destructuring, `/['"`]/`, division `10 / 2`, and `{ skip: false, "todo": false }` exited `0`.
+- Earlier draft test run caught two issues fixed before committing: `.skip(` / `.skip` duplicate lines (deduplicated) and `{ skip: 1, only: 2, todo: 3 }` triggering the static option check (kept strict intentionally, see Rejected). Local bash `-c` quote test failed due to PowerShell quoting; CI run on PR #63 exercises the exact `ci.yml` bash step on Node 22 + PostgreSQL 17.
+
+Evidence: Review by `nguyenthanhhauyen` on [PR #63](https://github.com/tkien-ngdinh/DUKStudio/pull/63), fix commit `d3bd153`, and prior CI run `52285962826` confirming Node 22 TAP summary lines. Follow-up CI run pending push.
