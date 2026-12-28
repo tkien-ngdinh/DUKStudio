@@ -2219,3 +2219,29 @@ Commits and PR
 In a disposable clone with no remote, set `core.hooksPath` to `.githooks`, force-add dummy `PROD.ENV` and `SERVER.KEY`, and confirm `git commit` exits `1`. Run the script of the CI step `Check for tracked secret or env files` with a dummy env file tracked (exit `1`) and on the clean tree (exit `0`). Confirm the other `ci.yml` steps are unchanged and check the `HARNESS.md` rows against `a86914d` and `d8bd85c`.
 
 Related AI-log entry: `A21-pa5-task17`.
+
+## PA#6
+
+### B1-pa6-stt1 — Prepare Kiên’s build and workflow review
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-28 ICT.
+Tool: Codex.
+Model: GPT-6.2 Sol.
+
+In the PA6 team tracker, STT 1 is the shared preparation and build review. STT 2 is Kiên’s real-backend verification of sign-in and roles (F2), staff jobs and uploads (F8), Superadmin settings (F11), and the automated test-protection check (W2.3). The tracker requires all three members to complete STT 1 before STT 2 starts.
+
+**Prompt**
+
+Read `project-links.txt`, the project documents in the parent workspace, the linked team document and tracker, and the repository. Check the PA5 submission and the current PA6 rubric and self-assessment template on Classroom before planning. Identify my first two PA6 assignments. Send the plan for approval first. Include STT 2 only if it can start before all three members finish STT 1.
+
+After approval, complete my part of STT 1 using the PA5 `final` commit as the baseline. Prepare a rubric reading sheet, an F1–F11 review mapped to the applicable R1–R9 and S4/S5 checks, evidence for a primary and backup W1 case, and proposed demo roles for four signed-in windows. Identify gaps in the existing evidence and distinguish PA5 results from PA6 checks that still need to run. Update the STT 1 row to show my progress and what the team still needs to confirm.
+
+**Execution decisions**
+
+- Kiên initially asked to remove the meeting while his preparation was carried out. He later asked to restore the meeting requirement in the tracker and use Vietnamese for the sheet update.
+- Kiên asked for a CLI update. The previous `gsheets` command was unavailable in the current shell, and Kiên approved the Drive connector for the update.
+- Keep the team’s reading confirmations, evidence decisions and contribution shares open until the members agree. STT 2 remains pending.
+
+Related AI-log entry: `A1-pa6-stt1`.
+Commit evidence: `ce62365` is the PA5 baseline. This preparation made no implementation commit.

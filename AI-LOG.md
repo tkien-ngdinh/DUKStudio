@@ -4154,3 +4154,28 @@ Checks:
 - Note: `checks/ci-runs.png` stops at run `#59` (`6bbb26d`) and does not include PR #62's own runs (`#60`+).
 
 Evidence: Commit `157842e` (`checks/gates-final.txt`), PR #62 (`diep/pa5-task13b-final-checks`), and this `AI-LOG.md` commit.
+
+## PA#6
+
+### A1-pa6-stt1 — 2026-12-28 — Prepare Kiên’s PA6 build and workflow review
+
+Date: 2026-12-28 ICT.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: GPT-6.2 Sol.
+
+Asked for: Read the course and project sources, identify Kiên’s first two PA6 assignments, and plan before acting. After approval, prepare Kiên’s portion of the shared build and workflow review (tracker STT 1) and record the result in the sheet. See `brief.md`, `B1-pa6-stt1`.
+
+Kept: Used PA5 `final` at `ce62365` as the starting build and kept the feature owners and STT 2 dependency from the tracker. Used the earlier PA5 test, contract and Admin browser results as existing evidence. The team’s reading confirmations, case selection, role assignments and contribution shares remain pending.
+
+Changed:
+
+- Prepared an F1–F11 checklist with server-rule references and real-API reload checks. `client/src/pages/CustomerGalleryPage.jsx` can offer remaining checkout before the photographer job is complete, while the API applies the job requirement. `server/src/routes/reminders.js` exposes two email statuses, sent and pending. Recorded both findings as PA6 follow-up.
+- Proposed the PA3 sign-in recovery as the primary W1 case. The submitted PA3 brief contains Prompt 19. `636857b` is the handoff baseline, `185a8be` contains the first fix that failed the browser redirect check, and `697f42d` contains the correction recorded in PA3 AI-log Entry 19. The backup is the PA4 SMTP port range correction, `d234aae` to `15d35c6`, recorded in `A46-task22`. The exact follow-up prompt for the backup was not located. Proposed four-window demo drivers and identified STT 5’s manual end-to-end audit as the candidate for W4.3.
+- Updated the sheet through the Drive connector with Kiên’s approval after `gsheets` was unavailable in PowerShell. Initially removed the meeting at Kiên’s request, then restored the original meeting wording in `C3`, `F3` and `H3` at his direction. The evidence note in `F3` was initially in English. Kiên asked for Vietnamese, so the assistant translated the note and verified it in the sheet.
+
+Rejected: The November local rubric initially gave a conflicting build/oral split. The revised Classroom rubric and template confirmed 60 build points and 40 workflow points, so those superseded figures were excluded from the preparation. The PA5 smoke check was limited to the Admin sign-in and clash scenario and was not counted as a fresh PA6 end-to-end run.
+
+Checks: GitHub resolved `final` and `main` to `ce62365` during planning. `git merge-base --is-ancestor` confirmed both fixes are in the baseline, and `git diff --exit-code d234aae 15d35c6 -- server/test` confirmed the reminder test was unchanged between red and green. The PA5 verification recorded 207/207 server tests and 121/121 contract examples. This PA6 preparation ran no new application tests. Sheet readback confirmed the meeting wording, the Vietnamese note, `Đang feedback` for STT 1 and `Chờ STT: 1` for STT 2.
+
+Evidence: PA5 baseline `ce62365`, [PA5 CI run](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52103970128), submitted PA3 `brief.md` Prompt 19, this file’s PA3 Entry 19 and PA4 `A46-task22`, and the [PA6 tracker, rows 3–4](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=75049529&range=C3:J4). No implementation commit was created for STT 1.
