@@ -6,8 +6,9 @@
   "scripts": {
     "format:check": "prettier --check \"client/src/**/*.{js,jsx,css}\" \"client/vite.config.js\" \"server/{src,scripts,test}/**/*.js\" \"eslint.config.mjs\"",
     "lint": "eslint .",
+    "test:guard": "node tools/check-no-skipped-tests.mjs",
     "test": "npm --prefix server test",
-    "check": "npm run format:check && npm run lint && npm test"
+    "check": "npm run format:check && npm run lint && npm run test:guard && npm test"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

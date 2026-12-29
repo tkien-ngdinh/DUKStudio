@@ -2219,3 +2219,84 @@ Commits and PR
 In a disposable clone with no remote, set `core.hooksPath` to `.githooks`, force-add dummy `PROD.ENV` and `SERVER.KEY`, and confirm `git commit` exits `1`. Run the script of the CI step `Check for tracked secret or env files` with a dummy env file tracked (exit `1`) and on the clean tree (exit `0`). Confirm the other `ci.yml` steps are unchanged and check the `HARNESS.md` rows against `a86914d` and `d8bd85c`.
 
 Related AI-log entry: `A21-pa5-task17`.
+
+## PA#6
+
+### B1-pa6-stt1 — Prepare Kiên’s build and workflow review
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-28 ICT.
+Tool: Codex.
+Model: GPT-6.2 Sol.
+
+In the PA6 team tracker, STT 1 is the shared preparation and build review. STT 2 is Kiên’s real-backend verification of sign-in and roles (F2), staff jobs and uploads (F8), Superadmin settings (F11), and the automated test-protection check (W2.3). The tracker requires all three members to complete STT 1 before STT 2 starts.
+
+**Prompt**
+
+Read `project-links.txt`, the project documents in the parent workspace, the linked team document and tracker, and the repository. Check the PA5 submission and the current PA6 rubric and self-assessment template on Classroom before planning. Identify my first two PA6 assignments. Send the plan for approval first. Include STT 2 only if it can start before all three members finish STT 1.
+
+After approval, complete my part of STT 1 using the PA5 `final` commit as the baseline. Prepare a rubric reading sheet, an F1–F11 review mapped to the applicable R1–R9 and S4/S5 checks, evidence for a primary and backup W1 case, and proposed demo roles for four signed-in windows. Identify gaps in the existing evidence and distinguish PA5 results from PA6 checks that still need to run. Update the STT 1 row to show my progress and what the team still needs to confirm.
+
+**Execution decisions**
+
+- Kiên initially asked to remove the meeting while his preparation was carried out. He later asked to restore the meeting requirement in the tracker and use Vietnamese for the sheet update.
+- Kiên asked for a CLI update. The previous `gsheets` command was unavailable in the current shell, and Kiên approved the Drive connector for the update.
+- Keep the team’s reading confirmations, evidence decisions and contribution shares open until the members agree. STT 2 remains pending.
+
+Related AI-log entry: `A1-pa6-stt1`.
+Commit evidence: `ce62365` is the PA5 baseline. This preparation made no implementation commit.
+
+### B2-pa6-stt2 — Verify F2/F8/F11 on the real back end and add W2.3 test-weakening guard
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-28 ICT.
+Tool: Antigravity.
+Model: Gemini Helium (Medium) for planning; Gemini Helium (High) for execution.
+
+In the PA6 team tracker, STT 2 is Kiên’s verification of real-backend integration for authentication and roles (F2), staff jobs and preview uploads (F8), and Superadmin accounts and settings (F11), together with adding an automated check in CI and the pre-commit hook that blocks `.skip`, `.only`, and `todo` markers in `server/test/` (rubric criterion W2.3).
+
+**Prompt**
+
+Read `project-links.txt`, the project documents in the parent workspace, the linked tracking sheet, and the repository state to understand all PA6 requirements. Find my PA6 Task 2 (STT 2) and send a thorough plan for approval before making changes.
+
+After approval, decide the remaining implementation details according to the project conventions. Complete STT 2: audit and verify F2, F8, and F11 against the real Express API and PostgreSQL database (fixing any genuine bugs found), and add an automated guard in CI and the pre-commit hook to block `.skip`, `.only`, and `todo` markers in `server/test/`. Write the paired `brief.md` and `AI-LOG.md` entries following the `write-ai-evidence` procedure, include the uncommitted STT 1 branch (`kien/pa6-stt1`), open a pull request, and update the tracking sheet when finished.
+
+**Execution decisions**
+
+- Committed the existing STT 1 evidence (`brief.md` and `AI-LOG.md`) on `kien/pa6-stt1` as `4b6ffe3`, then branched `kien/pa6-task2-auth-staff-admin-w23` from it in a separate worktree so both tasks stay cleanly separated in one pull request.
+- Implemented the W2.3 guard as a single zero-dependency Node script (`tools/check-no-skipped-tests.mjs`) shared by `npm run test:guard`, `npm run check`, `.github/workflows/ci.yml`, and `.githooks/pre-commit`.
+- Left `HARNESS.md` updates for STT 7 (the dedicated W2/W3 evidence task) and kept `server/src/`, `client/src/`, `docs/api/`, seed data, and `server/test/` untouched because no defects were found in F2, F8, or F11.
+- Used a disposable local PostgreSQL 16 database for local verification and relied on GitHub Actions CI for Node 22 and PostgreSQL 17.
+- Kiên explicitly authorized committing, opening a pull request, and updating the PA6 tracking sheet upon completion.
+
+Related AI-log entry: `A2-pa6-stt2`.
+Commit evidence: `4b6ffe3` (STT 1 evidence) and `e437ad1` (W2.3 guard in script, `package.json`, CI, and pre-commit hook).
+
+### B3-pa6-stt2-review — Address PR #63 review feedback on the W2.3 test guard
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-29 ICT.
+Tool: Antigravity.
+Model: Gemini Helium (High).
+
+In the PA6 team tracker, STT 2 covers Kiên’s verification of F2, F8, and F11 and the automated test-protection check required by rubric criterion W2.3. Pull request #63 (`kien/pa6-task2-auth-staff-admin-w23`) received a non-blocking review from Nguyễn Thanh Hạ Uyên identifying five static bypasses in `tools/check-no-skipped-tests.mjs` and recommending a runtime summary check in GitHub Actions CI.
+
+**Prompt**
+
+Review Uyên’s feedback on PR #63 and fix every valid issue in the W2.3 guard and CI configuration. Push the fixes to `kien/pa6-task2-auth-staff-admin-w23` and reply on PR #63 explaining the changes and requesting follow-up review.
+
+**Execution decisions**
+
+- Fixed all five static bypasses in `tools/check-no-skipped-tests.mjs` (regex literals containing quotes or backticks, bracket access `test["skip"]`, quoted option keys `{ "skip": true }`, property references `const later = test.skip`, and shorthand options `{ skip }` inside test-runner calls) and deduplicated `.skip(` / `.skip` reports.
+- Added runtime assertions in `.github/workflows/ci.yml` (`Run test gate`) verifying `tests >= 1`, `skipped 0`, `todo 0`, and `cancelled 0` from the actual `node --test` summary (matching both TAP `#` and spec `ℹ` prefixes).
+- Kept the static option check strict on truthy/string values (`skip: "reason"`, `todo: "reason"`), left `client/src/pages/LoginPage.jsx` unchanged as agreed, and kept `server/src/`, `client/src/`, and `server/test/` untouched.
+- After Uyên confirmed both follow-up CI runs passed and requested the paired records, added this `B3-pa6-stt2-review` entry and appended a dated CI-outcome line under `A3-pa6-stt2-review` without rewriting the earlier entry.
+
+**Checking instructions**
+
+- Verify `npm run test:guard`, `npm run format:check`, `npm run lint`, and Prettier on `tools/check-no-skipped-tests.mjs` all exit `0`.
+- Verify disposable red/green test files catch all eight forbidden cases (exit `1`, no duplicate lines) and pass clean comments, strings, destructuring, `/['"`]/`, division `10 / 2`, and `{ skip: false, "todo": false }` (exit `0`).
+- Verify GitHub Actions CI passes both `test:guard` and the runtime `node --test` summary assertions on Node 22 and PostgreSQL 17.
+
+Related AI-log entry: `A3-pa6-stt2-review`.
+Commit evidence: `d3bd153` (W2.3 guard and CI summary fixes), `aecef10` (`A3-pa6-stt2-review` log), and green CI runs `52398746232` (push) and `52398751857` (PR #63).
