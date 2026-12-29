@@ -2495,3 +2495,64 @@ Done criteria and verification
 Compare `git diff ce62365..HEAD -- server/test docs/api client/src/components/Layout.jsx` (must be empty), review each focused commit via `git log --stat ce62365..HEAD`, confirm `format:check`, `lint`, Node 22 `npm test`, `contract-check.mjs`, client build, and live browser reload checks all pass.
 
 Pre-handoff checkpoint: `ce62365`. Planned AI-log entry: `A24-pa6-customer-integration`.
+
+### B23-pa6-pr65-review-fixes - Address Kiên's PR #65 review findings and sync with main
+
+Contributor: Duong Thi Bich Diep (24120247)
+Date: 2026-12-29 (ICT)
+Tool: Antigravity
+Model: Gemini Neon (High)
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PR #65 review | GitHub review `pullrequestreview-6541279802` by `@tkien-ngdinh` | `CHANGES_REQUESTED` review on PR #65 covering merge conflicts with `origin/main` (`8df9311`), W2.3 CI gap, and customer UI copy/state fixes |
+| W1 | PA#6 rubric | Follow-up prompt brief (`B23`) paired with `A25-pa6-pr65-review-fixes` without editing `B22` or `A24` |
+
+#### Prompt
+
+```text
+Address Kiên's (@tkien-ngdinh) CHANGES_REQUESTED review on PR #65 on branch diep/pa6-customer-integration without rebasing, amending, or force-pushing.
+
+Goals
+- Blocking #1: Merge origin/main (8df9311) forward to resolve conflicts in brief.md, AI-LOG.md, and client/dist/, preserving all entries from origin/main (B1-B5, A1-A5) and this branch (B22, A24) verbatim, and picking up PR #63 (W2.3 test:guard and CI test-summary assertion) and PR #64.
+- Blocking #2 (CustomerGalleryPage.jsx): Define isCancelled covering both "Đã hủy" and "Đã huỷ", use it in isSelectionLocked, branch the lock banner copy for cancelled bookings, and branch the empty preview state so cancelled bookings do not say the photographer is still processing photos.
+- Blocking #3 (CustomerBookingDetailPage.jsx): Exclude unappliedDeposit from isAwaitingDeposit and update the 30% deposit row <dt> label for cancelled (with and without unappliedDeposit), unappliedDeposit awaiting reschedule, awaiting deposit, and paid states.
+- Non-blocking #1 (CustomerBookingDetailPage.jsx): Check isCancelled before booking.unappliedDeposit in the bottom status/action block so a cancelled booking with an unapplied deposit shows the cancel reason and the refund-outside-system note instead of "liên hệ đổi giờ".
+- Non-blocking #2 (MyBookingsPage.jsx): Hide the pink "Thanh toán cọc 30%" CTA when b.unappliedDeposit is present.
+- Non-blocking #3 (PaymentResultPage.jsx): Keep payment.status === "pending" neutral instead of applying payment-result-card--failure.
+- Non-blocking #4 (HomePage.jsx, style.css): Add a short microcopy line under "Dịch vụ phối hợp thêm (Extras)" clarifying that extras are coordination notes and do not add to fixed package prices.
+- Skip Non-blocking #5 (duplicate formatDateVn in bookings.js and conversations.js) to keep the diff tight and avoid touching server/src.
+- Non-blocking #7: Preserve B22 and A24 untouched and record this follow-up in B23 (brief.md) and A25 (AI-LOG.md).
+
+Allowed files
+- brief.md (this commit)
+- client/src/pages/CustomerGalleryPage.jsx
+- client/src/pages/CustomerBookingDetailPage.jsx
+- client/src/pages/MyBookingsPage.jsx
+- client/src/pages/PaymentResultPage.jsx
+- client/src/pages/HomePage.jsx
+- client/src/styles/style.css
+- client/dist/ (separate build commit after client changes)
+- AI-LOG.md (single follow-up commit A25-pa6-pr65-review-fixes)
+
+Strict constraints
+- Do NOT rebase, amend, or force-push.
+- Do NOT edit docs/api/*, docs/pa1/*, server/db/schema.sql, server/scripts/seed.js, server/test/*, server/src/*, client/src/components/Layout.jsx, AuthContext.jsx, ProtectedRoute.jsx, api/client.js, .github/*, eslint.config.mjs, .prettierrc.json, package.json, or lockfiles.
+- Do NOT edit or delete any existing entry in brief.md or AI-LOG.md (git diff --numstat pa4 -- AI-LOG.md must show 0 deletions).
+- Do NOT commit or expose server/.env or real credentials.
+- Do NOT merge PR #65.
+
+Done criteria and verification
+- npm run format:check, npm run lint, and npm run test:guard exit 0.
+- Node 22 npm test passes (208/208, 0 failed/skipped/todo) against PostgreSQL 17 with APP_NOW=2026-10-23T14:00.
+- client/dist/ is rebuilt in its own commit and git diff origin/main..HEAD on protected paths is empty.
+- Push forward to origin/diep/pa6-customer-integration, confirm updated GitHub Actions gates CI passes (including W2.3 test:guard), and post one English reply summarizing outcomes on PR #65.
+```
+
+#### Checking instructions
+
+Inspect `git log --oneline 18774be..HEAD`, verify `git diff origin/main..HEAD -- docs/api docs/pa1 server/db/schema.sql server/scripts/seed.js server/test client/src/components/Layout.jsx client/src/context/AuthContext.jsx client/src/components/ProtectedRoute.jsx client/src/api/client.js .github eslint.config.mjs .prettierrc.json package.json` is empty, verify `git diff --numstat pa4 -- AI-LOG.md` has `0` deletions, and verify `format:check`, `lint`, `test:guard`, Node 22 `npm test`, and updated CI (`gates`) all pass.
+
+Merge commit: `18774be`. Planned AI-log entry: `A25-pa6-pr65-review-fixes`.
