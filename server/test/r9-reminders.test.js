@@ -443,4 +443,43 @@ describe("R9 appointment reminders (npm run reminders)", () => {
     assertReminderMail(working.messages[0]);
     assert.notEqual((await reminderRow()).sent_at, null);
   });
+
+  test("R9 rescheduling after the reminder was sent reminds the customer of the new date", async (t) => {
+    const { api, thao, linh } = await bookAndPayDeposit(t);
+    const smtp = await startSmtp(t);
+    const reschedule = (date, time) =>
+      api(thao)("/bookings/GS-1024", { method: "PATCH", body: { date, time } });
+    const emailStatus = async () => (await api(linh)("/reminders")).body.reminders[0].emailStatus;
+
+    const first = await runReminders({ smtpPort: smtp.port });
+    assert.equal(first.code, 0, first.stderr);
+    assert.equal(smtp.messages.length, 1, "setup: the reminder for 24/10 was sent");
+    const sentAt = (await reminderRow()).sent_at;
+
+    // A refused move and a move to the same time change nothing, so nothing is sent again.
+    assert.equal((await reschedule("2026-10-24", "09:00")).status, 409);
+    assert.equal((await reschedule("2026-10-24", "14:00")).status, 200);
+    assert.deepEqual((await reminderRow()).sent_at, sentAt, "an unchanged time stays sent");
+    assert.equal(await emailStatus(), "Đã gửi");
+
+    // Make-up on 26/10 starts at 09:00, so the new reminder is due on 25/10 at 09:00.
+    assert.equal((await reschedule("2026-10-26", "10:00")).status, 200);
+    assert.equal((await reminderRow()).due_at.toISOString(), "2026-10-25T02:00:00.000Z");
+    assert.equal(await emailStatus(), "Chờ gửi", "the new date has not been reminded yet");
+
+    const early = await runReminders({ appNow: "2026-10-25T08:59", smtpPort: smtp.port });
+    assert.equal(early.code, 0, early.stderr);
+    assert.equal(smtp.messages.length, 1, "nothing is sent before the new due time");
+
+    const due = await runReminders({ appNow: "2026-10-25T09:00", smtpPort: smtp.port });
+    assert.equal(due.code, 0, due.stderr);
+    assert.equal(smtp.messages.length, 2, "the new date gets its own reminder");
+    assert.match(smtp.messages[1].text, /26\/10\/2026/u, "the mail names the new date");
+    assert.match(smtp.messages[1].text, /09:00/u, "the mail names the new time");
+    assert.equal(await emailStatus(), "Đã gửi");
+
+    const again = await runReminders({ appNow: "2026-10-25T09:01", smtpPort: smtp.port });
+    assert.equal(again.code, 0, again.stderr);
+    assert.equal(smtp.messages.length, 2, "the new reminder is sent only once");
+  });
 });
