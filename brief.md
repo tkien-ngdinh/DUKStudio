@@ -2271,3 +2271,32 @@ After approval, decide the remaining implementation details according to the pro
 
 Related AI-log entry: `A2-pa6-stt2`.
 Commit evidence: `4b6ffe3` (STT 1 evidence) and `e437ad1` (W2.3 guard in script, `package.json`, CI, and pre-commit hook).
+
+### B3-pa6-stt2-review — Address PR #63 review feedback on the W2.3 test guard
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-29 ICT.
+Tool: Antigravity.
+Model: Gemini Helium (High).
+
+In the PA6 team tracker, STT 2 covers Kiên’s verification of F2, F8, and F11 and the automated test-protection check required by rubric criterion W2.3. Pull request #63 (`kien/pa6-task2-auth-staff-admin-w23`) received a non-blocking review from Nguyễn Thanh Hạ Uyên identifying five static bypasses in `tools/check-no-skipped-tests.mjs` and recommending a runtime summary check in GitHub Actions CI.
+
+**Prompt**
+
+Review Uyên’s feedback on PR #63 and fix every valid issue in the W2.3 guard and CI configuration. Push the fixes to `kien/pa6-task2-auth-staff-admin-w23` and reply on PR #63 explaining the changes and requesting follow-up review.
+
+**Execution decisions**
+
+- Fixed all five static bypasses in `tools/check-no-skipped-tests.mjs` (regex literals containing quotes or backticks, bracket access `test["skip"]`, quoted option keys `{ "skip": true }`, property references `const later = test.skip`, and shorthand options `{ skip }` inside test-runner calls) and deduplicated `.skip(` / `.skip` reports.
+- Added runtime assertions in `.github/workflows/ci.yml` (`Run test gate`) verifying `tests >= 1`, `skipped 0`, `todo 0`, and `cancelled 0` from the actual `node --test` summary (matching both TAP `#` and spec `ℹ` prefixes).
+- Kept the static option check strict on truthy/string values (`skip: "reason"`, `todo: "reason"`), left `client/src/pages/LoginPage.jsx` unchanged as agreed, and kept `server/src/`, `client/src/`, and `server/test/` untouched.
+- After Uyên confirmed both follow-up CI runs passed and requested the paired records, added this `B3-pa6-stt2-review` entry and appended a dated CI-outcome line under `A3-pa6-stt2-review` without rewriting the earlier entry.
+
+**Checking instructions**
+
+- Verify `npm run test:guard`, `npm run format:check`, `npm run lint`, and Prettier on `tools/check-no-skipped-tests.mjs` all exit `0`.
+- Verify disposable red/green test files catch all eight forbidden cases (exit `1`, no duplicate lines) and pass clean comments, strings, destructuring, `/['"`]/`, division `10 / 2`, and `{ skip: false, "todo": false }` (exit `0`).
+- Verify GitHub Actions CI passes both `test:guard` and the runtime `node --test` summary assertions on Node 22 and PostgreSQL 17.
+
+Related AI-log entry: `A3-pa6-stt2-review`.
+Commit evidence: `d3bd153` (W2.3 guard and CI summary fixes), `aecef10` (`A3-pa6-stt2-review` log), and green CI runs `52398746232` (push) and `52398751857` (PR #63).
