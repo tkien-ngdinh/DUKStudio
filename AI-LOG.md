@@ -4356,3 +4356,41 @@ Checks:
 - Pending / external notes: `validator.w3.org/nu/?out=json` returned HTTP `403 Forbidden` to automated POST (rendered DOM headings, landmarks, `aria-labelledby`, and `<label htmlFor>` were verified directly in browser); manual end-to-end VNPay sandbox payment + Mailpit R9 reminder click-through, `git push`, PR into `main`, GitHub Actions CI run, and Kiên's review are pending.
 
 Evidence: Branch `diep/pa6-customer-integration` from pre-handoff checkpoint `ce62365`; brief `B22-pa6-customer-integration` (`af5c3d6`); commits `1d2f6ae`, `fdc7b44`, `904d307`, `3eb0ef3`, `331e6c8`, `a08b626`, and this `AI-LOG.md` commit.
+
+### A25-pa6-pr65-review-fixes - 2026-12-29 - Address Kiên's PR #65 review findings and merge main
+
+Contributor: Dương Thị Bích Diệp (24120247)
+
+Tool: Antigravity
+
+Model: Gemini Neon (High)
+
+Asked for: After Kiên (`@tkien-ngdinh`) submitted a `CHANGES_REQUESTED` review on PR #65 (`pullrequestreview-6541279802`), I checked every Blocking and Non-blocking point against the code, `docs/api/`, `FRONTEND.md` §5, and the PA#6 rubric, then instructed the assistant to merge `origin/main` forward without rebasing or force-pushing, apply the confirmed customer UI fixes, rebuild `client/dist/`, pass the new W2.3 `test:guard` and Node 22 checks, and record this follow-up without touching `B22` or `A24`. See `brief.md`, `B23-pa6-pr65-review-fixes`.
+
+Kept: Left all protected paths (`docs/api/*`, `docs/pa1/*`, `server/db/schema.sql`, `server/scripts/seed.js`, `server/test/*`, `client/src/components/Layout.jsx`, `client/src/context/AuthContext.jsx`, `client/src/components/ProtectedRoute.jsx`, `client/src/api/client.js`, `.github/*`, `eslint.config.mjs`, `.prettierrc.json`, `package.json`, lockfiles), all `server/src/` files (deferring Non-blocking #5 duplicate `formatDateVn` to keep the diff tight), and all prior `brief.md` (`B1`–`B5`, `B22`) and `AI-LOG.md` (`A1`–`A5`, `A24`) entries untouched (`0` deletions since tag `pa4`). No rebase, amend, or force-push was performed.
+
+Changed (all review findings credited to Kiên, `@tkien-ngdinh`):
+- Merge `origin/main` (`8df9311`) into `diep/pa6-customer-integration` (`18774be`, Blocking #1): resolved merge conflicts in `brief.md`, `AI-LOG.md` (preserving `B1`–`B5`/`A1`–`A5` and `B22`/`A24` verbatim under a single `## PA#6` heading), and `client/dist/`, picking up PR #63 (`npm run test:guard` and CI test-summary assertion) and PR #64.
+- `brief.md` (`38beca6`): appended `B23-pa6-pr65-review-fixes` recording the review remediation scope, constraints, and verification criteria (W1.1, Non-blocking #7).
+- `client/src/pages/CustomerGalleryPage.jsx` (`8b00343`, Blocking #2): defined `isCancelled` covering `"Đã hủy"` and `"Đã huỷ"`, reused it in `isSelectionLocked`, branched the lock banner copy for cancelled bookings, and branched the empty-preview state so cancelled bookings no longer say the photographer is still processing photos.
+- `client/src/pages/CustomerBookingDetailPage.jsx` (`8b00343`, Blocking #3 & Non-blocking #1): excluded `unappliedDeposit` from `isAwaitingDeposit`, updated the 30% deposit row `<dt>` label for cancelled (with and without `unappliedDeposit`), `unappliedDeposit` awaiting reschedule, awaiting deposit, and paid states, and checked `isCancelled` before `booking.unappliedDeposit` in the bottom status block so cancelled bookings with an unapplied deposit display the cancel reason and the refund-outside-system note.
+- `client/src/pages/MyBookingsPage.jsx` (`8b00343`, Non-blocking #2): hid the pink `"Thanh toán cọc 30%"` CTA when `b.unappliedDeposit` is present, matching `docs/api/05-bookings.md`.
+- `client/src/pages/PaymentResultPage.jsx` (`8b00343`, Non-blocking #3): kept `payment.status === "pending"` neutral instead of applying `payment-result-card--failure`.
+- `client/src/pages/HomePage.jsx` & `client/src/styles/style.css` (`8b00343`, Non-blocking #4): added a one-line `.extras-note` clarifying that extras are consultation notes and do not add to fixed package prices.
+- `client/dist/` (`edd948e`): rebuilt the tracked production bundle via `npm --prefix client run build` (`3.16s`) so `vite preview` serves both PR #64's changes from `origin/main` and `8b00343`.
+
+Rejected / deferred:
+- Non-blocking #5 (extracting shared `formatDateVn` from `server/src/routes/bookings.js` and `conversations.js`): deferred intentionally to keep this follow-up diff strictly frontend-only and avoid touching `server/src/`.
+- Non-blocking #6 (`Layout.jsx` duplicate visitor `Đăng nhập` link and mobile header height): stays out of scope under Kiên's ownership (`AGENTS.md`), to be handled in his separate PR.
+
+Checks:
+- `npm run format:check`: exited `0` (`All matched files use Prettier code style!`).
+- `npm run lint`: exited `0`.
+- `npm run test:guard`: exited `0` (`Checked 33 test file(s): no .skip, .only, or .todo markers found.`).
+- Docker `node:22-slim` (`v22.24.0`) + `postgres:17` (`gradstudio_test`, `APP_NOW=2026-10-23T14:00`, `server/.env` excluded): `npm test` passed `208/208` (`22` suites, `0` fail, `0` cancelled, `0` skipped, `0` todo, `173.5s`).
+- `git diff origin/main..HEAD` on all protected paths: empty.
+- `git diff --numstat pa4 -- AI-LOG.md`: `0` deletions.
+- Live smoke check on rebuilt `http://localhost:4173/`: initial load and reload succeeded (`GET /api/catalog` `200`, `0` console errors); confirmed `.extras-note` and all 4 API extras pills rendered cleanly on desktop (`1280x800`) and mobile (`390x844`) with `0` horizontal overflow (visual check on `final_step_69.png`).
+- Pending / limitations: `vnu.jar` is not installed locally (and `validator.w3.org/nu/?out=json` returned HTTP `403` in the earlier pass), so local Nu validation was not run here. The cancelled/`unappliedDeposit`/`pending` UI branches were verified by code review against `docs/api/` and `FRONTEND.md` §5 rather than mutating the database to reproduce those states live in this follow-up. GitHub Actions CI (`gates` including W2.3 `test:guard`) on the pushed commits had not run when this entry was written; the run URL will be posted on PR #65.
+
+Evidence: [PR #65](https://github.com/tkien-ngdinh/DUKStudio/pull/65); merge commit `18774be`; brief `B23-pa6-pr65-review-fixes` (`38beca6`); commits `8b00343`, `edd948e`, and this `AI-LOG.md` commit.
