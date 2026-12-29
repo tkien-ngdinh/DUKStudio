@@ -4242,3 +4242,43 @@ Checks:
 Evidence: Review by `nguyenthanhhauyen` on [PR #63](https://github.com/tkien-ngdinh/DUKStudio/pull/63), fix commit `d3bd153`, and prior CI run `52285962826` confirming Node 22 TAP summary lines. Follow-up CI run pending push.
 
 - **Update (2026-12-29 ICT — follow-up CI green & paired brief):** Both GitHub Actions CI runs on `aecef10` (Node 22 + PostgreSQL 17) **passed**, exercising the updated `ci.yml` bash summary check: [push run `52398746232`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52398746232) and [PR #63 run `52398751857`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52398751857) — each printed `Checked 33 test file(s): no .skip, .only, or .todo markers found.` and `# tests 207`, `# suites 22`, `# pass 207`, `# fail 0`, `# cancelled 0`, `# skipped 0`, `# todo 0`. Added paired `brief.md` entry `B3-pa6-stt2-review` (note: this line and `B3-pa6-stt2-review` close Uyên’s follow-up documentation comment on PR #63).
+
+### A4-pa6-stt3 — 2026-12-29 — Verify and fix the Admin, payment and reminder features on the real back end
+
+Date: 2026-12-29 ICT.
+Contributor: Nguyen Thanh Ha Uyen (24120243).
+Tool: Claude Code (VS Code extension).
+Model: Claude Opus 5.6.
+
+Asked for: Verify F4, F5, F6, F10 and rules R1, R2, R4, R7, R8 and R9 on Express and PostgreSQL, in the browser and by direct API calls; report bugs before changing code; fix only the approved ones. See `brief.md`, `B4-pa6-stt3`.
+
+Kept: `docs/api/`, `server/db/schema.sql`, seeds, dependencies, lint rules, CI and every existing test. F4, F5, F6 and the booking, payment and cancellation routes worked and were left alone.
+
+Changed:
+
+- R9 after a reschedule: `db22e65` adds a failing test, `3f4b8bc` fixes it. After the reminder for 24/10 was sent and the booking moved to 26/10, the status stayed `Đã gửi` and no mail was sent for 26/10. `server/src/services/reminder.js` and `server/src/routes/reminders.js` now count a mail as sent only when `sent_at` is not earlier than the current `due_at`.
+- F10 payment notices: `602f2c8` changes `client/src/pages/admin/AdminBookingDetailPage.jsx`, and `9c2026c` rebuilds the tracked `client/dist`. Browser steps, before and after:
+  1. Pay the deposit of GS-1025 after GS-1024 has taken the same slot, then open `/admin/bookings/GS-1025`. Before: only `Chưa cọc`. After: `Đã nhận cọc 540.000đ nhưng lịch vừa bị trùng`, still there after a reload and gone once the booking moves to a free time.
+  2. Return a payment dated after its deadline for GS-1026, then open `/admin/bookings/GS-1026`. Before: nothing. After: `Đã nhận sau hạn: 207.000đ — hoàn tiền ngoài hệ thống`.
+- `8f7cace` records two known limitations in `BACKEND.md`, section 10: no "Gửi lỗi" reminder status, and `reconciliationPayments` missing from the API.
+
+Rejected:
+
+- Clearing `sent_at` in `PATCH /api/bookings/:id`, which was the assistant's first proposal. The existing R7 test (`sent reminder preservation`) failed because the send history was lost when a moved booking was cancelled. The code was changed, not the test, and the attempt was never committed.
+- The first draft of the Admin page change, which merged the `PATCH` answer over the old booking and would have kept showing the unapplied deposit after it was applied. Corrected before `602f2c8`.
+- Calling a self-signed return a real sandbox payment.
+
+The assistant got wrong: two commands printed `.env` values in the session output, although the prompt forbade it: `VNP_URL` (a search over `server/` that did not exclude `.env`) and `VNP_TMN_CODE` (a browser error message that contained the return URL). `VNP_HASH_SECRET`, `JWT_SECRET` and `DATABASE_URL` were not printed, and nothing was committed. Output was filtered afterwards.
+
+Checks:
+
+- Local, Node 22.24.0 and disposable PostgreSQL 17.12, `APP_NOW=2026-10-23T14:00`: format, lint and test guard pass. All 32 server test files pass, 208 of 208, run in four parallel groups with one database each. Before the changes: 207 of 207.
+- Browser, separate Chrome sessions for Admin and customer, `vite preview`: every requested F4, F5, F6, F10, R1, R2, R4, R7, R8 and R9 item passed after the fixes, with a reload after each change. The payment results there were signed by us.
+- R9 with Mailpit on `127.0.0.1:1025` only: one mail for the due reminder, none on the second run, none for the cancelled booking, one more for the new date.
+- CI on `9c2026c`, Node 22 and PostgreSQL 17, 208 of 208 passed: [push run `52450413568`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52450413568) and [PR run `52450423499`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52450423499).
+
+Pending: one cancelled and one successful payment by hand on the real VNPay sandbox. The checkout page of the sandbox was opened for GS-1024 and nothing was entered. The W3C Nu validator was not run on the changed page.
+
+Known gap: when a reminder was already sent and the booking moves to a time whose reminder is already overdue at that moment, no second mail is sent; the customer is told only by the chat message.
+
+Evidence: [PR #64](https://github.com/tkien-ngdinh/DUKStudio/pull/64) and the commits above.
