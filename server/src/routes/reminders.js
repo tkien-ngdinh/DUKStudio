@@ -20,7 +20,8 @@ function formatReminder(row) {
     title: `Nhắc lịch chụp ngày ${row.shoot_day}`,
     sendAt: row.due_at.toISOString().replace(".000Z", "Z"),
     channels: ["E-mail", "Trong ứng dụng"],
-    emailStatus: row.sent_at ? "Đã gửi" : "Chờ gửi",
+    // A mail sent before due_at was for the time before a reschedule, not for this one.
+    emailStatus: row.sent_at && row.sent_at >= row.due_at ? "Đã gửi" : "Chờ gửi",
   };
 }
 

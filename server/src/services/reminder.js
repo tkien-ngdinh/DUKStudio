@@ -13,6 +13,8 @@ async function reminderDueAt(client, shootDate, earliestTime) {
 }
 
 // Only a booked appointment is reminded; a cancelled or finished booking never is.
+// A mail sent before due_at was for an earlier appointment time (the booking was moved later),
+// so the current time still needs its own reminder.
 // FOR UPDATE SKIP LOCKED lets two concurrent runs each take a different reminder.
 const NEXT_DUE_REMINDER = `
   SELECT r.id,
@@ -25,7 +27,7 @@ const NEXT_DUE_REMINDER = `
   JOIN bookings b ON b.id = r.booking_id
   JOIN users u ON u.id = b.customer_id
   LEFT JOIN rooms rm ON rm.id = b.room_id
-  WHERE r.sent_at IS NULL
+  WHERE (r.sent_at IS NULL OR r.sent_at < r.due_at)
     AND r.due_at <= $1
     AND b.status = 'Đã đặt lịch'
     AND r.id <> ALL($2::int[])
