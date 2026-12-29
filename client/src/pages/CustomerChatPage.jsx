@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../api/client.js";
 import { EmptyState, ErrorState, LoadingState } from "../components/DataStates.jsx";
-import { formatDate } from "../utils/format.js";
+import { formatDate, formatDateTime } from "../utils/format.js";
 
 /**
  * Deduplicate concurrent GET requests across React 18 StrictMode double-mounts
@@ -29,32 +29,6 @@ function fetchGetOnce(path, force = false) {
 function formatVND(amount) {
   if (typeof amount !== "number") return "";
   return new Intl.NumberFormat("vi-VN").format(amount) + "đ";
-}
-
-/**
- * Format ISO timestamp to localized readable time
- */
-function formatTime(isoString) {
-  if (!isoString) return "";
-  try {
-    const d = new Date(isoString);
-    if (isNaN(d.getTime())) return isoString;
-    return (
-      d.toLocaleTimeString("vi-VN", {
-        timeZone: "Asia/Ho_Chi_Minh",
-        hour: "2-digit",
-        minute: "2-digit",
-      }) +
-      " · " +
-      d.toLocaleDateString("vi-VN", {
-        timeZone: "Asia/Ho_Chi_Minh",
-        day: "2-digit",
-        month: "2-digit",
-      })
-    );
-  } catch {
-    return isoString;
-  }
 }
 
 /** Convert internal room IDs in legacy/API proposal data into customer-facing names. */
@@ -912,7 +886,7 @@ export default function CustomerChatPage() {
                 <div className="chat-heading">
                   <h2 id="active-chat-heading">Cuộc trò chuyện · {activeConv.id}</h2>
                   <p>
-                    {activeConv.customerName} · Cập nhật: {formatTime(activeConv.lastMessageAt)}
+                    {activeConv.customerName} · Cập nhật: {formatDateTime(activeConv.lastMessageAt)}
                   </p>
                 </div>
                 <span className="chat-state">{activeConv.status}</span>
@@ -992,7 +966,7 @@ export default function CustomerChatPage() {
                         className={`message ${isCustomer ? "message--guest" : "message--duk"}`}
                       >
                         <p className="message-person">
-                          {m.senderName} · {formatTime(m.timestamp || m.sentAt)}
+                          {m.senderName} · {formatDateTime(m.timestamp || m.sentAt)}
                         </p>
                         <p>{m.text}</p>
 

@@ -280,6 +280,8 @@
   font-weight: 600;
   font-family: var(--font-chat);
   text-align: center;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .chat-messages {
   display: flex;
@@ -288,6 +290,13 @@
   padding: var(--space-3);
   background: var(--light-blue);
   font-family: var(--font-chat);
+}
+.inpage-chat .chat-header {
+  flex-wrap: wrap;
+}
+.inpage-chat .chat-messages {
+  max-height: 460px;
+  overflow-y: auto;
 }
 .chat-messages:last-child {
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
@@ -2272,6 +2281,7 @@
 
 /* Inquiry Form Card */
 .inquiry-form-card {
+  width: 100%;
   background: var(--white);
   border: 2px solid var(--border);
   border-radius: var(--round);
