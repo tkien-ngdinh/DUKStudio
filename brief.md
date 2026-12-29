@@ -2219,3 +2219,76 @@ Commits and PR
 In a disposable clone with no remote, set `core.hooksPath` to `.githooks`, force-add dummy `PROD.ENV` and `SERVER.KEY`, and confirm `git commit` exits `1`. Run the script of the CI step `Check for tracked secret or env files` with a dummy env file tracked (exit `1`) and on the clean tree (exit `0`). Confirm the other `ci.yml` steps are unchanged and check the `HARNESS.md` rows against `a86914d` and `d8bd85c`.
 
 Related AI-log entry: `A21-pa5-task17`.
+
+## PA#6
+
+### B22-pa6-customer-integration - Fix customer integration bugs and layout issues (F1, F3, F6, F7, F9)
+
+Contributor: Duong Thi Bich Diep (24120247)
+Date: 2026-12-29 (ICT)
+Tool: Antigravity
+Model: Gemini Neon (High)
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PA6 Customer Integration | PA#6 team tracker | Real back-end testing, bug fixes, and layout improvements for customer flows: F1, F3, F6 (customer), F7, F9 (with rules R2, R3, R4, R5, R6, R8, R9) |
+| W1 | PA#6 rubric | Full workflow evidence chain: checkpoint before handoff (`ce62365`), brief (`B22`), checks, review, and paired `AI-LOG.md` entry (`A24`) |
+
+#### Prompt
+
+```text
+Execute the approved PA#6 customer integration fix plan on branch diep/pa6-customer-integration created from clean main checkpoint ce62365.
+
+Goals
+- BE-1: Format dates as DD/MM/YYYY instead of YYYY-MM-DD in auto-generated Vietnamese chat messages in server/src/routes/conversations.js (proposeTime default text) and server/src/routes/bookings.js (reschedule system messages).
+- FE-1 (F7): Fix unreadable white-on-white payment method <select id="deposit-method"> text inside the blue booking summary card by applying className="booking-select", ensuring dark option text on white background, and keeping its label legible.
+- FE-2 (F1): Display catalog.extras on HomePage without requiring sign-in.
+- FE-3 (F7): Apply payment-result-card--failure styling on PaymentResultPage when payment.status !== "paid".
+- FE-4 (F3/F6): Replace local formatTime() (missing year) in CustomerChatPage with shared formatDateTime() (HH:MM DD/MM/YYYY) from client/src/utils/format.js.
+- FE-5 (F1): Display review dates with formatDate(rev.date) while preserving dateTime={rev.date}.
+- FE-6 (F7): Hide the "Thư viện ảnh" CTA on MyBookingsPage for cancelled bookings ("Đã hủy" / "Đã huỷ").
+- FE-7 (F9): Remove duplicated selectionError/selectionSuccess banners in CustomerGalleryPage and treat "Đã hủy" as selection-locked.
+- UI-1 (F3/F6): Constrain .inpage-chat .chat-messages height with vertical scrolling, prevent .chat-state pill wrapping on mobile, and align .inquiry-form-card width on desktop.
+- UI-2 (F9): Keep the 70% payment CTA button content-sized (align-self: flex-start), add gap/wrap to .gallery-photo-meta with compact preview label (title preserves preview id), widen desktop preview cards, and tighten mobile breadcrumb spacing.
+- UI-3 (F7): Add gap to .reminder-meta-item so labels do not stick to values, add balanced dividers in the 3-column price breakdown, and use auto-fit desktop booking grid so one booking balances the reminders section.
+- UI-4 (F7): Highlight .deposit-row and label "thanh toán bây giờ" only when awaiting 30% deposit, stack booking cost rows cleanly below 480px, and remove the duplicate bottom back link.
+- UI-6 (F1): Map raw sample photo category slugs to Vietnamese labels, balance single-package service grids with .packages--single, and prevent review stars from wrapping awkwardly.
+- UI-7 (F1/F7/F9): Replace internal course labels (< G7 >, < G9 · Khách hàng >) and assignment wording on HomePage sample photos with customer-facing Vietnamese text.
+
+Allowed files
+- brief.md (this commit)
+- server/src/routes/conversations.js
+- server/src/routes/bookings.js
+- client/src/pages/HomePage.jsx
+- client/src/pages/CustomerChatPage.jsx
+- client/src/pages/CustomerBookingDetailPage.jsx
+- client/src/pages/MyBookingsPage.jsx
+- client/src/pages/PaymentResultPage.jsx
+- client/src/pages/CustomerGalleryPage.jsx
+- client/src/styles/style.css
+- client/src/styles/customer-bookings.css
+- client/dist/ (separate build commit after client changes)
+
+Strict constraints
+- Do NOT edit docs/api/*, docs/pa1/*, server/db/schema.sql, server/scripts/seed.js, server/test/*, client/src/components/Layout.jsx (shared shell/G2 owned by Kiên; duplicate login button and mobile header height reported separately), AuthContext.jsx, ProtectedRoute.jsx, api/client.js, .github/*, eslint.config.mjs, .prettierrc.json, package.json, or lockfiles.
+- Do NOT change any API contract field or HTTP status (keep server-side 409 check on POST /api/payments/remaining for R6 when photographer job is incomplete).
+- Do NOT commit or expose server/.env or real credentials.
+- Make focused local English commits explaining why; do NOT push or merge without explicit review/authorization.
+- Use Mailpit only for R9 reminder testing; never hit a real SMTP server.
+
+Done criteria and verification
+- npm run format:check and npm run lint exit 0.
+- npm test passes 207/207 (0 failed/skipped/todo) on Node 22 + PostgreSQL 17 with APP_NOW=2026-10-23T14:00.
+- npm --prefix client run build succeeds and client/dist/ is rebuilt in its own commit.
+- node tools/contract-check.mjs passes with 0 FAIL on a freshly seeded database.
+- Live E2E reload matrix (F5) and desktop (1280x800) + mobile (390x844) layout checks pass for F1, F3, F6 customer, F7, and F9, including R2, R3, R4, R5, R6, R8, and R9 checks.
+- Stop after local commits and verification for human diff review (W1.4) before appending AI-LOG.md (A24-pa6-customer-integration, W1.5) and pushing.
+```
+
+#### Checking instructions
+
+Compare `git diff ce62365..HEAD -- server/test docs/api client/src/components/Layout.jsx` (must be empty), review each focused commit via `git log --stat ce62365..HEAD`, confirm `format:check`, `lint`, Node 22 `npm test`, `contract-check.mjs`, client build, and live browser reload checks all pass.
+
+Pre-handoff checkpoint: `ce62365`. Planned AI-log entry: `A24-pa6-customer-integration`.
