@@ -4284,3 +4284,38 @@ Known gap: when a reminder was already sent and the booking moves to a time whos
 Evidence: [PR #64](https://github.com/tkien-ngdinh/DUKStudio/pull/64) and the commits above.
 
 - **Update (2026-12-29 ICT — real sandbox payments done):** Uyên completed both payments by hand on the VNPay sandbox at `localhost:4173`, on the fixed code; the assistant then read the database and the API. The cancelled deposit of GS-1024 was recorded as `failed` at 12:22 and the booking still accepted a new checkout. The second deposit was recorded as `paid` at 12:25: GS-1024 is `Đã đặt lịch` / `Đã cọc 30%`, the slot is held for Mai, Tuấn and Phòng B, and there are two staff jobs and one reminder. This closes the first pending item above. The W3C Nu validator is still not run.
+
+### A5-pa6-stt3-review — 2026-12-29 — Address Diệp's review of PR #64
+
+Date: 2026-12-29 ICT.
+Contributor: Nguyen Thanh Ha Uyen (24120243).
+Tool: Claude Code (VS Code extension).
+Model: Claude Opus 5.6.
+
+Asked for: Check each point of Diệp's review of PR #64 (at `8068d92`) against the code and `docs/api/`, apply the correct ones without touching the server, and record the evidence. See `brief.md`, `B5-pa6-stt3-review`.
+
+Kept: `server/`, `docs/api/`, seeds, dependencies, CI, every test, the `latePayments` wording and the reminder logic. Earlier commits were not amended.
+
+Changed (all found by Diệp):
+
+- `3e5300a`: on the Admin booking page, a cancelled booking with an unapplied deposit no longer says `Đổi sang giờ trống để áp dụng cọc.`, which the API refuses with 409. It now says `Booking đã hủy — xử lý hoàn tiền ngoài hệ thống.` The received amount is shown in both states. `ec11856` rebuilds `client/dist`.
+- `c22f60b`: `BACKEND.md`, section 10, now has the R9 limitation with its exact condition. The PR description is corrected to match.
+
+Corrections to earlier entries:
+
+- `A4-pa6-stt3`, "Known gap", says no second mail is sent when the new reminder is "already overdue at that moment". That is wrong. No second mail is sent when the new `due_at` is at or before the previous `sent_at`. A mail sent at 13:00, followed by a move at 15:00 to a time with `due_at` 14:00, is sent again.
+- `B4-pa6-stt3`, "Commit evidence", omits `8f7cace` (two known limitations in `BACKEND.md`).
+- `49bce76`, `db403dd` and `8068d92` have no commit body. They stay as they are, because history is not rewritten; the follow-up commits have one.
+
+Rejected: nothing. Every review point matched the code.
+
+Checks, on Node 22.24.0 and a disposable PostgreSQL 17 database:
+
+- Browser, `vite preview`, with a `paid_unapplied` deposit created through the API. Both VNPay returns were self-signed, so this is a simulation and not a real sandbox payment. Before the fix, the cancelled booking still showed the reschedule text, also after a reload. After the fix, the text was correct before cancelling, after cancelling and after a reload of each.
+- R9 condition: `sent_at` was set by hand in the disposable database and GS-1024 was moved through the API. With the new `due_at` one hour after `sent_at`, `GET /api/reminders` gave `Chờ gửi`; with it equal or one hour before, `Đã gửi`. No e-mail was sent in this check.
+- W3C Nu validator, `vnu.jar` 26.12.22 run locally on the rendered page HTML, open and cancelled, before and after the fix: no errors or warnings. No button, link, field, heading or region on the page lacks an accessible name. This closes the validator item left pending in `A4-pa6-stt3`.
+- `format:check`, `lint` and `test:guard` pass. All 32 server test files pass, 208 of 208, run in four parallel groups with one database each. `git diff 8068d92..HEAD -- server` is empty.
+
+Pending: CI on the pushed follow-up commits had not run when this entry was written; the result is on the PR.
+
+Evidence: [PR #64](https://github.com/tkien-ngdinh/DUKStudio/pull/64) and the commits above.
