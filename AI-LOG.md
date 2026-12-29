@@ -4282,3 +4282,5 @@ Pending: one cancelled and one successful payment by hand on the real VNPay sand
 Known gap: when a reminder was already sent and the booking moves to a time whose reminder is already overdue at that moment, no second mail is sent; the customer is told only by the chat message.
 
 Evidence: [PR #64](https://github.com/tkien-ngdinh/DUKStudio/pull/64) and the commits above.
+
+- **Update (2026-12-29 ICT — real sandbox payments done):** Uyên completed both payments by hand on the VNPay sandbox at `localhost:4173`, on the fixed code; the assistant then read the database and the API. The cancelled deposit of GS-1024 was recorded as `failed` at 12:22 and the booking still accepted a new checkout. The second deposit was recorded as `paid` at 12:25: GS-1024 is `Đã đặt lịch` / `Đã cọc 30%`, the slot is held for Mai, Tuấn and Phòng B, and there are two staff jobs and one reminder. This closes the first pending item above. The W3C Nu validator is still not run.
