@@ -58,15 +58,19 @@ export default function AdminBookingDetailPage() {
     };
   }, [load]);
 
-  // PATCH answers the whole booking; POST …/final-link only the changed fields (05-bookings.md)
+  // PATCH answers the whole booking; POST …/final-link only the changed fields (05-bookings.md).
+  // unappliedDeposit is left out once the deposit is applied, so the old value must not survive.
   const handleUpdated = useCallback((partial) => {
     setState((prev) =>
-      prev.booking ? { ...prev, booking: { ...prev.booking, ...partial } } : prev,
+      prev.booking
+        ? { ...prev, booking: { ...prev.booking, unappliedDeposit: undefined, ...partial } }
+        : prev,
     );
   }, []);
 
   const { phase, booking: b, error } = state;
   const extras = Array.isArray(b?.extras) ? b.extras : [];
+  const latePayments = Array.isArray(b?.latePayments) ? b.latePayments : [];
 
   return (
     <div className="page-main">
@@ -117,6 +121,21 @@ export default function AdminBookingDetailPage() {
                   "Chưa có"
                 )}
               </Fact>
+              {b.unappliedDeposit && (
+                <Fact label="Cọc chưa áp dụng">
+                  Đã nhận cọc {formatMoney(b.unappliedDeposit.amount)} nhưng lịch vừa bị trùng. Đổi
+                  sang giờ trống để áp dụng cọc.
+                </Fact>
+              )}
+              {latePayments.length > 0 && (
+                <Fact label="Thanh toán trễ hạn">
+                  {latePayments.map((p) => (
+                    <p key={p.transactionId}>
+                      Đã nhận sau hạn: {formatMoney(p.amount)} — hoàn tiền ngoài hệ thống
+                    </p>
+                  ))}
+                </Fact>
+              )}
               {b.status === "Đã hủy" && b.cancelReason && (
                 <Fact label="Lý do hủy">{b.cancelReason}</Fact>
               )}
