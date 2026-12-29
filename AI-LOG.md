@@ -4434,3 +4434,34 @@ Other checks:
 - Pending: CI on the pushed doc-only commits (`B24`/`A26`) had not run when this entry was written; the updated run URLs will be linked in the PR #65 description and reply comment.
 
 Evidence: [PR #65](https://github.com/tkien-ngdinh/DUKStudio/pull/65); brief `B24-pa6-stt4-live-evidence` (`422bc3e`); this `AI-LOG.md` commit.
+
+### A27-pa6-stt5-manual-e2e - 2026-12-29 - Manual E2E test (F1-F11), R9 Mailpit check, and demo freeze
+
+Date: 2026-12-29 ICT.
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: none.
+Model: none.
+
+Asked for: Run the full F1-F11 main flow by hand on `main` (`bbd7a8c`) from a clean seeded database, check that port `4173` matches `VNP_RETURN_URL`, test R9 reminders with Mailpit and `APP_NOW`, confirm local checks and GitHub Actions CI are green, and freeze the demo build (tracker STT 5, W2.1, W4.3).
+
+Why I did not use AI: This is our final manual sign-off before the demo. I ran every step myself in a real browser to verify VNPay redirects, `localStorage` session persistence, Mailpit delivery, page reloads (`F5`), and real user edge cases that unit tests and AI checks can miss.
+
+Kept: Kept all PA#2-PA#5 entries and earlier PA#6 entries untouched. Kept all source code, contracts, seeds, tests, and `client/dist/` frozen at `bbd7a8c`.
+
+Changed: Added this manual test entry (`A27-pa6-stt5-manual-e2e`) under `## PA#6` in `AI-LOG.md` only. (All E2E browser checks, VNPay/Mailpit runs, and local gate runs were executed manually without AI; Antigravity only assisted with polishing the English wording and committing/pushing this log entry on `diep/pa6-stt5-demo-freeze`.)
+
+Rejected: Did not fix minor UX or cross-screen edge cases found during this test so the demo SHA stays frozen and no contract or test breaks. Listed them clearly under known limitations instead.
+
+Checks:
+
+- Setup and port check: Reset PostgreSQL 17 with `npm --prefix server run seed`, started Express on `http://localhost:3001`, rebuilt `client/dist/`, and served it with `npx vite preview` on `http://localhost:4173`. Confirmed `VNP_RETURN_URL=http://localhost:4173/thanh-toan/ket-qua` matches the preview origin, so login sessions in `localStorage` (`dukstudio_auth_session`) stayed intact after VNPay redirects. Note for demo: do not sign in to two different roles in two tabs of the same browser profile on port `4173`, because shared `localStorage` overwrites the token and causes `403` errors; use four separate browser profiles/windows instead.
+- F1, F2 and S4: Public catalog loads without login; login, logout, role protection (`ProtectedRoute`), `401` invalid-login handling, and `404` unknown routes all worked.
+- F3 to F10 (`GS-1024`, Basic package, `22/12/2026`, `Phòng A`): Sent inquiry on `c-linh-06`, created `GS-1024` through Admin UI, paid 30% deposit via VNPay sandbox back to port `4173` (`Đã đặt lịch` kept after `F5`), uploaded previews as `tuan`, selected photos, paid the remaining 70% (`Đã thanh toán đủ`), and tested Admin cancellation (`Đã hủy`, reason `"Không phù hợp nữa"`).
+- F3 to F10 (`GS-1025`, Portrait package, `31/12/2026`, photographer `Khoa`): Sent a new booking inquiry after `c-linh-06` already had a booking, which created a new thread (`c-3ed4e3d7-0a79-4022-8c52-1eb3761a59af`). Uploaded previews (`prev-33` to `prev-36`), selected photos, paid 70%, attached the final link, and clicked `Nhận ảnh` -> `Hoàn thành` (kept after `F5`).
+- F11: Signed in as `superadmin`, created a new Admin account (`24_0247 Dương Thị Bích Diệp`), confirmed it can sign in and manage the shared studio conversations and bookings, and checked settings reload persistence.
+- R9 reminders with Mailpit: Started local Mailpit (`127.0.0.1:1025`, Web UI `http://localhost:8025`) and ran `npm run reminders` with `APP_NOW` past the due time. First run sent `1` email to `linh@gradstudio.test` and `/my-bookings` updated to `Đã gửi` after `F5`. Second run sent `0` emails (no duplicate).
+- Local gates and CI: Ran `npm run format:check`, `npm run lint`, `npm run test:guard`, and `npm test` locally — all passed with `208/208` tests (`0` failed, `0` skipped, `0` todo, `0` cancelled). GitHub Actions CI on `main` (`bbd7a8c`) is 100% green on Node 22 + PostgreSQL 17.
+- Done: All F1-F11 flows and R1-R9 / S4 / S5 rules work through real Express + PostgreSQL APIs, survive reloads, match port `4173` / `VNP_RETURN_URL`, and pass `208/208` tests.
+- Not done / known limitations: Same items from `BACKEND.md` section 10 (manual `npm run reminders` with no scheduler, no `"Gửi lỗi"` status, no second email if rescheduled `due_at <= previous sent_at`, `reconciliationPayments` not shown in Admin UI, and gallery 70% button relies on server `409` instead of pre-disabling). Also noted from manual testing: the chat inquiry form still lets users tick `Trang điểm` on packages without make-up (server still blocks make-up staff/jobs and keeps package price); `/staff/jobs` clears the uploaded file list on `F5` (only `previewsCount` persists); staff can still change a job back from `Hoàn thành` to `Đang làm` or upload previews after 70% payment (customer selection stays locked by R5), and make-up jobs still show the upload form; customer cancel reason has no `"Lý do hủy:"` label on `/bookings/:id` and is not shown on `/my-bookings`; changing `reminderHoursBefore` only affects new or rescheduled bookings.
+
+Evidence: Frozen `main` build `bbd7a8c`, [CI run 52512828728](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52512828728), and this `AI-LOG.md` commit.
