@@ -4154,3 +4154,42 @@ Checks:
 - Note: `checks/ci-runs.png` stops at run `#59` (`6bbb26d`) and does not include PR #62's own runs (`#60`+).
 
 Evidence: Commit `157842e` (`checks/gates-final.txt`), PR #62 (`diep/pa5-task13b-final-checks`), and this `AI-LOG.md` commit.
+
+## PA#6
+
+### A24-pa6-customer-integration - 2026-12-29 - Fix customer integration bugs and layout issues (F1, F3, F6, F7, F9)
+
+Contributor: Dương Thị Bích Diệp (24120247)
+
+Tool: Antigravity
+
+Model: Gemini Neon (High)
+
+Asked for: After reviewing the PA#6 rubric and testing the real back-end customer flows (F1, F3, F6 customer, F7, F9), I identified concrete bugs and usability issues—including unreadable white-on-white text in the deposit `<select id="deposit-method">` dropdown, live-testing the 70% remaining-payment button against photographer job status (R6), flagging awkward layouts across the customer screens, and deciding to audit the back end before the front end—and instructed the assistant to fix the confirmed issues while strictly respecting `docs/api/`, the PA#6 rubric, and `AGENTS.md` ownership rules.
+
+Kept: Left all protected paths (`docs/api/*`, `docs/pa1/*`, `server/db/schema.sql`, `server/scripts/seed.js`, `server/test/*`, `client/src/components/Layout.jsx`, `client/src/context/AuthContext.jsx`, `client/src/components/ProtectedRoute.jsx`, `client/src/api/client.js`, `.github/*`, `eslint.config.mjs`, `.prettierrc.json`, `package.json`, lockfiles) and all earlier `AI-LOG.md` entries untouched (`0` deletions since tag `pa4`). Kept `main` at `ce62365` as the pre-handoff checkpoint (W1.2).
+
+Changed:
+- `brief.md` (`af5c3d6`): added `## PA#6` / `B22-pa6-customer-integration` recording the goal, allowed files, constraints, and verification criteria before code changes (W1.1).
+- `server/src/routes/conversations.js` & `server/src/routes/bookings.js` (`1d2f6ae`, BE-1): formatted dates as `DD/MM/YYYY` via `formatDateVn` in auto-generated Vietnamese proposal and reschedule chat messages without altering API fields or contracts.
+- `client/src/pages/HomePage.jsx` & `client/src/styles/style.css` (`fdc7b44`, F1: FE-2, FE-5, UI-6, UI-7): rendered `catalog.extras` pills without sign-in, formatted review dates with `formatDate(rev.date)` (preserving `dateTime`), mapped sample photo category slugs to Vietnamese labels, replaced internal assignment wording, balanced single-package grids (`.packages--single`), and kept `.review-rating` single-line.
+- `client/src/pages/CustomerChatPage.jsx` & `client/src/styles/style.css` (`904d307`, F3/F6: FE-4, UI-1): replaced local `formatTime()` (missing year) with shared `formatDateTime()` (`HH:MM DD/MM/YYYY`), constrained `.inpage-chat .chat-messages` height (`max-height: 460px; overflow-y: auto`) so the composer stays reachable, added `white-space: nowrap; flex-shrink: 0` on `.chat-state` with `.inpage-chat .chat-header { flex-wrap: wrap }` for 390px mobile, and set `.inquiry-form-card { width: 100% }`.
+- `client/src/pages/CustomerBookingDetailPage.jsx`, `client/src/pages/MyBookingsPage.jsx`, `client/src/pages/PaymentResultPage.jsx`, `client/src/styles/customer-bookings.css`, & `client/src/styles/style.css` (`3eb0ef3`, F7: FE-1, FE-3, FE-6, UI-3, UI-4, UI-7): applied `booking-select` with dark option text on `#deposit-method` and readable white label inside `.booking-summary`, added `payment-result-card--failure` on non-paid results, hid the gallery CTA for cancelled bookings, added `gap: 0.35rem` to `.reminder-meta-item`, balanced 3-column finance dividers and desktop `auto-fit` booking grid, highlighted `.deposit-row` only while awaiting deposit, stacked cost rows below `480px`, removed the duplicate bottom back link, and replaced internal `< G7 >` eyebrows.
+- `client/src/pages/CustomerGalleryPage.jsx` & `client/src/styles/customer-bookings.css` (`331e6c8`, F9: FE-7, UI-2, UI-7): removed duplicated selection status banners, locked selection for `"Đã hủy"`, made the 70% payment CTA content-sized (`.gallery-remaining-btn { align-self: flex-start }`), refined preview footer spacing/wrapping with concise `Ảnh #N` labels (`title` preserves `photo.id`), widened desktop preview cards, tightened mobile breadcrumb gap, and replaced `< G9 · Khách hàng >`.
+- `client/dist/` (`a08b626`): rebuilt the tracked production bundle via `npm --prefix client run build` so `vite preview` serves the updated build cleanly.
+
+Rejected:
+- Modifying `docs/api/05-bookings.md` and `GET /api/bookings/:id` to add `jobCompleted`, after I confirmed live that `POST /api/payments/remaining` already enforces R6 server-side (`409 Conflict` when photographer job is not `Hoàn thành`, `200 OK` once `Hoàn thành`) and the UI displays the server error clearly.
+- Editing `client/src/components/Layout.jsx` (duplicate visitor `Đăng nhập` link and 4-row mobile header) to respect task ownership in `AGENTS.md` (shared shell/G2 owned by Kiên; noted for handoff).
+- Adding `retouchNotes` to `GET /api/bookings/:id`, keeping strict `05-bookings.md` / `contract-check.mjs` compliance.
+
+Checks:
+- `npm run format:check` and `npm run lint`: exited `0`.
+- Docker `node:22-slim` (`v22.24.0`) + `postgres:17` (`gradstudio_test`, `APP_NOW=2026-10-23T14:00`, `server/.env` excluded): `npm test` passed `207/207` (`0` failed, `0` cancelled, `0` skipped, `0` todo, `215.3s`).
+- `npm --prefix client run build`: passed (`2.52s`).
+- `node tools/contract-check.mjs --base http://localhost:3001 --repo DUKStudio`: standalone fresh-seed runs for stateful files passed `05-bookings.md` (`17/17`, `0 FAIL`), `06-payments.md` (`17/17`, `0 FAIL`), and `09-gallery.md` (`11/11`, `0 FAIL`); combined run on one seed passed `97/121` solely due to cross-file proposal ID drift after `03-chat.md` (combined coverage: `121/121`, `31/31` endpoints, `0 FAIL`).
+- Live E2E, F5 reload, and layout re-audit on `http://localhost:4173` (`1280x800` & `390x844`): verified `0` console errors and `0` horizontal overflow across F1, F3, F6 customer (BE-1 auto text `ngày 24/10/2026`, decline `prop-01`, R2 `409`, accept `prop-02`, create `GS-1024`), F7 (readable `#deposit-method` confirmed visually on the live preview, balanced booking/finance layout, R3 pricing, R8 bad-signature `400`, S4 `403`), and F9 (empty preview state, content-sized disabled 70% button, R5 `[]`/31-ID `400` and `customer2` `403`, R6 `409` before prerequisites).
+- `git diff ce62365..HEAD` on all protected paths: empty. `git status --short`: clean.
+- Pending / external notes: `validator.w3.org/nu/?out=json` returned HTTP `403 Forbidden` to automated POST (rendered DOM headings, landmarks, `aria-labelledby`, and `<label htmlFor>` were verified directly in browser); manual end-to-end VNPay sandbox payment + Mailpit R9 reminder click-through, `git push`, PR into `main`, GitHub Actions CI run, and Kiên's review are pending.
+
+Evidence: Branch `diep/pa6-customer-integration` from pre-handoff checkpoint `ce62365`; brief `B22-pa6-customer-integration` (`af5c3d6`); commits `1d2f6ae`, `fdc7b44`, `904d307`, `3eb0ef3`, `331e6c8`, `a08b626`, and this `AI-LOG.md` commit.
