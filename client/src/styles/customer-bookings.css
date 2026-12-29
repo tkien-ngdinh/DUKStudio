@@ -124,6 +124,16 @@
   width: 100%;
 }
 
+.booking-select option {
+  background-color: var(--white);
+  color: var(--ink);
+}
+
+.booking-summary .booking-field-group label {
+  color: var(--white);
+  font-weight: 700;
+}
+
 .badge-group {
   display: flex;
   flex-wrap: wrap;
@@ -307,6 +317,7 @@
 .reminder-meta-item {
   display: inline-flex;
   align-items: center;
+  gap: 0.35rem;
   min-height: 44px;
 }
 
@@ -850,6 +861,11 @@
     align-items: flex-start;
   }
 
+  .customer-booking-finance-item + .customer-booking-finance-item {
+    border-left: 1px dashed var(--divider);
+    padding-left: var(--space-2);
+  }
+
   .customer-booking-finance-item.highlight {
     padding-top: 0;
     border-top: 0;
@@ -876,7 +892,7 @@
 
 @media (min-width: 1280px) {
   .customer-bookings-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
   }
 
   .gallery-grid {

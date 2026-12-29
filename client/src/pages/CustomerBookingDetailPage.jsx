@@ -85,6 +85,7 @@ export default function CustomerBookingDetailPage() {
 
   const { phase, booking, notFound, message } = bookingState;
   const activeDeposit = getActivePayment(booking, "deposit");
+  const isAwaitingDeposit = booking?.status === "Chờ cọc 30%";
 
   const handleInitiateDeposit = async (event) => {
     event.preventDefault();
@@ -119,7 +120,7 @@ export default function CustomerBookingDetailPage() {
       </nav>
 
       <div className="page-heading">
-        <p className="eyebrow">&lt; G7 &gt;</p>
+        <p className="eyebrow">&lt; Chi tiết lịch chụp &gt;</p>
         <h1>Chi tiết booking {id}</h1>
         <p className="page-subtitle">
           Xem thông tin gói chụp, lịch hẹn đã thống nhất, bảng chi phí và thực hiện thanh toán cọc
@@ -195,8 +196,14 @@ export default function CustomerBookingDetailPage() {
                   <dt>Giá gói trọn gói</dt>
                   <dd>{formatMoney(booking.price?.total)}</dd>
                 </div>
-                <div className="deposit-row">
-                  <dt>Cọc 30% · thanh toán bây giờ</dt>
+                <div className={isAwaitingDeposit ? "deposit-row" : undefined}>
+                  <dt>
+                    {isAwaitingDeposit
+                      ? "Cọc 30% · thanh toán bây giờ"
+                      : booking.status === "Đã hủy"
+                        ? "Cọc 30%"
+                        : "Cọc 30% · đã thanh toán"}
+                  </dt>
                   <dd>{formatMoney(booking.price?.deposit)}</dd>
                 </div>
                 <div>
@@ -236,6 +243,7 @@ export default function CustomerBookingDetailPage() {
                         <label htmlFor="deposit-method">Phương thức thanh toán</label>
                         <select
                           id="deposit-method"
+                          className="booking-select"
                           value={paymentMethod}
                           disabled={depositSubmitting}
                           onChange={(event) => setPaymentMethod(event.target.value)}
@@ -344,12 +352,6 @@ export default function CustomerBookingDetailPage() {
                 Thành phố Thủ Đức, Thành phố Hồ Chí Minh
               </address>
             </section>
-
-            <div className="booking-return">
-              <Link to="/my-bookings" className="blue-cta">
-                ← Quay về Lịch chụp của tôi
-              </Link>
-            </div>
           </div>
         </div>
       )}

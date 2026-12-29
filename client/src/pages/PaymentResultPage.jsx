@@ -34,7 +34,7 @@ function PaymentOutcome({ result }) {
 
   return (
     <section
-      className={`payment-result-card${payment.status === "paid" ? " payment-result-card--success" : ""}`}
+      className={`payment-result-card ${payment.status === "paid" ? "payment-result-card--success" : "payment-result-card--failure"}`}
       aria-live="polite"
     >
       <h2>{title}</h2>

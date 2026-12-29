@@ -1341,6 +1341,17 @@
   font-weight: 800;
 }
 
+@media (max-width: 480px) {
+  .booking-costs > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .booking-costs dd {
+    text-align: left;
+  }
+}
+
 /* Cảnh báo giữ lịch & Nút thanh toán */
 .booking-hold-warning {
   margin: var(--space-3) 0 0;
