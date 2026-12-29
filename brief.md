@@ -2368,3 +2368,59 @@ Evidence and PR
 
 Related AI-log entry: `A4-pa6-stt3`.
 Commit evidence: `db22e65` (failing R9 test), `3f4b8bc` (R9 fix), `602f2c8` (Admin booking page), `9c2026c` (rebuilt `client/dist`).
+
+### B5-pa6-stt3-review — Address Diệp's review of PR #64
+
+Contributor: Nguyen Thanh Ha Uyen (24120243).
+Date: 2026-12-29 ICT.
+Tool: Claude Code (VS Code extension).
+Model: Claude Opus 5.6.
+
+**Prompt**
+
+Address Diệp's review of PR #64 (PA#6 STT 3, review at 8068d92) on branch uyen/pa6-task3-admin-payments.
+
+Read the full review with gh first. Verify each point against the code and docs/api/ before changing anything. If a point is wrong, do not apply it; tell me why.
+
+Setup
+- Work in a separate worktree on the existing branch, and verify that git user.name and user.email are mine.
+- Merge origin/main only if the PR conflicts. No amend, rebase or force-push.
+
+Changes
+1. client/src/pages/admin/AdminBookingDetailPage.jsx: always show that the unapplied deposit was received, but show "Đổi sang giờ trống để áp dụng cọc." only when the booking is not "Đã hủy". For a cancelled booking, say "Booking đã hủy — xử lý hoàn tiền ngoài hệ thống." Leave the latePayments wording as is.
+2. BACKEND.md section 10: add the R9 reschedule limitation with its exact condition: no second e-mail is sent when the new due_at is at or before the previous sent_at. Do not change the reminder logic.
+3. Rebuild client/dist in its own commit.
+4. PR description: correct the R9 condition and align the limitations with BACKEND.md section 10.
+
+Do not change server/src, docs/api/, schema.sql, seeds, dependencies or any test. Stop and ask me if a point seems to need that.
+
+Checks
+- On a disposable database, reproduce a paid_unapplied deposit through the API. Check the Admin booking page in the browser before and after cancelling, with a reload each time. Never reset the database in my server/.env. State clearly if the VNPay return was self-signed.
+- Run the W3C Nu validator locally on the rendered Admin booking page.
+- Run format:check, lint, test:guard and npm test. Confirm these follow-up commits change nothing in server/test.
+- Report anything not run as pending.
+
+Evidence
+- Append a follow-up prompt entry to brief.md and a paired entry to AI-LOG.md under ## PA#6. Use the next free IDs, also checking the ones used in PR #65. Do not edit existing entries; correct the R9 wording and mention the omitted commit 8f7cace in the new ones.
+- Changed and Rejected must match real commits. Credit Diệp's review for the findings, and do not invent a rejection.
+- Use separate commits for the UI fix, dist, BACKEND.md, brief.md and AI-LOG.md, each with a short English body explaining why.
+
+You may commit, push this branch, edit the PR description and post one English reply to Diệp's review listing each point, its outcome and its commit. Do not merge and do not edit the tracker. When CI finishes, give me the run link and a short summary.
+
+**Execution decisions**
+
+- All four review points were checked against the code and `docs/api/` first, and all four were correct.
+- `origin/main` was not merged: GitHub reported PR #64 as mergeable, without conflicts.
+- PR #65 uses `A24-pa6-customer-integration` and `B22-pa6-customer-integration`, so the next free IDs on this branch are `A5` and `B5`.
+- The two VNPay returns in the browser check were signed by us with the sandbox secret. They are simulated, not real sandbox payments.
+
+**Checking instructions**
+
+- Open `/admin/bookings/:id` for a booking with an unapplied deposit, cancel it and reload. The received amount stays visible, and the text changes from moving the booking to the refund outside the system.
+- `git diff 8068d92..HEAD -- server docs/api` is empty.
+- `npm run format:check`, `npm run lint`, `npm run test:guard` and `npm test` exit `0`.
+
+Correction to `B4-pa6-stt3`: its commit evidence omits `8f7cace`, which recorded the first two PA6 limitations in `BACKEND.md`, section 10.
+
+Related AI-log entry: `A5-pa6-stt3-review`.
+Commit evidence: `3e5300a` (Admin booking page), `ec11856` (rebuilt `client/dist`), `c22f60b` (`BACKEND.md`).
