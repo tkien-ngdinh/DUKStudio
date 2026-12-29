@@ -39,21 +39,32 @@ if [ "$blocked_found" -ne 0 ]; then
   exit 1
 fi
 
-# Collect staged files covered by the shared formatter and linter gates.
+# Collect staged files covered by the shared formatter, linter, and test-guard gates.
 format_count=0
 lint_count=0
+test_guard_count=0
 format_list="$tmp_dir/format.txt"
 lint_list="$tmp_dir/lint.txt"
+test_guard_list="$tmp_dir/test-guard.txt"
 : > "$format_list"
 : > "$lint_list"
+: > "$test_guard_list"
 
 while IFS= read -r path; do
   case "$path" in
-    client/src/*.js|client/src/*.jsx|client/vite.config.js|server/src/*.js|server/scripts/*.js|server/test/*.js|eslint.config.mjs)
+    client/src/*.js|client/src/*.jsx|client/vite.config.js|server/src/*.js|server/scripts/*.js|eslint.config.mjs)
       printf '%s\n' "$path" >> "$format_list"
       format_count=$((format_count + 1))
       printf '%s\n' "$path" >> "$lint_list"
       lint_count=$((lint_count + 1))
+      ;;
+    server/test/*.js)
+      printf '%s\n' "$path" >> "$format_list"
+      format_count=$((format_count + 1))
+      printf '%s\n' "$path" >> "$lint_list"
+      lint_count=$((lint_count + 1))
+      printf '%s\n' "$path" >> "$test_guard_list"
+      test_guard_count=$((test_guard_count + 1))
       ;;
     client/src/*.css)
       printf '%s\n' "$path" >> "$format_list"
@@ -62,7 +73,7 @@ while IFS= read -r path; do
   esac
 done < "$staged_list"
 
-if [ "$format_count" -eq 0 ] && [ "$lint_count" -eq 0 ]; then
+if [ "$format_count" -eq 0 ] && [ "$lint_count" -eq 0 ] && [ "$test_guard_count" -eq 0 ]; then
   exit 0
 fi
 
@@ -105,4 +116,26 @@ done < "$lint_list"
 if [ "$lint_failed" -ne 0 ]; then
   echo "pre-commit: staged file(s) failed ESLint check." >&2
   exit 1
+fi
+
+if [ "$test_guard_count" -ne 0 ]; then
+  guard_script="$repo_root/tools/check-no-skipped-tests.mjs"
+  if ! command -v node > /dev/null 2>&1 || [ ! -f "$guard_script" ]; then
+    echo "pre-commit: missing node or tools/check-no-skipped-tests.mjs for test-guard check." >&2
+    exit 1
+  fi
+  test_guard_failed=0
+  while IFS= read -r path; do
+    if ! (cd "$tmp_dir/index" && node "$guard_script" "$path") > /dev/null 2>&1; then
+      if [ "$test_guard_failed" -eq 0 ]; then
+        echo "pre-commit: staged server test file(s) failed skipped/focused test guard:" >&2
+        test_guard_failed=1
+      fi
+      (cd "$tmp_dir/index" && node "$guard_script" "$path") >&2 || true
+    fi
+  done < "$test_guard_list"
+  if [ "$test_guard_failed" -ne 0 ]; then
+    echo "Remove .skip, .only, or todo markers before committing." >&2
+    exit 1
+  fi
 fi

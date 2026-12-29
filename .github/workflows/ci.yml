@@ -84,5 +84,17 @@ jobs:
       - name: Run linter gate
         run: npm run lint
 
+      - name: Check for skipped or focused tests
+        run: npm run test:guard
+
       - name: Run test gate
-        run: npm test
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_log="$(mktemp)"
+          trap 'rm -f "$test_log"' EXIT
+          npm test | tee "$test_log"
+          grep -Eq '^(#|ℹ) tests [1-9][0-9]*$' "$test_log"
+          grep -Eq '^(#|ℹ) skipped 0$' "$test_log"
+          grep -Eq '^(#|ℹ) todo 0$' "$test_log"
+          grep -Eq '^(#|ℹ) cancelled 0$' "$test_log"

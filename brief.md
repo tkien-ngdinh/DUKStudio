@@ -2222,6 +2222,209 @@ Related AI-log entry: `A21-pa5-task17`.
 
 ## PA#6
 
+### B1-pa6-stt1 — Prepare Kiên’s build and workflow review
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-28 ICT.
+Tool: Codex.
+Model: GPT-6.2 Sol.
+
+In the PA6 team tracker, STT 1 is the shared preparation and build review. STT 2 is Kiên’s real-backend verification of sign-in and roles (F2), staff jobs and uploads (F8), Superadmin settings (F11), and the automated test-protection check (W2.3). The tracker requires all three members to complete STT 1 before STT 2 starts.
+
+**Prompt**
+
+Read `project-links.txt`, the project documents in the parent workspace, the linked team document and tracker, and the repository. Check the PA5 submission and the current PA6 rubric and self-assessment template on Classroom before planning. Identify my first two PA6 assignments. Send the plan for approval first. Include STT 2 only if it can start before all three members finish STT 1.
+
+After approval, complete my part of STT 1 using the PA5 `final` commit as the baseline. Prepare a rubric reading sheet, an F1–F11 review mapped to the applicable R1–R9 and S4/S5 checks, evidence for a primary and backup W1 case, and proposed demo roles for four signed-in windows. Identify gaps in the existing evidence and distinguish PA5 results from PA6 checks that still need to run. Update the STT 1 row to show my progress and what the team still needs to confirm.
+
+**Execution decisions**
+
+- Kiên initially asked to remove the meeting while his preparation was carried out. He later asked to restore the meeting requirement in the tracker and use Vietnamese for the sheet update.
+- Kiên asked for a CLI update. The previous `gsheets` command was unavailable in the current shell, and Kiên approved the Drive connector for the update.
+- Keep the team’s reading confirmations, evidence decisions and contribution shares open until the members agree. STT 2 remains pending.
+
+Related AI-log entry: `A1-pa6-stt1`.
+Commit evidence: `ce62365` is the PA5 baseline. This preparation made no implementation commit.
+
+### B2-pa6-stt2 — Verify F2/F8/F11 on the real back end and add W2.3 test-weakening guard
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-28 ICT.
+Tool: Antigravity.
+Model: Gemini Helium (Medium) for planning; Gemini Helium (High) for execution.
+
+In the PA6 team tracker, STT 2 is Kiên’s verification of real-backend integration for authentication and roles (F2), staff jobs and preview uploads (F8), and Superadmin accounts and settings (F11), together with adding an automated check in CI and the pre-commit hook that blocks `.skip`, `.only`, and `todo` markers in `server/test/` (rubric criterion W2.3).
+
+**Prompt**
+
+Read `project-links.txt`, the project documents in the parent workspace, the linked tracking sheet, and the repository state to understand all PA6 requirements. Find my PA6 Task 2 (STT 2) and send a thorough plan for approval before making changes.
+
+After approval, decide the remaining implementation details according to the project conventions. Complete STT 2: audit and verify F2, F8, and F11 against the real Express API and PostgreSQL database (fixing any genuine bugs found), and add an automated guard in CI and the pre-commit hook to block `.skip`, `.only`, and `todo` markers in `server/test/`. Write the paired `brief.md` and `AI-LOG.md` entries following the `write-ai-evidence` procedure, include the uncommitted STT 1 branch (`kien/pa6-stt1`), open a pull request, and update the tracking sheet when finished.
+
+**Execution decisions**
+
+- Committed the existing STT 1 evidence (`brief.md` and `AI-LOG.md`) on `kien/pa6-stt1` as `4b6ffe3`, then branched `kien/pa6-task2-auth-staff-admin-w23` from it in a separate worktree so both tasks stay cleanly separated in one pull request.
+- Implemented the W2.3 guard as a single zero-dependency Node script (`tools/check-no-skipped-tests.mjs`) shared by `npm run test:guard`, `npm run check`, `.github/workflows/ci.yml`, and `.githooks/pre-commit`.
+- Left `HARNESS.md` updates for STT 7 (the dedicated W2/W3 evidence task) and kept `server/src/`, `client/src/`, `docs/api/`, seed data, and `server/test/` untouched because no defects were found in F2, F8, or F11.
+- Used a disposable local PostgreSQL 16 database for local verification and relied on GitHub Actions CI for Node 22 and PostgreSQL 17.
+- Kiên explicitly authorized committing, opening a pull request, and updating the PA6 tracking sheet upon completion.
+
+Related AI-log entry: `A2-pa6-stt2`.
+Commit evidence: `4b6ffe3` (STT 1 evidence) and `e437ad1` (W2.3 guard in script, `package.json`, CI, and pre-commit hook).
+
+### B3-pa6-stt2-review — Address PR #63 review feedback on the W2.3 test guard
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-29 ICT.
+Tool: Antigravity.
+Model: Gemini Helium (High).
+
+In the PA6 team tracker, STT 2 covers Kiên’s verification of F2, F8, and F11 and the automated test-protection check required by rubric criterion W2.3. Pull request #63 (`kien/pa6-task2-auth-staff-admin-w23`) received a non-blocking review from Nguyễn Thanh Hạ Uyên identifying five static bypasses in `tools/check-no-skipped-tests.mjs` and recommending a runtime summary check in GitHub Actions CI.
+
+**Prompt**
+
+Review Uyên’s feedback on PR #63 and fix every valid issue in the W2.3 guard and CI configuration. Push the fixes to `kien/pa6-task2-auth-staff-admin-w23` and reply on PR #63 explaining the changes and requesting follow-up review.
+
+**Execution decisions**
+
+- Fixed all five static bypasses in `tools/check-no-skipped-tests.mjs` (regex literals containing quotes or backticks, bracket access `test["skip"]`, quoted option keys `{ "skip": true }`, property references `const later = test.skip`, and shorthand options `{ skip }` inside test-runner calls) and deduplicated `.skip(` / `.skip` reports.
+- Added runtime assertions in `.github/workflows/ci.yml` (`Run test gate`) verifying `tests >= 1`, `skipped 0`, `todo 0`, and `cancelled 0` from the actual `node --test` summary (matching both TAP `#` and spec `ℹ` prefixes).
+- Kept the static option check strict on truthy/string values (`skip: "reason"`, `todo: "reason"`), left `client/src/pages/LoginPage.jsx` unchanged as agreed, and kept `server/src/`, `client/src/`, and `server/test/` untouched.
+- After Uyên confirmed both follow-up CI runs passed and requested the paired records, added this `B3-pa6-stt2-review` entry and appended a dated CI-outcome line under `A3-pa6-stt2-review` without rewriting the earlier entry.
+
+**Checking instructions**
+
+- Verify `npm run test:guard`, `npm run format:check`, `npm run lint`, and Prettier on `tools/check-no-skipped-tests.mjs` all exit `0`.
+- Verify disposable red/green test files catch all eight forbidden cases (exit `1`, no duplicate lines) and pass clean comments, strings, destructuring, `/['"`]/`, division `10 / 2`, and `{ skip: false, "todo": false }` (exit `0`).
+- Verify GitHub Actions CI passes both `test:guard` and the runtime `node --test` summary assertions on Node 22 and PostgreSQL 17.
+
+Related AI-log entry: `A3-pa6-stt2-review`.
+Commit evidence: `d3bd153` (W2.3 guard and CI summary fixes), `aecef10` (`A3-pa6-stt2-review` log), and green CI runs `52398746232` (push) and `52398751857` (PR #63).
+
+### B4-pa6-stt3 — Verify and fix the Admin, payment and reminder features on the real back end
+
+Contributor: Nguyen Thanh Ha Uyen (24120243).
+Date: 2026-12-29 ICT.
+Tool: Claude Code (VS Code extension).
+Model: Claude Opus 5.6.
+
+In the PA6 team tracker, STT 3 is Uyên's verification of F4, F5, F6, F10 and rules R1, R2, R4, R7, R8 and R9 against Express and PostgreSQL. The prompt asks for this entry to be `B3-pa6-stt3`; PR #63 already used `B3`, so the next free ID is used, as the prompt allows.
+
+**Prompt**
+
+Carry out PA#6 STT 3 from the team tracker: verify, and fix where genuinely broken, the Admin, payment and reminder features on the real back end (Express + PostgreSQL, not the mock).
+
+Goal
+F4, F5, F6 (Admin side) and F10 each reach the rubric's "Full" level: they work through the real API, in the Admin's own signed-in window, and the data survives a reload. Rules R1, R2, R4, R7, R8 and R9 are enforced by the API, not only by the screen.
+
+Setup
+- Read AGENTS.md, BACKEND.md, FRONTEND.md sections 5 and 7, and docs/api/03 to 07.
+- brief.md has an uncommitted local change that is not part of this task. Show it to me and do not commit, discard or overwrite it. Work in a separate git worktree.
+- Branch uyen/pa6-task3-admin-payments from the latest origin/main. Check whether PR #63 is merged; if it is still open, do not copy its changes, and tell me.
+- Verify that git user.name and user.email are mine.
+- Use new disposable PostgreSQL 17 databases, one for npm test and one for the live run. Never reset the database my server/.env points to. Never print or commit .env values.
+- Set APP_NOW=2026-10-23T14:00. Build the client and serve it with vite preview on port 4173, matching VNP_RETURN_URL.
+
+Check in the browser and by direct API calls, reloading after every change
+1. F4: the list shows all four statuses (Chưa trả lời, Đang tư vấn, Đã chốt lịch, Hoàn thành); open a conversation, reply, and the reply persists.
+2. F5/R1: 09:00 on 2026-10-24 clashes, names Mai and 08:00-12:00, and suggests a free time in words; also check a photographer clash, a room clash and a time outside opening hours. Propose a free time in the chat.
+3. F6/R2: Tạo booking is disabled with a visible reason when there is no proposal, a pending one or a declined one. A direct POST /api/bookings in those states returns 409. After the customer agrees, the booking is created once, linked to the conversation, in Chờ cọc 30%.
+4. R4/R8: a failed or cancelled payment keeps Chờ cọc 30% and shows a message; a successful one gives Đã đặt lịch and holds the slot. A tampered amount or signature is refused, and a repeated return is applied once. If the slot was taken in the meantime, the booking stays Chờ cọc 30% and says why.
+5. F10/R7: the payment status is shown; rescheduling into a clash is refused with the reason and keeps the old slot; rescheduling to a free time works; cancelling frees the slot and removes unsent reminders; the final link is saved and is refused when added too early.
+6. R9: with Mailpit on 127.0.0.1:1025 only, npm run reminders sends a due reminder once, a second run sends nothing, a cancelled booking gets none, and GET /api/reminders shows the matching e-mail status. Confirm SMTP_HOST is local before running it.
+
+For the real VNPay sandbox, prepare the booking and stop at the payment page. I will complete one cancelled and one successful payment myself. Do not report a self-signed return as a real sandbox payment.
+
+If you find a bug
+- Report the reproduction, the cause and the proposed fix, then wait for my approval before changing code.
+- After approval, commit a failing test first, then the fix in a separate commit. For a client-only bug, record the browser steps before and after instead.
+- Only touch files the bug needs. Do not edit or weaken existing tests, seeds, lint rules or CI. Do not change docs/api/, server/db/schema.sql or dependencies without asking me.
+- Do not invent a bug or refactor working code. If a feature works, say so and leave it.
+- Report bugs in F1, F2, F3, F7, F8, F9 or F11 to me instead of fixing them; they belong to Kiên or Diệp.
+
+Done when
+- Every item above has an observed result: pass, fixed (with commit), or known limitation.
+- npm run format:check, npm run lint and npm test pass, and git diff origin/main -- server/test shows no weakened test.
+- Remaining limitations are listed for slide 3 and "What does not work yet". Assess at least the missing "Gửi lỗi" reminder status.
+- Anything not run is reported as pending, never as passed.
+
+Evidence and PR
+- Under ## PA#6, add this prompt to brief.md (B3-pa6-stt3) and a paired entry to AI-LOG.md (A4-pa6-stt3), in separate commits, with concrete Changed and Rejected lines that match real commit SHAs. If an ID is already taken, use the next free one. Do not edit earlier entries.
+- Contributor: Nguyen Thanh Ha Uyen (24120243).
+- You may commit, push this branch and open a PR into main. Do not merge it and do not edit the tracker.
+- When CI finishes, give me the run link, a table of results per feature and rule, and a short Vietnamese note I can paste into the tracker.
+
+**Execution decisions**
+
+- Uyên approved fixing three bugs (Admin cannot see an unapplied deposit, Admin cannot see a late payment, no new reminder after a reminded booking moves) and recording two known limitations (`reconciliationPayments`, the "Gửi lỗi" status). `main` was pulled after PR #63 was merged and before any code changed.
+- `brief.md` had no uncommitted change when the task started: the file matched `origin/main` and the stash was empty.
+- The payment results used in the scripted checks were signed by us with the sandbox secret. They are reported as simulated, not as real sandbox payments.
+
+**Checking instructions**
+
+- `npm run format:check`, `npm run lint`, `npm run test:guard` and `npm test` exit `0`.
+- `git diff origin/main -- server/test` shows one added test and no changed or removed line.
+- On the Admin booking page, a deposit whose slot was taken and a payment received after its deadline are both visible after a reload.
+
+Related AI-log entry: `A4-pa6-stt3`.
+Commit evidence: `db22e65` (failing R9 test), `3f4b8bc` (R9 fix), `602f2c8` (Admin booking page), `9c2026c` (rebuilt `client/dist`).
+
+### B5-pa6-stt3-review — Address Diệp's review of PR #64
+
+Contributor: Nguyen Thanh Ha Uyen (24120243).
+Date: 2026-12-29 ICT.
+Tool: Claude Code (VS Code extension).
+Model: Claude Opus 5.6.
+
+**Prompt**
+
+Address Diệp's review of PR #64 (PA#6 STT 3, review at 8068d92) on branch uyen/pa6-task3-admin-payments.
+
+Read the full review with gh first. Verify each point against the code and docs/api/ before changing anything. If a point is wrong, do not apply it; tell me why.
+
+Setup
+- Work in a separate worktree on the existing branch, and verify that git user.name and user.email are mine.
+- Merge origin/main only if the PR conflicts. No amend, rebase or force-push.
+
+Changes
+1. client/src/pages/admin/AdminBookingDetailPage.jsx: always show that the unapplied deposit was received, but show "Đổi sang giờ trống để áp dụng cọc." only when the booking is not "Đã hủy". For a cancelled booking, say "Booking đã hủy — xử lý hoàn tiền ngoài hệ thống." Leave the latePayments wording as is.
+2. BACKEND.md section 10: add the R9 reschedule limitation with its exact condition: no second e-mail is sent when the new due_at is at or before the previous sent_at. Do not change the reminder logic.
+3. Rebuild client/dist in its own commit.
+4. PR description: correct the R9 condition and align the limitations with BACKEND.md section 10.
+
+Do not change server/src, docs/api/, schema.sql, seeds, dependencies or any test. Stop and ask me if a point seems to need that.
+
+Checks
+- On a disposable database, reproduce a paid_unapplied deposit through the API. Check the Admin booking page in the browser before and after cancelling, with a reload each time. Never reset the database in my server/.env. State clearly if the VNPay return was self-signed.
+- Run the W3C Nu validator locally on the rendered Admin booking page.
+- Run format:check, lint, test:guard and npm test. Confirm these follow-up commits change nothing in server/test.
+- Report anything not run as pending.
+
+Evidence
+- Append a follow-up prompt entry to brief.md and a paired entry to AI-LOG.md under ## PA#6. Use the next free IDs, also checking the ones used in PR #65. Do not edit existing entries; correct the R9 wording and mention the omitted commit 8f7cace in the new ones.
+- Changed and Rejected must match real commits. Credit Diệp's review for the findings, and do not invent a rejection.
+- Use separate commits for the UI fix, dist, BACKEND.md, brief.md and AI-LOG.md, each with a short English body explaining why.
+
+You may commit, push this branch, edit the PR description and post one English reply to Diệp's review listing each point, its outcome and its commit. Do not merge and do not edit the tracker. When CI finishes, give me the run link and a short summary.
+
+**Execution decisions**
+
+- All four review points were checked against the code and `docs/api/` first, and all four were correct.
+- `origin/main` was not merged: GitHub reported PR #64 as mergeable, without conflicts.
+- PR #65 uses `A24-pa6-customer-integration` and `B22-pa6-customer-integration`, so the next free IDs on this branch are `A5` and `B5`.
+- The two VNPay returns in the browser check were signed by us with the sandbox secret. They are simulated, not real sandbox payments.
+
+**Checking instructions**
+
+- Open `/admin/bookings/:id` for a booking with an unapplied deposit, cancel it and reload. The received amount stays visible, and the text changes from moving the booking to the refund outside the system.
+- `git diff 8068d92..HEAD -- server docs/api` is empty.
+- `npm run format:check`, `npm run lint`, `npm run test:guard` and `npm test` exit `0`.
+
+Correction to `B4-pa6-stt3`: its commit evidence omits `8f7cace`, which recorded the first two PA6 limitations in `BACKEND.md`, section 10.
+
+Related AI-log entry: `A5-pa6-stt3-review`.
+Commit evidence: `3e5300a` (Admin booking page), `ec11856` (rebuilt `client/dist`), `c22f60b` (`BACKEND.md`).
+
 ### B22-pa6-customer-integration - Fix customer integration bugs and layout issues (F1, F3, F6, F7, F9)
 
 Contributor: Duong Thi Bich Diep (24120247)

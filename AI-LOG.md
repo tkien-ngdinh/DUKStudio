@@ -4157,6 +4157,169 @@ Evidence: Commit `157842e` (`checks/gates-final.txt`), PR #62 (`diep/pa5-task13b
 
 ## PA#6
 
+### A1-pa6-stt1 — 2026-12-28 — Prepare Kiên’s PA6 build and workflow review
+
+Date: 2026-12-28 ICT.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Codex.
+Model: GPT-6.2 Sol.
+
+Asked for: Read the course and project sources, identify Kiên’s first two PA6 assignments, and plan before acting. After approval, prepare Kiên’s portion of the shared build and workflow review (tracker STT 1) and record the result in the sheet. See `brief.md`, `B1-pa6-stt1`.
+
+Kept: Used PA5 `final` at `ce62365` as the starting build and kept the feature owners and STT 2 dependency from the tracker. Used the earlier PA5 test, contract and Admin browser results as existing evidence. The team’s reading confirmations, case selection, role assignments and contribution shares remain pending.
+
+Changed:
+
+- Prepared an F1–F11 checklist with server-rule references and real-API reload checks. `client/src/pages/CustomerGalleryPage.jsx` can offer remaining checkout before the photographer job is complete, while the API applies the job requirement. `server/src/routes/reminders.js` exposes two email statuses, sent and pending. Recorded both findings as PA6 follow-up.
+- Proposed the PA3 sign-in recovery as the primary W1 case. The submitted PA3 brief contains Prompt 19. `636857b` is the handoff baseline, `185a8be` contains the first fix that failed the browser redirect check, and `697f42d` contains the correction recorded in PA3 AI-log Entry 19. The backup is the PA4 SMTP port range correction, `d234aae` to `15d35c6`, recorded in `A46-task22`. The exact follow-up prompt for the backup was not located. Proposed four-window demo drivers and identified STT 5’s manual end-to-end audit as the candidate for W4.3.
+- Updated the sheet through the Drive connector with Kiên’s approval after `gsheets` was unavailable in PowerShell. Initially removed the meeting at Kiên’s request, then restored the original meeting wording in `C3`, `F3` and `H3` at his direction. The evidence note in `F3` was initially in English. Kiên asked for Vietnamese, so the assistant translated the note and verified it in the sheet.
+
+Rejected: The November local rubric initially gave a conflicting build/oral split. The revised Classroom rubric and template confirmed 60 build points and 40 workflow points, so those superseded figures were excluded from the preparation. The PA5 smoke check was limited to the Admin sign-in and clash scenario and was not counted as a fresh PA6 end-to-end run.
+
+Checks: GitHub resolved `final` and `main` to `ce62365` during planning. `git merge-base --is-ancestor` confirmed both fixes are in the baseline, and `git diff --exit-code d234aae 15d35c6 -- server/test` confirmed the reminder test was unchanged between red and green. The PA5 verification recorded 207/207 server tests and 121/121 contract examples. This PA6 preparation ran no new application tests. Sheet readback confirmed the meeting wording, the Vietnamese note, `Đang feedback` for STT 1 and `Chờ STT: 1` for STT 2.
+
+Evidence: PA5 baseline `ce62365`, [PA5 CI run](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52103970128), submitted PA3 `brief.md` Prompt 19, this file’s PA3 Entry 19 and PA4 `A46-task22`, and the [PA6 tracker, rows 3–4](https://docs.google.com/spreadsheets/d/1notoPKMu2usG3SHEpCWJMWzQ__B2jPI5qgPeySQx54k/edit#gid=75049529&range=C3:J4). No implementation commit was created for STT 1.
+
+### A2-pa6-stt2 — 2026-12-28 — Verify F2/F8/F11 on real back end and add W2.3 guard
+
+Date: 2026-12-28 ICT.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Antigravity.
+Model: Gemini Helium (Medium) for planning; Gemini Helium (High) for execution.
+
+Asked for: Understand the full PA6 context from `project-links.txt`, parent workspace docs, repository, and tracking sheet; plan PA6 Task 2 (STT 2) first, then execute after approval: audit/verify F2 (sign-in, roles, redirect, S4), F8 (staff jobs, status, preview uploads, S4/S5), and F11 (Superadmin accounts and settings, S4) against the real back end; add an automated check in CI and `.githooks/pre-commit` blocking `.skip`, `.only`, and `todo` markers in `server/test/` (W2.3); record evidence with `write-ai-evidence`; include the open STT 1 branch (`kien/pa6-stt1`), open a pull request, and update the tracker sheet. See `brief.md`, `B2-pa6-stt2`.
+
+Kept: Preserved `ce62365` (`final`) behavior across F2, F8, and F11 with no edits to `server/src/`, `client/src/`, `docs/api/`, seed scripts, or `server/test/`. Kept STT 1 evidence in its own commit (`4b6ffe3`) on `kien/pa6-stt1` without modifying its recorded entries. Left `HARNESS.md` for STT 7.
+
+Changed:
+
+- Added `tools/check-no-skipped-tests.mjs` (zero-dependency Node script) to scan JS test files while blanking comments, strings, and template text and preserving exact line/column numbers. Blocks `.skip(`, `.only(`, `.todo(`, and non-`false` `skip:`, `only:`, or `todo:` options.
+- Wired the guard into `package.json` (`test:guard` and `check`), `.github/workflows/ci.yml` (`Check for skipped or focused tests` step), and `.githooks/pre-commit` (checks exact staged index bytes for `server/test/*.js`) in commit `e437ad1`.
+- Noted one minor client detail during audit (`client/src/pages/LoginPage.jsx` checks `redirectTo.startsWith("/")` without explicitly rejecting protocol-relative `//`), left unchanged to avoid unrequested churn outside real failures.
+
+Rejected: Did not rely on written `AGENTS.md` rules alone for W2.3 (which earns only partial credit), and did not duplicate separate inline shell regexes across CI and the hook (shared Node script ensures identical behavior and ignores comments/strings). During local test-harness runs, corrected three verification mistakes rather than weakening any check: (1) an unformatted temporary `.skip` file failed Prettier before reaching the test guard, so the hook test was re-run with a formatted file to prove the test guard itself blocks commits; (2) an initial live VNPay return probe omitted `vnp_PayDate`, which the server rightly recorded as `reconciliation_pending`, so a UTC+07:00 timestamp was added to the probe; and (3) an unquoted Windows path prevented the local static preview proxy from starting (`net::ERR_CONNECTION_REFUSED`), fixed before completing the browser run.
+
+Checks:
+
+- Local gates on Node `v24.21.0` (`npm ci --ignore-scripts` and `npm --prefix server ci --ignore-scripts`): `npm run format:check` exit `0`, `npm run lint` exit `0`, `npm run test:guard` exit `0` (`33` files clean), Prettier check on `tools/check-no-skipped-tests.mjs` exit `0`, `.githooks/pre-commit` LF check (`Has CR byte: False`) and `sh -n` exit `0`.
+- W2.3 red/green verification (disposable files outside the commit): guard script exited `1` on all six forbidden markers (`.skip(`, `.only(`, `.todo(`, `skip: true`, `only: true`, `todo: <expression>`) while ignoring comments, string literals, and `skip: false`. In a disposable clone with `core.hooksPath=.githooks`, committing a formatted `test.skip` file exited `1` at the test-guard step; committing a clean test exited `0`.
+- Full server test suite on a disposable local PostgreSQL 16 instance (`127.0.0.1:55492`, `APP_NOW=2026-10-23T14:00`): `npm test` passed `207/207` (`0` failed, `0` skipped, `0` todo); `npm --prefix server run seed` succeeded. Node 22 and PostgreSQL 17 remain verified by GitHub Actions CI.
+- Live Express API check (`127.0.0.1:3001`, freshly seeded DB plus real `GS-1024` booking and signed VNPay sandbox deposit): `59/59` checks passed across F2 (all 7 seeded accounts login + `/api/auth/me` reload identity, identical `401` for wrong password vs unknown email, `401` unauthenticated and `alg:none` JWT, `403` wrong-role refusals, logout), F8 (`tuan`/`mai` job listing, owner status update + reload persistence, `403` cross-staff `PATCH` and upload with `mai` job unchanged, valid PNG UUID upload in `UPLOAD_DIR`, spoofed HTML-as-JPEG rejected `400` by magic bytes, exact `5242880` B accepted `201` and `5242881` B rejected `400`, preview download `200` with `image/png` and `X-Content-Type-Options: nosniff` for `linh`/`tuan`/`thao` and `403` for `customer2`/`staff3`/`superadmin`, `previewsCount=2` after reload), and F11 (list/create Admin, `409` duplicate email, `400` invalid payload, reload persistence, created Admin login and `403` on Superadmin `PUT /api/admin/settings`, invalid settings `400`, valid update `07:30 - 20:00` / `48` persisted on reload).
+- Sequential `node tools/contract-check.mjs --base http://127.0.0.1:3001` on one shared seed passed all F2 (`01-auth.md`: `6/6`), F8 (`08-jobs.md`: `5/5`), and F11 (`10-admin.md`: `9/9`) examples (`97/121` overall; `09-gallery.md` failed because earlier contract files mutated `c-linh-06` and require an isolated fresh seed per file).
+- Browser UI verification on the committed `client/dist/` bundle served at `http://127.0.0.1:4173` (proxying `/api` to `http://127.0.0.1:3001`): all 7 steps passed with no console or network errors — signed-out `/staff/jobs` redirected to `/login` with notice; signing in as `tuan` returned to `/staff/jobs` (`GS-1024`); updating status to `Đang làm` and uploading `sample-preview.png` (`prev-01`) persisted across full reload (`Đang làm`, `1 ảnh`); `tuan` visiting `/superadmin/settings` showed the `403` Forbidden view (`Bạn không có quyền mở trang này`); signing out redirected to `/login`; signing in as `superadmin`, creating `Admin Browser Check` (`admincheck@gradstudio.test`), and updating settings to `07:30 - 20:00` and `48` hours persisted across full reload (`Danh sách tài khoản (2)`, `07:30 - 20:00`, `48 giờ`); signing out redirected to `/login`.
+
+Evidence: Commits `4b6ffe3` (STT 1 evidence on `kien/pa6-stt1`) and `e437ad1` (W2.3 guard on `kien/pa6-task2-auth-staff-admin-w23`), plus the pull request to `main` and updated PA6 tracker row 4 (STT 2).
+
+### A3-pa6-stt2-review — 2026-12-29 — Close W2.3 guard bypasses from PR #63 review
+
+Date: 2026-12-29 ICT.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Tool: Antigravity.
+Model: Gemini Helium (High).
+
+Asked for: Evaluate Uyên’s review findings on PR #63, fix every valid issue, push the changes, and reply asking for follow-up review.
+
+Kept: Left `client/src/pages/LoginPage.jsx` unchanged (Uyên agreed `redirectTo` comes from router state, not the URL) and kept `server/src/`, `client/src/`, and `server/test/` untouched. Kept `A2-pa6-stt2` unchanged and appended this follow-up instead.
+
+Changed:
+
+- Fixed all five static bypasses reported by Uyên in `tools/check-no-skipped-tests.mjs` (commit `d3bd153`):
+  1. Added regex-literal lexing (including character classes `[...]`) so quotes or backticks inside `/.../` (e.g. `/'/`, `` /`/ ``, `/"/`) cannot start a fake string and hide later test markers.
+  2. Added bracket member detection (`test["skip"]`, `it['only']`, `describe["todo"]`, `suite[...]`, `t[...]`) using a comment-free view guarded against matching inside string literals.
+  3. Added quoted option key detection (`{ "skip": true }`, `{ 'todo': ... }`) using the same string-literal guard.
+  4. Added property-reference detection (`const later = test.skip`) and deduplicated it against `.skip(`.
+  5. Added shorthand option detection (`{ skip }`, `{ only }`, `{ todo }`) scoped to top-level object arguments of `test`/`it`/`describe`/`suite`/`t` calls so destructuring like `const { skip } = getFlags()` is ignored.
+- Updated `.github/workflows/ci.yml` (`Run test gate`) in `d3bd153` to tee `npm test` output to a temp file (removed via `trap`) and assert the real runner summary reports `tests >= 1`, `skipped 0`, `todo 0`, and `cancelled 0` (matching both TAP `#` and spec `ℹ` prefixes). Confirmed Node 22 CI run `52285962826` prints all four `#` lines.
+
+Rejected: Did not relax `only: "x"` or `skip: 1` from the static option check (Uyên’s non-blocking false-positive note), because `skip: "reason"` / `todo: "reason"` / truthy values genuinely disable or mark tests in `node:test`. Also noted explicitly that the guard does not catch edited or deleted assertions — the `AGENTS.md` rule to inspect `git diff -- server/test` remains essential for W2.3.
+
+Checks:
+
+- Local checks at `d3bd153`: `npm run test:guard` exit `0` (`33` repo test files clean), Prettier check on `tools/check-no-skipped-tests.mjs` exit `0`, `npm run format:check` exit `0`, `npm run lint` exit `0`.
+- Disposable red/green test files: all 8 forbidden cases (`test["skip"]`, `it['only']`, `{ "skip": true }`, `{ skip }`, `const later = test.skip`, and `.skip(`/`.only(`/`.todo(` after `/'/`, `` /`/ ``, `/"/`) exited `1` with single non-duplicate reports; clean file with comments, string literals, destructuring, `/['"`]/`, division `10 / 2`, and `{ skip: false, "todo": false }` exited `0`.
+- Earlier draft test run caught two issues fixed before committing: `.skip(` / `.skip` duplicate lines (deduplicated) and `{ skip: 1, only: 2, todo: 3 }` triggering the static option check (kept strict intentionally, see Rejected). Local bash `-c` quote test failed due to PowerShell quoting; CI run on PR #63 exercises the exact `ci.yml` bash step on Node 22 + PostgreSQL 17.
+
+Evidence: Review by `nguyenthanhhauyen` on [PR #63](https://github.com/tkien-ngdinh/DUKStudio/pull/63), fix commit `d3bd153`, and prior CI run `52285962826` confirming Node 22 TAP summary lines. Follow-up CI run pending push.
+
+- **Update (2026-12-29 ICT — follow-up CI green & paired brief):** Both GitHub Actions CI runs on `aecef10` (Node 22 + PostgreSQL 17) **passed**, exercising the updated `ci.yml` bash summary check: [push run `52398746232`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52398746232) and [PR #63 run `52398751857`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52398751857) — each printed `Checked 33 test file(s): no .skip, .only, or .todo markers found.` and `# tests 207`, `# suites 22`, `# pass 207`, `# fail 0`, `# cancelled 0`, `# skipped 0`, `# todo 0`. Added paired `brief.md` entry `B3-pa6-stt2-review` (note: this line and `B3-pa6-stt2-review` close Uyên’s follow-up documentation comment on PR #63).
+
+### A4-pa6-stt3 — 2026-12-29 — Verify and fix the Admin, payment and reminder features on the real back end
+
+Date: 2026-12-29 ICT.
+Contributor: Nguyen Thanh Ha Uyen (24120243).
+Tool: Claude Code (VS Code extension).
+Model: Claude Opus 5.6.
+
+Asked for: Verify F4, F5, F6, F10 and rules R1, R2, R4, R7, R8 and R9 on Express and PostgreSQL, in the browser and by direct API calls; report bugs before changing code; fix only the approved ones. See `brief.md`, `B4-pa6-stt3`.
+
+Kept: `docs/api/`, `server/db/schema.sql`, seeds, dependencies, lint rules, CI and every existing test. F4, F5, F6 and the booking, payment and cancellation routes worked and were left alone.
+
+Changed:
+
+- R9 after a reschedule: `db22e65` adds a failing test, `3f4b8bc` fixes it. After the reminder for 24/10 was sent and the booking moved to 26/10, the status stayed `Đã gửi` and no mail was sent for 26/10. `server/src/services/reminder.js` and `server/src/routes/reminders.js` now count a mail as sent only when `sent_at` is not earlier than the current `due_at`.
+- F10 payment notices: `602f2c8` changes `client/src/pages/admin/AdminBookingDetailPage.jsx`, and `9c2026c` rebuilds the tracked `client/dist`. Browser steps, before and after:
+  1. Pay the deposit of GS-1025 after GS-1024 has taken the same slot, then open `/admin/bookings/GS-1025`. Before: only `Chưa cọc`. After: `Đã nhận cọc 540.000đ nhưng lịch vừa bị trùng`, still there after a reload and gone once the booking moves to a free time.
+  2. Return a payment dated after its deadline for GS-1026, then open `/admin/bookings/GS-1026`. Before: nothing. After: `Đã nhận sau hạn: 207.000đ — hoàn tiền ngoài hệ thống`.
+- `8f7cace` records two known limitations in `BACKEND.md`, section 10: no "Gửi lỗi" reminder status, and `reconciliationPayments` missing from the API.
+
+Rejected:
+
+- Clearing `sent_at` in `PATCH /api/bookings/:id`, which was the assistant's first proposal. The existing R7 test (`sent reminder preservation`) failed because the send history was lost when a moved booking was cancelled. The code was changed, not the test, and the attempt was never committed.
+- The first draft of the Admin page change, which merged the `PATCH` answer over the old booking and would have kept showing the unapplied deposit after it was applied. Corrected before `602f2c8`.
+- Calling a self-signed return a real sandbox payment.
+
+The assistant got wrong: two commands printed `.env` values in the session output, although the prompt forbade it: `VNP_URL` (a search over `server/` that did not exclude `.env`) and `VNP_TMN_CODE` (a browser error message that contained the return URL). `VNP_HASH_SECRET`, `JWT_SECRET` and `DATABASE_URL` were not printed, and nothing was committed. Output was filtered afterwards.
+
+Checks:
+
+- Local, Node 22.24.0 and disposable PostgreSQL 17.12, `APP_NOW=2026-10-23T14:00`: format, lint and test guard pass. All 32 server test files pass, 208 of 208, run in four parallel groups with one database each. Before the changes: 207 of 207.
+- Browser, separate Chrome sessions for Admin and customer, `vite preview`: every requested F4, F5, F6, F10, R1, R2, R4, R7, R8 and R9 item passed after the fixes, with a reload after each change. The payment results there were signed by us.
+- R9 with Mailpit on `127.0.0.1:1025` only: one mail for the due reminder, none on the second run, none for the cancelled booking, one more for the new date.
+- CI on `9c2026c`, Node 22 and PostgreSQL 17, 208 of 208 passed: [push run `52450413568`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52450413568) and [PR run `52450423499`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52450423499).
+
+Pending: one cancelled and one successful payment by hand on the real VNPay sandbox. The checkout page of the sandbox was opened for GS-1024 and nothing was entered. The W3C Nu validator was not run on the changed page.
+
+Known gap: when a reminder was already sent and the booking moves to a time whose reminder is already overdue at that moment, no second mail is sent; the customer is told only by the chat message.
+
+Evidence: [PR #64](https://github.com/tkien-ngdinh/DUKStudio/pull/64) and the commits above.
+
+- **Update (2026-12-29 ICT — real sandbox payments done):** Uyên completed both payments by hand on the VNPay sandbox at `localhost:4173`, on the fixed code; the assistant then read the database and the API. The cancelled deposit of GS-1024 was recorded as `failed` at 12:22 and the booking still accepted a new checkout. The second deposit was recorded as `paid` at 12:25: GS-1024 is `Đã đặt lịch` / `Đã cọc 30%`, the slot is held for Mai, Tuấn and Phòng B, and there are two staff jobs and one reminder. This closes the first pending item above. The W3C Nu validator is still not run.
+
+### A5-pa6-stt3-review — 2026-12-29 — Address Diệp's review of PR #64
+
+Date: 2026-12-29 ICT.
+Contributor: Nguyen Thanh Ha Uyen (24120243).
+Tool: Claude Code (VS Code extension).
+Model: Claude Opus 5.6.
+
+Asked for: Check each point of Diệp's review of PR #64 (at `8068d92`) against the code and `docs/api/`, apply the correct ones without touching the server, and record the evidence. See `brief.md`, `B5-pa6-stt3-review`.
+
+Kept: `server/`, `docs/api/`, seeds, dependencies, CI, every test, the `latePayments` wording and the reminder logic. Earlier commits were not amended.
+
+Changed (all found by Diệp):
+
+- `3e5300a`: on the Admin booking page, a cancelled booking with an unapplied deposit no longer says `Đổi sang giờ trống để áp dụng cọc.`, which the API refuses with 409. It now says `Booking đã hủy — xử lý hoàn tiền ngoài hệ thống.` The received amount is shown in both states. `ec11856` rebuilds `client/dist`.
+- `c22f60b`: `BACKEND.md`, section 10, now has the R9 limitation with its exact condition. The PR description is corrected to match.
+
+Corrections to earlier entries:
+
+- `A4-pa6-stt3`, "Known gap", says no second mail is sent when the new reminder is "already overdue at that moment". That is wrong. No second mail is sent when the new `due_at` is at or before the previous `sent_at`. A mail sent at 13:00, followed by a move at 15:00 to a time with `due_at` 14:00, is sent again.
+- `B4-pa6-stt3`, "Commit evidence", omits `8f7cace` (two known limitations in `BACKEND.md`).
+- `49bce76`, `db403dd` and `8068d92` have no commit body. They stay as they are, because history is not rewritten; the follow-up commits have one.
+
+Rejected: nothing. Every review point matched the code.
+
+Checks, on Node 22.24.0 and a disposable PostgreSQL 17 database:
+
+- Browser, `vite preview`, with a `paid_unapplied` deposit created through the API. Both VNPay returns were self-signed, so this is a simulation and not a real sandbox payment. Before the fix, the cancelled booking still showed the reschedule text, also after a reload. After the fix, the text was correct before cancelling, after cancelling and after a reload of each.
+- R9 condition: `sent_at` was set by hand in the disposable database and GS-1024 was moved through the API. With the new `due_at` one hour after `sent_at`, `GET /api/reminders` gave `Chờ gửi`; with it equal or one hour before, `Đã gửi`. No e-mail was sent in this check.
+- W3C Nu validator, `vnu.jar` 26.12.22 run locally on the rendered page HTML, open and cancelled, before and after the fix: no errors or warnings. No button, link, field, heading or region on the page lacks an accessible name. This closes the validator item left pending in `A4-pa6-stt3`.
+- `format:check`, `lint` and `test:guard` pass. All 32 server test files pass, 208 of 208, run in four parallel groups with one database each. `git diff 8068d92..HEAD -- server` is empty.
+
+Pending: CI on the pushed follow-up commits had not run when this entry was written; the result is on the PR.
+
+Evidence: [PR #64](https://github.com/tkien-ngdinh/DUKStudio/pull/64) and the commits above.
+
 ### A24-pa6-customer-integration - 2026-12-29 - Fix customer integration bugs and layout issues (F1, F3, F6, F7, F9)
 
 Contributor: Dương Thị Bích Diệp (24120247)
