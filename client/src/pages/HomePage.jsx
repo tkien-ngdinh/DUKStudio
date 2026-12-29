@@ -275,6 +275,10 @@ export default function HomePage() {
             {catalog.extras && catalog.extras.length > 0 && (
               <div className="extras-subsection">
                 <h3 className="extras-subtitle">Dịch vụ phối hợp thêm (Extras)</h3>
+                <p className="extras-note">
+                  Các dịch vụ phối hợp thêm chỉ là ghi chú đi kèm yêu cầu tư vấn, không cộng thêm
+                  vào giá gói chụp cố định.
+                </p>
                 <ul className="extras-list">
                   {catalog.extras.map((extra) => (
                     <li key={extra.id} className="extra-pill">

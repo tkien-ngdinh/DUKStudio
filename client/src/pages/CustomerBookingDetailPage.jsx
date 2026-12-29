@@ -85,7 +85,8 @@ export default function CustomerBookingDetailPage() {
 
   const { phase, booking, notFound, message } = bookingState;
   const activeDeposit = getActivePayment(booking, "deposit");
-  const isAwaitingDeposit = booking?.status === "Chờ cọc 30%";
+  const isCancelled = booking?.status === "Đã hủy" || booking?.status === "Đã huỷ";
+  const isAwaitingDeposit = booking?.status === "Chờ cọc 30%" && !booking?.unappliedDeposit;
 
   const handleInitiateDeposit = async (event) => {
     event.preventDefault();
@@ -198,11 +199,15 @@ export default function CustomerBookingDetailPage() {
                 </div>
                 <div className={isAwaitingDeposit ? "deposit-row" : undefined}>
                   <dt>
-                    {isAwaitingDeposit
-                      ? "Cọc 30% · thanh toán bây giờ"
-                      : booking.status === "Đã hủy"
+                    {isCancelled && booking.unappliedDeposit
+                      ? "Cọc 30% · đã nhận (hoàn ngoài hệ thống)"
+                      : isCancelled
                         ? "Cọc 30%"
-                        : "Cọc 30% · đã thanh toán"}
+                        : booking.unappliedDeposit
+                          ? "Cọc 30% · đã nhận (chờ đổi giờ)"
+                          : isAwaitingDeposit
+                            ? "Cọc 30% · thanh toán bây giờ"
+                            : "Cọc 30% · đã thanh toán"}
                   </dt>
                   <dd>{formatMoney(booking.price?.deposit)}</dd>
                 </div>
@@ -219,13 +224,21 @@ export default function CustomerBookingDetailPage() {
                   {depositError}
                 </div>
               )}
-              {booking.unappliedDeposit ? (
+              {isCancelled ? (
+                <>
+                  <p role="status">{booking.cancelReason || "Booking đã hủy."}</p>
+                  {booking.unappliedDeposit && (
+                    <p role="status">
+                      Đã nhận cọc {formatMoney(booking.unappliedDeposit.amount)} — booking đã hủy,
+                      studio sẽ liên hệ xử lý hoàn tiền ngoài hệ thống.
+                    </p>
+                  )}
+                </>
+              ) : booking.unappliedDeposit ? (
                 <p role="status">
                   Đã nhận cọc {formatMoney(booking.unappliedDeposit.amount)} nhưng lịch vừa bị
                   trùng, studio sẽ liên hệ đổi giờ.
                 </p>
-              ) : booking.status === "Đã hủy" ? (
-                <p role="status">{booking.cancelReason || "Booking đã hủy."}</p>
               ) : booking.status === "Chờ cọc 30%" ? (
                 <>
                   <p className="booking-hold-warning">

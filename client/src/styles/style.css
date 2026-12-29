@@ -1894,6 +1894,12 @@
   margin: 0 0 var(--space-2);
 }
 
+.extras-note {
+  margin: 0 0 var(--space-2);
+  font-size: 0.95rem;
+  color: var(--forest-ink-subtle);
+}
+
 .extras-list {
   display: flex;
   flex-wrap: wrap;

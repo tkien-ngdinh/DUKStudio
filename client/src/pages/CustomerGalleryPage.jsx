@@ -116,12 +116,13 @@ export default function CustomerGalleryPage() {
 
   const maxSelect = Math.min(30, Number.isInteger(booking?.maxSelect) ? booking.maxSelect : 30);
   const previews = Array.isArray(booking?.previews) ? booking.previews : [];
+  const isCancelled = booking?.status === "Đã hủy" || booking?.status === "Đã huỷ";
   const isSelectionLocked = Boolean(
     booking?.selectionLocked ||
     booking?.hasFinalPayment ||
     booking?.paymentStatus === "Đã thanh toán đủ" ||
     booking?.status === "Hoàn thành" ||
-    booking?.status === "Đã hủy",
+    isCancelled,
   );
 
   // Toggle photo selection
@@ -392,9 +393,18 @@ export default function CustomerGalleryPage() {
 
             {isSelectionLocked && (
               <div className="test-payment-notice" role="note">
-                🔒 <strong>Lựa chọn ảnh đã được khóa:</strong> Bạn đã hoàn tất thanh toán 70% còn
-                lại hoặc hợp đồng đã hoàn thành. Danh sách ảnh chọn đã được chuyển cho đội ngũ hậu
-                kỳ và không thể thay đổi thêm.
+                {isCancelled ? (
+                  <>
+                    🔒 <strong>Lựa chọn ảnh đã được khóa:</strong> Booking này đã bị hủy nên không
+                    thể chọn hoặc lưu ảnh chỉnh sửa.
+                  </>
+                ) : (
+                  <>
+                    🔒 <strong>Lựa chọn ảnh đã được khóa:</strong> Bạn đã hoàn tất thanh toán 70%
+                    còn lại hoặc hợp đồng đã hoàn thành. Danh sách ảnh chọn đã được chuyển cho đội
+                    ngũ hậu kỳ và không thể thay đổi thêm.
+                  </>
+                )}
               </div>
             )}
 
@@ -412,10 +422,17 @@ export default function CustomerGalleryPage() {
 
             {/* Preview photos grid */}
             {previews.length === 0 ? (
-              <EmptyState
-                title="Chưa có ảnh xem trước"
-                description="Nhiếp ảnh gia đang xử lý ảnh sau buổi chụp và sẽ tải ảnh xem trước lên hệ thống sớm. Vui lòng quay lại sau."
-              />
+              isCancelled ? (
+                <EmptyState
+                  title="Booking đã bị hủy"
+                  description="Booking này đã bị hủy nên không có ảnh xem trước để lựa chọn chỉnh sửa."
+                />
+              ) : (
+                <EmptyState
+                  title="Chưa có ảnh xem trước"
+                  description="Nhiếp ảnh gia đang xử lý ảnh sau buổi chụp và sẽ tải ảnh xem trước lên hệ thống sớm. Vui lòng quay lại sau."
+                />
+              )
             ) : (
               <>
                 <ul className="gallery-grid">
