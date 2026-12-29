@@ -4319,3 +4319,118 @@ Checks, on Node 22.24.0 and a disposable PostgreSQL 17 database:
 Pending: CI on the pushed follow-up commits had not run when this entry was written; the result is on the PR.
 
 Evidence: [PR #64](https://github.com/tkien-ngdinh/DUKStudio/pull/64) and the commits above.
+
+### A24-pa6-customer-integration - 2026-12-29 - Fix customer integration bugs and layout issues (F1, F3, F6, F7, F9)
+
+Contributor: Dương Thị Bích Diệp (24120247)
+
+Tool: Antigravity
+
+Model: Gemini Neon (High)
+
+Asked for: After reviewing the PA#6 rubric and testing the real back-end customer flows (F1, F3, F6 customer, F7, F9), I identified concrete bugs and usability issues—including unreadable white-on-white text in the deposit `<select id="deposit-method">` dropdown, live-testing the 70% remaining-payment button against photographer job status (R6), flagging awkward layouts across the customer screens, and deciding to audit the back end before the front end—and instructed the assistant to fix the confirmed issues while strictly respecting `docs/api/`, the PA#6 rubric, and `AGENTS.md` ownership rules.
+
+Kept: Left all protected paths (`docs/api/*`, `docs/pa1/*`, `server/db/schema.sql`, `server/scripts/seed.js`, `server/test/*`, `client/src/components/Layout.jsx`, `client/src/context/AuthContext.jsx`, `client/src/components/ProtectedRoute.jsx`, `client/src/api/client.js`, `.github/*`, `eslint.config.mjs`, `.prettierrc.json`, `package.json`, lockfiles) and all earlier `AI-LOG.md` entries untouched (`0` deletions since tag `pa4`). Kept `main` at `ce62365` as the pre-handoff checkpoint (W1.2).
+
+Changed:
+- `brief.md` (`af5c3d6`): added `## PA#6` / `B22-pa6-customer-integration` recording the goal, allowed files, constraints, and verification criteria before code changes (W1.1).
+- `server/src/routes/conversations.js` & `server/src/routes/bookings.js` (`1d2f6ae`, BE-1): formatted dates as `DD/MM/YYYY` via `formatDateVn` in auto-generated Vietnamese proposal and reschedule chat messages without altering API fields or contracts.
+- `client/src/pages/HomePage.jsx` & `client/src/styles/style.css` (`fdc7b44`, F1: FE-2, FE-5, UI-6, UI-7): rendered `catalog.extras` pills without sign-in, formatted review dates with `formatDate(rev.date)` (preserving `dateTime`), mapped sample photo category slugs to Vietnamese labels, replaced internal assignment wording, balanced single-package grids (`.packages--single`), and kept `.review-rating` single-line.
+- `client/src/pages/CustomerChatPage.jsx` & `client/src/styles/style.css` (`904d307`, F3/F6: FE-4, UI-1): replaced local `formatTime()` (missing year) with shared `formatDateTime()` (`HH:MM DD/MM/YYYY`), constrained `.inpage-chat .chat-messages` height (`max-height: 460px; overflow-y: auto`) so the composer stays reachable, added `white-space: nowrap; flex-shrink: 0` on `.chat-state` with `.inpage-chat .chat-header { flex-wrap: wrap }` for 390px mobile, and set `.inquiry-form-card { width: 100% }`.
+- `client/src/pages/CustomerBookingDetailPage.jsx`, `client/src/pages/MyBookingsPage.jsx`, `client/src/pages/PaymentResultPage.jsx`, `client/src/styles/customer-bookings.css`, & `client/src/styles/style.css` (`3eb0ef3`, F7: FE-1, FE-3, FE-6, UI-3, UI-4, UI-7): applied `booking-select` with dark option text on `#deposit-method` and readable white label inside `.booking-summary`, added `payment-result-card--failure` on non-paid results, hid the gallery CTA for cancelled bookings, added `gap: 0.35rem` to `.reminder-meta-item`, balanced 3-column finance dividers and desktop `auto-fit` booking grid, highlighted `.deposit-row` only while awaiting deposit, stacked cost rows below `480px`, removed the duplicate bottom back link, and replaced internal `< G7 >` eyebrows.
+- `client/src/pages/CustomerGalleryPage.jsx` & `client/src/styles/customer-bookings.css` (`331e6c8`, F9: FE-7, UI-2, UI-7): removed duplicated selection status banners, locked selection for `"Đã hủy"`, made the 70% payment CTA content-sized (`.gallery-remaining-btn { align-self: flex-start }`), refined preview footer spacing/wrapping with concise `Ảnh #N` labels (`title` preserves `photo.id`), widened desktop preview cards, tightened mobile breadcrumb gap, and replaced `< G9 · Khách hàng >`.
+- `client/dist/` (`a08b626`): rebuilt the tracked production bundle via `npm --prefix client run build` so `vite preview` serves the updated build cleanly.
+
+Rejected:
+- Modifying `docs/api/05-bookings.md` and `GET /api/bookings/:id` to add `jobCompleted`, after I confirmed live that `POST /api/payments/remaining` already enforces R6 server-side (`409 Conflict` when photographer job is not `Hoàn thành`, `200 OK` once `Hoàn thành`) and the UI displays the server error clearly.
+- Editing `client/src/components/Layout.jsx` (duplicate visitor `Đăng nhập` link and 4-row mobile header) to respect task ownership in `AGENTS.md` (shared shell/G2 owned by Kiên; noted for handoff).
+- Adding `retouchNotes` to `GET /api/bookings/:id`, keeping strict `05-bookings.md` / `contract-check.mjs` compliance.
+
+Checks:
+- `npm run format:check` and `npm run lint`: exited `0`.
+- Docker `node:22-slim` (`v22.24.0`) + `postgres:17` (`gradstudio_test`, `APP_NOW=2026-10-23T14:00`, `server/.env` excluded): `npm test` passed `207/207` (`0` failed, `0` cancelled, `0` skipped, `0` todo, `215.3s`).
+- `npm --prefix client run build`: passed (`2.52s`).
+- `node tools/contract-check.mjs --base http://localhost:3001 --repo DUKStudio`: standalone fresh-seed runs for stateful files passed `05-bookings.md` (`17/17`, `0 FAIL`), `06-payments.md` (`17/17`, `0 FAIL`), and `09-gallery.md` (`11/11`, `0 FAIL`); combined run on one seed passed `97/121` solely due to cross-file proposal ID drift after `03-chat.md` (combined coverage: `121/121`, `31/31` endpoints, `0 FAIL`).
+- Live E2E, F5 reload, and layout re-audit on `http://localhost:4173` (`1280x800` & `390x844`): verified `0` console errors and `0` horizontal overflow across F1, F3, F6 customer (BE-1 auto text `ngày 24/10/2026`, decline `prop-01`, R2 `409`, accept `prop-02`, create `GS-1024`), F7 (readable `#deposit-method` confirmed visually on the live preview, balanced booking/finance layout, R3 pricing, R8 bad-signature `400`, S4 `403`), and F9 (empty preview state, content-sized disabled 70% button, R5 `[]`/31-ID `400` and `customer2` `403`, R6 `409` before prerequisites).
+- `git diff ce62365..HEAD` on all protected paths: empty. `git status --short`: clean.
+- Pending / external notes: `validator.w3.org/nu/?out=json` returned HTTP `403 Forbidden` to automated POST (rendered DOM headings, landmarks, `aria-labelledby`, and `<label htmlFor>` were verified directly in browser); manual end-to-end VNPay sandbox payment + Mailpit R9 reminder click-through, `git push`, PR into `main`, GitHub Actions CI run, and Kiên's review are pending.
+
+Evidence: Branch `diep/pa6-customer-integration` from pre-handoff checkpoint `ce62365`; brief `B22-pa6-customer-integration` (`af5c3d6`); commits `1d2f6ae`, `fdc7b44`, `904d307`, `3eb0ef3`, `331e6c8`, `a08b626`, and this `AI-LOG.md` commit.
+
+### A25-pa6-pr65-review-fixes - 2026-12-29 - Address Kiên's PR #65 review findings and merge main
+
+Contributor: Dương Thị Bích Diệp (24120247)
+
+Tool: Antigravity
+
+Model: Gemini Neon (High)
+
+Asked for: After Kiên (`@tkien-ngdinh`) submitted a `CHANGES_REQUESTED` review on PR #65 (`pullrequestreview-6541279802`), I checked every Blocking and Non-blocking point against the code, `docs/api/`, `FRONTEND.md` §5, and the PA#6 rubric, then instructed the assistant to merge `origin/main` forward without rebasing or force-pushing, apply the confirmed customer UI fixes, rebuild `client/dist/`, pass the new W2.3 `test:guard` and Node 22 checks, and record this follow-up without touching `B22` or `A24`. See `brief.md`, `B23-pa6-pr65-review-fixes`.
+
+Kept: Left all protected paths (`docs/api/*`, `docs/pa1/*`, `server/db/schema.sql`, `server/scripts/seed.js`, `server/test/*`, `client/src/components/Layout.jsx`, `client/src/context/AuthContext.jsx`, `client/src/components/ProtectedRoute.jsx`, `client/src/api/client.js`, `.github/*`, `eslint.config.mjs`, `.prettierrc.json`, `package.json`, lockfiles), all `server/src/` files (deferring Non-blocking #5 duplicate `formatDateVn` to keep the diff tight), and all prior `brief.md` (`B1`–`B5`, `B22`) and `AI-LOG.md` (`A1`–`A5`, `A24`) entries untouched (`0` deletions since tag `pa4`). No rebase, amend, or force-push was performed.
+
+Changed (all review findings credited to Kiên, `@tkien-ngdinh`):
+- Merge `origin/main` (`8df9311`) into `diep/pa6-customer-integration` (`18774be`, Blocking #1): resolved merge conflicts in `brief.md`, `AI-LOG.md` (preserving `B1`–`B5`/`A1`–`A5` and `B22`/`A24` verbatim under a single `## PA#6` heading), and `client/dist/`, picking up PR #63 (`npm run test:guard` and CI test-summary assertion) and PR #64.
+- `brief.md` (`38beca6`): appended `B23-pa6-pr65-review-fixes` recording the review remediation scope, constraints, and verification criteria (W1.1, Non-blocking #7).
+- `client/src/pages/CustomerGalleryPage.jsx` (`8b00343`, Blocking #2): defined `isCancelled` covering `"Đã hủy"` and `"Đã huỷ"`, reused it in `isSelectionLocked`, branched the lock banner copy for cancelled bookings, and branched the empty-preview state so cancelled bookings no longer say the photographer is still processing photos.
+- `client/src/pages/CustomerBookingDetailPage.jsx` (`8b00343`, Blocking #3 & Non-blocking #1): excluded `unappliedDeposit` from `isAwaitingDeposit`, updated the 30% deposit row `<dt>` label for cancelled (with and without `unappliedDeposit`), `unappliedDeposit` awaiting reschedule, awaiting deposit, and paid states, and checked `isCancelled` before `booking.unappliedDeposit` in the bottom status block so cancelled bookings with an unapplied deposit display the cancel reason and the refund-outside-system note.
+- `client/src/pages/MyBookingsPage.jsx` (`8b00343`, Non-blocking #2): hid the pink `"Thanh toán cọc 30%"` CTA when `b.unappliedDeposit` is present, matching `docs/api/05-bookings.md`.
+- `client/src/pages/PaymentResultPage.jsx` (`8b00343`, Non-blocking #3): kept `payment.status === "pending"` neutral instead of applying `payment-result-card--failure`.
+- `client/src/pages/HomePage.jsx` & `client/src/styles/style.css` (`8b00343`, Non-blocking #4): added a one-line `.extras-note` clarifying that extras are consultation notes and do not add to fixed package prices.
+- `client/dist/` (`edd948e`): rebuilt the tracked production bundle via `npm --prefix client run build` (`3.16s`) so `vite preview` serves both PR #64's changes from `origin/main` and `8b00343`.
+
+Rejected / deferred:
+- Non-blocking #5 (extracting shared `formatDateVn` from `server/src/routes/bookings.js` and `conversations.js`): deferred intentionally to keep this follow-up diff strictly frontend-only and avoid touching `server/src/`.
+- Non-blocking #6 (`Layout.jsx` duplicate visitor `Đăng nhập` link and mobile header height): stays out of scope under Kiên's ownership (`AGENTS.md`), to be handled in his separate PR.
+
+Checks:
+- `npm run format:check`: exited `0` (`All matched files use Prettier code style!`).
+- `npm run lint`: exited `0`.
+- `npm run test:guard`: exited `0` (`Checked 33 test file(s): no .skip, .only, or .todo markers found.`).
+- Docker `node:22-slim` (`v22.24.0`) + `postgres:17` (`gradstudio_test`, `APP_NOW=2026-10-23T14:00`, `server/.env` excluded): `npm test` passed `208/208` (`22` suites, `0` fail, `0` cancelled, `0` skipped, `0` todo, `173.5s`).
+- `git diff origin/main..HEAD` on all protected paths: empty.
+- `git diff --numstat pa4 -- AI-LOG.md`: `0` deletions.
+- Live smoke check on rebuilt `http://localhost:4173/`: initial load and reload succeeded (`GET /api/catalog` `200`, `0` console errors); confirmed `.extras-note` and all 4 API extras pills rendered cleanly on desktop (`1280x800`) and mobile (`390x844`) with `0` horizontal overflow (visual check on `final_step_69.png`).
+- Pending / limitations: `vnu.jar` is not installed locally (and `validator.w3.org/nu/?out=json` returned HTTP `403` in the earlier pass), so local Nu validation was not run here. The cancelled/`unappliedDeposit`/`pending` UI branches were verified by code review against `docs/api/` and `FRONTEND.md` §5 rather than mutating the database to reproduce those states live in this follow-up. GitHub Actions CI (`gates` including W2.3 `test:guard`) on the pushed commits had not run when this entry was written; the run URL will be posted on PR #65.
+
+Evidence: [PR #65](https://github.com/tkien-ngdinh/DUKStudio/pull/65); merge commit `18774be`; brief `B23-pa6-pr65-review-fixes` (`38beca6`); commits `8b00343`, `edd948e`, and this `AI-LOG.md` commit.
+
+### A26-pa6-stt4-live-evidence - 2026-12-29 - Record full STT 4 live E2E reload matrix, 8b00343 UI spot-checks, and Nu validation
+
+Contributor: Dương Thị Bích Diệp (24120247)
+
+Tool: Antigravity
+
+Model: Gemini Neon (High)
+
+Asked for: After Kiên (`@tkien-ngdinh`) confirmed all PR #65 code fixes and W2.3 CI passed at `dfd4eac` but kept `CHANGES_REQUESTED` for remaining PA#6 STT 4 completion evidence, I chose Option A to close 100% of STT 4 right in PR #65. I instructed the assistant to run the missing live E2E + `F5` reload checks, `8b00343` UI spot-checks, and local W3C Nu validation on an isolated disposable PostgreSQL 17 database (`gradstudio_stt4_e2e`) and Mailpit (`127.0.0.1:1025`) without modifying application code, `server/.env`, `gradstudio_dev`, or prior log entries. See `brief.md`, `B24-pa6-stt4-live-evidence`.
+
+Kept: Zero application, test, contract, build, or config changes (`git diff dfd4eac..HEAD -- client server docs/api` is empty). Left `gradstudio_dev`, `server/.env`, and all prior `brief.md` (`B1`–`B5`, `B22`, `B23`) and `AI-LOG.md` (`A1`–`A5`, `A24`, `A25`) entries untouched (`0` deletions since tag `pa4`). No rebase, amend, or force-push was performed. Kiên's non-blocking copy note on `CustomerGalleryPage.jsx:529-637` (Sections 2 & 3 wording on cancelled bookings) was left unedited to preserve the approved code diff at `dfd4eac`.
+
+Updated CI on `dfd4eac` (closing the pending note from `A25`):
+- Push run `52497638685` (`gates`, `3m33s`, including W2.3 `Check for skipped or focused tests` and `208/208` server tests): `SUCCESS` — https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52497638685
+- PR run `52497643310` (`gates`, including W2.3 `Check for skipped or focused tests` and `208/208` server tests): `SUCCESS` — https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52497643310
+
+Live E2E + `F5` reload checks on `http://localhost:4173` (disposable DB `gradstudio_stt4_e2e`, `APP_NOW=2026-10-23T14:00`, `0` console errors across every route; VNPay returns in this disposable run were **self-signed / simulated** using a disposable test secret, NOT real VNPay sandbox payments — Uyên already completed real VNPay sandbox deposit fail/success on `GS-1024` in PR #64, `A4-pa6-stt3`):
+- **F3 structured booking request + `F5`:** Signed in as `linh@gradstudio.test` and submitted the `/chat` structured booking request form (`POST /api/conversations` -> `201`, reused `c-linh-06`) with `Gói Tốt nghiệp Cơ bản`, `26/10/2026 (14:00)`, and two extras (`Thuê lễ phục cử nhân, Trang điểm`). After `F5` reload (`200`), header, `Yêu cầu chụp đã gửi` card (`Gói Tốt nghiệp Cơ bản`, `26/10/2026 (14:00)`, `Thuê lễ phục cử nhân, Trang điểm`), and appended message all persisted.
+- **F7 deposit failure & success (self-signed) + reminders (`Chờ gửi` -> Mailpit -> `Đã gửi`) + `F5`:** Re-setup `c-linh-06` on `pkg-tn-premium` (`GS-1024`, `1.800.000đ / 540.000đ / 1.260.000đ`, `maxSelect = 30`, `2026-10-24 14:00–17:00`).
+  - Helper check note: an initial return without `vnp_TransactionStatus=02` triggered `reconciliation_pending` (`Đang đối soát thanh toán`, `payment-result-card--failure`) and the server properly blocked a new checkout with `409 Conflict`; I removed that test payment row on the disposable DB and re-ran with the proper VNPay terminal failure params (`vnp_ResponseCode=24&vnp_TransactionStatus=02`).
+  - True failure return: rendered `payment-result-card--failure` (`Thanh toán không thành công`, `Trạng thái booking được giữ nguyên.`, `GS-1024`, `540.000đ`, `Chờ cọc 30% · Chưa cọc`). After `F5` on `/bookings/GS-1024`, status stayed `Chờ cọc 30%`, row said `Cọc 30% · thanh toán bây giờ`, and the `Thanh toán cọc 30%` button stayed enabled.
+  - Success return (self-signed `vnp_ResponseCode=00&vnp_TransactionStatus=00`): rendered `payment-result-card--success` (`Thanh toán đã được ghi nhận`, `Đã đặt lịch · Đã cọc 30%`). After `F5` on `/bookings/GS-1024`, status persisted as `Đã đặt lịch`, row said `Cọc 30% · đã thanh toán`, and the deposit form disappeared.
+  - Reminders: after `F5` on `/my-bookings`, `Danh sách nhắc lịch (1)` showed `Nhắc lịch chụp ngày 24/10` (`GS-1024`, `14:00 23/10/2026`, `E-mail, Trong ứng dụng`) with status `Chờ gửi`. Ran `server/scripts/reminders.js` against Mailpit (`127.0.0.1:1025`) only with `APP_NOW=2026-10-23T14:30` -> `Reminders sent: 1. Failed: 0.`; Mailpit received `1` email (`Nhắc lịch chụp GS-1024` to `linh@gradstudio.test`). After `F5` on `/my-bookings`, status persisted as **`Đã gửi`**.
+- **F9 full R5 & R6 flow with 31 real PNG previews (`prev-01`..`prev-31` on `job-GS-1024-photographer`) + `F5`:**
+  - R5: `/gallery/GS-1024` rendered `31` preview checkboxes (`Đã chọn: 0 / 30 ảnh`). Checked `30`, clicked the 31st -> stayed unchecked at `30 / 30` with `"Gói chụp chỉ cho phép chọn tối đa 30 ảnh. Vui lòng bỏ chọn bớt trước khi chọn thêm."`. Clicked `Lưu lựa chọn (30 ảnh)` -> `"Đã lưu thành công 30 ảnh cần chỉnh sửa vào hệ thống!"`. After `F5`, `Đã chọn: 30 / 30 ảnh` and `30` of `31` checkboxes stayed checked.
+  - R6: With Tuấn's job still incomplete, clicked `Kiểm tra điều kiện và thanh toán 70%` -> `POST /api/payments/remaining -> 409 Conflict` and `role="alert"` showed `"The photography job must be completed before paying the remaining balance"`.
+  - 70% settlement (self-signed): Marked Tuấn's job `Hoàn thành`, opened self-signed `00` return (`1.260.000đ`) -> `payment-result-card--success` (`Đã đặt lịch · Đã thanh toán đủ`). After `F5` on `/gallery/GS-1024`, confirmed `"Bạn đã thanh toán đủ 1.800.000đ."`, lock banner, `31/31` checkboxes disabled (`30` checked), and `Nhận ảnh` disabled while `finalLink` was absent.
+  - `Nhận ảnh`: Attached `finalLink` (`https://drive.google.com/drive/folders/gs-1024-final`), reloaded `/gallery/GS-1024` (link visible, checklist `3/3` `✓`, `Nhận ảnh` enabled), clicked `Nhận ảnh` -> completion alert rendered. After `F5`, completion alert, `3/3` `✓`, and `finalLink` persisted, and `/my-bookings` showed `Hoàn thành` / `Đã thanh toán đủ`.
+- **`8b00343` UI spot-checks on real API `paid_unapplied` clash (`GS-1025` for `linh`, `207.000đ`, after `GS-1026` for `customer2` took the slot first) + `F5`:**
+  - Before cancel: after `F5` on `/my-bookings`, `GS-1025` showed `Chờ cọc 30%` with the pink `Thanh toán cọc 30%` CTA hidden (`["Chi tiết booking"]` only). After `F5` on `/bookings/GS-1025`, deposit row `<dt>` showed `"Cọc 30% · đã nhận (chờ đổi giờ)"` (no `.deposit-row` class), bottom status showed `"Đã nhận cọc 207.000đ nhưng lịch vừa bị trùng, studio sẽ liên hệ đổi giờ."`, and no deposit `<form>` rendered.
+  - After Admin cancel (`"Khách đổi lịch"`): after `F5` on `/bookings/GS-1025`, status was `Đã hủy`, deposit row `<dt>` showed `"Cọc 30% · đã nhận (hoàn ngoài hệ thống)"` (no `.deposit-row`), and bottom status showed `"Khách đổi lịch"` plus `"Đã nhận cọc 207.000đ — booking đã hủy, studio sẽ liên hệ xử lý hoàn tiền ngoài hệ thống."` (no `"liên hệ đổi giờ"`). After `F5` on `/gallery/GS-1025`, both the cancelled lock banner (`"Booking này đã bị hủy nên không thể chọn hoặc lưu ảnh chỉnh sửa."`) and the cancelled empty-preview state (`"Booking đã bị hủy"`) rendered cleanly.
+
+Other checks:
+- Local W3C Nu validator (`vnu.jar 26.12.22 (f695b15)`) run on all `9` rendered customer HTML captures (`home.html`, `chat.html`, `payment-fail.html`, `payment-success.html`, `booking-detail.html`, `my-bookings.html`, `gallery.html`, `booking-cancelled-unapplied.html`, `gallery-cancelled.html`, stored in scratch outside the repo): **`Document checking completed. No errors found.`** (`EXIT=0`).
+- Cleanup: stopped the disposable Express daemon, dropped `gradstudio_stt4_e2e`, cleared Mailpit (`total: 0`), and restarted the normal Express dev server on port `3001`.
+- Static gates (`format:check`, `lint`, `test:guard`), protected-path diff check, and `git diff dfd4eac..HEAD -- client server docs/api` are re-verified after this commit.
+- Pending: CI on the pushed doc-only commits (`B24`/`A26`) had not run when this entry was written; the updated run URLs will be linked in the PR #65 description and reply comment.
+
+Evidence: [PR #65](https://github.com/tkien-ngdinh/DUKStudio/pull/65); brief `B24-pa6-stt4-live-evidence` (`422bc3e`); this `AI-LOG.md` commit.

@@ -98,7 +98,7 @@ export default function MyBookingsPage() {
   return (
     <div className="page-main">
       <div className="page-heading">
-        <p className="eyebrow">&lt; G7 &gt;</p>
+        <p className="eyebrow">&lt; Lịch chụp &gt;</p>
         <h1>{PAGE_TITLE}</h1>
         <p className="page-subtitle">
           Theo dõi các buổi chụp đã thống nhất, thanh toán cọc và xem các thông báo nhắc lịch tự
@@ -220,15 +220,15 @@ export default function MyBookingsPage() {
                         Chi tiết booking
                       </Link>
 
-                      {b.status === "Chờ cọc 30%" ? (
+                      {b.status === "Chờ cọc 30%" && !b.unappliedDeposit ? (
                         <Link to={`/bookings/${encodeURIComponent(b.id)}`} className="pink-cta">
                           Thanh toán cọc 30%
                         </Link>
-                      ) : (
+                      ) : b.status === "Đã đặt lịch" || b.status === "Hoàn thành" ? (
                         <Link to={`/gallery/${encodeURIComponent(b.id)}`} className="pink-cta">
                           Thư viện ảnh
                         </Link>
-                      )}
+                      ) : null}
                     </div>
                   </li>
                 ))}

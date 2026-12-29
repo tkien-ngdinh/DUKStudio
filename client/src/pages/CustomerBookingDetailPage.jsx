@@ -85,6 +85,8 @@ export default function CustomerBookingDetailPage() {
 
   const { phase, booking, notFound, message } = bookingState;
   const activeDeposit = getActivePayment(booking, "deposit");
+  const isCancelled = booking?.status === "Đã hủy" || booking?.status === "Đã huỷ";
+  const isAwaitingDeposit = booking?.status === "Chờ cọc 30%" && !booking?.unappliedDeposit;
 
   const handleInitiateDeposit = async (event) => {
     event.preventDefault();
@@ -119,7 +121,7 @@ export default function CustomerBookingDetailPage() {
       </nav>
 
       <div className="page-heading">
-        <p className="eyebrow">&lt; G7 &gt;</p>
+        <p className="eyebrow">&lt; Chi tiết lịch chụp &gt;</p>
         <h1>Chi tiết booking {id}</h1>
         <p className="page-subtitle">
           Xem thông tin gói chụp, lịch hẹn đã thống nhất, bảng chi phí và thực hiện thanh toán cọc
@@ -195,8 +197,18 @@ export default function CustomerBookingDetailPage() {
                   <dt>Giá gói trọn gói</dt>
                   <dd>{formatMoney(booking.price?.total)}</dd>
                 </div>
-                <div className="deposit-row">
-                  <dt>Cọc 30% · thanh toán bây giờ</dt>
+                <div className={isAwaitingDeposit ? "deposit-row" : undefined}>
+                  <dt>
+                    {isCancelled && booking.unappliedDeposit
+                      ? "Cọc 30% · đã nhận (hoàn ngoài hệ thống)"
+                      : isCancelled
+                        ? "Cọc 30%"
+                        : booking.unappliedDeposit
+                          ? "Cọc 30% · đã nhận (chờ đổi giờ)"
+                          : isAwaitingDeposit
+                            ? "Cọc 30% · thanh toán bây giờ"
+                            : "Cọc 30% · đã thanh toán"}
+                  </dt>
                   <dd>{formatMoney(booking.price?.deposit)}</dd>
                 </div>
                 <div>
@@ -212,13 +224,21 @@ export default function CustomerBookingDetailPage() {
                   {depositError}
                 </div>
               )}
-              {booking.unappliedDeposit ? (
+              {isCancelled ? (
+                <>
+                  <p role="status">{booking.cancelReason || "Booking đã hủy."}</p>
+                  {booking.unappliedDeposit && (
+                    <p role="status">
+                      Đã nhận cọc {formatMoney(booking.unappliedDeposit.amount)} — booking đã hủy,
+                      studio sẽ liên hệ xử lý hoàn tiền ngoài hệ thống.
+                    </p>
+                  )}
+                </>
+              ) : booking.unappliedDeposit ? (
                 <p role="status">
                   Đã nhận cọc {formatMoney(booking.unappliedDeposit.amount)} nhưng lịch vừa bị
                   trùng, studio sẽ liên hệ đổi giờ.
                 </p>
-              ) : booking.status === "Đã hủy" ? (
-                <p role="status">{booking.cancelReason || "Booking đã hủy."}</p>
               ) : booking.status === "Chờ cọc 30%" ? (
                 <>
                   <p className="booking-hold-warning">
@@ -236,6 +256,7 @@ export default function CustomerBookingDetailPage() {
                         <label htmlFor="deposit-method">Phương thức thanh toán</label>
                         <select
                           id="deposit-method"
+                          className="booking-select"
                           value={paymentMethod}
                           disabled={depositSubmitting}
                           onChange={(event) => setPaymentMethod(event.target.value)}
@@ -344,12 +365,6 @@ export default function CustomerBookingDetailPage() {
                 Thành phố Thủ Đức, Thành phố Hồ Chí Minh
               </address>
             </section>
-
-            <div className="booking-return">
-              <Link to="/my-bookings" className="blue-cta">
-                ← Quay về Lịch chụp của tôi
-              </Link>
-            </div>
           </div>
         </div>
       )}

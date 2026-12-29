@@ -2424,3 +2424,178 @@ Correction to `B4-pa6-stt3`: its commit evidence omits `8f7cace`, which recorded
 
 Related AI-log entry: `A5-pa6-stt3-review`.
 Commit evidence: `3e5300a` (Admin booking page), `ec11856` (rebuilt `client/dist`), `c22f60b` (`BACKEND.md`).
+
+### B22-pa6-customer-integration - Fix customer integration bugs and layout issues (F1, F3, F6, F7, F9)
+
+Contributor: Duong Thi Bich Diep (24120247)
+Date: 2026-12-29 (ICT)
+Tool: Antigravity
+Model: Gemini Neon (High)
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PA6 Customer Integration | PA#6 team tracker | Real back-end testing, bug fixes, and layout improvements for customer flows: F1, F3, F6 (customer), F7, F9 (with rules R2, R3, R4, R5, R6, R8, R9) |
+| W1 | PA#6 rubric | Full workflow evidence chain: checkpoint before handoff (`ce62365`), brief (`B22`), checks, review, and paired `AI-LOG.md` entry (`A24`) |
+
+#### Prompt
+
+```text
+Execute the approved PA#6 customer integration fix plan on branch diep/pa6-customer-integration created from clean main checkpoint ce62365.
+
+Goals
+- BE-1: Format dates as DD/MM/YYYY instead of YYYY-MM-DD in auto-generated Vietnamese chat messages in server/src/routes/conversations.js (proposeTime default text) and server/src/routes/bookings.js (reschedule system messages).
+- FE-1 (F7): Fix unreadable white-on-white payment method <select id="deposit-method"> text inside the blue booking summary card by applying className="booking-select", ensuring dark option text on white background, and keeping its label legible.
+- FE-2 (F1): Display catalog.extras on HomePage without requiring sign-in.
+- FE-3 (F7): Apply payment-result-card--failure styling on PaymentResultPage when payment.status !== "paid".
+- FE-4 (F3/F6): Replace local formatTime() (missing year) in CustomerChatPage with shared formatDateTime() (HH:MM DD/MM/YYYY) from client/src/utils/format.js.
+- FE-5 (F1): Display review dates with formatDate(rev.date) while preserving dateTime={rev.date}.
+- FE-6 (F7): Hide the "Thư viện ảnh" CTA on MyBookingsPage for cancelled bookings ("Đã hủy" / "Đã huỷ").
+- FE-7 (F9): Remove duplicated selectionError/selectionSuccess banners in CustomerGalleryPage and treat "Đã hủy" as selection-locked.
+- UI-1 (F3/F6): Constrain .inpage-chat .chat-messages height with vertical scrolling, prevent .chat-state pill wrapping on mobile, and align .inquiry-form-card width on desktop.
+- UI-2 (F9): Keep the 70% payment CTA button content-sized (align-self: flex-start), add gap/wrap to .gallery-photo-meta with compact preview label (title preserves preview id), widen desktop preview cards, and tighten mobile breadcrumb spacing.
+- UI-3 (F7): Add gap to .reminder-meta-item so labels do not stick to values, add balanced dividers in the 3-column price breakdown, and use auto-fit desktop booking grid so one booking balances the reminders section.
+- UI-4 (F7): Highlight .deposit-row and label "thanh toán bây giờ" only when awaiting 30% deposit, stack booking cost rows cleanly below 480px, and remove the duplicate bottom back link.
+- UI-6 (F1): Map raw sample photo category slugs to Vietnamese labels, balance single-package service grids with .packages--single, and prevent review stars from wrapping awkwardly.
+- UI-7 (F1/F7/F9): Replace internal course labels (< G7 >, < G9 · Khách hàng >) and assignment wording on HomePage sample photos with customer-facing Vietnamese text.
+
+Allowed files
+- brief.md (this commit)
+- server/src/routes/conversations.js
+- server/src/routes/bookings.js
+- client/src/pages/HomePage.jsx
+- client/src/pages/CustomerChatPage.jsx
+- client/src/pages/CustomerBookingDetailPage.jsx
+- client/src/pages/MyBookingsPage.jsx
+- client/src/pages/PaymentResultPage.jsx
+- client/src/pages/CustomerGalleryPage.jsx
+- client/src/styles/style.css
+- client/src/styles/customer-bookings.css
+- client/dist/ (separate build commit after client changes)
+
+Strict constraints
+- Do NOT edit docs/api/*, docs/pa1/*, server/db/schema.sql, server/scripts/seed.js, server/test/*, client/src/components/Layout.jsx (shared shell/G2 owned by Kiên; duplicate login button and mobile header height reported separately), AuthContext.jsx, ProtectedRoute.jsx, api/client.js, .github/*, eslint.config.mjs, .prettierrc.json, package.json, or lockfiles.
+- Do NOT change any API contract field or HTTP status (keep server-side 409 check on POST /api/payments/remaining for R6 when photographer job is incomplete).
+- Do NOT commit or expose server/.env or real credentials.
+- Make focused local English commits explaining why; do NOT push or merge without explicit review/authorization.
+- Use Mailpit only for R9 reminder testing; never hit a real SMTP server.
+
+Done criteria and verification
+- npm run format:check and npm run lint exit 0.
+- npm test passes 207/207 (0 failed/skipped/todo) on Node 22 + PostgreSQL 17 with APP_NOW=2026-10-23T14:00.
+- npm --prefix client run build succeeds and client/dist/ is rebuilt in its own commit.
+- node tools/contract-check.mjs passes with 0 FAIL on a freshly seeded database.
+- Live E2E reload matrix (F5) and desktop (1280x800) + mobile (390x844) layout checks pass for F1, F3, F6 customer, F7, and F9, including R2, R3, R4, R5, R6, R8, and R9 checks.
+- Stop after local commits and verification for human diff review (W1.4) before appending AI-LOG.md (A24-pa6-customer-integration, W1.5) and pushing.
+```
+
+#### Checking instructions
+
+Compare `git diff ce62365..HEAD -- server/test docs/api client/src/components/Layout.jsx` (must be empty), review each focused commit via `git log --stat ce62365..HEAD`, confirm `format:check`, `lint`, Node 22 `npm test`, `contract-check.mjs`, client build, and live browser reload checks all pass.
+
+Pre-handoff checkpoint: `ce62365`. Planned AI-log entry: `A24-pa6-customer-integration`.
+
+### B23-pa6-pr65-review-fixes - Address Kiên's PR #65 review findings and sync with main
+
+Contributor: Duong Thi Bich Diep (24120247)
+Date: 2026-12-29 (ICT)
+Tool: Antigravity
+Model: Gemini Neon (High)
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PR #65 review | GitHub review `pullrequestreview-6541279802` by `@tkien-ngdinh` | `CHANGES_REQUESTED` review on PR #65 covering merge conflicts with `origin/main` (`8df9311`), W2.3 CI gap, and customer UI copy/state fixes |
+| W1 | PA#6 rubric | Follow-up prompt brief (`B23`) paired with `A25-pa6-pr65-review-fixes` without editing `B22` or `A24` |
+
+#### Prompt
+
+```text
+Address Kiên's (@tkien-ngdinh) CHANGES_REQUESTED review on PR #65 on branch diep/pa6-customer-integration without rebasing, amending, or force-pushing.
+
+Goals
+- Blocking #1: Merge origin/main (8df9311) forward to resolve conflicts in brief.md, AI-LOG.md, and client/dist/, preserving all entries from origin/main (B1-B5, A1-A5) and this branch (B22, A24) verbatim, and picking up PR #63 (W2.3 test:guard and CI test-summary assertion) and PR #64.
+- Blocking #2 (CustomerGalleryPage.jsx): Define isCancelled covering both "Đã hủy" and "Đã huỷ", use it in isSelectionLocked, branch the lock banner copy for cancelled bookings, and branch the empty preview state so cancelled bookings do not say the photographer is still processing photos.
+- Blocking #3 (CustomerBookingDetailPage.jsx): Exclude unappliedDeposit from isAwaitingDeposit and update the 30% deposit row <dt> label for cancelled (with and without unappliedDeposit), unappliedDeposit awaiting reschedule, awaiting deposit, and paid states.
+- Non-blocking #1 (CustomerBookingDetailPage.jsx): Check isCancelled before booking.unappliedDeposit in the bottom status/action block so a cancelled booking with an unapplied deposit shows the cancel reason and the refund-outside-system note instead of "liên hệ đổi giờ".
+- Non-blocking #2 (MyBookingsPage.jsx): Hide the pink "Thanh toán cọc 30%" CTA when b.unappliedDeposit is present.
+- Non-blocking #3 (PaymentResultPage.jsx): Keep payment.status === "pending" neutral instead of applying payment-result-card--failure.
+- Non-blocking #4 (HomePage.jsx, style.css): Add a short microcopy line under "Dịch vụ phối hợp thêm (Extras)" clarifying that extras are coordination notes and do not add to fixed package prices.
+- Skip Non-blocking #5 (duplicate formatDateVn in bookings.js and conversations.js) to keep the diff tight and avoid touching server/src.
+- Non-blocking #7: Preserve B22 and A24 untouched and record this follow-up in B23 (brief.md) and A25 (AI-LOG.md).
+
+Allowed files
+- brief.md (this commit)
+- client/src/pages/CustomerGalleryPage.jsx
+- client/src/pages/CustomerBookingDetailPage.jsx
+- client/src/pages/MyBookingsPage.jsx
+- client/src/pages/PaymentResultPage.jsx
+- client/src/pages/HomePage.jsx
+- client/src/styles/style.css
+- client/dist/ (separate build commit after client changes)
+- AI-LOG.md (single follow-up commit A25-pa6-pr65-review-fixes)
+
+Strict constraints
+- Do NOT rebase, amend, or force-push.
+- Do NOT edit docs/api/*, docs/pa1/*, server/db/schema.sql, server/scripts/seed.js, server/test/*, server/src/*, client/src/components/Layout.jsx, AuthContext.jsx, ProtectedRoute.jsx, api/client.js, .github/*, eslint.config.mjs, .prettierrc.json, package.json, or lockfiles.
+- Do NOT edit or delete any existing entry in brief.md or AI-LOG.md (git diff --numstat pa4 -- AI-LOG.md must show 0 deletions).
+- Do NOT commit or expose server/.env or real credentials.
+- Do NOT merge PR #65.
+
+Done criteria and verification
+- npm run format:check, npm run lint, and npm run test:guard exit 0.
+- Node 22 npm test passes (208/208, 0 failed/skipped/todo) against PostgreSQL 17 with APP_NOW=2026-10-23T14:00.
+- client/dist/ is rebuilt in its own commit and git diff origin/main..HEAD on protected paths is empty.
+- Push forward to origin/diep/pa6-customer-integration, confirm updated GitHub Actions gates CI passes (including W2.3 test:guard), and post one English reply summarizing outcomes on PR #65.
+```
+
+#### Checking instructions
+
+Inspect `git log --oneline 18774be..HEAD`, verify `git diff origin/main..HEAD -- docs/api docs/pa1 server/db/schema.sql server/scripts/seed.js server/test client/src/components/Layout.jsx client/src/context/AuthContext.jsx client/src/components/ProtectedRoute.jsx client/src/api/client.js .github eslint.config.mjs .prettierrc.json package.json` is empty, verify `git diff --numstat pa4 -- AI-LOG.md` has `0` deletions, and verify `format:check`, `lint`, `test:guard`, Node 22 `npm test`, and updated CI (`gates`) all pass.
+
+Merge commit: `18774be`. Planned AI-log entry: `A25-pa6-pr65-review-fixes`.
+
+### B24-pa6-stt4-live-evidence - Run full STT 4 live reload E2E, 8b00343 spot-checks, and local Nu validation
+
+Contributor: Duong Thi Bich Diep (24120247)
+Date: 2026-12-29 (ICT)
+Tool: Antigravity
+Model: Gemini Neon (High)
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PR #65 re-review | `@tkien-ngdinh` review at `dfd4eac` | Confirmed all code fixes and W2.3 CI passed; requested full PA#6 STT 4 live reload evidence (F3 structured request, F7 deposit fail/success + reminders, F9 31-preview R5/R6 + `Nhận ảnh`, `8b00343` UI spot-checks, local `vnu.jar`, and updated PR #65 description) |
+| W1 | PA#6 rubric | Paired brief (`B24`) and AI-log (`A26-pa6-stt4-live-evidence`) recording verification evidence without changing code |
+
+#### Prompt
+
+```text
+Execute Option A to close 100% of PA#6 STT 4 live completion evidence on PR #65 (head dfd4eac) without modifying application code, contracts, server/.env, or gradstudio_dev.
+
+Goals
+- Run live E2E + F5 reload verification on an isolated disposable PostgreSQL 17 database (gradstudio_stt4_e2e) and Mailpit (127.0.0.1:1025) only:
+  1. F3: submit the structured booking request form (POST /api/conversations with package, preferred date/time, and >=2 extras) and confirm persistence after F5 reload.
+  2. F7: verify customer deposit failure (self-signed vnp_ResponseCode=24 & vnp_TransactionStatus=02), deposit success (self-signed vnp_ResponseCode=00 & vnp_TransactionStatus=00), and /my-bookings reminders list ("Chờ gửi" -> Mailpit reminders.js -> "Đã gửi") across F5 reloads. State clearly that VNPay returns in this disposable run are self-signed (simulated), citing Uyên's real sandbox deposit in A4-pa6-stt3.
+  3. F9: upload 31 real PNG previews for GS-1024 (maxSelect=30), verify UI blocks selecting the 31st (R5), save 30 and reload (F5), confirm 409 refusal on 70% payment while photographer job is incomplete (R6), complete job, settle 70% (self-signed), reload to confirm lock and disabled "Nhận ảnh" before finalLink, attach finalLink, click "Nhận ảnh", and reload (F5) to confirm "Hoàn thành".
+  4. Spot-check 8b00343 UI branches using a real API-created paid_unapplied clash booking before and after Admin cancellation plus the cancelled gallery view after F5 reloads.
+- Run local W3C Nu validator (vnu.jar) on the rendered HTML of all tested customer pages (saved in scratch, never committed).
+- Clean up gradstudio_stt4_e2e and Mailpit test mail, and restore the normal Express server.
+- Append B24 (brief.md) and A26 (AI-LOG.md, single commit, 0 deletions since pa4), forward-push, watch CI green, update PR #65 description, and post one English reply inviting @tkien-ngdinh to approve and merge.
+
+Strict constraints
+- Do NOT edit client/src, client/dist, server/, docs/api/, or any protected path unless vnu.jar reports a genuine HTML error.
+- Do NOT rebase, amend, or force-push.
+- Do NOT read, touch, or commit server/.env, and do NOT mutate gradstudio_dev.
+- Do NOT edit existing brief.md or AI-LOG.md entries (B1-B5, B22, B23, A1-A5, A24, A25).
+- Do NOT merge PR #65.
+```
+
+#### Checking instructions
+
+Verify `git diff dfd4eac..HEAD -- client server docs/api` is empty, `git diff --numstat pa4 -- AI-LOG.md` has `0` deletions, `npm run format:check`, `npm run lint`, `npm run test:guard` exit `0`, and updated CI (`gates`) passes.
+
+Baseline head before this evidence pass: `dfd4eac` (CI runs `52497638685` push and `52497643310` PR, both `SUCCESS`). Planned AI-log entry: `A26-pa6-stt4-live-evidence`.

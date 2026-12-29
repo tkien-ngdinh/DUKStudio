@@ -280,6 +280,8 @@
   font-weight: 600;
   font-family: var(--font-chat);
   text-align: center;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .chat-messages {
   display: flex;
@@ -288,6 +290,13 @@
   padding: var(--space-3);
   background: var(--light-blue);
   font-family: var(--font-chat);
+}
+.inpage-chat .chat-header {
+  flex-wrap: wrap;
+}
+.inpage-chat .chat-messages {
+  max-height: 460px;
+  overflow-y: auto;
 }
 .chat-messages:last-child {
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
@@ -1332,6 +1341,17 @@
   font-weight: 800;
 }
 
+@media (max-width: 480px) {
+  .booking-costs > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .booking-costs dd {
+    text-align: left;
+  }
+}
+
 /* Cảnh báo giữ lịch & Nút thanh toán */
 .booking-hold-warning {
   margin: var(--space-3) 0 0;
@@ -1863,6 +1883,54 @@
   width: 100%;
 }
 
+/* Extras pills and balanced HomePage layouts */
+.extras-subsection {
+  margin-bottom: var(--space-4);
+}
+
+.extras-subtitle {
+  font-size: 1.15rem;
+  color: var(--deep-blue);
+  margin: 0 0 var(--space-2);
+}
+
+.extras-note {
+  margin: 0 0 var(--space-2);
+  font-size: 0.95rem;
+  color: var(--forest-ink-subtle);
+}
+
+.extras-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.extra-pill {
+  padding: var(--space-2) var(--space-3);
+  border-radius: 999px;
+  border: 2px solid var(--border-color);
+  background: var(--surface-tint);
+  color: var(--deep-blue);
+  font-family: var(--font-chakra);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .packages.packages--single {
+    grid-template-columns: minmax(0, 32rem);
+  }
+}
+
+.review-rating {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 /* Accessories Grid */
 .accessories-grid {
   display: grid;
@@ -2230,6 +2298,7 @@
 
 /* Inquiry Form Card */
 .inquiry-form-card {
+  width: 100%;
   background: var(--white);
   border: 2px solid var(--border);
   border-radius: var(--round);

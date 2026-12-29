@@ -32,11 +32,15 @@ function PaymentOutcome({ result }) {
   const bookingPath = "/bookings/" + bookingId;
   const galleryPath = "/gallery/" + bookingId;
 
+  const cardTone =
+    payment.status === "paid"
+      ? " payment-result-card--success"
+      : payment.status === "pending"
+        ? ""
+        : " payment-result-card--failure";
+
   return (
-    <section
-      className={`payment-result-card${payment.status === "paid" ? " payment-result-card--success" : ""}`}
-      aria-live="polite"
-    >
+    <section className={`payment-result-card${cardTone}`} aria-live="polite">
       <h2>{title}</h2>
       <p>{result.explanation || description}</p>
       {result.message && <p>{result.message}</p>}

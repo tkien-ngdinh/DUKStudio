@@ -24,6 +24,11 @@ function isValidCalendarDate(value) {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
+function formatDateVn(ymd) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(String(ymd));
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : String(ymd);
+}
+
 function isValidClockTime(value) {
   return /^([01]\d|2[0-3]):([0-5]\d)$/u.test(value);
 }
@@ -796,7 +801,7 @@ function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
               await appendSystemMessage(
                 client,
                 existing.conversation_id,
-                `Studio đã dời lịch ${existing.code} sang ${slot.shoot.start} ngày ${date} và áp dụng tiền cọc thành công.`,
+                `Studio đã dời lịch ${existing.code} sang ${slot.shoot.start} ngày ${formatDateVn(date)} và áp dụng tiền cọc thành công.`,
                 now,
               );
             }
@@ -806,7 +811,7 @@ function createBookingsRouter({ paymentClock = () => new Date() } = {}) {
               await appendSystemMessage(
                 client,
                 existing.conversation_id,
-                `Studio đã cập nhật lịch chụp ${existing.code} sang ${slot.shoot.start} ngày ${date}. Tiền cọc đã thanh toán được giữ nguyên.`,
+                `Studio đã cập nhật lịch chụp ${existing.code} sang ${slot.shoot.start} ngày ${formatDateVn(date)}. Tiền cọc đã thanh toán được giữ nguyên.`,
                 now,
               );
             }
