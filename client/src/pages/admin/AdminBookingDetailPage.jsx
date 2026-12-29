@@ -123,8 +123,10 @@ export default function AdminBookingDetailPage() {
               </Fact>
               {b.unappliedDeposit && (
                 <Fact label="Cọc chưa áp dụng">
-                  Đã nhận cọc {formatMoney(b.unappliedDeposit.amount)} nhưng lịch vừa bị trùng. Đổi
-                  sang giờ trống để áp dụng cọc.
+                  Đã nhận cọc {formatMoney(b.unappliedDeposit.amount)} nhưng lịch vừa bị trùng.{" "}
+                  {b.status === "Đã hủy"
+                    ? "Booking đã hủy — xử lý hoàn tiền ngoài hệ thống."
+                    : "Đổi sang giờ trống để áp dụng cọc."}
                 </Fact>
               )}
               {latePayments.length > 0 && (
