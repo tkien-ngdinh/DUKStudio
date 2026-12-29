@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../api/client.js";
 import { EmptyState, ErrorState, LoadingState } from "../components/DataStates.jsx";
+import { formatDate } from "../utils/format.js";
 
 /**
  * Currency formatter following project brief conventions (e.g. 1.800.000đ)
@@ -24,6 +25,12 @@ function resolvePackageTheme(pkgId, index) {
 }
 
 const PACKAGE_MARKS = ["✳", "✦", "✿", "★"];
+
+const SAMPLE_CATEGORY_LABELS = {
+  "s-ky-yeu": "Chụp kỷ yếu",
+  "s-tot-nghiep": "Chụp tốt nghiệp",
+  "s-chan-dung": "Chân dung / Profile CV",
+};
 
 // Deduplicate concurrent /api/catalog calls across React 18 StrictMode double-mounts
 let inflightCatalogPromise = null;
@@ -182,7 +189,9 @@ export default function HomePage() {
                   </header>
 
                   {/* Packages nested strictly under their owning service */}
-                  <div className="packages">
+                  <div
+                    className={`packages${service.packages?.length === 1 ? " packages--single" : ""}`}
+                  >
                     {service.packages && service.packages.length > 0 ? (
                       service.packages.map((pkg, idx) => {
                         const theme = resolvePackageTheme(pkg.id, idx);
@@ -263,6 +272,19 @@ export default function HomePage() {
               </p>
             </div>
 
+            {catalog.extras && catalog.extras.length > 0 && (
+              <div className="extras-subsection">
+                <h3 className="extras-subtitle">Dịch vụ phối hợp thêm (Extras)</h3>
+                <ul className="extras-list">
+                  {catalog.extras.map((extra) => (
+                    <li key={extra.id} className="extra-pill">
+                      {extra.name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {!catalog.accessories || catalog.accessories.length === 0 ? (
               <p className="empty-subtext">Hiện chưa có phụ kiện trưng bày trong danh mục.</p>
             ) : (
@@ -292,8 +314,7 @@ export default function HomePage() {
               <p className="eyebrow">&lt; Portfolio &gt;</p>
               <h2 id="samples-title">Ảnh mẫu & Concept thực hiện</h2>
               <p className="section-microcopy">
-                Các concept chụp mẫu do DUKStudio xây dựng (hiển thị đồ họa minh họa trừu tượng,
-                tuân thủ quy định không dùng ảnh người thật).
+                Các concept chụp mẫu tiêu biểu do DUKStudio thực hiện cho từng dịch vụ.
               </p>
             </div>
 
@@ -340,7 +361,9 @@ export default function HomePage() {
                           }}
                         />
                       )}
-                      <span className="sample-category-tag">{photo.category}</span>
+                      <span className="sample-category-tag">
+                        {SAMPLE_CATEGORY_LABELS[photo.category] || photo.category}
+                      </span>
                     </div>
                     <div className="sample-card-body">
                       <h3 className="sample-title">{photo.title}</h3>
@@ -398,7 +421,7 @@ export default function HomePage() {
                       </blockquote>
                       <div className="review-footer">
                         <time dateTime={rev.date} className="review-date">
-                          {rev.date}
+                          {formatDate(rev.date)}
                         </time>
                       </div>
                     </article>

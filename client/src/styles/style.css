@@ -1863,6 +1863,48 @@
   width: 100%;
 }
 
+/* Extras pills and balanced HomePage layouts */
+.extras-subsection {
+  margin-bottom: var(--space-4);
+}
+
+.extras-subtitle {
+  font-size: 1.15rem;
+  color: var(--deep-blue);
+  margin: 0 0 var(--space-2);
+}
+
+.extras-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.extra-pill {
+  padding: var(--space-2) var(--space-3);
+  border-radius: 999px;
+  border: 2px solid var(--border-color);
+  background: var(--surface-tint);
+  color: var(--deep-blue);
+  font-family: var(--font-chakra);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .packages.packages--single {
+    grid-template-columns: minmax(0, 32rem);
+  }
+}
+
+.review-rating {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 /* Accessories Grid */
 .accessories-grid {
   display: grid;
