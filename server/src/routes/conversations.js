@@ -19,6 +19,11 @@ function isValidCalendarDate(value) {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
+function formatDateVn(ymd) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(String(ymd));
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : String(ymd);
+}
+
 function parseTimeRange(value) {
   const match = /^(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})$/u.exec(value.trim());
   if (!match) return null;
@@ -749,7 +754,7 @@ async function proposeTime(req, res, next) {
     const messageText =
       data.text && data.text.length > 0
         ? data.text
-        : `Studio đề xuất lịch chụp: ${summaryParts.join(" và ")} ngày ${data.date}.`;
+        : `Studio đề xuất lịch chụp: ${summaryParts.join(" và ")} ngày ${formatDateVn(data.date)}.`;
     const messageId = await nextMessageId(client, req.params.id);
 
     await client.query(
