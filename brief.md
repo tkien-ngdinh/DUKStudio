@@ -2556,3 +2556,46 @@ Done criteria and verification
 Inspect `git log --oneline 18774be..HEAD`, verify `git diff origin/main..HEAD -- docs/api docs/pa1 server/db/schema.sql server/scripts/seed.js server/test client/src/components/Layout.jsx client/src/context/AuthContext.jsx client/src/components/ProtectedRoute.jsx client/src/api/client.js .github eslint.config.mjs .prettierrc.json package.json` is empty, verify `git diff --numstat pa4 -- AI-LOG.md` has `0` deletions, and verify `format:check`, `lint`, `test:guard`, Node 22 `npm test`, and updated CI (`gates`) all pass.
 
 Merge commit: `18774be`. Planned AI-log entry: `A25-pa6-pr65-review-fixes`.
+
+### B24-pa6-stt4-live-evidence - Run full STT 4 live reload E2E, 8b00343 spot-checks, and local Nu validation
+
+Contributor: Duong Thi Bich Diep (24120247)
+Date: 2026-12-29 (ICT)
+Tool: Antigravity
+Model: Gemini Neon (High)
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PR #65 re-review | `@tkien-ngdinh` review at `dfd4eac` | Confirmed all code fixes and W2.3 CI passed; requested full PA#6 STT 4 live reload evidence (F3 structured request, F7 deposit fail/success + reminders, F9 31-preview R5/R6 + `Nhận ảnh`, `8b00343` UI spot-checks, local `vnu.jar`, and updated PR #65 description) |
+| W1 | PA#6 rubric | Paired brief (`B24`) and AI-log (`A26-pa6-stt4-live-evidence`) recording verification evidence without changing code |
+
+#### Prompt
+
+```text
+Execute Option A to close 100% of PA#6 STT 4 live completion evidence on PR #65 (head dfd4eac) without modifying application code, contracts, server/.env, or gradstudio_dev.
+
+Goals
+- Run live E2E + F5 reload verification on an isolated disposable PostgreSQL 17 database (gradstudio_stt4_e2e) and Mailpit (127.0.0.1:1025) only:
+  1. F3: submit the structured booking request form (POST /api/conversations with package, preferred date/time, and >=2 extras) and confirm persistence after F5 reload.
+  2. F7: verify customer deposit failure (self-signed vnp_ResponseCode=24 & vnp_TransactionStatus=02), deposit success (self-signed vnp_ResponseCode=00 & vnp_TransactionStatus=00), and /my-bookings reminders list ("Chờ gửi" -> Mailpit reminders.js -> "Đã gửi") across F5 reloads. State clearly that VNPay returns in this disposable run are self-signed (simulated), citing Uyên's real sandbox deposit in A4-pa6-stt3.
+  3. F9: upload 31 real PNG previews for GS-1024 (maxSelect=30), verify UI blocks selecting the 31st (R5), save 30 and reload (F5), confirm 409 refusal on 70% payment while photographer job is incomplete (R6), complete job, settle 70% (self-signed), reload to confirm lock and disabled "Nhận ảnh" before finalLink, attach finalLink, click "Nhận ảnh", and reload (F5) to confirm "Hoàn thành".
+  4. Spot-check 8b00343 UI branches using a real API-created paid_unapplied clash booking before and after Admin cancellation plus the cancelled gallery view after F5 reloads.
+- Run local W3C Nu validator (vnu.jar) on the rendered HTML of all tested customer pages (saved in scratch, never committed).
+- Clean up gradstudio_stt4_e2e and Mailpit test mail, and restore the normal Express server.
+- Append B24 (brief.md) and A26 (AI-LOG.md, single commit, 0 deletions since pa4), forward-push, watch CI green, update PR #65 description, and post one English reply inviting @tkien-ngdinh to approve and merge.
+
+Strict constraints
+- Do NOT edit client/src, client/dist, server/, docs/api/, or any protected path unless vnu.jar reports a genuine HTML error.
+- Do NOT rebase, amend, or force-push.
+- Do NOT read, touch, or commit server/.env, and do NOT mutate gradstudio_dev.
+- Do NOT edit existing brief.md or AI-LOG.md entries (B1-B5, B22, B23, A1-A5, A24, A25).
+- Do NOT merge PR #65.
+```
+
+#### Checking instructions
+
+Verify `git diff dfd4eac..HEAD -- client server docs/api` is empty, `git diff --numstat pa4 -- AI-LOG.md` has `0` deletions, `npm run format:check`, `npm run lint`, `npm run test:guard` exit `0`, and updated CI (`gates`) passes.
+
+Baseline head before this evidence pass: `dfd4eac` (CI runs `52497638685` push and `52497643310` PR, both `SUCCESS`). Planned AI-log entry: `A26-pa6-stt4-live-evidence`.
