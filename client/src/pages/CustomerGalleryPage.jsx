@@ -120,7 +120,8 @@ export default function CustomerGalleryPage() {
     booking?.selectionLocked ||
     booking?.hasFinalPayment ||
     booking?.paymentStatus === "Đã thanh toán đủ" ||
-    booking?.status === "Hoàn thành",
+    booking?.status === "Hoàn thành" ||
+    booking?.status === "Đã hủy",
   );
 
   // Toggle photo selection
@@ -353,7 +354,7 @@ export default function CustomerGalleryPage() {
 
         {/* Page Heading */}
         <div className="page-heading">
-          <p className="eyebrow">&lt; G9 · Khách hàng &gt;</p>
+          <p className="eyebrow">&lt; Thư viện ảnh &gt;</p>
           <h1>Thư viện ảnh &amp; Nhận ảnh</h1>
           <p className="page-subtitle">
             Xem trước ảnh chụp, lựa chọn ảnh cần chỉnh sửa chuyên nghiệp, hoàn tất thanh toán và
@@ -444,9 +445,7 @@ export default function CustomerGalleryPage() {
                               onChange={() => handleTogglePhoto(photo.id)}
                             />
                             <span className="gallery-photo-meta">
-                              <span>
-                                Ảnh #{idx + 1} ({photo.id})
-                              </span>
+                              <span title={photo.id}>Ảnh #{idx + 1}</span>
                               {isSelected && (
                                 <span style={{ color: "var(--blue)", fontSize: "1rem" }}>
                                   ✓ Đã chọn
@@ -503,25 +502,6 @@ export default function CustomerGalleryPage() {
                           : `Lưu lựa chọn (${selectedIds.length} ảnh)`}
                       </button>
                     </div>
-
-                    {selectionSuccess && (
-                      <div
-                        className="form-banner-success"
-                        role="alert"
-                        style={{ marginTop: "var(--space-2)" }}
-                      >
-                        {selectionSuccess}
-                      </div>
-                    )}
-                    {selectionError && (
-                      <div
-                        className="form-banner-error"
-                        role="alert"
-                        style={{ marginTop: "var(--space-2)" }}
-                      >
-                        {selectionError}
-                      </div>
-                    )}
                   </form>
                 )}
               </>
@@ -584,7 +564,7 @@ export default function CustomerGalleryPage() {
                 )}
                 <button
                   type="button"
-                  className="pink-cta"
+                  className="pink-cta gallery-remaining-btn"
                   onClick={handleInitiateRemainingPayment}
                   disabled={!canRequestCheckout || payingRemaining}
                 >
