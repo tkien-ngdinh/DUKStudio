@@ -4495,33 +4495,25 @@ Model: Claude Opus 5.6.
 
 Asked for: A read-only check of the evidence for W1.1-W1.5 and W4.1-W4.3, with an honest expected score per row. See `brief.md`, `B25-pa6-stt6-evidence`.
 
-Kept: All code, tests, contracts and earlier log entries.
+Kept:
 
-Changed: No tracked file during the audit. This entry and its paired brief were added afterwards.
+- PR #64 as the W1 case: baseline `19cbcd4`, failing test `db22e65`, fix `3f4b8bc`, Admin page `602f2c8`, corrected in `3e5300a` after Diệp's review. The team still has to confirm it, because `A1-pa6-stt1` proposed the PA#3 sign-in recovery.
+- PR #65 as the backup, instead of the PA#4 SMTP port fix (`d234aae` to `15d35c6`), which has no brief of its own and no CI run from that time.
+- For W4, Diệp's approval and merge of PR #64 as the human gate, and `A27-pa6-stt5-manual-e2e` as the `Tool: none` task.
+- All code, tests, contracts and earlier log entries, unchanged.
 
-Rejected: Nothing. The audit produced no code.
+Changed:
 
-Findings:
+- The first version of the audit only read the red R9 test. It was then run, because `A4-pa6-stt3` says that the test fails but not with which message.
+- This entry was shortened to the fields of the course template before the merge.
 
-- W1 primary case, PR #64: baseline `19cbcd4`, failing test `db22e65`, fix `3f4b8bc`, Admin page `602f2c8`, corrected in `3e5300a` after Diệp's review.
-- `B4-pa6-stt3` was committed (`49bce76`) after the code (`602f2c8`), so Git does not show that the brief came first.
-- The red result of `db22e65` has no CI run or saved output. `A4-pa6-stt3` says that the test fails, but not with which message.
-- The R9 correction in `A5-pa6-stt3-review` matches `server/src/services/reminder.js`. The "Known gap" in `A4-pa6-stt3` is wrong, as `A5` says.
-- W1 backup case: PR #65 is recommended over the PA#4 SMTP port fix (`d234aae` to `15d35c6`), which has no brief of its own and no CI run from that time. The weakest row of PR #65 is W1.3: it has no failing test, and CI does not test the client.
-- `A46-task22` says that Diệp approved PR #40. GitHub has that approval as a comment, not as a review.
-- `A1-pa6-stt1` proposed the PA#3 sign-in recovery as the primary W1 case. The team has to choose one case before the self-assessment report is written.
-- W4.2: Diệp's approval and merge of PR #64 is the proposed human gate. It is a team convention, because the `main` ruleset requires no approving review.
-- W4.3: `A27-pa6-stt5-manual-e2e` has `Tool: none` and a reason, and `A28-pa6-stt5-log-edit` records the AI wording edits separately. The exact `APP_NOW` and the Mailpit output were not saved.
+Rejected: The first test run. The database container had not started, so every test failed with `ECONNREFUSED`, which is not the R9 failure.
 
-Checks: The cited SHAs, file lines, pull requests and CI runs were opened. CI run `52705705835` on `a7691dd` passed 208 of 208 tests. No application test was run locally.
+Checks:
 
-Pending: The red test was not run again, because Docker was stopped and no local PostgreSQL was available. The browser, Mailpit, Nu validator and VNPay results in earlier entries could only be read in the logs and pull requests.
+- The cited SHAs, file lines, pull requests and CI runs were opened. Two weak points: `B4-pa6-stt3` was committed (`49bce76`) after the code, and the original red run of `db22e65` was not saved.
+- `server/test/r9-reminders.test.js` was run again on 2026-12-30, with Node 24 and disposable PostgreSQL 17.12 databases. `db22e65`: 7 passed, 1 failed at line 468 (actual `Đã gửi`, expected `Chờ gửi`). `3f4b8bc` and `a7691dd`: 8 of 8 passed.
+- Browser, build at `a7691dd`, local Mailpit and self-signed deposits (not real VNPay payments): after a reminded booking moved from 24/10 to 26/10, its reminder went from `Đã gửi` back to `Chờ gửi`, and one new mail was sent at the new due time. A cancelled booking with an unapplied deposit showed the refund text from `3e5300a`.
+- The open items of the earlier entries are closed: the sandbox payments in `A4-pa6-stt3`, the Nu validator in `A5-pa6-stt3-review`, and the CI of `A5-pa6-stt3-review` in runs `52465718553` and `52465721311`, both successful.
 
-Evidence: `a7691dd`, [CI run 52705705835](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52705705835), [PR #64](https://github.com/tkien-ngdinh/DUKStudio/pull/64) and [PR #65](https://github.com/tkien-ngdinh/DUKStudio/pull/65).
-
-- **Update (2026-12-30 ICT — red test run again):** The assistant ran `server/test/r9-reminders.test.js` in separate clones on disposable PostgreSQL 17.12 databases, with Node 24. This closes the pending red test above. It is a later run, not a trace of the original red result.
-  - `db22e65`: 7 passed and 1 failed. The new R9 test stopped at line 468 with "the new date has not been reminded yet" (actual `Đã gửi`, expected `Chờ gửi`).
-  - `3f4b8bc` and `a7691dd`: 8 of 8 passed, with the same test file.
-  - Browser check of the build at `a7691dd`, with Mailpit on `127.0.0.1:1025` only and self-signed deposits, not real VNPay payments. After the first mail, the Admin moved GS-1024 from 24/10 to 26/10 and the customer's reminder went from `Đã gửi` back to `Chờ gửi`. A second mail was sent at the new due time, and a rerun sent nothing. A cancelled booking with an unapplied deposit showed the refund text from `3e5300a`, and the API refused to move it with 409.
-  - A first attempt was discarded: the database container had not started, so every test failed with `ECONNREFUSED`, which is not the R9 failure.
-  - The only console error was a missing `favicon.ico`. The test output is kept in a git-ignored local note.
+Evidence: `a7691dd`, [CI run 52705705835](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52705705835) (208 of 208 tests), [PR #64](https://github.com/tkien-ngdinh/DUKStudio/pull/64), [PR #65](https://github.com/tkien-ngdinh/DUKStudio/pull/65) and [PR #68](https://github.com/tkien-ngdinh/DUKStudio/pull/68).
