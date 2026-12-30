@@ -4485,3 +4485,36 @@ Rejected: Did not add any unverified manual check or invented `APP_NOW` / `npm r
 Checks: `git diff origin/main..HEAD` touches `AI-LOG.md` only; `git diff --numstat pa4 -- AI-LOG.md` has `0` deletions; `git diff --check`, `npm run format:check`, `npm run lint`, and `npm run test:guard` exit `0`; prior CI on `47c644d` passed (push `52554602331`, PR `52555420131`); CI on this follow-up commit will be linked on PR #66 after push.
 
 Evidence: [PR #66](https://github.com/tkien-ngdinh/DUKStudio/pull/66), commit `47c644d`, and this `AI-LOG.md` commit.
+
+### A29-pa6-stt6-evidence — 2026-12-30 — Audit the W1 and W4 evidence
+
+Date: 2026-12-30 ICT.
+Contributor: Nguyen Thanh Ha Uyen (24120243).
+Tool: Claude Code (VS Code extension).
+Model: Claude Opus 5.6.
+
+Asked for: A read-only check of the evidence for W1.1-W1.5 and W4.1-W4.3, with an honest expected score per row. See `brief.md`, `B25-pa6-stt6-evidence`.
+
+Kept: All code, tests, contracts and earlier log entries.
+
+Changed: No tracked file during the audit. This entry and its paired brief were added afterwards.
+
+Rejected: Nothing. The audit produced no code.
+
+Findings:
+
+- W1 primary case, PR #64: baseline `19cbcd4`, failing test `db22e65`, fix `3f4b8bc`, Admin page `602f2c8`, corrected in `3e5300a` after Diệp's review.
+- `B4-pa6-stt3` was committed (`49bce76`) after the code (`602f2c8`), so Git does not show that the brief came first.
+- The red result of `db22e65` has no CI run or saved output. `A4-pa6-stt3` says that the test fails, but not with which message.
+- The R9 correction in `A5-pa6-stt3-review` matches `server/src/services/reminder.js`. The "Known gap" in `A4-pa6-stt3` is wrong, as `A5` says.
+- W1 backup case: PR #65 is recommended over the PA#4 SMTP port fix (`d234aae` to `15d35c6`), which has no brief of its own and no CI run from that time. The weakest row of PR #65 is W1.3: it has no failing test, and CI does not test the client.
+- `A46-task22` says that Diệp approved PR #40. GitHub has that approval as a comment, not as a review.
+- `A1-pa6-stt1` proposed the PA#3 sign-in recovery as the primary W1 case. The team has to choose one case before the self-assessment report is written.
+- W4.2: Diệp's approval and merge of PR #64 is the proposed human gate. It is a team convention, because the `main` ruleset requires no approving review.
+- W4.3: `A27-pa6-stt5-manual-e2e` has `Tool: none` and a reason, and `A28-pa6-stt5-log-edit` records the AI wording edits separately. The exact `APP_NOW` and the Mailpit output were not saved.
+
+Checks: The cited SHAs, file lines, pull requests and CI runs were opened. CI run `52705705835` on `a7691dd` passed 208 of 208 tests. No application test was run locally.
+
+Pending: The red test was not run again, because Docker was stopped and no local PostgreSQL was available. The browser, Mailpit, Nu validator and VNPay results in earlier entries could only be read in the logs and pull requests.
+
+Evidence: `a7691dd`, [CI run 52705705835](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52705705835), [PR #64](https://github.com/tkien-ngdinh/DUKStudio/pull/64) and [PR #65](https://github.com/tkien-ngdinh/DUKStudio/pull/65).
