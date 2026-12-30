@@ -4485,3 +4485,35 @@ Rejected: Did not add any unverified manual check or invented `APP_NOW` / `npm r
 Checks: `git diff origin/main..HEAD` touches `AI-LOG.md` only; `git diff --numstat pa4 -- AI-LOG.md` has `0` deletions; `git diff --check`, `npm run format:check`, `npm run lint`, and `npm run test:guard` exit `0`; prior CI on `47c644d` passed (push `52554602331`, PR `52555420131`); CI on this follow-up commit will be linked on PR #66 after push.
 
 Evidence: [PR #66](https://github.com/tkien-ngdinh/DUKStudio/pull/66), commit `47c644d`, and this `AI-LOG.md` commit.
+
+### A29-pa6-stt6-evidence — 2026-12-30 — Audit the W1 and W4 evidence
+
+Date: 2026-12-30 ICT.
+Contributor: Nguyen Thanh Ha Uyen (24120243).
+Tool: Claude Code (VS Code extension).
+Model: Claude Opus 5.6.
+
+Asked for: A read-only check of the evidence for W1.1-W1.5 and W4.1-W4.3, with an honest expected score per row. See `brief.md`, `B25-pa6-stt6-evidence`.
+
+Kept:
+
+- PR #64 as the W1 case: baseline `19cbcd4`, failing test `db22e65`, fix `3f4b8bc`, Admin page `602f2c8`, corrected in `3e5300a` after Diệp's review. The team still has to confirm it, because `A1-pa6-stt1` proposed the PA#3 sign-in recovery.
+- PR #65 as the backup, instead of the PA#4 SMTP port fix (`d234aae` to `15d35c6`), which has no brief of its own and no CI run from that time.
+- For W4, Diệp's approval and merge of PR #64 as the human gate, and `A27-pa6-stt5-manual-e2e` as the `Tool: none` task.
+- All code, tests, contracts and earlier log entries, unchanged.
+
+Changed:
+
+- The first version of the audit only read the red R9 test. It was then run, because `A4-pa6-stt3` says that the test fails but not with which message.
+- This entry was shortened to the fields of the course template before the merge.
+
+Rejected: The first test run. The database container had not started, so every test failed with `ECONNREFUSED`, which is not the R9 failure.
+
+Checks:
+
+- The cited SHAs, file lines, pull requests and CI runs were opened. Two weak points: `B4-pa6-stt3` was committed (`49bce76`) after the code, and the original red run of `db22e65` was not saved.
+- `server/test/r9-reminders.test.js` was run again on 2026-12-30, with Node 24 and disposable PostgreSQL 17.12 databases. `db22e65`: 7 passed, 1 failed at line 468 (actual `Đã gửi`, expected `Chờ gửi`). `3f4b8bc` and `a7691dd`: 8 of 8 passed.
+- Browser, build at `a7691dd`, local Mailpit and self-signed deposits (not real VNPay payments): after a reminded booking moved from 24/10 to 26/10, its reminder went from `Đã gửi` back to `Chờ gửi`, and one new mail was sent at the new due time. A cancelled booking with an unapplied deposit showed the refund text from `3e5300a`.
+- The open items of the earlier entries are closed: the sandbox payments in `A4-pa6-stt3`, the Nu validator in `A5-pa6-stt3-review`, and the CI of `A5-pa6-stt3-review` in runs `52465718553` and `52465721311`, both successful.
+
+Evidence: `a7691dd`, [CI run 52705705835](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52705705835) (208 of 208 tests), [PR #64](https://github.com/tkien-ngdinh/DUKStudio/pull/64), [PR #65](https://github.com/tkien-ngdinh/DUKStudio/pull/65) and [PR #68](https://github.com/tkien-ngdinh/DUKStudio/pull/68).
