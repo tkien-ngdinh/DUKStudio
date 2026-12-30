@@ -4434,3 +4434,54 @@ Other checks:
 - Pending: CI on the pushed doc-only commits (`B24`/`A26`) had not run when this entry was written; the updated run URLs will be linked in the PR #65 description and reply comment.
 
 Evidence: [PR #65](https://github.com/tkien-ngdinh/DUKStudio/pull/65); brief `B24-pa6-stt4-live-evidence` (`422bc3e`); this `AI-LOG.md` commit.
+
+### A27-pa6-stt5-manual-e2e - 2026-12-29 - Manual E2E test (F1-F11), R9 Mailpit check, and demo freeze
+
+Date: 2026-12-29 ICT.
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: none.
+Model: none.
+
+Asked for: Run the full F1-F11 main flow by hand on `main` (`bbd7a8c`) from a clean seeded database, check that port `4173` matches `VNP_RETURN_URL`, test R9 reminders with Mailpit and `APP_NOW`, confirm local checks and GitHub Actions CI are green, and freeze the demo build (tracker STT 5, W2.1, W4.3).
+
+Why I did not use AI: This is our final manual sign-off before the demo. I ran every step myself in a real browser to verify VNPay redirects, `localStorage` session persistence, Mailpit delivery, page reloads (`F5`), and real user edge cases that unit tests and AI checks can miss.
+
+Kept: Kept all PA#2-PA#5 entries and earlier PA#6 entries untouched. Kept all source code, contracts, seeds, tests, and `client/dist/` frozen at `bbd7a8c`.
+
+Changed: Recorded the manual audit findings (`A27-pa6-stt5-manual-e2e`) under `## PA#6` in `AI-LOG.md` only. The manual E2E browser checks, VNPay sandbox redirects, Mailpit runs, and local gate runs were executed with no AI tool; the separate English prose-polishing and git commit/push step performed by Antigravity with my explicit authorization is logged under `A28-pa6-stt5-log-edit`.
+
+Rejected: Did not fix minor UX or cross-screen edge cases found during this test so the demo SHA stays frozen and no contract or test breaks. Listed them clearly under known limitations instead.
+
+Checks:
+
+- Setup and port check: Local environment: `Windows 11 / Microsoft Windows NT 10.0.26200.0`, local Node `v24.21.0`, local Docker PostgreSQL 17 (CI ran on Node `v22.24.0` + PostgreSQL `17.12` in `run 52512828728`). Reset PostgreSQL 17 with `npm --prefix server run seed`, started Express on `http://localhost:3001`, rebuilt `client/dist/` locally (with zero tracked diff against `bbd7a8c`), and served it with `npx vite preview` on `http://localhost:4173`. Confirmed `VNP_RETURN_URL=http://localhost:4173/thanh-toan/ket-qua` matches the preview origin, so login sessions in `localStorage` (`dukstudio_auth_session`) stayed intact after VNPay redirects. Note for demo: do not sign in to two different roles in two tabs of the same browser profile on port `4173`, because shared `localStorage` overwrites the token and causes `403` errors; use four separate browser profiles/windows instead.
+- F1 and F2 (auth/routing): Public catalog loads without login; login, logout, role protection (`ProtectedRoute`), `401` invalid-login handling, and `404` unknown routes all worked.
+- F3 to F10 (`GS-1024`, Basic package, `22/12/2026`, `Phòng A`): Sent inquiry on `c-linh-06`, created `GS-1024` through Admin UI, paid 30% deposit via VNPay sandbox back to port `4173` (`Đã đặt lịch` kept after `F5`), uploaded previews as `tuan`, selected photos, paid the remaining 70% (`Đã thanh toán đủ`), and tested Admin cancellation (`Đã hủy`, reason `"Không phù hợp nữa"`).
+- F3 to F10 (`GS-1025`, Portrait package, `31/12/2026`, photographer `Khoa`): Sent a new booking inquiry after `c-linh-06` already had a booking, which created a new thread (`c-3ed4e3d7-0a79-4022-8c52-1eb3761a59af`). Uploaded previews (`prev-33` to `prev-36`), selected photos, paid 70%, attached the final link, and clicked `Nhận ảnh` -> `Hoàn thành` (kept after `F5`).
+- F11: Signed in as `superadmin`, created a new Admin account (`24_0247 Dương Thị Bích Diệp`), confirmed it can sign in and manage the shared studio conversations and bookings, and checked settings reload persistence.
+- R9 reminders with Mailpit: Started local Mailpit (`127.0.0.1:1025`, Web UI `http://localhost:8025`) and ran `npm run reminders` with `APP_NOW` past the due time (exact `APP_NOW` value and raw terminal stdout were not saved verbatim). First run sent `1` email to `linh@gradstudio.test` and `/my-bookings` updated to `Đã gửi` after `F5`. Second run sent `0` emails (no duplicate).
+- Local gates and CI: Ran `npm run format:check`, `npm run lint`, `npm run test:guard`, and `npm test` locally — all passed with `208/208` tests (`0` failed, `0` skipped, `0` todo, `0` cancelled). GitHub Actions CI on `main` (`bbd7a8c`) is 100% green on Node 22 + PostgreSQL 17.
+- Done (manually verified in this pass): F1 public catalog; F2 login/logout/ProtectedRoute/401/404; happy-path F3-F10 flows with `F5` reload persistence on `GS-1024` (Basic, `22/12/2026`, `Phòng A`, VNPay sandbox 30% & 70% back to port `4173`, Admin cancel) and `GS-1025` (Portrait, `31/12/2026`, new thread, `Khoa`, `prev-33` to `prev-36`, 70% + final link + `Nhận ảnh` -> `Hoàn thành`); F11 Superadmin creating Admin account `24_0247 Dương Thị Bích Diệp` and settings reload; R9 Mailpit send and duplicate suppression; and local `format:check`, `lint`, `test:guard`, and `npm test` (`208/208`).
+- Negative / rule branches not re-run manually in this pass (backed by CI and prior PA#6 live checks): F4 all-4-tab walk, F5/R1 clash check (e.g., Mai busy `08:00-12:00`), F6/R2 disabled `Tạo booking` / `409` before accept and proposal decline/replace, F7/R3-R4-R8 failed/cancelled VNPay deposit, F8/S4-S5 wrong-staff and invalid-file / >5 MiB upload refusals, F9/R5-R6 >`maxSelect` refusal and premature 70% / pre-`finalLink` refusals, F10/R7 reschedule clash check, and F2/F11 S4 cross-role/cross-owner refusals were not re-executed by hand here; they are covered by automated CI (`208/208` on `bbd7a8c`, `run 52512828728`) and prior PA#6 live checks (`A2`, `A4`, `A26`).
+- Not done / known limitations: PA#6-relevant runtime items from `BACKEND.md` section 10 (live VNPay checkout / R8 requires `marking.env` / `VNP_*` variables; manual `npm run reminders` with no scheduler; no `"Gửi lỗi"` status; no second email if rescheduled `due_at <= previous sent_at`; `reconciliationPayments` is not returned by the API — stored in DB only and omitted from Admin booking detail; and gallery 70% button relies on server `409` instead of pre-disabling). Also noted from manual testing: the chat inquiry form still lets users tick `Trang điểm` on packages without make-up (server still blocks make-up staff/jobs and keeps package price, and `HomePage.jsx` already displays `.extras-note` clarifying extras are consultation notes and do not add to fixed package prices); `/staff/jobs` clears the uploaded file list on `F5` (only `previewsCount` persists); staff can still change a job back from `Hoàn thành` to `Đang làm` or upload previews after 70% payment (customer selection stays locked by R5), and make-up jobs still show the upload form; customer cancel reason has no `"Lý do hủy:"` label on `/bookings/:id` and is not shown on `/my-bookings`; changing `reminderHoursBefore` only affects new or rescheduled bookings. Carry-over from `FRONTEND.md` §7: the open manual Admin keyboard/pointer focus check on the booking ID link was not run in this pass and stays flagged for the STT 14 demo rehearsal.
+
+Evidence: Frozen `main` build `bbd7a8c`, [CI run 52512828728](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52512828728), commit `47c644d`, and the follow-up log edit recorded in `A28-pa6-stt5-log-edit`.
+
+### A28-pa6-stt5-log-edit - 2026-12-30 - Polish and correct A27 wording and push PR #66
+
+Date: 2026-12-30 ICT.
+Contributor: Dương Thị Bích Diệp (24120247).
+Tool: Antigravity.
+Model: Gemini Neon (High).
+
+Asked for: After I completed the manual STT 5 audit without AI (`A27-pa6-stt5-manual-e2e`), I authorized the assistant to polish the English wording, commit/push PR #66 (`47c644d`), and then apply `@tkien-ngdinh`'s PR #66 review fixes (`pullrequestreview-6552435336`: W4.3 `Tool: none` separation, `reconciliationPayments` / `BACKEND.md` §10 accuracy, narrowed `Done:` split, and reproducibility/carry-over notes) without altering frozen code or fabricating unrun steps.
+
+Kept: All frozen code, `docs/api/`, seeds, tests, `client/dist/` (`bbd7a8c`), `brief.md`, and all prior `AI-LOG.md` entries (`PA#2`-`PA#5`, `A1`-`A5`, `A24`-`A26`) untouched (`0` deletions vs `pa4`); no amend or force-push.
+
+Changed: `47c644d` (initial `A27-pa6-stt5-manual-e2e` entry on `diep/pa6-stt5-demo-freeze`) and this follow-up commit updating `A27` and adding `A28-pa6-stt5-log-edit` in `AI-LOG.md` only.
+
+Rejected: Did not add any unverified manual check or invented `APP_NOW` / `npm run reminders` stdout string to `A27`.
+
+Checks: `git diff origin/main..HEAD` touches `AI-LOG.md` only; `git diff --numstat pa4 -- AI-LOG.md` has `0` deletions; `git diff --check`, `npm run format:check`, `npm run lint`, and `npm run test:guard` exit `0`; prior CI on `47c644d` passed (push `52554602331`, PR `52555420131`); CI on this follow-up commit will be linked on PR #66 after push.
+
+Evidence: [PR #66](https://github.com/tkien-ngdinh/DUKStudio/pull/66), commit `47c644d`, and this `AI-LOG.md` commit.
