@@ -2681,18 +2681,18 @@ After approval, complete `STT 7` thoroughly as a read-only verification against 
 #### Execution decisions
 
 - Created a clean separate Git worktree on branch `kien/pa6-task7-w2-w3-evidence` from `origin/main` (`a7691dd`) so the existing root checkout (`uyen/task35-ai-log-format`, `06f2f85`, with an untracked `SELF_ASSESSMENT_REPORT.md`) remained untouched.
-- Kept `AGENTS.md`, `client/`, `server/`, `docs/api/`, `server/test/`, `package.json`, `.github/`, `.githooks/`, and `tools/` completely unchanged to preserve the frozen PA#6 demo code established in `STT 5` (`bbd7a8c`).
-- Updated `HARNESS.md` (which `B2-pa6-stt2` and `A2-pa6-stt2` deferred to `STT 7`) for the `test:guard` gate, `208/208` test count, current PA#6 CI links, and a new Section 8 W2/W3 quick-reference table, keeping all 149 PA#5 SHAs and historical facts intact.
-- Prepared a separate local quick-reference note excluded from Git, and put the complete verified W2/W3 evidence directly in `HARNESS.md` §8 and `A6-pa6-stt7` so reviewers can verify everything from the repository alone.
-- Kiên explicitly authorized committing all Task 7 updates into one pull request (`kien/pa6-task7-w2-w3-evidence` → `main`), requesting review from Nguyễn Thanh Hạ Uyên (`nguyenthanhhauyen`), setting tracker row 9 (`STT 7`) to `Đang feedback`, and checking the parent `final/` folder for the updated Classroom rubric PDF.
+- Kept `HARNESS.md`, `AGENTS.md`, `client/`, `server/`, `docs/api/`, `server/test/`, `package.json`, `.github/`, `.githooks/`, and `tools/` completely unchanged to preserve the frozen PA#6 demo code established in `STT 5` (`bbd7a8c`). (An initial commit `13fd870` updated `HARNESS.md`, and commit `4a62e82` restored it to the exact `main` version after PR #67 review kept `STT 7` strictly scoped to `brief.md` and `AI-LOG.md`.)
+- Prepared a separate local quick-reference note excluded from Git, and put the complete verified W2/W3 evidence and `HARNESS.md` PA#5-to-PA#6 reconciliation directly in `A6-pa6-stt7` so reviewers can verify everything from the repository alone.
+- Kiên explicitly authorized committing the Task 7 updates into one pull request (`kien/pa6-task7-w2-w3-evidence` → `main`), requesting review from Nguyễn Thanh Hạ Uyên (`nguyenthanhhauyen`), setting tracker row 9 (`STT 7`) to `Đang feedback`, checking the parent `final/` folder for the updated Classroom rubric PDF, and pushing the PR #67 review fixes.
+- Merged `origin/main` (`15ae5eb`, PR #68) forward into this branch without rebasing or force-pushing, keeping both PR #68's (`B25-pa6-stt6-evidence`, `A29-pa6-stt6-evidence`) and PR #67's entries verbatim.
 - Recorded honestly that the two updated Classroom PA#6 PDF links cited in the team's earlier preparation note returned HTTP `404` on the connected Drive account and that `final/` contains only lecture notes (`CSC13008 *.md`, Sessions 7–11), not the Classroom rubric PDF; verification relied on the `PA#6` tracking sheet criteria and the preparation summary.
 
 #### Checking instructions
 
-- Confirm every SHA cited in `HARNESS.md` and `A6-pa6-stt7` resolves to a real commit in Git.
-- Confirm `git diff origin/main..HEAD` touches only `HARNESS.md`, `brief.md`, and `AI-LOG.md` (no changes to `client/`, `server/`, `docs/api/`, `AGENTS.md`, or gate configs).
+- Confirm every SHA cited in `A6-pa6-stt7` and every 7-hex SHA in `HARNESS.md` resolves to a real commit in Git.
+- Confirm `git diff origin/main..HEAD` touches only `brief.md` and `AI-LOG.md` (no changes to `HARNESS.md`, `client/`, `server/`, `docs/api/`, `AGENTS.md`, or gate configs).
 - Confirm `git diff --numstat pa4 -- AI-LOG.md` reports `0` deletions and `git diff --check` exits `0`.
 - Confirm `node tools/check-no-skipped-tests.mjs` exits `0` on the clean worktree and that `git diff bbd7a8c origin/main` is empty across code, tests, contracts, and gate configs.
 
 Related AI-log entry: `A6-pa6-stt7`.
-Commit evidence: focused commits on `kien/pa6-task7-w2-w3-evidence` (`HARNESS.md`, `brief.md`, `AI-LOG.md`) in one pull request to `main` (review requested from `nguyenthanhhauyen`).
+Commit evidence: focused commits on `kien/pa6-task7-w2-w3-evidence` (`brief.md`, `AI-LOG.md`, and `4a62e82` restoring `HARNESS.md` to `main`) in PR #67 to `main` (review requested from `nguyenthanhhauyen`).
