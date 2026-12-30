@@ -4518,3 +4518,10 @@ Checks: The cited SHAs, file lines, pull requests and CI runs were opened. CI ru
 Pending: The red test was not run again, because Docker was stopped and no local PostgreSQL was available. The browser, Mailpit, Nu validator and VNPay results in earlier entries could only be read in the logs and pull requests.
 
 Evidence: `a7691dd`, [CI run 52705705835](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52705705835), [PR #64](https://github.com/tkien-ngdinh/DUKStudio/pull/64) and [PR #65](https://github.com/tkien-ngdinh/DUKStudio/pull/65).
+
+- **Update (2026-12-30 ICT — red test run again):** The assistant ran `server/test/r9-reminders.test.js` in separate clones on disposable PostgreSQL 17.12 databases, with Node 24. This closes the pending red test above. It is a later run, not a trace of the original red result.
+  - `db22e65`: 7 passed and 1 failed. The new R9 test stopped at line 468 with "the new date has not been reminded yet" (actual `Đã gửi`, expected `Chờ gửi`).
+  - `3f4b8bc` and `a7691dd`: 8 of 8 passed, with the same test file.
+  - Browser check of the build at `a7691dd`, with Mailpit on `127.0.0.1:1025` only and self-signed deposits, not real VNPay payments. After the first mail, the Admin moved GS-1024 from 24/10 to 26/10 and the customer's reminder went from `Đã gửi` back to `Chờ gửi`. A second mail was sent at the new due time, and a rerun sent nothing. A cancelled booking with an unapplied deposit showed the refund text from `3e5300a`, and the API refused to move it with 409.
+  - A first attempt was discarded: the database container had not started, so every test failed with `ECONNREFUSED`, which is not the R9 failure.
+  - The only console error was a missing `favicon.ico`. The test output is kept in a git-ignored local note.
