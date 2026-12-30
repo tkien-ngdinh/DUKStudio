@@ -4,6 +4,7 @@ import { apiFetch } from "../api/client.js";
 import { getOnce } from "../utils/requests.js";
 import { LoadingState, ErrorState, EmptyState } from "../components/DataStates.jsx";
 import { formatDateTime, formatMoney } from "../utils/format.js";
+import { translateApiError } from "../utils/labels.js";
 import { getActivePayment, goToSandbox } from "../utils/payments.js";
 import BookingPreview from "../components/BookingPreview.jsx";
 
@@ -92,7 +93,7 @@ export default function CustomerGalleryPage() {
       })
       .catch((err) => {
         if (isCancelled || requestIdRef.current !== currentRequestId) return;
-        setError(err?.message || "Không thể tải thông tin thư viện ảnh.");
+        setError(translateApiError(err?.message, "Không thể tải thông tin thư viện ảnh."));
       })
       .finally(() => {
         if (!isCancelled && requestIdRef.current === currentRequestId) {

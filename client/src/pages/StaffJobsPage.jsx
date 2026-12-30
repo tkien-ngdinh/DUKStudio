@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "../api/client.js";
 import { EmptyState, ErrorState, LoadingState } from "../components/DataStates.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { translateApiError } from "../utils/labels.js";
 
 const ALLOWED_JOB_STATUSES = ["Chưa bắt đầu", "Đang làm", "Hoàn thành"];
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
@@ -120,7 +121,10 @@ export default function StaffJobsPage() {
       } catch (err) {
         if (!isMountedRef.current) return;
         setLoadError(
-          err?.message || "Không thể tải danh sách công việc được giao. Vui lòng thử lại.",
+          translateApiError(
+            err?.message,
+            "Không thể tải danh sách công việc được giao. Vui lòng thử lại.",
+          ),
         );
       } finally {
         if (isMountedRef.current) {
@@ -183,7 +187,10 @@ export default function StaffJobsPage() {
       } else {
         setStatusBanners((prev) => ({
           ...prev,
-          [jobId]: err?.message || "Không thể cập nhật trạng thái công việc. Vui lòng thử lại.",
+          [jobId]: translateApiError(
+            err?.message,
+            "Không thể cập nhật trạng thái công việc. Vui lòng thử lại.",
+          ),
         }));
       }
     } finally {
@@ -259,7 +266,10 @@ export default function StaffJobsPage() {
       } else {
         setUploadBanners((prev) => ({
           ...prev,
-          [jobId]: err?.message || "Không thể tải ảnh xem trước. Vui lòng thử lại.",
+          [jobId]: translateApiError(
+            err?.message,
+            "Không thể tải ảnh xem trước. Vui lòng thử lại.",
+          ),
         }));
       }
     } finally {
@@ -270,7 +280,7 @@ export default function StaffJobsPage() {
   return (
     <div className="page-main">
       <div className="page-heading">
-        <p className="eyebrow">&lt; Nhân sự studio · G8 &gt;</p>
+        <p className="eyebrow">&lt; Nhân sự studio &gt;</p>
         <h1>Công việc được giao</h1>
         <p className="page-subtitle">
           {user?.name ? `Nhân sự ${user.name}` : "Nhân sự"} theo dõi lịch chụp / trang điểm, cập

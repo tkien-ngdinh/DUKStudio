@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { EmptyState, ErrorState, LoadingState } from "../../components/DataStates.jsx";
 import { formatDate, formatDateTime } from "../../utils/format.js";
+import { translateApiError } from "../../utils/labels.js";
 import { getOnce } from "../../utils/requests.js";
 import {
   CONVERSATION_STATUSES as STATUS_TABS,
@@ -44,7 +45,7 @@ export default function AdminConversationsPage() {
       setState({ phase: "ready", conversations: list, message: "" });
     } catch (err) {
       if (id !== requestId.current) return;
-      setState({ phase: "error", conversations: [], message: err?.message || "" });
+      setState({ phase: "error", conversations: [], message: translateApiError(err?.message, "") });
     }
   }, []);
 
@@ -64,7 +65,7 @@ export default function AdminConversationsPage() {
   return (
     <div className="page-main">
       <div className="page-heading">
-        <p className="eyebrow">&lt; G4 &gt;</p>
+        <p className="eyebrow">&lt; Tư vấn khách hàng &gt;</p>
         <h1>{PAGE_TITLE}</h1>
         <p className="page-subtitle">
           Yêu cầu tư vấn của khách, chia theo 4 trạng thái. Chọn một hội thoại để trả lời, kiểm tra

@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { apiFetch } from "../api/client.js";
 import { EmptyState, ErrorState, LoadingState } from "../components/DataStates.jsx";
 import { formatMoney } from "../utils/format.js";
+import { translateApiError } from "../utils/labels.js";
 import { readVnpayReturn } from "../utils/payments.js";
 
 const OUTCOMES = {
@@ -36,14 +37,13 @@ function PaymentOutcome({ result }) {
     payment.status === "paid"
       ? " payment-result-card--success"
       : payment.status === "pending"
-        ? ""
+        ? " payment-result-card--pending"
         : " payment-result-card--failure";
 
   return (
     <section className={`payment-result-card${cardTone}`} aria-live="polite">
       <h2>{title}</h2>
       <p>{result.explanation || description}</p>
-      {result.message && <p>{result.message}</p>}
       {result.retryable === true && <p>Bạn có thể bắt đầu một giao dịch mới từ booking.</p>}
       {result.suggestions?.length > 0 && (
         <ul>
@@ -125,7 +125,10 @@ export default function PaymentResultPage() {
         if (controller.signal.aborted) return;
         setState({
           phase: "error",
-          message: Object.values(error.fields ?? {}).join(" ") || error.message,
+          message: translateApiError(
+            Object.values(error.fields ?? {}).join(" ") || error.message,
+            "Không thể xác minh kết quả thanh toán. Vui lòng thử lại.",
+          ),
           retryable: !error.status || error.status >= 500,
         });
       });
@@ -152,9 +155,11 @@ export default function PaymentResultPage() {
               message={state.message}
               onRetry={state.retryable ? () => setAttempt((previous) => previous + 1) : undefined}
             />
-            <Link to="/my-bookings" className="blue-cta">
-              Về lịch chụp của tôi
-            </Link>
+            <div className="payment-result-error-actions">
+              <Link to="/my-bookings" className="blue-cta">
+                Về lịch chụp của tôi
+              </Link>
+            </div>
           </>
         )}
         {state.phase === "ready" && <PaymentOutcome result={state.result} />}
