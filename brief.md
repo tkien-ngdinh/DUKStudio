@@ -2696,3 +2696,46 @@ After approval, complete `STT 7` thoroughly as a read-only verification against 
 
 Related AI-log entry: `A6-pa6-stt7`.
 Commit evidence: focused commits on `kien/pa6-task7-w2-w3-evidence` (`brief.md`, `AI-LOG.md`, and `4a62e82` restoring `HARNESS.md` to `main`) in PR #67 to `main` (review requested from `nguyenthanhhauyen`).
+
+### B7-pa6-stt8 — Complete PA#6 Group A frontend UI/UX polish (`D1`–`D6`, `U1`–`U8`, `#4`, `#10`, `E5`–`E7`, `F§7`)
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-31 ICT.
+Tool: Antigravity.
+Model: Gemini Helium (High).
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| STT 8 | PA#6 team tracker (row 10) | Kiên's PA#6 UI/UX polish task after the 2026-12-30 demo rehearsal and the `STT 5` manual audit, implemented as PR Polish 1 (Group A, pure frontend/CSS) |
+| `D1`–`D6` | Team PA#6 polish backlog (shared outside Git) | Six UI items from the 2026-12-30 demo rehearsal: clash-result spacing (`D1`), clash-form dropdown alignment (`D2`), `<select>` right-edge chevron spacing (`D3`), Vietnamese-only payment return messages (`D4`), single-card width on `/my-bookings` (`D5`), and payment-method dropdown contrast (`D6`) |
+| `U1`–`U8` | Team PA#6 polish backlog | Eight matching frontend issues found across `client/src/`: single-card width on `/staff/jobs` (`U1`), remaining `<select>` elements and duplicate `.booking-select` CSS (`U2`), two-column form alignment in `/chat` and `/admin/bookings/:id` (`U3`), English API error text rendered on Vietnamese screens (`U4`), `pending`/error styling on `/thanh-toan/ket-qua` (`U5`), remaining internal labels, brand title, and raw role codes (`U6`), 14 undefined CSS custom properties (`U7`), and unstyled preview retry button / raw error text (`U8`) |
+| `#4`, `#10`, `E5`–`E7`, `F§7` | `STT 5` audit and `FRONTEND.md §7` | Disable/uncheck `ex-makeup` on non-makeup packages (`#4`), surface `cancelReason` clearly on booking views (`#10`), remove duplicate visitor `Đăng nhập` header link (`E5`), remove internal `G*` and `PA#3` labels (`E6`, combined with `U6`), reject protocol-relative `//` login redirects (`E7`), and verify hover/focus on `/admin/bookings` links (`F§7`) |
+
+*(Note: `B7-pa6-stt8` and `A7-pa6-stt8` are document entry IDs in `brief.md` and `AI-LOG.md`, distinct from tracker code `STT 8`.)*
+
+#### Prompt
+
+Read the local project-links note, parent workspace docs, the tracking sheet, the team Google Doc, and the PA#6 polish backlog, then prepare a plan for PA#6 Task 8 (`STT 8`) before editing.
+
+After plan approval, implement PR Polish 1 (Group A — pure frontend/CSS) on a new branch from `origin/main` (`6d3d274`) without changing `docs/api/`, `server/src/`, `server/db/`, `server/test/`, or Group C items, and leave optional Group B (`#9`, `E1`, `E2`) untouched because the sheet requires three-member agreement for a separate backend PR. Use `DUKStudio` instead of `GradStudio` in the updated login title and footer copy. Rebuild `client/dist/`, verify visually at `360px`, `768px`, and `1280px` with real before-and-after screenshots (including closed and open payment-method dropdown checks), run all four root gates (`format:check`, `lint`, `test:guard`, `npm test`), record the paired `brief.md` and `AI-LOG.md` (`## PA#6`) entries, open a pull request requesting review from Nguyễn Thanh Hạ Uyên (`nguyenthanhhauyen`) and Dương Thị Bích Diệp (`bicdiep`), and provide a before-and-after UI change table with the real screenshots.
+
+#### Execution decisions
+
+- Created an isolated worktree on branch `kien/pa6-task8-polish` from `origin/main` (`6d3d274`) so the existing root checkout stayed untouched.
+- Confirmed from `server/src/db/catalog.js` that `GET /api/catalog` returns `features` (not `makeupMinutes` or `makeup_minutes`), so `#4` derives makeup availability from package `features` on the client without altering the API contract or backend.
+- Confirmed from `origin/main` source and baseline browser captures that `D5` (single-card width on `/my-bookings`) and `D6` (white background and dark text on `.booking-select` and its options) were already resolved in PR #65; both are re-verified after the `D3` chevron update.
+- Also mapped the raw header role badge in `client/src/components/Layout.jsx` (`{user.role}`) to Vietnamese alongside `LoginPage.jsx` and `SuperadminSettingsPage.jsx`, and translated `"Invalid payment return signature"` alongside the other English auth/admin/booking/payment error strings.
+- Kept Group B (`#9`, `E1`, `E2`) and all Group C items out of scope, and kept the PA#6 polish backlog file outside Git.
+- Kiên explicitly authorized committing the focused changes, pushing `kien/pa6-task8-polish`, and opening a PR requesting review from both `nguyenthanhhauyen` and `bicdiep` (without merging).
+
+#### Checking instructions
+
+- Confirm `git diff origin/main..HEAD -- server docs/api AGENTS.md HARNESS.md package.json .github .githooks tools` is empty and no `eslint-disable` comments are added.
+- Run `npm --prefix client run build` and verify all four root gates exit `0`: `npm run format:check`, `npm run lint`, `npm run test:guard`, and `npm test` (208/208 tests pass, 0 skipped/todo/cancelled).
+- Verify all Group A items visually in Chromium against the freshly seeded Express API (`:3001`) and Vite preview (`:4173`) at `360px`, `768px`, and `1280px` with zero horizontal overflow, comparing real before-and-after screenshots.
+- Confirm `git diff --numstat pa4 -- AI-LOG.md` shows `0` deletions and that `brief.md` and `AI-LOG.md` entries follow the team format and reference `B7-pa6-stt8` / `A7-pa6-stt8`.
+
+Related AI-log entry: `A7-pa6-stt8`.
+Commit evidence: baseline brief commit on `kien/pa6-task8-polish` from `6d3d274`, followed by focused Group A frontend/CSS, `client/dist/`, and `AI-LOG.md` commits in the PR to `main`.
