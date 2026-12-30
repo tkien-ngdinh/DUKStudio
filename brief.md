@@ -2599,3 +2599,47 @@ Strict constraints
 Verify `git diff dfd4eac..HEAD -- client server docs/api` is empty, `git diff --numstat pa4 -- AI-LOG.md` has `0` deletions, `npm run format:check`, `npm run lint`, `npm run test:guard` exit `0`, and updated CI (`gates`) passes.
 
 Baseline head before this evidence pass: `dfd4eac` (CI runs `52497638685` push and `52497643310` PR, both `SUCCESS`). Planned AI-log entry: `A26-pa6-stt4-live-evidence`.
+
+### B6-pa6-stt7 — Assemble the read-only W2 and W3 workflow evidence package
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-30 ICT.
+Tool: Antigravity.
+Model: Gemini Helium (High).
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| STT 7 | PA#6 team tracker (row 9) | Kiên's read-only workflow evidence package for rubric criteria W2 (12 points) and W3 (6 points) on the frozen demo commit |
+| STT 2 | PA#6 team tracker (row 4) | Kiên's earlier real-backend verification of F2, F8, and F11 plus the automated test-guard added for W2.3 (`e437ad1`, `d3bd153`) |
+| STT 3 / STT 4 / STT 5 | PA#6 team tracker | Team PA#6 integration checks and demo freeze (PR #64, PR #65, PR #66) referenced by W2.1 and W3.3 |
+| W2.1–W2.3 | PA#6 workflow rubric | Automated gates: green CI/test run on the demo commit (W2.1), a red automated check caused by assistant-produced code followed by a green fix (W2.2), and a rule plus active check blocking skipped/focused/weakened tests (W2.3) |
+| W3.1–W3.3 | PA#6 workflow rubric | Rules file: project-specific `AGENTS.md` (W3.1), a commit updating `AGENTS.md` after a concrete incident (W3.2), and one rule line that changed the outcome of a later concrete case (W3.3) |
+
+*(Note: `B6-pa6-stt7` and `A6-pa6-stt7` are document entry IDs in `brief.md` and `AI-LOG.md`, distinct from tracker row code `STT 7`.)*
+
+#### Prompt
+
+Read the local team project-links note, the project documents in the parent workspace, the linked tracking sheet, the linked team document, and the repository to understand the full PA#6 context and requirements. Find my PA#6 Task 7 (`STT 7`), prepare a thorough completion plan first, and wait for my approval before executing.
+
+After approval, complete `STT 7` thoroughly as a read-only verification against the latest `origin/main` demo commit (`a7691dd`, frozen application code `bbd7a8c`), without modifying application code, tests, contracts, `AGENTS.md`, or `HARNESS.md`. Verify every SHA, file path, line number, commit body, and GitHub Actions CI run across W2.1–W2.3 and W3.1–W3.3, cross-check all citations against `HARNESS.md`, document any PA#5-to-PA#6 drift, and record the paired `brief.md` and `AI-LOG.md` entries honestly. Stop and ask before making any decision that requires separate authorization.
+
+#### Execution decisions
+
+- Created a clean separate Git worktree on branch `kien/pa6-task7-w2-w3-evidence` from `origin/main` (`a7691dd`) so the existing root checkout (`uyen/task35-ai-log-format`, `06f2f85`, with an untracked `SELF_ASSESSMENT_REPORT.md`) remained untouched.
+- Kept `AGENTS.md`, `client/`, `server/`, `docs/api/`, `server/test/`, `package.json`, `.github/`, `.githooks/`, and `tools/` completely unchanged to preserve the frozen PA#6 demo code established in `STT 5` (`bbd7a8c`).
+- Updated `HARNESS.md` (which `B2-pa6-stt2` and `A2-pa6-stt2` deferred to `STT 7`) for the `test:guard` gate, `208/208` test count, current PA#6 CI links, and a new Section 8 W2/W3 quick-reference table, keeping all 149 PA#5 SHAs and historical facts intact.
+- Prepared a separate local quick-reference note excluded from Git, and put the complete verified W2/W3 evidence directly in `HARNESS.md` §8 and `A6-pa6-stt7` so reviewers can verify everything from the repository alone.
+- Kiên explicitly authorized committing all Task 7 updates into one pull request (`kien/pa6-task7-w2-w3-evidence` → `main`), requesting review from Nguyễn Thanh Hạ Uyên (`nguyenthanhhauyen`), setting tracker row 9 (`STT 7`) to `Đang feedback`, and checking the parent `final/` folder for the updated Classroom rubric PDF.
+- Recorded honestly that the two updated Classroom PA#6 PDF links cited in the team's earlier preparation note returned HTTP `404` on the connected Drive account and that `final/` contains only lecture notes (`CSC13008 *.md`, Sessions 7–11), not the Classroom rubric PDF; verification relied on the `PA#6` tracking sheet criteria and the preparation summary.
+
+#### Checking instructions
+
+- Confirm every SHA cited in `HARNESS.md` and `A6-pa6-stt7` resolves to a real commit in Git.
+- Confirm `git diff origin/main..HEAD` touches only `HARNESS.md`, `brief.md`, and `AI-LOG.md` (no changes to `client/`, `server/`, `docs/api/`, `AGENTS.md`, or gate configs).
+- Confirm `git diff --numstat pa4 -- AI-LOG.md` reports `0` deletions and `git diff --check` exits `0`.
+- Confirm `node tools/check-no-skipped-tests.mjs` exits `0` on the clean worktree and that `git diff bbd7a8c origin/main` is empty across code, tests, contracts, and gate configs.
+
+Related AI-log entry: `A6-pa6-stt7`.
+Commit evidence: focused commits on `kien/pa6-task7-w2-w3-evidence` (`HARNESS.md`, `brief.md`, `AI-LOG.md`) in one pull request to `main` (review requested from `nguyenthanhhauyen`).
