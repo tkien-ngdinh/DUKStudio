@@ -2600,6 +2600,59 @@ Verify `git diff dfd4eac..HEAD -- client server docs/api` is empty, `git diff --
 
 Baseline head before this evidence pass: `dfd4eac` (CI runs `52497638685` push and `52497643310` PR, both `SUCCESS`). Planned AI-log entry: `A26-pa6-stt4-live-evidence`.
 
+### B25-pa6-stt6-evidence — Prepare the W1 and W4 evidence pack
+
+Contributor: Nguyen Thanh Ha Uyen (24120243).
+Date: 2026-12-30 ICT.
+Tool: Claude Code (VS Code extension).
+Model: Claude Opus 5.6.
+
+**Prompt**
+
+```text
+Prepare the evidence pack for PA#6 STT 6: rubric rows W1.1-W1.5 (16 points) and W4.1-W4.3 (6 points).
+
+This is a read-only audit. Do not edit tracked files, commit, push, or change the tracker. Fetch origin and read everything at the current origin/main; report its SHA, its CI run, and whether its code is identical to the frozen build bbd7a8c.
+
+Primary W1 case to verify: PR #64 (STT 3).
+- W1.1: brief.md B4-pa6-stt3. Point to the goal, the constraints and the "done when" lines. Note that it was committed (49bce76) after the code.
+- W1.2: baseline 19cbcd4, the parent of db22e65. Give the git diff that isolates the assistant's code.
+- W1.3: red test db22e65, fix 3f4b8bc, and the CI runs. Say whether the red result has a saved trace or only a log entry.
+- W1.4: the assistant's 602f2c8, corrected in 3e5300a after Diệp's review. Separate this from rejected attempts that were never committed.
+- W1.5: AI-LOG.md A4-pa6-stt3 and A5-pa6-stt3-review. Check every SHA and claim against the commits, including the correction A5 makes to A4.
+
+Backup W1 case: compare Diệp's PR #65 (B22/B23, A24/A25) with the PA#4 SMTP port fix (d234aae to 15d35c6, A46-task22). Recommend one and state its weakest row.
+
+W4
+- W4.1: choose 3 Changed/Rejected lines, preferably from different members, that match real commits.
+- W4.2: choose one human gate from HARNESS.md section 6, AGENTS.md or AI-LOG.md. It must show what the assistant could not decide, who approved it and where that is recorded. If the approver is only implied, say so. Give one backup.
+- W4.3: verify A27-pa6-stt5-manual-e2e (Tool: none), its reason, and how A28 separates the later AI wording edits.
+
+Rules
+- Open every SHA, file, line and link yourself. Never invent or guess one.
+- Give the honest expected score per row (Full, Partial or None) and the reason. Flag every mismatch instead of smoothing it over.
+- If a gap needs a repository change, propose it and stop; do not make it.
+
+Output
+Write local-notes/pa6-w1-w4-evidence.md (git-ignored), in Vietnamese with technical terms in English. For each row: what to say in 1-2 sentences, the SHA, file:line, a command to copy (use git --no-pager), the CI or PR link, the expected score and the weak point. Add a 2-minute speaking order for W1 and W4, and 8 likely examiner questions with the file or commit where I can find each answer. Do not write answers for me to memorize.
+
+Finish with a short Vietnamese summary I can paste into the tracker, and draft brief.md/AI-LOG.md entries in chat only.
+```
+
+**Execution decisions**
+
+- Evidence was read at `a7691dd`. Its code is identical to the frozen build `bbd7a8c`; only `AI-LOG.md` differs.
+- The assistant recommends PR #65 as the backup W1 case. The team still has to confirm the primary and the backup case.
+- The evidence pack stays a git-ignored local note.
+- This entry and `A29-pa6-stt6-evidence` were added after the audit, at Uyên's request.
+
+**Checking instructions**
+
+- `git diff --stat bbd7a8c a7691dd` lists `AI-LOG.md` only.
+- Every SHA cited in `A29-pa6-stt6-evidence` resolves to a commit in `main`.
+
+Related AI-log entry: `A29-pa6-stt6-evidence`.
+
 ### B6-pa6-stt7 — Assemble the read-only W2 and W3 workflow evidence package
 
 Contributor: Nguyễn Đình Trung Kiên (24120195).
