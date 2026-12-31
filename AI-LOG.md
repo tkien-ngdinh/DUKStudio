@@ -4877,6 +4877,16 @@ Rejected / left open:
 
 Checks:
 
-- Local `format:check`, `lint`, `test:guard`, `client` build, and `staff-job-guards.test.js` + `staff-jobs.test.js` + `s5-upload.test.js` verified before pushing; CI on Node 22 + PG 17 runs all 212 tests.
+- Local gates on `5bdf9ca`: `npm run format:check` exited `0`, `npm run lint` exited `0` (`0` errors/warnings/`eslint-disable`), `npm run test:guard` exited `0` (`34` files clean), `npm --prefix client run build` exited `0` (`index-DC-nbu3o.css`, `index-E83SPOkM.js`), and focused serial tests passed `15/15` (`staff-job-guards.test.js`, `staff-jobs.test.js`, `s5-upload.test.js`).
+- Live examiner-style walkthrough against disposable PG 16 + Express `:3001` + built Vite preview `:4173` (zero route mocks): `23/23` checks passed (`EXAMINER_TOTAL_FAILURES=0`), covering F6, F7 signed deposit return, Mai updating her make-up job (`Đang làm` → `Hoàn thành`), Tuấn preview upload, `GET /api/previews/:id` (`200`, `X-Content-Type-Options: nosniff`), `S4` `403` refusals across roles/owners, F9 70% payment return, `#9` and `E2` Vietnamese UI `409` banners, and F9 gallery completion with `0` broken images.
+- Verified GitHub Actions CI (Node 22 + PostgreSQL 17):
+  - **PR #70 (`5f53060`):** runs `52940858919` (`SUCCESS`, `33` test files clean, `208/208` passed across `22` suites, `0` fail/cancelled/skipped/todo) and `52940868294` (`SUCCESS`).
+  - **PR #71 (`5bdf9ca`):** run `52941176839` (`SUCCESS`, `34` test files clean, `212/212` passed across `23` suites, `0` fail/cancelled/skipped/todo).
+- Correction to `A12-pa6-pr2-groupb-jobs` (preserved verbatim): `A12` stated *"all 5 new `409 Conflict` messages"*; the actual count mapped in `client/src/utils/labels.js` is **6** (`2` from `jobs.js` and `4` from `uploads.js`).
+- Follow-up addressing `bicdiep`'s non-blocking notes on PR #71 (comment `8253234619`, after `bicdiep` approved `5bdf9ca` and merged PR #70 into `main` at `125c778`):
+  - Added defensive `if (bookingLock.rows.length === 0) throw new ApiError(404, ...)` in `server/src/routes/jobs.js`.
+  - Updated the PR #71 description to reflect `base: main` and the full commit range past `5bdf9ca`.
+- Off-repository record status: the shared Google Doc QA report linked from `PA#6` sheet row 10 (`STT 8`, status kept at `Đang feedback`) could not be updated with interactive checkboxes because Google Docs API returned HTTP `403` (`insufficientFilePermissions` / transient rate limit).
+- Pending: fresh CI `gates` check on the follow-up commit(s) and final approval/merge decision for PR #71 (`main` is currently at PR #70 merge `125c778`).
 
-Evidence: merge and examiner-hardening commits on `kien/pa6-pr2-groupb-jobs` (PR #71).
+Evidence: `brief.md` (`B11b-pa6-pr1-examiner`, `B12b-pa6-pr2-examiner`), PR #70 (merged `125c778`, `5f53060`, comment `8250325673`, CI `52940858919` / `52940868294`), and PR #71 (`5bdf9ca`, comments `8250326199` / `8253234619`, CI `52941176839`, plus follow-up defensive-guard and evidence commits).

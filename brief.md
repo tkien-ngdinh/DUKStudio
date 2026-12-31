@@ -2873,3 +2873,58 @@ Implement the Group B (`E1`, `#9`, `E2`) backend and Staff UI guards as a second
 
 Related AI-log entry: `A12-pa6-pr2-groupb-jobs`.
 Commit evidence: baseline brief commit, `docs(api)` commit, red test commit, implementation commit, `client/dist/` rebuild, and `AI-LOG.md` commit on `kien/pa6-pr2-groupb-jobs`.
+
+### B11b-pa6-pr1-examiner — Examiner-style copy audit on PR #70 (`MyBookingsPage.jsx`)
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-31 ICT.
+Tool: Antigravity.
+Model: not recorded.
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PR #70 audit | `kien/pa6-pr1-fe-polish` → `main` (https://github.com/tkien-ngdinh/DUKStudio/pull/70) | Follow-up examiner-style walkthrough checking remaining copy/runtime issues on PR #70 before team review |
+
+#### Prompt
+
+Inspect PR #70 and PR #71 from an examiner's perspective during a live demo walkthrough, verify the main flows end-to-end against the real backend, and fix any remaining subtle defects cleanly before handing both PRs off for Uyên (`nguyenthanhhauyen`) to review.
+
+#### Execution decisions
+
+- Removed `"tự động"` and hardcoded `"24 giờ"` from the reminders subtitle and empty state in `client/src/pages/MyBookingsPage.jsx` so the UI stays consistent with manual `npm run reminders` and dynamic `reminderHoursBefore`.
+- Left `SuperadminSettingsPage.jsx:671` (`"mặc định 24 giờ"`) unchanged because it accurately states the default.
+- Kept `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, and CI untouched on PR #70.
+
+Related AI-log entry: `A11b-pa6-pr1-examiner`.
+Commit evidence: `e5a48d8`, `804a9ad`, and `5f53060` on `kien/pa6-pr1-fe-polish` (PR #70, CI runs `52940858919` and `52940868294` green, `208/208` tests).
+
+### B12b-pa6-pr2-examiner — Examiner-style concurrency and copy hardening on PR #71
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-31 ICT.
+Tool: Antigravity.
+Model: not recorded.
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PR #71 audit | `kien/pa6-pr2-groupb-jobs` → `kien/pa6-pr1-fe-polish` (https://github.com/tkien-ngdinh/DUKStudio/pull/71) | Follow-up examiner-style audit hardening concurrent `#9`/`E2` locks and aligning make-up card copy on PR #71 |
+
+#### Prompt
+
+Re-audit PR #71 alongside PR #70 as an examiner observing a live demo, harden any concurrency or UI-consistency gaps discovered during the audit without modifying existing tests or rewriting branch history, rebuild `client/dist/`, verify green checks, and prepare both PRs for review.
+
+#### Execution decisions
+
+- Merged PR #70 (`5f53060`) forward into `kien/pa6-pr2-groupb-jobs` without rebasing or force-pushing, keeping `A11b-pa6-pr1-examiner` and `A12-pa6-pr2-groupb-jobs` verbatim.
+- Locked `bookings` (`FOR UPDATE`) before `staff_jobs` (`FOR UPDATE`) in `server/src/routes/jobs.js` to match `payments.js` lock ordering and close the concurrent `#9`/`E2` race window.
+- Reused `assertPreviewUploadAllowed(db, job)` both in `loadJob` (fast pre-`multer` rejection) and inside `savePreview`'s transaction under a `bookings` `FOR UPDATE` lock in `server/src/routes/uploads.js`.
+- Hid `Ảnh xem trước: 0 ảnh` on non-`photographer` cards and clarified `StaffJobsPage.jsx` header/section copy so it no longer implies make-up staff upload previews.
+- Note on off-repository QA tracking: a shared Google Doc summary of the live `63e2e48` QA findings and two-PR split plan was linked from the team `PA#6` tracking sheet (`STT 8`, status kept at `Đang feedback`). Attempting to insert interactive Google Docs checkboxes via the Docs CLI returned HTTP `403`, so that optional formatting enhancement remains unapplied.
+- Follow-up after `bicdiep`'s approval comment on PR #71 (`8253234619`, PR #70 already merged into `main` at `125c778` and PR #71 retargeted to `main`): added the defensive `bookingLock.rows.length === 0` guard in `server/src/routes/jobs.js`, recorded the `6` vs `5` new `409` message count correction in `A12b-pa6-pr2-examiner` (leaving `A12` immutable), and updated the PR #71 description range.
+
+Related AI-log entry: `A12b-pa6-pr2-examiner`.
+Commit evidence: `5bdf9ca` (CI run `52941176839` green, `212/212` tests) plus the follow-up defensive-guard and `brief.md`/`AI-LOG.md` commits on `kien/pa6-pr2-groupb-jobs` (PR #71 → `main`).
