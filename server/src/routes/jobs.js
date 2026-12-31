@@ -123,6 +123,7 @@ function createJobsRouter() {
 
       const { rows } = await client.query(
         `SELECT sj.id,
+                sj.booking_id,
                 sj.staff_id,
                 b.code AS booking_code,
                 b.status AS booking_status
@@ -148,6 +149,27 @@ function createJobsRouter() {
 
       if (jobRow.booking_status === "Đã hủy") {
         throw new ApiError(409, "Cannot update a job for a cancelled booking");
+      }
+
+      if (jobRow.booking_status === "Hoàn thành") {
+        throw new ApiError(409, "Cannot update a job for a completed booking");
+      }
+
+      if (req.body.status !== "Hoàn thành") {
+        const { rows: settledRemaining } = await client.query(
+          `SELECT 1 FROM payments
+           WHERE booking_id = $1
+             AND kind = 'remaining'
+             AND status IN ('paid', 'reconciliation_pending')
+           LIMIT 1`,
+          [jobRow.booking_id],
+        );
+        if (settledRemaining.length > 0) {
+          throw new ApiError(
+            409,
+            "Cannot revert a job after the remaining 70% balance has been paid",
+          );
+        }
       }
 
       const now = clock.now();

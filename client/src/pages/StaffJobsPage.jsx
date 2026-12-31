@@ -424,60 +424,72 @@ export default function StaffJobsPage() {
                       </button>
                     </form>
 
-                    {/* Upload preview photo form */}
-                    <form
-                      className="job-subform"
-                      onSubmit={(e) => handlePreviewSubmit(e, job.id)}
-                      noValidate
-                    >
-                      <div className="form-group">
-                        <label className="form-label" htmlFor={fileInputId}>
-                          Tải ảnh xem trước (JPEG/PNG/WebP, tối đa 5 MiB)
-                        </label>
-                        <input
-                          ref={(el) => {
-                            fileInputRefs.current[job.id] = el;
-                          }}
-                          id={fileInputId}
-                          name="file"
-                          type="file"
-                          disabled={isUploading}
-                          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                          className="form-input form-input--file"
-                          onChange={(e) => handleFileChange(job.id, e)}
-                          aria-invalid={Boolean(fileErrors[job.id])}
-                          aria-describedby={
-                            fileErrors[job.id] ? `${fileHelpId} ${fileErrorId}` : fileHelpId
-                          }
-                        />
-                        <p id={fileHelpId} className="field-hint">
-                          {currentFile
-                            ? `Đã chọn: ${currentFile.name} (${formatBytes(currentFile.size)})`
-                            : "Chọn ảnh có watermark định dạng .jpg/.jpeg / .png / .webp, không quá 5 MiB."}
-                        </p>
-                        {fileErrors[job.id] && (
-                          <p id={fileErrorId} className="field-error">
-                            {fileErrors[job.id]}
+                    {/* Upload preview photo form (photography jobs only) */}
+                    {job.role === "photographer" ? (
+                      <form
+                        className="job-subform"
+                        onSubmit={(e) => handlePreviewSubmit(e, job.id)}
+                        noValidate
+                      >
+                        <div className="form-group">
+                          <label className="form-label" htmlFor={fileInputId}>
+                            Tải ảnh xem trước (JPEG/PNG/WebP, tối đa 5 MiB)
+                          </label>
+                          <input
+                            ref={(el) => {
+                              fileInputRefs.current[job.id] = el;
+                            }}
+                            id={fileInputId}
+                            name="file"
+                            type="file"
+                            disabled={isUploading}
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            className="form-input form-input--file"
+                            onChange={(e) => handleFileChange(job.id, e)}
+                            aria-invalid={Boolean(fileErrors[job.id])}
+                            aria-describedby={
+                              fileErrors[job.id] ? `${fileHelpId} ${fileErrorId}` : fileHelpId
+                            }
+                          />
+                          <p id={fileHelpId} className="field-hint">
+                            {currentFile
+                              ? `Đã chọn: ${currentFile.name} (${formatBytes(currentFile.size)})`
+                              : "Chọn ảnh có watermark định dạng .jpg/.jpeg / .png / .webp, không quá 5 MiB."}
+                          </p>
+                          {fileErrors[job.id] && (
+                            <p id={fileErrorId} className="field-error">
+                              {fileErrors[job.id]}
+                            </p>
+                          )}
+                        </div>
+
+                        {uploadBanners[job.id] && (
+                          <p className="form-banner-error" role="alert">
+                            {uploadBanners[job.id]}
                           </p>
                         )}
+
+                        {uploadSuccess[job.id] && (
+                          <p className="form-banner-success" role="status">
+                            {uploadSuccess[job.id]}
+                          </p>
+                        )}
+
+                        <button
+                          type="submit"
+                          className="pink-cta"
+                          disabled={uploadingJobId !== null}
+                        >
+                          {isUploading ? "Đang tải ảnh lên..." : "Tải ảnh xem trước"}
+                        </button>
+                      </form>
+                    ) : (
+                      <div className="job-subform">
+                        <p className="field-hint">
+                          Công việc trang điểm không cần tải ảnh xem trước.
+                        </p>
                       </div>
-
-                      {uploadBanners[job.id] && (
-                        <p className="form-banner-error" role="alert">
-                          {uploadBanners[job.id]}
-                        </p>
-                      )}
-
-                      {uploadSuccess[job.id] && (
-                        <p className="form-banner-success" role="status">
-                          {uploadSuccess[job.id]}
-                        </p>
-                      )}
-
-                      <button type="submit" className="pink-cta" disabled={uploadingJobId !== null}>
-                        {isUploading ? "Đang tải ảnh lên..." : "Tải ảnh xem trước"}
-                      </button>
-                    </form>
+                    )}
 
                     {uploadedList.length > 0 && (
                       <div className="uploaded-previews-box" aria-live="polite">
