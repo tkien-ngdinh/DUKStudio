@@ -2766,3 +2766,30 @@ Verify the validity of Uyên's (`nguyenthanhhauyen`) review on PR #69 against th
 
 Related AI-log entry: `A8-pa6-stt8-review`.
 Commit evidence: focused follow-up commits on `kien/pa6-task8-polish` in PR #69.
+
+### B9-pa6-stt8-review2 — Address Uyên's second review on PR #69
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-31 ICT.
+Tool: Antigravity.
+Model: Gemini Helium (High).
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PR #69 review 2 | GitHub review `pullrequestreview-6570660308` by `nguyenthanhhauyen` | Second `CHANGES_REQUESTED` review covering `server/src/services/booking-state.js` `409` translations, `err.fields` translation in `ClashCheckPanel.jsx` and `BookingAdminForms.jsx`, correcting the `booking-state.js:84` statement in `A8-pa6-stt8-review`, and formatting the pending-payment `409` timestamp |
+
+#### Prompt
+
+Address Uyên's second review on PR #69 (`pullrequestreview-6570660308`), rebuild `client/dist/`, add before-and-after screenshots for items 1 and 2 (and the minor timestamp polish), append a new correction entry in `AI-LOG.md` without editing `A8-pa6-stt8-review`, push forward, and update PR #69 requesting re-review.
+
+#### Execution decisions
+
+- Mapped all reachable `server/src/services/booking-state.js` `409`/`404` messages and all `server/src/services/clash.js` field strings in `client/src/utils/labels.js`.
+- Translated `err.fields` entries in both `ClashCheckPanel.jsx` (`handleCheck`, `handlePropose`) and `BookingAdminForms.jsx` (`splitFields`, `final-link`).
+- Reused `formatDateTime()` from `client/src/utils/format.js` inside `translateApiError()` for pending-payment `409` timestamps.
+- Preserved `A8-pa6-stt8-review` verbatim and recorded the `booking-state.js:84` correction in `A9-pa6-stt8-review2`.
+
+Related AI-log entry: `A9-pa6-stt8-review2`.
+Commit evidence: focused follow-up commits on `kien/pa6-task8-polish` in PR #69.

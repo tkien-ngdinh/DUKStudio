@@ -4663,3 +4663,40 @@ Checks:
 - Pending: CI check on the pushed review-fix commits, re-review and approval from `nguyenthanhhauyen` and `bicdiep`, merge to `main`, and updating `STT 9`–`STT 12`.
 
 Evidence: PR #69 (`kien/pa6-task8-polish` → `main`), `brief.md` (`B8-pa6-stt8-review`), this entry (`A8-pa6-stt8-review`), and the updated real-API screenshots on `pr-assets/pr69`.
+
+### A9-pa6-stt8-review2 - 2026-12-31 - Translate `booking-state.js` and `clash.js` field errors and correct `A8-pa6-stt8-review`
+
+Tool: Antigravity.
+Model: Gemini Helium (High).
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Resolve all items in Uyên's (`nguyenthanhhauyen`) second review on PR #69 (`pullrequestreview-6570660308`), rebuild `client/dist/`, capture real-API before/after screenshots for items 1 and 2 (plus the formatted pending-payment `409` timestamp), append a correction without editing `A8-pa6-stt8-review`, push forward, and request re-review. Related brief: `B9-pa6-stt8-review2`.
+
+Correction to `A8-pa6-stt8-review`: `A8-pa6-stt8-review` incorrectly stated that `"The 30% deposit has already been paid"` was cited from memory and not in the server code. That string **does** exist at `server/src/services/booking-state.js:84` (it is only not the message returned by the pending-payment check in `server/src/routes/payments.js:137-144`). `A8-pa6-stt8-review` is preserved verbatim; the string is now mapped in `client/src/utils/labels.js`.
+
+Kept: Zero changes to `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`, Group B (`#9`, `E1`, `E2`), or Group C.
+
+Changed:
+
+- `client/src/utils/labels.js`:
+  - Mapped all reachable `server/src/services/booking-state.js` `409`/`404` guard messages (deposit, remaining 70% including `"The photography job must be completed before paying the remaining balance"`, photo selection, final link including `"Cannot add the final link: the customer has not chosen photos yet"`, receive photos, reschedule/cancel `"Cannot update a cancelled booking"`, `"The 30% deposit has already been paid"`, `"The remaining 70% balance has already been paid"`, `"Booking not found"`, and regexes for parameterized deposit/transition guards).
+  - Mapped all `server/src/services/clash.js` field strings (`Date`/`Time` format messages, `packageId`, `photographerId`, `makeupArtistId`, `roomId` required messages).
+  - Imported `formatDateTime()` from `./format.js` so pending-payment `409` responses display `HH:MM DD/MM/YYYY` instead of a raw ISO timestamp (matching the page text directly below the banner).
+- `client/src/components/admin/ClashCheckPanel.jsx`: translated every `err.fields` entry through `translateApiError()` in both `handleCheck` and `handlePropose` before `setFieldErrors` / `setProposalErrors` and banner rendering.
+- `client/src/components/admin/BookingAdminForms.jsx`: translated every `err.fields` entry inside `splitFields()` and `final-link` `err.fields.url`.
+- Rebuilt `client/dist/` (`index-QR93kPHJ.css`, `index-DdNumQUs.js`).
+
+Rejected / left open:
+
+- None for this review round. Group B (`#9`, `E1`, `E2`) and Group C remain unchanged outside PR #69.
+
+Checks:
+
+- Local gates after fixes: `npm run format:check` exited `0`, `npm run lint` exited `0` (`0` errors/warnings/`eslint-disable`), `npm run test:guard` exited `0` (`33` files clean), `npm --prefix client run build` exited `0` (`index-QR93kPHJ.css`, `index-DdNumQUs.js`). `npm test` was not re-run locally for this frontend-only round (passed `208/208` in CI runs `52897849646` / `52897855359` on `833abaa`, and will rerun in CI after push).
+- Real-API Chromium before (`833abaa:client/dist`) vs after (new `client/dist`) against disposable PostgreSQL 16 + Express `:3001` with a disposable local `VNP_HASH_SECRET` (zero route mocks, `overflow=False` on all shots):
+  - `r1-clash-invalid-select-1280.png`: BEFORE `makeupArtistId is required` → AFTER `Vui lòng chọn thợ trang điểm.` (chevron preserved).
+  - `r4-payment-409-deposit-1280.png`: BEFORE `Đã có giao dịch cọc 30% đang chờ đến 2026-12-31T13:08:12+07:00. Vui lòng tiếp tục giao dịch hiện tại.` → AFTER `Đã có giao dịch cọc 30% đang chờ đến 13:08 31/12/2026. Vui lòng tiếp tục giao dịch hiện tại.`.
+  - `r5-gallery-70-job-incomplete-1280.png`: BEFORE `The photography job must be completed before paying the remaining balance` → AFTER `Công việc chụp ảnh phải hoàn thành trước khi thanh toán 70% còn lại.`.
+- Pending: CI check on the pushed Round 2 commits, final approval from `nguyenthanhhauyen` and `bicdiep`, merge to `main`, and updating `STT 9`–`STT 12`.
+
+Evidence: PR #69 (`kien/pa6-task8-polish` → `main`), `brief.md` (`B9-pa6-stt8-review2`), this entry (`A9-pa6-stt8-review2`), and the Round 2 screenshots on `pr-assets/pr69`.
