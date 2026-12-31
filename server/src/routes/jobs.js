@@ -133,6 +133,9 @@ function createJobsRouter() {
         "SELECT status FROM bookings WHERE id = $1 FOR UPDATE",
         [lookup.rows[0].booking_id],
       );
+      if (bookingLock.rows.length === 0) {
+        throw new ApiError(404, `Job ${req.params.id} not found`);
+      }
 
       const { rows } = await client.query(
         `SELECT sj.id,
