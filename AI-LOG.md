@@ -4786,3 +4786,28 @@ Checks:
 - Live F1–F11 demo walkthrough and CI verification run before opening the PR (recorded in PR description and commit/CI checks).
 
 Evidence: `brief.md` (`B11-pa6-pr1-fe-polish`), this entry (`A11-pa6-pr1-fe-polish`), and commits on `kien/pa6-pr1-fe-polish` from `63e2e48`.
+
+### A11b-pa6-pr1-examiner - 2026-12-31 - Remove leftover "tự động" and hardcoded "24 giờ" reminder copy in `MyBookingsPage.jsx`
+
+Tool: Antigravity.
+Model: not recorded.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Re-audit PR #70 and PR #71 from an examiner's perspective during a live demo walkthrough and fix any remaining subtle defects cleanly.
+
+Kept: Zero changes to `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, or CI. `A7`–`A11` remain verbatim.
+
+Changed:
+
+- `client/src/pages/MyBookingsPage.jsx`: removed `"tự động"` and hardcoded `"24 giờ"` from the reminders subtitle and empty state so they stay accurate when `npm run reminders` is run manually and when Superadmin changes `reminderHoursBefore`.
+- Rebuilt `client/dist/`.
+
+Rejected / left open:
+
+- Left `SuperadminSettingsPage.jsx:671` (`"mặc định 24 giờ"`) unchanged because it accurately describes the default value.
+
+Checks:
+
+- `npm run format:check`, `npm run lint`, `npm run test:guard`, and `npm --prefix client run build` passed locally (CI reruns on push).
+
+Evidence: follow-up commits on `kien/pa6-pr1-fe-polish` (PR #70).
