@@ -2793,3 +2793,30 @@ Address Uyên's second review on PR #69 (`pullrequestreview-6570660308`), rebuil
 
 Related AI-log entry: `A9-pa6-stt8-review2`.
 Commit evidence: `bb99000`, `6ef4e87`, `1fe9c78`, and the follow-up log-only update on `kien/pa6-task8-polish` in PR #69.
+
+### B10-pa6-stt8-review3 — Address Diệp's review on PR #69 (`U4` full sweep and honesty corrections)
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-31 ICT.
+Tool: Antigravity.
+Model: not recorded.
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PR #69 review 3 | GitHub review `PRR_kwDOVkqwRc8AAAABh7F6Sg` by `bicdiep` | `CHANGES_REQUESTED` review covering the remaining English API/field error mappings in `client/src/utils/labels.js`, five client `err.fields`/`err.message` call sites, append-only honesty corrections for `A9` and `AI-LOG.md:4695`, commit bodies without rewriting history, and the optional `client/index.html` meta description trim |
+
+#### Prompt
+
+Address Diệp's (`bicdiep`) review on PR #69 (`PRR_kwDOVkqwRc8AAAABh7F6Sg`), push forward without amending or force-pushing, include descriptive English commit bodies explaining why on each new commit, append new `brief.md` and `AI-LOG.md` entries while leaving `A7-pa6-stt8`, `A8-pa6-stt8-review`, and `A9-pa6-stt8-review2` verbatim, rebuild `client/dist/`, verify CI `gates` is green, post a detailed summary of everything fixed, and request re-review.
+
+#### Execution decisions
+
+- Completed the remaining English API and validation field mappings in `client/src/utils/labels.js` from `server/src/services/clash.js`, `routes/bookings.js`, `routes/conversations.js`, `routes/payments.js`, `routes/gallery.js`, `routes/jobs.js`, `routes/admin.js`, `routes/auth.js`, `middleware/error.js`, and `app.js`, while leaving Vietnamese clash explanations untouched.
+- Wrapped the five remaining client call sites (`SuperadminSettingsPage.jsx`, `CustomerChatPage.jsx`, `AdminConversationDetailPage.jsx`, `LoginPage.jsx`, `HomePage.jsx`) with `translateApiError()`; kept `client/src/context/AuthContext.jsx` untouched.
+- Applied the optional meta description nit in `client/index.html` (`"DUKStudio — Dịch vụ chụp ảnh tốt nghiệp, kỷ yếu và chân dung."`).
+- Kept `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, Group B (`#9`, `E1`, `E2`), and Group C untouched; left `8ffc978` unamended and kept `A7`, `A8`, and `A9` verbatim.
+
+Related AI-log entry: `A10-pa6-stt8-review3`.
+Commit evidence: focused follow-up commits on `kien/pa6-task8-polish` after `8ffc978` in PR #69.

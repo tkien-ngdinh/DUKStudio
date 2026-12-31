@@ -4709,3 +4709,48 @@ Checks:
 - Pending: fresh CI run on the log-only update commit (after push), final approval from `nguyenthanhhauyen` and `bicdiep`, merge to `main`, and updating `STT 9`–`STT 12`.
 
 Evidence: PR #69 (`kien/pa6-task8-polish` → `main`), commits `bb99000` (code), `6ef4e87` (`client/dist/`), `1fe9c78` (initial `A9-pa6-stt8-review2` / `B9-pa6-stt8-review2`), CI runs `52912277244` and `52912282940` on `1fe9c78`, `brief.md` (`B9-pa6-stt8-review2`), this entry (`A9-pa6-stt8-review2`), and the Round 2 screenshots on `pr-assets/pr69`.
+
+### A10-pa6-stt8-review3 - 2026-12-31 - Complete remaining `U4` error mappings, client call sites, and append-only corrections
+
+Tool: Antigravity.
+Model: not recorded.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Resolve all items in Diệp's (`bicdiep`) review on PR #69 (`PRR_kwDOVkqwRc8AAAABh7F6Sg`) without rewriting history, include English commit bodies explaining why on new commits, preserve `A7-pa6-stt8`, `A8-pa6-stt8-review`, and `A9-pa6-stt8-review2` verbatim, rebuild `client/dist/`, verify CI `gates` passes on the new head commit, post a detailed summary of fixes, and re-request review. Related brief: `B10-pa6-stt8-review3`.
+
+Corrections and clarifications to prior entries (preserved verbatim):
+
+- `A9-pa6-stt8-review2`, `B9-pa6-stt8-review2`, and commit `bb99000` previously overstated that *all* `server/src/services/clash.js` field strings were mapped. Several `clash.js` strings (`"This package does not include make-up"`, `"This package does not use a studio room"`, `"This package requires ..."`, `"Unknown ..."`, and `"Staff ... is not a photographer/make-up artist"`) were still unmapped until this sweep.
+- Clarification to the footer `Dịch vụ` line in `A9-pa6-stt8-review2` (`AI-LOG.md:4695`): `NAV_BY_ROLE.visitor` in `Layout.jsx` only links `Dịch vụ` (`/`), while `/login` is rendered in `.header-login-link` (not the footer).
+- Commit `8ffc978` had no commit body explaining why; per the no-history-rewrite rule it was not amended or force-pushed, and the follow-up commits in this round include English commit bodies explaining why.
+
+Kept: Zero changes to `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`, `client/src/context/AuthContext.jsx`, Group B (`#9`, `E1`, `E2`), or Group C. Vietnamese clash explanations from the backend pass through `translateApiError()` unchanged.
+
+Changed:
+
+- `client/src/utils/labels.js`:
+  - Mapped remaining `server/src/services/clash.js` strings (`This package does not include make-up`, `This package does not use a studio room`, `Unknown package/photographer/make-up artist/room/booking`, plus regexes for `This package requires ...`, `Staff ... is not a photographer`, and `Staff ... is not a make-up artist`).
+  - Mapped remaining `bookings.js` (`Final link must be a valid http or https URL`, `Date`/`Time` format, `Cancel reason is required`, `Status must be 'Đã hủy'`, reschedule/cancel conflict/required messages, `Conversation id is required`, `Invalid package pricing parameters`, per-person participant errors), `conversations.js` (`Cannot propose a shoot time for a conversation without a booking request`, `Invalid message payload`, and remaining `400` field strings), `payments.js` (`Response code is required`, `Booking ID is required`, `Payment method is required`, `Payment method must be one of bank_transfer, vnpay, momo`), `gallery.js` (`At least 1 photo must be selected`, `Duplicate preview photo IDs are not allowed`, regex for `Maximum N photos can be selected for retouching`, and payload/field strings), `jobs.js` (`Status must be one of: Chưa bắt đầu, Đang làm, Hoàn thành`), `admin.js`/`auth.js` field strings, and generic `middleware/error.js`/`app.js` errors (`Internal server error.`, `Invalid JSON body.`, `Route not found.`).
+- Wrapped remaining client call sites with `translateApiError()`:
+  - `client/src/pages/SuperadminSettingsPage.jsx`: `err.fields` (`name`, `email`, `password`, `openingHours`, `reminderHoursBefore`) and `otherMessages` in both `400` branches.
+  - `client/src/pages/CustomerChatPage.jsx`: `mappedErrors[key]` in inquiry submit and `err.fields.text` in message send.
+  - `client/src/pages/admin/AdminConversationDetailPage.jsx`: catalog load error (`translateApiError(err?.message, "")`) and `err.fields.text` in admin reply.
+  - `client/src/pages/LoginPage.jsx`: `email` and `password` from `err.fields` (did not modify `AuthContext.jsx`).
+  - `client/src/pages/HomePage.jsx`: catalog fetch errors in both `fetchCatalogData` and initial `useEffect`.
+- `client/index.html`: trimmed the repeated brand name in the meta description (`"DUKStudio — Dịch vụ chụp ảnh tốt nghiệp, kỷ yếu và chân dung."`).
+- Rebuilt `client/dist/` (`index-QR93kPHJ.css`, `index-aFZx9o-x.js`).
+
+Rejected / left open:
+
+- Did not amend or force-push `8ffc978` (per no-history-rewrite rule).
+- Did not modify `client/src/context/AuthContext.jsx` (per review scope boundary).
+- Group B (`#9`, `E1`, `E2`) remains deferred pending 3-member agreement for a separate backend + test PR; Group C (`C1`–`C3`), the footer `Dịch vụ` link, and native OS `<select>` popup pixels remain unchanged outside PR #69.
+
+Checks:
+
+- Local gates after fixes: `npx prettier --write` ran cleanly; `npm run format:check` exited `0`; `npm run lint` exited `0` (`0` errors/warnings/`eslint-disable`); `npm run test:guard` exited `0` (`33` files clean); `npm --prefix client run build` exited `0` (`index-QR93kPHJ.css`, `index-aFZx9o-x.js`). `npm test` was not re-run locally for this frontend-only round (runs in CI on Node 22 + PostgreSQL 17).
+- Direct Node ESM check of `translateApiError()` across all 67 newly mapped strings plus a Vietnamese clash message: `TESTED=67 UNCHANGED=0 VN_PASSTHROUGH=true`.
+- Protected paths diff vs `origin/main` (`server/`, `docs/api/`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`): empty. `git diff --numstat pa4 -- AI-LOG.md`: `0` deletions.
+- Pending: CI `gates` check on the pushed Round 3 commits, re-review and approval from `bicdiep` (and re-confirmation from `nguyenthanhhauyen` if desired after the new commits), merge to `main`, and updating `STT 9`–`STT 12`.
+
+Evidence: PR #69 (`kien/pa6-task8-polish` → `main`), `brief.md` (`B10-pa6-stt8-review3`), this entry (`A10-pa6-stt8-review3`), and focused follow-up commits after `8ffc978`.
