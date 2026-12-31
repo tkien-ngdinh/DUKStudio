@@ -4688,15 +4688,24 @@ Changed:
 
 Rejected / left open:
 
-- None for this review round. Group B (`#9`, `E1`, `E2`) and Group C remain unchanged outside PR #69.
+- No requested review item in Round 2 was rejected.
+- Intentionally not done / left open outside PR #69:
+  - **Group B (`#9`, `E1`, `E2`):** deferred pending 3-member agreement for a separate backend + test PR (outside `STT 8` Group A frontend/CSS scope).
+  - **Group C (`C1`, `C2`, `C3`):** `C1` Slide 3 / SAR §4 intentional limitations (`#6`, `E3`, `E4`, and 4 `BACKEND.md §10` notes), `C2` expected behavior notes (`#1`, `#2`, `#3`, `#8`, `#11`, `#12`), and `C3` demo environment reminders (`#5` Mailpit + `APP_NOW`, `#7` 4 browser profiles at `http://localhost:4173`) remain doc/demo items outside PR #69.
+  - **Footer `Dịch vụ` link:** intentionally kept as-is for `/login` discoverability and role consistency.
+  - **Local `npm test` for Round 2:** not re-run locally for this frontend-only round (covered by CI on Node 22 + PostgreSQL 17).
+  - **Native OS `<select>` popup pixels:** cannot be captured in headless Chromium; `D6` option contrast was verified via computed styles.
+  - **Merge and downstream PA#6 work:** final approvals from `nguyenthanhhauyen` and `bicdiep`, merge to `main`, and updating `STT 9`–`STT 12` remain pending.
 
 Checks:
 
-- Local gates after fixes: `npm run format:check` exited `0`, `npm run lint` exited `0` (`0` errors/warnings/`eslint-disable`), `npm run test:guard` exited `0` (`33` files clean), `npm --prefix client run build` exited `0` (`index-QR93kPHJ.css`, `index-DdNumQUs.js`). `npm test` was not re-run locally for this frontend-only round (passed `208/208` in CI runs `52897849646` / `52897855359` on `833abaa`, and will rerun in CI after push).
+- Local gates after fixes: `npm run format:check` exited `0`, `npm run lint` exited `0` (`0` errors/warnings/`eslint-disable`), `npm run test:guard` exited `0` (`33` files clean), `npm --prefix client run build` exited `0` (`index-QR93kPHJ.css`, `index-DdNumQUs.js`). `npm test` was not re-run locally for this frontend-only round.
+- CI on `1fe9c78` (Node 22 + PostgreSQL 17, all root gates including `208/208` tests): runs `52912277244` (`pass`, `3m35s`) and `52912282940` (`pass`, `2m55s`). A follow-up log-only update to this entry does not touch code or `client/dist/` and will trigger a fresh CI run when pushed.
+- Protected paths diff vs `origin/main` (`server/`, `docs/api/`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`): empty. `git diff --numstat pa4 -- AI-LOG.md`: `0` deletions.
 - Real-API Chromium before (`833abaa:client/dist`) vs after (new `client/dist`) against disposable PostgreSQL 16 + Express `:3001` with a disposable local `VNP_HASH_SECRET` (zero route mocks, `overflow=False` on all shots):
   - `r1-clash-invalid-select-1280.png`: BEFORE `makeupArtistId is required` → AFTER `Vui lòng chọn thợ trang điểm.` (chevron preserved).
   - `r4-payment-409-deposit-1280.png`: BEFORE `Đã có giao dịch cọc 30% đang chờ đến 2026-12-31T13:08:12+07:00. Vui lòng tiếp tục giao dịch hiện tại.` → AFTER `Đã có giao dịch cọc 30% đang chờ đến 13:08 31/12/2026. Vui lòng tiếp tục giao dịch hiện tại.`.
   - `r5-gallery-70-job-incomplete-1280.png`: BEFORE `The photography job must be completed before paying the remaining balance` → AFTER `Công việc chụp ảnh phải hoàn thành trước khi thanh toán 70% còn lại.`.
-- Pending: CI check on the pushed Round 2 commits, final approval from `nguyenthanhhauyen` and `bicdiep`, merge to `main`, and updating `STT 9`–`STT 12`.
+- Pending: fresh CI run on the log-only update commit (after push), final approval from `nguyenthanhhauyen` and `bicdiep`, merge to `main`, and updating `STT 9`–`STT 12`.
 
-Evidence: PR #69 (`kien/pa6-task8-polish` → `main`), `brief.md` (`B9-pa6-stt8-review2`), this entry (`A9-pa6-stt8-review2`), and the Round 2 screenshots on `pr-assets/pr69`.
+Evidence: PR #69 (`kien/pa6-task8-polish` → `main`), commits `bb99000` (code), `6ef4e87` (`client/dist/`), `1fe9c78` (initial `A9-pa6-stt8-review2` / `B9-pa6-stt8-review2`), CI runs `52912277244` and `52912282940` on `1fe9c78`, `brief.md` (`B9-pa6-stt8-review2`), this entry (`A9-pa6-stt8-review2`), and the Round 2 screenshots on `pr-assets/pr69`.

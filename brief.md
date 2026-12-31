@@ -2782,14 +2782,14 @@ Model: Gemini Helium (High).
 
 #### Prompt
 
-Address Uyên's second review on PR #69 (`pullrequestreview-6570660308`), rebuild `client/dist/`, add before-and-after screenshots for items 1 and 2 (and the minor timestamp polish), append a new correction entry in `AI-LOG.md` without editing `A8-pa6-stt8-review`, push forward, and update PR #69 requesting re-review.
+Address Uyên's second review on PR #69 (`pullrequestreview-6570660308`), rebuild `client/dist/`, add before-and-after screenshots for items 1 and 2 (and the minor timestamp polish), append a new correction entry in `AI-LOG.md` without editing `A8-pa6-stt8-review`, keep the active log entry aligned with both what was done and what remains open, push forward, and state clearly in the PR #69 reply message what has been done and what has not been done while requesting re-review.
 
 #### Execution decisions
 
 - Mapped all reachable `server/src/services/booking-state.js` `409`/`404` messages and all `server/src/services/clash.js` field strings in `client/src/utils/labels.js`.
 - Translated `err.fields` entries in both `ClashCheckPanel.jsx` (`handleCheck`, `handlePropose`) and `BookingAdminForms.jsx` (`splitFields`, `final-link`).
 - Reused `formatDateTime()` from `client/src/utils/format.js` inside `translateApiError()` for pending-payment `409` timestamps.
-- Preserved `A8-pa6-stt8-review` verbatim and recorded the `booking-state.js:84` correction in `A9-pa6-stt8-review2`.
+- Preserved `A8-pa6-stt8-review` verbatim and recorded the `booking-state.js:84` correction, the CI result on `1fe9c78`, and the explicit done vs not-done breakdown in `A9-pa6-stt8-review2`.
 
 Related AI-log entry: `A9-pa6-stt8-review2`.
-Commit evidence: focused follow-up commits on `kien/pa6-task8-polish` in PR #69.
+Commit evidence: `bb99000`, `6ef4e87`, `1fe9c78`, and the follow-up log-only update on `kien/pa6-task8-polish` in PR #69.
