@@ -388,7 +388,7 @@ export default function CustomerChatPage() {
         const unmappedMessages = [];
         for (const [key, val] of Object.entries(err.fields)) {
           if (!val) continue;
-          if (renderedFields.has(key)) mappedErrors[key] = val;
+          if (renderedFields.has(key)) mappedErrors[key] = translateApiError(val);
           else unmappedMessages.push(val);
         }
         setFormErrors(mappedErrors);
@@ -458,7 +458,7 @@ export default function CustomerChatPage() {
       }
     } catch (err) {
       if (err?.status === 400 && err.fields?.text) {
-        setMsgError(err.fields.text);
+        setMsgError(translateApiError(err.fields.text));
       } else {
         setMsgError(translateApiError(err?.message, "Không thể gửi tin nhắn. Vui lòng thử lại."));
       }

@@ -85,7 +85,9 @@ export default function AdminConversationDetailPage() {
       const data = await getOnce("/api/catalog", { skipAuth: true });
       if (mounted.current) setCatalog({ phase: "ready", data, message: "" });
     } catch (err) {
-      if (mounted.current) setCatalog({ phase: "error", data: null, message: err?.message || "" });
+      if (mounted.current) {
+        setCatalog({ phase: "error", data: null, message: translateApiError(err?.message, "") });
+      }
     }
   }, []);
 
@@ -189,7 +191,7 @@ export default function AdminConversationDetailPage() {
     } catch (err) {
       if (!mounted.current) return;
       if (err?.status === 400 && err.fields?.text) {
-        setReplyError(err.fields.text);
+        setReplyError(translateApiError(err.fields.text));
         replyInput.current?.focus();
       } else {
         setFormError(translateApiError(err?.message, "Không gửi được tin nhắn. Vui lòng thử lại."));

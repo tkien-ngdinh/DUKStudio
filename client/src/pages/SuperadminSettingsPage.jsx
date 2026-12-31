@@ -295,16 +295,23 @@ export default function SuperadminSettingsPage() {
       );
     } catch (err) {
       const { name, email, password, ...otherFields } = err?.fields ?? {};
-      const otherMessages = Object.values(otherFields).filter(Boolean);
+      const otherMessages = Object.values(otherFields)
+        .filter(Boolean)
+        .map((msg) => translateApiError(msg));
       if (err?.status === 400 && (name || email || password)) {
-        setAccountFieldErrors({ name, email, password });
+        setAccountFieldErrors({
+          name: name ? translateApiError(name) : undefined,
+          email: email ? translateApiError(email) : undefined,
+          password: password ? translateApiError(password) : undefined,
+        });
         if (otherMessages.length > 0) setAccountFormError(otherMessages.join(" "));
       } else {
         setAccountFormError(
-          translateApiError(
-            otherMessages.join(" ") || err?.message,
-            "Không thể tạo tài khoản Admin. Vui lòng kiểm tra lại thông tin.",
-          ),
+          otherMessages.join(" ") ||
+            translateApiError(
+              err?.message,
+              "Không thể tạo tài khoản Admin. Vui lòng kiểm tra lại thông tin.",
+            ),
         );
       }
     } finally {
@@ -375,16 +382,24 @@ export default function SuperadminSettingsPage() {
       );
     } catch (err) {
       const { openingHours, reminderHoursBefore, ...otherFields } = err?.fields ?? {};
-      const otherMessages = Object.values(otherFields).filter(Boolean);
+      const otherMessages = Object.values(otherFields)
+        .filter(Boolean)
+        .map((msg) => translateApiError(msg));
       if (err?.status === 400 && (openingHours || reminderHoursBefore)) {
-        setSettingsFieldErrors({ openingHours, reminderHoursBefore });
+        setSettingsFieldErrors({
+          openingHours: openingHours ? translateApiError(openingHours) : undefined,
+          reminderHoursBefore: reminderHoursBefore
+            ? translateApiError(reminderHoursBefore)
+            : undefined,
+        });
         if (otherMessages.length > 0) setSettingsFormError(otherMessages.join(" "));
       } else {
         setSettingsFormError(
-          translateApiError(
-            otherMessages.join(" ") || err?.message,
-            "Không thể lưu cấu hình hệ thống. Vui lòng kiểm tra lại thông tin.",
-          ),
+          otherMessages.join(" ") ||
+            translateApiError(
+              err?.message,
+              "Không thể lưu cấu hình hệ thống. Vui lòng kiểm tra lại thông tin.",
+            ),
         );
       }
     } finally {

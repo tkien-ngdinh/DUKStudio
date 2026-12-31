@@ -80,7 +80,10 @@ export default function LoginPage() {
     } catch (err) {
       const { email, password } = err?.fields ?? {};
       if (err?.status === 400 && (email || password)) {
-        setFieldErrors({ email, password });
+        setFieldErrors({
+          email: email ? translateApiError(email) : undefined,
+          password: password ? translateApiError(password) : undefined,
+        });
       } else {
         setFormError(
           translateApiError(
