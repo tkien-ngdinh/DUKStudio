@@ -77,6 +77,10 @@ Updates the operational progress state of a specific assigned task (`Chưa bắt
 
 - **Endpoint**: `PATCH /api/staff/jobs/:id`
 - **Permissions**: Staff role (`staff`), and only the staff member the job is assigned to (`403` otherwise).
+- **Lifecycle Guards (`409 Conflict`)**:
+  - Returns `409` if the booking is `Đã hủy` (`"Cannot update a job for a cancelled booking"`) or `Hoàn thành` (`"Cannot update a job for a completed booking"`).
+  - Returns `409` if the remaining 70% balance is already paid (or pending reconciliation) and `status` is not `Hoàn thành` (`"Cannot revert a job after the remaining 70% balance has been paid"`).
+  - `GET /api/staff/jobs` continues to return `Hoàn thành` jobs as read-only history with the existing JSON shape.
 - **Required Header**: `Authorization: Bearer <token>`
 - **Request Body**:
   - `status` (string, required): New status (`Chưa bắt đầu`, `Đang làm`, `Hoàn thành`).
@@ -159,6 +163,10 @@ Uploads watermarked, low-resolution preview images to a booking session for cust
 
 - **Endpoint**: `POST /api/staff/jobs/:id/previews`
 - **Permissions**: Staff role (`staff`), and only the staff member the job is assigned to (`403` otherwise).
+- **Job & Lifecycle Guards (`409 Conflict`, checked before reading/saving the file)**:
+  - Returns `409` for non-photographer jobs such as `makeup` (`"Preview photos can only be uploaded for photography jobs"`).
+  - Returns `409` if the booking is `Đã hủy` (`"Cannot upload previews for a cancelled booking"`) or `Hoàn thành` (`"Cannot upload previews for a completed booking"`).
+  - Returns `409` if the remaining 70% balance is already paid or pending reconciliation (`"Cannot upload previews after the remaining 70% balance has been paid"`).
 - **Effect**: The preview is also added to the `previews` list of the job's booking, so the customer sees it in the gallery (G9).
 - **Required Header**: `Authorization: Bearer <token>`
 - **Content-Type**: `multipart/form-data`
@@ -306,3 +314,6 @@ Content-Type: application/json
 
 - **2026-12-10**:
   - Updated the fresh-seed `GET /api/staff/jobs` response to `{"jobs":[]}` and moved job updates, upload limits/formats, and preview download to a clearly labeled walkthrough requiring the same-file booking setup and signed deposit success.
+
+- **2026-12-31** (Trung Kiên, PA#6 Group B):
+  - Documented `409 Conflict` guards on `PATCH /api/staff/jobs/:id` and `POST /api/staff/jobs/:id/previews` for `E1` (reject preview uploads on non-photographer jobs such as `makeup`), `#9` (block reverting job status or uploading previews after the remaining 70% balance is paid/pending reconciliation), and `E2` (block job status changes and preview uploads on `Đã hủy` / `Hoàn thành` bookings). Kept `GET /api/staff/jobs` response shape unchanged.
