@@ -2696,3 +2696,127 @@ After approval, complete `STT 7` thoroughly as a read-only verification against 
 
 Related AI-log entry: `A6-pa6-stt7`.
 Commit evidence: focused commits on `kien/pa6-task7-w2-w3-evidence` (`brief.md`, `AI-LOG.md`, and `4a62e82` restoring `HARNESS.md` to `main`) in PR #67 to `main` (review requested from `nguyenthanhhauyen`).
+
+### B7-pa6-stt8 — Complete PA#6 Group A frontend UI/UX polish (`D1`–`D6`, `U1`–`U8`, `#4`, `#10`, `E5`–`E7`, `F§7`)
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-31 ICT.
+Tool: Antigravity.
+Model: Gemini Helium (High).
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| STT 8 | PA#6 team tracker (row 10) | Kiên's PA#6 UI/UX polish task after the 2026-12-30 demo rehearsal and the `STT 5` manual audit, implemented as PR Polish 1 (Group A, pure frontend/CSS) |
+| `D1`–`D6` | Team PA#6 polish backlog (shared outside Git) | Six UI items from the 2026-12-30 demo rehearsal: clash-result spacing (`D1`), clash-form dropdown alignment (`D2`), `<select>` right-edge chevron spacing (`D3`), Vietnamese-only payment return messages (`D4`), single-card width on `/my-bookings` (`D5`), and payment-method dropdown contrast (`D6`) |
+| `U1`–`U8` | Team PA#6 polish backlog | Eight matching frontend issues found across `client/src/`: single-card width on `/staff/jobs` (`U1`), remaining `<select>` elements and duplicate `.booking-select` CSS (`U2`), two-column form alignment in `/chat` and `/admin/bookings/:id` (`U3`), English API error text rendered on Vietnamese screens (`U4`), `pending`/error styling on `/thanh-toan/ket-qua` (`U5`), remaining internal labels, brand title, and raw role codes (`U6`), 14 undefined CSS custom properties (`U7`), and unstyled preview retry button / raw error text (`U8`) |
+| `#4`, `#10`, `E5`–`E7`, `F§7` | `STT 5` audit and `FRONTEND.md §7` | Disable/uncheck `ex-makeup` on non-makeup packages (`#4`), surface `cancelReason` clearly on booking views (`#10`), remove duplicate visitor `Đăng nhập` header link (`E5`), remove internal `G*` and `PA#3` labels (`E6`, combined with `U6`), reject protocol-relative `//` login redirects (`E7`), and verify hover/focus on `/admin/bookings` links (`F§7`) |
+
+*(Note: `B7-pa6-stt8` and `A7-pa6-stt8` are document entry IDs in `brief.md` and `AI-LOG.md`, distinct from tracker code `STT 8`.)*
+
+#### Prompt
+
+Read the local project-links note, parent workspace docs, the tracking sheet, the team Google Doc, and the PA#6 polish backlog, then prepare a plan for PA#6 Task 8 (`STT 8`) before editing.
+
+After plan approval, implement PR Polish 1 (Group A — pure frontend/CSS) on a new branch from `origin/main` (`6d3d274`) without changing `docs/api/`, `server/src/`, `server/db/`, `server/test/`, or Group C items, and leave optional Group B (`#9`, `E1`, `E2`) untouched because the sheet requires three-member agreement for a separate backend PR. Use `DUKStudio` instead of `GradStudio` in the updated login title and footer copy. Rebuild `client/dist/`, verify visually at `360px`, `768px`, and `1280px` with real before-and-after screenshots (including closed and open payment-method dropdown checks), run all four root gates (`format:check`, `lint`, `test:guard`, `npm test`), record the paired `brief.md` and `AI-LOG.md` (`## PA#6`) entries, open a pull request requesting review from Nguyễn Thanh Hạ Uyên (`nguyenthanhhauyen`) and Dương Thị Bích Diệp (`bicdiep`), and provide a before-and-after UI change table with the real screenshots.
+
+#### Execution decisions
+
+- Created an isolated worktree on branch `kien/pa6-task8-polish` from `origin/main` (`6d3d274`) so the existing root checkout stayed untouched.
+- Confirmed from `server/src/db/catalog.js` that `GET /api/catalog` returns `features` (not `makeupMinutes` or `makeup_minutes`), so `#4` derives makeup availability from package `features` on the client without altering the API contract or backend.
+- Confirmed from `origin/main` source and baseline browser captures that `D5` (single-card width on `/my-bookings`) and `D6` (white background and dark text on `.booking-select` and its options) were already resolved in PR #65; both are re-verified after the `D3` chevron update.
+- Also mapped the raw header role badge in `client/src/components/Layout.jsx` (`{user.role}`) to Vietnamese alongside `LoginPage.jsx` and `SuperadminSettingsPage.jsx`, and translated `"Invalid payment return signature"` alongside the other English auth/admin/booking/payment error strings.
+- Kept Group B (`#9`, `E1`, `E2`) and all Group C items out of scope, and kept the PA#6 polish backlog file outside Git.
+- Kiên explicitly authorized committing the focused changes, pushing `kien/pa6-task8-polish`, and opening a PR requesting review from both `nguyenthanhhauyen` and `bicdiep` (without merging).
+
+#### Checking instructions
+
+- Confirm `git diff origin/main..HEAD -- server docs/api AGENTS.md HARNESS.md package.json .github .githooks tools` is empty and no `eslint-disable` comments are added.
+- Run `npm --prefix client run build` and verify all four root gates exit `0`: `npm run format:check`, `npm run lint`, `npm run test:guard`, and `npm test` (208/208 tests pass, 0 skipped/todo/cancelled).
+- Verify all Group A items visually in Chromium against the freshly seeded Express API (`:3001`) and Vite preview (`:4173`) at `360px`, `768px`, and `1280px` with zero horizontal overflow, comparing real before-and-after screenshots.
+- Confirm `git diff --numstat pa4 -- AI-LOG.md` shows `0` deletions and that `brief.md` and `AI-LOG.md` entries follow the team format and reference `B7-pa6-stt8` / `A7-pa6-stt8`.
+
+Related AI-log entry: `A7-pa6-stt8`.
+Commit evidence: baseline brief commit on `kien/pa6-task8-polish` from `6d3d274`, followed by focused Group A frontend/CSS, `client/dist/`, and `AI-LOG.md` commits in the PR to `main`.
+
+### B8-pa6-stt8-review — Address Uyên's PR #69 review findings
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-31 ICT.
+Tool: Antigravity.
+Model: Gemini Helium (High).
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PR #69 review | GitHub review `pullrequestreview-6569831829` by `nguyenthanhhauyen` | `CHANGES_REQUESTED` review covering the invalid `<select>` chevron regression, the real VNPay signature error strings, broader `U4` translation coverage, requesting `bicdiep`, recapturing 5 screenshots against real API data, and two minor consistency fixes (`ForbiddenPage.jsx`, `client/index.html`) |
+
+#### Prompt
+
+Verify the validity of Uyên's (`nguyenthanhhauyen`) review on PR #69 against the repository, fix every valid issue, push the updates requesting re-review, and explain clearly what was fixed and what remains open across the task scope, own findings, and remaining items, with real before-and-after screenshots.
+
+#### Execution decisions
+
+- Verified every review item against `server/src/routes/` and `client/src/` and confirmed all findings were valid.
+- Fixed Must Fix #1 (`states.css`), Must Fix #2 (real `payments.js` signature/amount/transaction strings in `labels.js` + per-field translation in `PaymentResultPage.jsx`), Should Fix #3 (remaining `payments`, `uploads`, `jobs`, `bookings`, `conversations`, `schedule`, `gallery` messages + missing client call sites), reviewer #4 (added `bicdiep`), and both minor items (`ForbiddenPage.jsx`, `client/index.html`).
+- Preserved `A7-pa6-stt8` intact and appended an explicit correction in `A8-pa6-stt8-review` disclosing that the earlier `16b-payment-result-error` capture used a mocked message (`"Invalid payment return signature"`) that the server never sends.
+- Left rare Zod field-level validation strings such as `makeupArtistId is required` (observed live in `r1-clash-invalid-select-1280.png`) documented honestly as remaining unmapped strings instead of expanding scope further.
+
+Related AI-log entry: `A8-pa6-stt8-review`.
+Commit evidence: focused follow-up commits on `kien/pa6-task8-polish` in PR #69.
+
+### B9-pa6-stt8-review2 — Address Uyên's second review on PR #69
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-31 ICT.
+Tool: Antigravity.
+Model: Gemini Helium (High).
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PR #69 review 2 | GitHub review `pullrequestreview-6570660308` by `nguyenthanhhauyen` | Second `CHANGES_REQUESTED` review covering `server/src/services/booking-state.js` `409` translations, `err.fields` translation in `ClashCheckPanel.jsx` and `BookingAdminForms.jsx`, correcting the `booking-state.js:84` statement in `A8-pa6-stt8-review`, and formatting the pending-payment `409` timestamp |
+
+#### Prompt
+
+Address Uyên's second review on PR #69 (`pullrequestreview-6570660308`), rebuild `client/dist/`, add before-and-after screenshots for items 1 and 2 (and the minor timestamp polish), append a new correction entry in `AI-LOG.md` without editing `A8-pa6-stt8-review`, keep the active log entry aligned with both what was done and what remains open, push forward, and state clearly in the PR #69 reply message what has been done and what has not been done while requesting re-review.
+
+#### Execution decisions
+
+- Mapped all reachable `server/src/services/booking-state.js` `409`/`404` messages and all `server/src/services/clash.js` field strings in `client/src/utils/labels.js`.
+- Translated `err.fields` entries in both `ClashCheckPanel.jsx` (`handleCheck`, `handlePropose`) and `BookingAdminForms.jsx` (`splitFields`, `final-link`).
+- Reused `formatDateTime()` from `client/src/utils/format.js` inside `translateApiError()` for pending-payment `409` timestamps.
+- Preserved `A8-pa6-stt8-review` verbatim and recorded the `booking-state.js:84` correction, the CI result on `1fe9c78`, and the explicit done vs not-done breakdown in `A9-pa6-stt8-review2`.
+
+Related AI-log entry: `A9-pa6-stt8-review2`.
+Commit evidence: `bb99000`, `6ef4e87`, `1fe9c78`, and the follow-up log-only update on `kien/pa6-task8-polish` in PR #69.
+
+### B10-pa6-stt8-review3 — Address Diệp's review on PR #69 (`U4` full sweep and honesty corrections)
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-31 ICT.
+Tool: Antigravity.
+Model: not recorded.
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PR #69 review 3 | GitHub review `PRR_kwDOVkqwRc8AAAABh7F6Sg` by `bicdiep` | `CHANGES_REQUESTED` review covering the remaining English API/field error mappings in `client/src/utils/labels.js`, five client `err.fields`/`err.message` call sites, append-only honesty corrections for `A9` and `AI-LOG.md:4695`, commit bodies without rewriting history, and the optional `client/index.html` meta description trim |
+
+#### Prompt
+
+Address Diệp's (`bicdiep`) review on PR #69 (`PRR_kwDOVkqwRc8AAAABh7F6Sg`), push forward without amending or force-pushing, include descriptive English commit bodies explaining why on each new commit, append new `brief.md` and `AI-LOG.md` entries while leaving `A7-pa6-stt8`, `A8-pa6-stt8-review`, and `A9-pa6-stt8-review2` verbatim, rebuild `client/dist/`, verify CI `gates` is green, post a detailed summary of everything fixed, and request re-review.
+
+#### Execution decisions
+
+- Completed the remaining English API and validation field mappings in `client/src/utils/labels.js` from `server/src/services/clash.js`, `routes/bookings.js`, `routes/conversations.js`, `routes/payments.js`, `routes/gallery.js`, `routes/jobs.js`, `routes/admin.js`, `routes/auth.js`, `middleware/error.js`, and `app.js`, while leaving Vietnamese clash explanations untouched.
+- Wrapped the five remaining client call sites (`SuperadminSettingsPage.jsx`, `CustomerChatPage.jsx`, `AdminConversationDetailPage.jsx`, `LoginPage.jsx`, `HomePage.jsx`) with `translateApiError()`; kept `client/src/context/AuthContext.jsx` untouched.
+- Applied the optional meta description nit in `client/index.html` (`"DUKStudio — Dịch vụ chụp ảnh tốt nghiệp, kỷ yếu và chân dung."`).
+- Kept `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, Group B (`#9`, `E1`, `E2`), and Group C untouched; left `8ffc978` unamended and kept `A7`, `A8`, and `A9` verbatim.
+
+Related AI-log entry: `A10-pa6-stt8-review3`.
+Commit evidence: focused follow-up commits on `kien/pa6-task8-polish` after `8ffc978` in PR #69.

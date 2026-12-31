@@ -4565,3 +4565,192 @@ Checks:
 - Pending / not run: CI run on the updated PR #67 head, Uyên's re-review approval, merge into `main`, setting `STT 7` to `Hoàn thành` after merge, and cross-team review (`STT 8`).
 
 Evidence: [PR #67](https://github.com/tkien-ngdinh/DUKStudio/pull/67) (`kien/pa6-task7-w2-w3-evidence` → `main`, reviewer `nguyenthanhhauyen`), restore commit `4a62e82`, merge commit `8728b8d` (`origin/main` `15ae5eb`, PR #68), `brief.md` (`B6-pa6-stt7`), and this `AI-LOG.md` entry (`A6-pa6-stt7`); verified commits and CI runs inlined above; prior green CI on `fccc76b` ([push `52709313475`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52709313475), [PR `52709352933`](https://github.com/tkien-ngdinh/DUKStudio/actions/runs/52709352933)); PA#6 tracking sheet row 9 (`STT 7`, `Đang feedback`).
+
+### A7-pa6-stt8 - 2026-12-31 - Complete PA#6 Group A frontend UI/UX polish (`D1`-`D6`, `U1`-`U8`, `#4`, `#10`, `E5`-`E7`, `F§7`)
+
+Tool: Antigravity.
+Model: Gemini Helium (High).
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Execute PA#6 tracker item `STT 8` (PR Polish 1, Group A — pure frontend/CSS) from `origin/main` (`6d3d274`) following the team polish backlog without changing `docs/api/`, `server/`, `server/test/`, Group B (`#9`, `E1`, `E2`), or Group C items; replace `GradStudio` with `DUKStudio` in updated UI copy; rebuild `client/dist/`; capture real before-and-after screenshots at `360px`, `768px`, and `1280px`; run all four root gates; write paired `brief.md` (`B7-pa6-stt8`) and `AI-LOG.md` (`A7-pa6-stt8`) entries; and open a pull request requesting review from Nguyễn Thanh Hạ Uyên (`nguyenthanhhauyen`) and Dương Thị Bích Diệp (`bicdiep`).
+
+Kept: All backend API routes, English contract error payloads in `docs/api/`, `server/db/schema.sql`, `server/scripts/seed.js`, all 208 existing server tests, `AGENTS.md`, `HARNESS.md`, Group B (`#9`, `E1`, `E2`), and Group C items remain unchanged. `D5` (single-card width on `/my-bookings`) and `D6` (white background and dark ink on `.booking-select` and its options) were already resolved by PR #65 and retained after the `D3` chevron update.
+
+Changed:
+
+- Baseline prompt committed before code edits: `brief.md` (`B7-pa6-stt8`, `9dcf513`).
+- Shared helper `client/src/utils/labels.js`: added `getRoleLabel()` (Vietnamese labels for `customer`, `admin`, `staff`, `superadmin`) and `translateApiError()` (maps known English API errors—login, auth middleware, admin, settings, payment return signature, not-found responses—to Vietnamese while preserving backend payloads and Vietnamese clash messages).
+- Stylesheets:
+  - `client/src/styles/states.css` (`D3`, `U2`): added shared custom SVG chevron (`appearance: none`, right offset `0.85rem`, `padding-right: 2.5rem`) on `select.form-input, .booking-select` with disabled state styling.
+  - `client/src/styles/style.css` (`D1`, `D2`, `U2`, `U3`, `U7`): fixed 12 undefined custom properties (7× `--border` → `--border-color`, 2× `--muted-ink` → `--ink-muted`, 3× `--font-body` → `--font`); added `margin-top: var(--space-3)` on `.clash-result > .clash-option` (`D1`); added CSS `subgrid` three-row alignment on `.form-row-duo > .form-group`, `.clash-grid > .form-group:not(.clash-wide)`, and `.booking-action-grid > .form-group` so controls stay aligned across wrapped labels and single-field errors (`D2`, `U3`); added disabled checkbox/note styles for `#4`; removed duplicate `.booking-select` block (`U2`).
+  - `client/src/styles/staff-admin.css` (`U1`): updated `.jobs-grid` to `repeat(auto-fit, minmax(min(100%, 420px), 1fr))` so a single job card spans full width.
+  - `client/src/styles/customer-bookings.css` (`U5`, `U7`, `U8`): fixed 2× `--font-body` → `--font`; aligned `.booking-select` right padding with the custom chevron; added `.payment-result-card--pending`, `.payment-result-error-actions`, and `.gallery-preview-error` layout styles.
+- Components and pages:
+  - `client/src/pages/PaymentResultPage.jsx` (`D4`, `U4`, `U5`): removed raw English `result.message` output (keeping Vietnamese `OUTCOMES` and `result.explanation`), applied `payment-result-card--pending` for pending status, translated verification errors, and wrapped the error-phase back link in `.payment-result-error-actions`.
+  - `client/src/pages/LoginPage.jsx` (`E6`, `E7`, `U4`, `U6`): rejected protocol-relative `//` redirects (`E7`), translated auth errors (`U4`), changed eyebrow to `< Xác thực tài khoản >` (`E6`), changed title to `Đăng nhập DUKStudio`, and mapped `{user.role}` to Vietnamese (`U6`).
+  - `client/src/components/Layout.jsx` (`E5`, `E6`, `U6`): removed duplicate `Đăng nhập` item from `NAV_BY_ROLE.visitor` (`E5`), mapped header `{user.role}` via `getRoleLabel()` (`U6`), and replaced `GradStudio` and `CSC13008 PA#3 React SPA` footer copy with `DUKStudio` copy (`E6`).
+  - `client/src/pages/SuperadminSettingsPage.jsx`, `StaffJobsPage.jsx`, `admin/AdminBookingsPage.jsx`, `admin/AdminBookingDetailPage.jsx`, `admin/AdminConversationsPage.jsx`, `admin/AdminConversationDetailPage.jsx` (`E6`, `U4`, `U6`): removed internal `G4`, `G8`, `G10`, `G11` eyebrows, mapped `{acc.role}` via `getRoleLabel()`, and passed API error messages through `translateApiError()`.
+  - `client/src/components/BookingPreview.jsx` (`U8`): applied `.booking-secondary-button` (44px touch target) to `Tải lại ảnh` and translated preview error messages.
+  - `client/src/pages/CustomerChatPage.jsx` (`#4`, `U4`): derived makeup support from package `features` (since `GET /api/catalog` omits `makeupMinutes`), automatically cleared and disabled `ex-makeup` for non-makeup packages with a Vietnamese note, and translated conversation error messages.
+  - `client/src/pages/CustomerBookingDetailPage.jsx`, `MyBookingsPage.jsx`, `CustomerGalleryPage.jsx` (`#10`, `U4`): added `Lý do hủy:` prefix on `/bookings/:id`, displayed `cancelReason` on cancelled cards in `/my-bookings`, and translated API error messages.
+- Formatting correction caught by initial `npm run format:check`: Prettier flagged 3 edited files (`CustomerBookingDetailPage.jsx`, `CustomerChatPage.jsx`, `LoginPage.jsx`); formatted with Prettier and re-verified `format:check` exit `0`.
+- Rebuilt production bundle in `client/dist/` (`vite build`, `index-AgX8iG0K.css` and `index-DOdud9AK.js`).
+
+Rejected:
+
+- Did not change `GET /api/catalog` or `server/src/db/catalog.js` to add `makeupMinutes` (would expand a Group A frontend task into an unreviewed contract/backend change); used existing `features` strings on the client instead.
+- Did not touch `docs/api/06-payments.md` or English backend error messages (translated strictly on the client).
+- Did not implement optional Group B (`#9`, `E1`, `E2`) or any Group C items (Group B requires three-member agreement for a separate PR with new tests only).
+- Did not add any `eslint-disable` comments or modify any existing `server/test/` file.
+
+Checks:
+
+- Local gates on clean worktree (`Node v24.21.0`, disposable local `PostgreSQL 16` on `127.0.0.1:55432`, `APP_NOW=2026-10-23T14:00`):
+  - Initial `npm run format:check` failed on 3 files (`CustomerBookingDetailPage.jsx`, `CustomerChatPage.jsx`, `LoginPage.jsx`); fixed with `npx prettier --write`.
+  - Final `npm run format:check`: exited `0` (`All matched files use Prettier code style!`).
+  - `npm run lint`: exited `0` (`0` errors, `0` warnings, `0` `eslint-disable` added).
+  - `npm run test:guard`: exited `0` (`Checked 33 test file(s): no .skip, .only, or .todo markers found.`).
+  - `npm --prefix client run build`: exited `0` (`✓ built in 3.44s`).
+  - `npm test`: exited `0` (`208/208` passed across `22` suites, `0` failed, `0` cancelled, `0` skipped, `0` todo).
+- Local hygiene checks: empty diff on `server/`, `docs/api/`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`; `0` remaining `var(--border)`, `var(--muted-ink)`, or `var(--font-body)` tokens in `client/src/styles/`; `0` remaining `G*`, `PA#3 React SPA`, or `Đăng nhập GradStudio` visible UI strings; `git diff --numstat pa4 -- AI-LOG.md` reports `0` deletions.
+- Headless Chromium (`159.0.8154.113`) before-and-after verification against freshly seeded Express API (`:3001`) + Vite preview (`client/dist/` on `:4173`) at `360px`, `768px`, and `1280px`:
+  - All 24 after captures reported `overflow=False`.
+  - `D2` alignment measured `makeupTop=240`, `photoTop=240` (`diffPx=0`).
+  - `D6`/`D3` `#deposit-method` measured `bg=rgb(255, 255, 255)`, `color=rgb(23, 37, 56)`, `paddingRight=40px`, `appearance=none`, and matching contrast on all 3 options (`Chuyển khoản ngân hàng`, `Cổng VNPAY`, `Ví điện tử MoMo`).
+  - `E7` protocol-relative redirect (`state.from='//example.com'`) redirected safely to `/my-bookings`.
+  - `F§7` keyboard focus ring and row highlight verified on `/admin/bookings` (`GS-1024`).
+  - Scope disclosure: `D1`–`D6`, `E5`–`E7`, `F§7`, `#4`, `U2`–`U4`, `U6`–`U7` exercised real seeded API data; deterministic UI-state renders for `D4` (`failed`), `U5` (`pending`/invalid-signature error), `U8` (403 preview retry), `#10` (cancelled booking card/detail), and `U1` (single assigned staff job) used Playwright route interception without altering application code. Console logged only the expected `401` (wrong password test) and one `404` during verification.
+- Pending / not run: CI verification on Node 22 + PostgreSQL 17 after push, cross-review and approval by `nguyenthanhhauyen` and `bicdiep`, merge to `main`, and downstream PA#6 video (`STT 10`), cheat-sheet (`STT 9`), slides (`STT 11`), and self-assessment (`STT 12`) updates. Note that native OS dropdown popup menus cannot be captured as pixels in headless Chromium, so `D6` option contrast was verified via computed styles across all three `<option>` elements.
+
+Evidence: `brief.md` (`B7-pa6-stt8`, `9dcf513`), this entry (`A7-pa6-stt8`), and focused commits on branch `kien/pa6-task8-polish` from `origin/main` (`6d3d274`).
+
+### A8-pa6-stt8-review - 2026-12-31 - Address Uyên's PR #69 review findings and correct `A7-pa6-stt8` `16b` disclosure
+
+Tool: Antigravity.
+Model: Gemini Helium (High).
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Independently verify Uyên's (`nguyenthanhhauyen`) `CHANGES_REQUESTED` review on PR #69 (`pullrequestreview-6569831829`), fix all valid findings, rebuild `client/dist/`, recapture the requested screenshots against real API data (with before/after comparison), update the PR description, push forward, and request re-review. Related brief: `B8-pa6-stt8-review`.
+
+Correction to `A7-pa6-stt8`: In the initial `A7-pa6-stt8` verification, screenshot `16b-payment-result-error-1280.png` was captured with a Playwright route mock returning `"Invalid payment return signature"`, a string that does **not** exist in `server/` or `docs/api/`. The real server returns `"Invalid VNPay signature"` with `fields.vnp_SecureHash: "Signature verification failed"` (`server/src/routes/payments.js:416`). `A7-pa6-stt8` is preserved verbatim; this entry records the correction and real-API recapture.
+
+Kept: Zero changes to `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`, Group B (`#9`, `E1`, `E2`), or Group C.
+
+Changed:
+
+- `client/src/styles/states.css` (Must Fix #1): changed `.form-input[aria-invalid="true"]` from shorthand `background: var(--danger-bg)` to `background-color: var(--danger-bg)` so invalid `<select>` controls keep their custom SVG chevron (`background-image`).
+- `client/src/utils/labels.js` (Must Fix #2 + Should Fix #3): removed fictional `"Invalid payment return signature"`; mapped real strings from `payments.js` (`"Invalid VNPay signature"`, `"Signature verification failed"`, `"Payment amount does not match booking"`, `"Amount does not match expected booking amount"`, `"Transaction not found"`, required-field errors, and pending/settled `409` regexes), `uploads.js`, `jobs.js`, `bookings.js`, `conversations.js`, `schedule.js`, and `gallery.js`.
+- Per-field and missing `translateApiError()` call sites: `PaymentResultPage.jsx`, `CustomerBookingDetailPage.jsx`, `CustomerGalleryPage.jsx` (save selection, 70% payment, receive photos), `CustomerChatPage.jsx` (catalog, inquiry submit, message, proposal response `409`), `BookingAdminForms.jsx` (reschedule, cancel, final link), `ClashCheckPanel.jsx` (schedule, check, proposal), `CreateBookingPanel.jsx`, `AdminConversationDetailPage.jsx` (refresh, reply), and `StaffJobsPage.jsx` (`fields.status`, `fields.file`).
+- Minor items: `client/src/pages/ForbiddenPage.jsx` now reuses `getRoleLabel()` from `labels.js`; `client/index.html` meta description updated from `GradStudio` to `DUKStudio`.
+- Rebuilt `client/dist/` (`index-QR93kPHJ.css`, `index-IrFi400u.js`).
+- GitHub reviewer #4: requested `bicdiep` on PR #69 after verifying `reviewRequests` was empty (`gh pr create --reviewer` had not left `bicdiep` assigned).
+
+Rejected / left open:
+
+- Did not add `"The 30% deposit has already been paid"` (cited from memory in review); verified `server/src/routes/payments.js:144` actually emits `"A ${kind} payment for this booking has already been received or is being checked"`, so the regex matches the real server wording.
+- Left rare Zod field-level validation strings such as `makeupArtistId is required` (visible in `r1-clash-invalid-select-1280.png`) unmapped in `ClashCheckPanel.jsx` because they come from `err.fields` passed directly to `setFieldErrors`; documented openly in the PR description.
+- Left Group B (`#9`, `E1`, `E2`) and Group C untouched as before.
+
+Checks:
+
+- Local gates after fixes: `npm run format:check` exited `0`, `npm run lint` exited `0` (`0` errors/warnings/`eslint-disable`), `npm run test:guard` exited `0` (`33` files clean), `npm --prefix client run build` exited `0` (`index-QR93kPHJ.css`, `index-IrFi400u.js`). Note: `npm test` was not re-run locally for this frontend-only round; prior `208/208` passed on `2cc2edf` (both local PG 16 and CI runs `52859555283` / `52859602242`), and CI will rerun all `208` tests on push.
+- Real-API Chromium before (`2cc2edf:client/dist`) vs after (new `client/dist`) against disposable PostgreSQL 16 + Express `:3001` with a disposable local `VNP_HASH_SECRET` (zero route mocks):
+  - `r1-clash-invalid-select` (`1280px`, `360px`, `overflow=False`): BEFORE `bgImage="none"` → AFTER `bgImage="url(\"data:image/svg+xml..."`, `diffPx=0`.
+  - `r2-chat-invalid-package` (`1280px`, `overflow=False`): BEFORE `bgImage="none"` → AFTER `bgImage="url(\"data:image/svg+xml..."`.
+  - `16b-payment-result-error` (`1280px`, real `400`): BEFORE `Signature verification failed` → AFTER `Xác minh chữ ký VNPay thất bại.`.
+  - `r4-payment-409-deposit` (`1280px`, real `409`): BEFORE `A deposit payment is already pending until 2026-12-31T11:07:59+07:00. Continue the existing payment.` → AFTER `Đã có giao dịch cọc 30% đang chờ đến 2026-12-31T11:08:37+07:00. Vui lòng tiếp tục giao dịch hiện tại.`.
+  - `17-staff-jobs-real-1280.png` (`overflow=False`): settled `GS-1024` via real signed VNPay return (`paid`, `Đã đặt lịch`); card renders real DB values (`job-GS-1024-photographer`, `Khung giờ: 14:00 - 16:00`, `Địa điểm: Phòng B`, `Ảnh xem trước: 0 ảnh`).
+- Pending: CI check on the pushed review-fix commits, re-review and approval from `nguyenthanhhauyen` and `bicdiep`, merge to `main`, and updating `STT 9`–`STT 12`.
+
+Evidence: PR #69 (`kien/pa6-task8-polish` → `main`), `brief.md` (`B8-pa6-stt8-review`), this entry (`A8-pa6-stt8-review`), and the updated real-API screenshots on `pr-assets/pr69`.
+
+### A9-pa6-stt8-review2 - 2026-12-31 - Translate `booking-state.js` and `clash.js` field errors and correct `A8-pa6-stt8-review`
+
+Tool: Antigravity.
+Model: Gemini Helium (High).
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Resolve all items in Uyên's (`nguyenthanhhauyen`) second review on PR #69 (`pullrequestreview-6570660308`), rebuild `client/dist/`, capture real-API before/after screenshots for items 1 and 2 (plus the formatted pending-payment `409` timestamp), append a correction without editing `A8-pa6-stt8-review`, push forward, and request re-review. Related brief: `B9-pa6-stt8-review2`.
+
+Correction to `A8-pa6-stt8-review`: `A8-pa6-stt8-review` incorrectly stated that `"The 30% deposit has already been paid"` was cited from memory and not in the server code. That string **does** exist at `server/src/services/booking-state.js:84` (it is only not the message returned by the pending-payment check in `server/src/routes/payments.js:137-144`). `A8-pa6-stt8-review` is preserved verbatim; the string is now mapped in `client/src/utils/labels.js`.
+
+Kept: Zero changes to `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`, Group B (`#9`, `E1`, `E2`), or Group C.
+
+Changed:
+
+- `client/src/utils/labels.js`:
+  - Mapped all reachable `server/src/services/booking-state.js` `409`/`404` guard messages (deposit, remaining 70% including `"The photography job must be completed before paying the remaining balance"`, photo selection, final link including `"Cannot add the final link: the customer has not chosen photos yet"`, receive photos, reschedule/cancel `"Cannot update a cancelled booking"`, `"The 30% deposit has already been paid"`, `"The remaining 70% balance has already been paid"`, `"Booking not found"`, and regexes for parameterized deposit/transition guards).
+  - Mapped all `server/src/services/clash.js` field strings (`Date`/`Time` format messages, `packageId`, `photographerId`, `makeupArtistId`, `roomId` required messages).
+  - Imported `formatDateTime()` from `./format.js` so pending-payment `409` responses display `HH:MM DD/MM/YYYY` instead of a raw ISO timestamp (matching the page text directly below the banner).
+- `client/src/components/admin/ClashCheckPanel.jsx`: translated every `err.fields` entry through `translateApiError()` in both `handleCheck` and `handlePropose` before `setFieldErrors` / `setProposalErrors` and banner rendering.
+- `client/src/components/admin/BookingAdminForms.jsx`: translated every `err.fields` entry inside `splitFields()` and `final-link` `err.fields.url`.
+- Rebuilt `client/dist/` (`index-QR93kPHJ.css`, `index-DdNumQUs.js`).
+
+Rejected / left open:
+
+- No requested review item in Round 2 was rejected.
+- Intentionally not done / left open outside PR #69:
+  - **Group B (`#9`, `E1`, `E2`):** deferred pending 3-member agreement for a separate backend + test PR (outside `STT 8` Group A frontend/CSS scope).
+  - **Group C (`C1`, `C2`, `C3`):** `C1` Slide 3 / SAR §4 intentional limitations (`#6`, `E3`, `E4`, and 4 `BACKEND.md §10` notes), `C2` expected behavior notes (`#1`, `#2`, `#3`, `#8`, `#11`, `#12`), and `C3` demo environment reminders (`#5` Mailpit + `APP_NOW`, `#7` 4 browser profiles at `http://localhost:4173`) remain doc/demo items outside PR #69.
+  - **Footer `Dịch vụ` link:** intentionally kept as-is for `/login` discoverability and role consistency.
+  - **Local `npm test` for Round 2:** not re-run locally for this frontend-only round (covered by CI on Node 22 + PostgreSQL 17).
+  - **Native OS `<select>` popup pixels:** cannot be captured in headless Chromium; `D6` option contrast was verified via computed styles.
+  - **Merge and downstream PA#6 work:** final approvals from `nguyenthanhhauyen` and `bicdiep`, merge to `main`, and updating `STT 9`–`STT 12` remain pending.
+
+Checks:
+
+- Local gates after fixes: `npm run format:check` exited `0`, `npm run lint` exited `0` (`0` errors/warnings/`eslint-disable`), `npm run test:guard` exited `0` (`33` files clean), `npm --prefix client run build` exited `0` (`index-QR93kPHJ.css`, `index-DdNumQUs.js`). `npm test` was not re-run locally for this frontend-only round.
+- CI on `1fe9c78` (Node 22 + PostgreSQL 17, all root gates including `208/208` tests): runs `52912277244` (`pass`, `3m35s`) and `52912282940` (`pass`, `2m55s`). A follow-up log-only update to this entry does not touch code or `client/dist/` and will trigger a fresh CI run when pushed.
+- Protected paths diff vs `origin/main` (`server/`, `docs/api/`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`): empty. `git diff --numstat pa4 -- AI-LOG.md`: `0` deletions.
+- Real-API Chromium before (`833abaa:client/dist`) vs after (new `client/dist`) against disposable PostgreSQL 16 + Express `:3001` with a disposable local `VNP_HASH_SECRET` (zero route mocks, `overflow=False` on all shots):
+  - `r1-clash-invalid-select-1280.png`: BEFORE `makeupArtistId is required` → AFTER `Vui lòng chọn thợ trang điểm.` (chevron preserved).
+  - `r4-payment-409-deposit-1280.png`: BEFORE `Đã có giao dịch cọc 30% đang chờ đến 2026-12-31T13:08:12+07:00. Vui lòng tiếp tục giao dịch hiện tại.` → AFTER `Đã có giao dịch cọc 30% đang chờ đến 13:08 31/12/2026. Vui lòng tiếp tục giao dịch hiện tại.`.
+  - `r5-gallery-70-job-incomplete-1280.png`: BEFORE `The photography job must be completed before paying the remaining balance` → AFTER `Công việc chụp ảnh phải hoàn thành trước khi thanh toán 70% còn lại.`.
+- Pending: fresh CI run on the log-only update commit (after push), final approval from `nguyenthanhhauyen` and `bicdiep`, merge to `main`, and updating `STT 9`–`STT 12`.
+
+Evidence: PR #69 (`kien/pa6-task8-polish` → `main`), commits `bb99000` (code), `6ef4e87` (`client/dist/`), `1fe9c78` (initial `A9-pa6-stt8-review2` / `B9-pa6-stt8-review2`), CI runs `52912277244` and `52912282940` on `1fe9c78`, `brief.md` (`B9-pa6-stt8-review2`), this entry (`A9-pa6-stt8-review2`), and the Round 2 screenshots on `pr-assets/pr69`.
+
+### A10-pa6-stt8-review3 - 2026-12-31 - Complete remaining `U4` error mappings, client call sites, and append-only corrections
+
+Tool: Antigravity.
+Model: not recorded.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Resolve all items in Diệp's (`bicdiep`) review on PR #69 (`PRR_kwDOVkqwRc8AAAABh7F6Sg`) without rewriting history, include English commit bodies explaining why on new commits, preserve `A7-pa6-stt8`, `A8-pa6-stt8-review`, and `A9-pa6-stt8-review2` verbatim, rebuild `client/dist/`, verify CI `gates` passes on the new head commit, post a detailed summary of fixes, and re-request review. Related brief: `B10-pa6-stt8-review3`.
+
+Corrections and clarifications to prior entries (preserved verbatim):
+
+- `A9-pa6-stt8-review2`, `B9-pa6-stt8-review2`, and commit `bb99000` previously overstated that *all* `server/src/services/clash.js` field strings were mapped. Several `clash.js` strings (`"This package does not include make-up"`, `"This package does not use a studio room"`, `"This package requires ..."`, `"Unknown ..."`, and `"Staff ... is not a photographer/make-up artist"`) were still unmapped until this sweep.
+- Clarification to the footer `Dịch vụ` line in `A9-pa6-stt8-review2` (`AI-LOG.md:4695`): `NAV_BY_ROLE.visitor` in `Layout.jsx` only links `Dịch vụ` (`/`), while `/login` is rendered in `.header-login-link` (not the footer).
+- Commit `8ffc978` had no commit body explaining why; per the no-history-rewrite rule it was not amended or force-pushed, and the follow-up commits in this round include English commit bodies explaining why.
+
+Kept: Zero changes to `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`, `client/src/context/AuthContext.jsx`, Group B (`#9`, `E1`, `E2`), or Group C. Vietnamese clash explanations from the backend pass through `translateApiError()` unchanged.
+
+Changed:
+
+- `client/src/utils/labels.js`:
+  - Mapped remaining `server/src/services/clash.js` strings (`This package does not include make-up`, `This package does not use a studio room`, `Unknown package/photographer/make-up artist/room/booking`, plus regexes for `This package requires ...`, `Staff ... is not a photographer`, and `Staff ... is not a make-up artist`).
+  - Mapped remaining `bookings.js` (`Final link must be a valid http or https URL`, `Date`/`Time` format, `Cancel reason is required`, `Status must be 'Đã hủy'`, reschedule/cancel conflict/required messages, `Conversation id is required`, `Invalid package pricing parameters`, per-person participant errors), `conversations.js` (`Cannot propose a shoot time for a conversation without a booking request`, `Invalid message payload`, and remaining `400` field strings), `payments.js` (`Response code is required`, `Booking ID is required`, `Payment method is required`, `Payment method must be one of bank_transfer, vnpay, momo`), `gallery.js` (`At least 1 photo must be selected`, `Duplicate preview photo IDs are not allowed`, regex for `Maximum N photos can be selected for retouching`, and payload/field strings), `jobs.js` (`Status must be one of: Chưa bắt đầu, Đang làm, Hoàn thành`), `admin.js`/`auth.js` field strings, and generic `middleware/error.js`/`app.js` errors (`Internal server error.`, `Invalid JSON body.`, `Route not found.`).
+- Wrapped remaining client call sites with `translateApiError()`:
+  - `client/src/pages/SuperadminSettingsPage.jsx`: `err.fields` (`name`, `email`, `password`, `openingHours`, `reminderHoursBefore`) and `otherMessages` in both `400` branches.
+  - `client/src/pages/CustomerChatPage.jsx`: `mappedErrors[key]` in inquiry submit and `err.fields.text` in message send.
+  - `client/src/pages/admin/AdminConversationDetailPage.jsx`: catalog load error (`translateApiError(err?.message, "")`) and `err.fields.text` in admin reply.
+  - `client/src/pages/LoginPage.jsx`: `email` and `password` from `err.fields` (did not modify `AuthContext.jsx`).
+  - `client/src/pages/HomePage.jsx`: catalog fetch errors in both `fetchCatalogData` and initial `useEffect`.
+- `client/index.html`: trimmed the repeated brand name in the meta description (`"DUKStudio — Dịch vụ chụp ảnh tốt nghiệp, kỷ yếu và chân dung."`).
+- Rebuilt `client/dist/` (`index-QR93kPHJ.css`, `index-aFZx9o-x.js`).
+
+Rejected / left open:
+
+- Did not amend or force-push `8ffc978` (per no-history-rewrite rule).
+- Did not modify `client/src/context/AuthContext.jsx` (per review scope boundary).
+- Group B (`#9`, `E1`, `E2`) remains deferred pending 3-member agreement for a separate backend + test PR; Group C (`C1`–`C3`), the footer `Dịch vụ` link, and native OS `<select>` popup pixels remain unchanged outside PR #69.
+
+Checks:
+
+- Local gates after fixes: `npx prettier --write` ran cleanly; `npm run format:check` exited `0`; `npm run lint` exited `0` (`0` errors/warnings/`eslint-disable`); `npm run test:guard` exited `0` (`33` files clean); `npm --prefix client run build` exited `0` (`index-QR93kPHJ.css`, `index-aFZx9o-x.js`). `npm test` was not re-run locally for this frontend-only round (runs in CI on Node 22 + PostgreSQL 17).
+- Direct Node ESM check of `translateApiError()` across all 67 newly mapped strings plus a Vietnamese clash message: `TESTED=67 UNCHANGED=0 VN_PASSTHROUGH=true`.
+- Protected paths diff vs `origin/main` (`server/`, `docs/api/`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`): empty. `git diff --numstat pa4 -- AI-LOG.md`: `0` deletions.
+- Pending: CI `gates` check on the pushed Round 3 commits, re-review and approval from `bicdiep` (and re-confirmation from `nguyenthanhhauyen` if desired after the new commits), merge to `main`, and updating `STT 9`–`STT 12`.
+
+Evidence: PR #69 (`kien/pa6-task8-polish` → `main`), `brief.md` (`B10-pa6-stt8-review3`), this entry (`A10-pa6-stt8-review3`), and focused follow-up commits after `8ffc978`.

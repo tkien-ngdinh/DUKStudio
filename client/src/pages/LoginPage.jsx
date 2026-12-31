@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getHomePathForRole, useAuth } from "../context/AuthContext.jsx";
+import { getRoleLabel, translateApiError } from "../utils/labels.js";
 
 export default function LoginPage() {
   const { user, isAuthenticated, authNotice, clearNotice, login, logout } = useAuth();
@@ -69,16 +70,27 @@ export default function LoginPage() {
     try {
       const data = await login(email.trim(), password);
       const target =
-        typeof redirectTo === "string" && redirectTo.startsWith("/") && redirectTo !== "/login"
+        typeof redirectTo === "string" &&
+        redirectTo.startsWith("/") &&
+        !redirectTo.startsWith("//") &&
+        redirectTo !== "/login"
           ? redirectTo
           : getHomePathForRole(data?.user?.role);
       navigate(target, { replace: true });
     } catch (err) {
       const { email, password } = err?.fields ?? {};
       if (err?.status === 400 && (email || password)) {
-        setFieldErrors({ email, password });
+        setFieldErrors({
+          email: email ? translateApiError(email) : undefined,
+          password: password ? translateApiError(password) : undefined,
+        });
       } else {
-        setFormError(err?.message || "Đăng nhập thất bại. Vui lòng kiểm tra thông tin và thử lại.");
+        setFormError(
+          translateApiError(
+            err?.message,
+            "Đăng nhập thất bại. Vui lòng kiểm tra thông tin và thử lại.",
+          ),
+        );
       }
     } finally {
       setSubmitting(false);
@@ -94,8 +106,8 @@ export default function LoginPage() {
             <p className="eyebrow">&lt; Tài khoản &gt;</p>
             <h1 id="login-active-title">Bạn đã đăng nhập</h1>
             <p className="page-subtitle">
-              Đang sử dụng tài khoản <strong>{user.name}</strong> ({user.role}). Để đổi vai trò
-              khác, hãy đăng xuất trước.
+              Đang sử dụng tài khoản <strong>{user.name}</strong> ({getRoleLabel(user.role)}). Để
+              đổi vai trò khác, hãy đăng xuất trước.
             </p>
           </div>
           <div className="auth-card">
@@ -117,10 +129,10 @@ export default function LoginPage() {
     <div className="page-main">
       <section className="auth-section" aria-labelledby="login-title">
         <div className="page-heading">
-          <p className="eyebrow">&lt; Xác thực tài khoản · G2 &gt;</p>
-          <h1 id="login-title">Đăng nhập GradStudio</h1>
+          <p className="eyebrow">&lt; Xác thực tài khoản &gt;</p>
+          <h1 id="login-title">Đăng nhập DUKStudio</h1>
           <p className="page-subtitle">
-            Cổng đăng nhập chung cho Khách hàng, Admin, Nhân sự và Superadmin.
+            Cổng đăng nhập chung cho Khách hàng, Quản lý studio, Nhân sự và Quản trị cấp cao.
           </p>
         </div>
 

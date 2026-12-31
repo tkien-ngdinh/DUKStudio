@@ -7,6 +7,7 @@ import BookingRequestCard from "../../components/chat/BookingRequestCard.jsx";
 import ClashCheckPanel from "../../components/admin/ClashCheckPanel.jsx";
 import CreateBookingPanel from "../../components/admin/CreateBookingPanel.jsx";
 import { formatDateTime } from "../../utils/format.js";
+import { translateApiError } from "../../utils/labels.js";
 import { getOnce } from "../../utils/requests.js";
 import { conversationBadgeClass, conversationListHref } from "../../utils/conversationStatus.js";
 
@@ -57,7 +58,10 @@ export default function AdminConversationDetailPage() {
       setState({
         phase: "error",
         conversation: null,
-        error: { status: err?.status, message: err?.message || "Không thể tải hội thoại." },
+        error: {
+          status: err?.status,
+          message: translateApiError(err?.message, "Không thể tải hội thoại."),
+        },
       });
     }
   }, [id]);
@@ -81,7 +85,9 @@ export default function AdminConversationDetailPage() {
       const data = await getOnce("/api/catalog", { skipAuth: true });
       if (mounted.current) setCatalog({ phase: "ready", data, message: "" });
     } catch (err) {
-      if (mounted.current) setCatalog({ phase: "error", data: null, message: err?.message || "" });
+      if (mounted.current) {
+        setCatalog({ phase: "error", data: null, message: translateApiError(err?.message, "") });
+      }
     }
   }, []);
 
@@ -124,7 +130,10 @@ export default function AdminConversationDetailPage() {
       setRefresh({ phase: "idle", message: "" });
     } catch (err) {
       if (current !== requestId.current) return;
-      setRefresh({ phase: "error", message: err?.message || "Không thể tải hội thoại." });
+      setRefresh({
+        phase: "error",
+        message: translateApiError(err?.message, "Không thể tải hội thoại."),
+      });
     }
   }, [id]);
 
@@ -182,10 +191,10 @@ export default function AdminConversationDetailPage() {
     } catch (err) {
       if (!mounted.current) return;
       if (err?.status === 400 && err.fields?.text) {
-        setReplyError(err.fields.text);
+        setReplyError(translateApiError(err.fields.text));
         replyInput.current?.focus();
       } else {
-        setFormError(err?.message || "Không gửi được tin nhắn. Vui lòng thử lại.");
+        setFormError(translateApiError(err?.message, "Không gửi được tin nhắn. Vui lòng thử lại."));
       }
     } finally {
       if (mounted.current) setSending(false);
@@ -203,7 +212,7 @@ export default function AdminConversationDetailPage() {
       </p>
 
       <div className="page-heading">
-        <p className="eyebrow">&lt; G4 &gt;</p>
+        <p className="eyebrow">&lt; Tư vấn khách hàng &gt;</p>
         <h1>Hội thoại {id}</h1>
         <p className="page-subtitle">
           Đọc tin nhắn, xem yêu cầu đặt lịch, trả lời khách và tạo booking.

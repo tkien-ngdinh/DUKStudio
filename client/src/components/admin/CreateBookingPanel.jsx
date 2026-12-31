@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../../api/client.js";
 import { formatDate, formatMoney } from "../../utils/format.js";
+import { translateApiError } from "../../utils/labels.js";
 
 /**
  * G6: the "Tạo booking" button of one conversation (admin).
@@ -55,9 +56,15 @@ export default function CreateBookingPanel({ conversation, onCreated, refresh })
       onCreated?.(data.booking);
     } catch (err) {
       const fieldMessages =
-        err?.status === 400 && err.fields ? Object.values(err.fields).filter(Boolean) : [];
+        err?.status === 400 && err.fields
+          ? Object.values(err.fields)
+              .map((value) => translateApiError(value))
+              .filter(Boolean)
+          : [];
       const details = fieldMessages.length > 0 ? fieldMessages.join(" ") : "";
-      setError(details || err?.message || "Không tạo được booking. Vui lòng thử lại.");
+      setError(
+        details || translateApiError(err?.message, "Không tạo được booking. Vui lòng thử lại."),
+      );
     } finally {
       inFlight.current = false;
       setCreating(false);

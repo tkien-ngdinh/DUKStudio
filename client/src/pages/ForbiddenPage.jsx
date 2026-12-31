@@ -1,13 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { getHomePathForRole, useAuth } from "../context/AuthContext.jsx";
-
-const ROLE_LABELS = {
-  customer: "Khách hàng (Customer)",
-  admin: "Quản lý studio (Admin)",
-  staff: "Nhân sự studio (Staff)",
-  superadmin: "Quản trị hệ thống (Superadmin)",
-};
+import { getRoleLabel } from "../utils/labels.js";
 
 export default function ForbiddenPage({ requiredRoles = [] }) {
   const { user } = useAuth();
@@ -24,9 +18,9 @@ export default function ForbiddenPage({ requiredRoles = [] }) {
         <h1 id="forbidden-title">Bạn không có quyền mở trang này</h1>
         <p>
           Tài khoản hiện tại (<strong>{user?.name || "Chưa xác định"}</strong> —{" "}
-          {ROLE_LABELS[user?.role] || user?.role}) không thuộc vai trò được phép truy cập{" "}
+          {getRoleLabel(user?.role)}) không thuộc vai trò được phép truy cập{" "}
           {requiredRoles.length > 0
-            ? `(${requiredRoles.map((r) => ROLE_LABELS[r] || r).join(", ")})`
+            ? `(${requiredRoles.map((r) => getRoleLabel(r)).join(", ")})`
             : "khu vực này"}
           .
         </p>

@@ -3,6 +3,20 @@ import { Link } from "react-router-dom";
 import { apiFetch } from "../api/client.js";
 import { EmptyState, ErrorState, LoadingState } from "../components/DataStates.jsx";
 import { formatDate, formatDateTime } from "../utils/format.js";
+import { translateApiError } from "../utils/labels.js";
+
+/**
+ * Determine whether a catalog package includes makeup.
+ * GET /api/catalog returns `features` (mapped from `includes`), not `makeupMinutes`.
+ */
+function packageSupportsMakeup(pkg) {
+  if (!pkg) return true;
+  if (typeof pkg.makeupMinutes === "number") return pkg.makeupMinutes > 0;
+  return (
+    Array.isArray(pkg.features) &&
+    pkg.features.some((item) => /trang điểm/i.test(item) && !/không trang điểm/i.test(item))
+  );
+}
 
 /**
  * Deduplicate concurrent GET requests across React 18 StrictMode double-mounts
@@ -166,7 +180,7 @@ export default function CustomerChatPage() {
         }
       })
       .catch((err) => {
-        setConvsError(err?.message || "Không thể tải danh sách cuộc trò chuyện.");
+        setConvsError(translateApiError(err?.message, "Không thể tải danh sách cuộc trò chuyện."));
       })
       .finally(() => {
         setLoadingConvs(false);
@@ -183,7 +197,9 @@ export default function CustomerChatPage() {
         setCatalog(data);
       })
       .catch((err) => {
-        setCatalogError(err?.message || "Không thể tải danh mục dịch vụ và tiện ích chụp.");
+        setCatalogError(
+          translateApiError(err?.message, "Không thể tải danh mục dịch vụ và tiện ích chụp."),
+        );
       })
       .finally(() => {
         setLoadingCatalog(false);
@@ -227,7 +243,7 @@ export default function CustomerChatPage() {
         }
       })
       .catch((err) => {
-        setActiveError(err?.message || "Không thể tải chi tiết cuộc trò chuyện.");
+        setActiveError(translateApiError(err?.message, "Không thể tải chi tiết cuộc trò chuyện."));
       })
       .finally(() => {
         setLoadingActive(false);
@@ -251,21 +267,24 @@ export default function CustomerChatPage() {
         }
       })
       .catch((err) => {
-        setActiveError(err?.message || "Không thể tải chi tiết cuộc trò chuyện.");
+        setActiveError(translateApiError(err?.message, "Không thể tải chi tiết cuộc trò chuyện."));
       })
       .finally(() => {
         setLoadingActive(false);
       });
   };
 
-  // Find parent service to determine if package is priced per person via contract unit field
+  // Find parent service & selected package
   const selectedService = catalog?.services?.find((s) =>
     s.packages?.some((p) => p.id === inquiryForm.packageId),
   );
+  const selectedPackage = selectedService?.packages?.find((p) => p.id === inquiryForm.packageId);
   const isPerPersonPackage = selectedService?.unit === "người";
+  const makeupAllowed = packageSupportsMakeup(selectedPackage);
 
   // Toggle extras checkbox
   const handleExtraToggle = (extraId) => {
+    if (extraId === "ex-makeup" && !makeupAllowed) return;
     setInquiryForm((prev) => {
       const exists = prev.extras.includes(extraId);
       return {
@@ -369,19 +388,21 @@ export default function CustomerChatPage() {
         const unmappedMessages = [];
         for (const [key, val] of Object.entries(err.fields)) {
           if (!val) continue;
-          if (renderedFields.has(key)) mappedErrors[key] = val;
+          if (renderedFields.has(key)) mappedErrors[key] = translateApiError(val);
           else unmappedMessages.push(val);
         }
         setFormErrors(mappedErrors);
         if (unmappedMessages.length > 0) {
-          setInquirySubmitError(unmappedMessages.join(" "));
+          setInquirySubmitError(unmappedMessages.map((m) => translateApiError(m)).join(" "));
         } else if (Object.keys(mappedErrors).length === 0) {
           setInquirySubmitError(
-            err?.message || "Không thể gửi yêu cầu đặt lịch. Vui lòng thử lại.",
+            translateApiError(err?.message, "Không thể gửi yêu cầu đặt lịch. Vui lòng thử lại."),
           );
         }
       } else {
-        setInquirySubmitError(err?.message || "Không thể gửi yêu cầu đặt lịch. Vui lòng thử lại.");
+        setInquirySubmitError(
+          translateApiError(err?.message, "Không thể gửi yêu cầu đặt lịch. Vui lòng thử lại."),
+        );
       }
     } finally {
       setSubmittingInquiry(false);
@@ -437,9 +458,9 @@ export default function CustomerChatPage() {
       }
     } catch (err) {
       if (err?.status === 400 && err.fields?.text) {
-        setMsgError(err.fields.text);
+        setMsgError(translateApiError(err.fields.text));
       } else {
-        setMsgError(err?.message || "Không thể gửi tin nhắn. Vui lòng thử lại.");
+        setMsgError(translateApiError(err?.message, "Không thể gửi tin nhắn. Vui lòng thử lại."));
       }
     } finally {
       setSendingMsg(false);
@@ -549,7 +570,9 @@ export default function CustomerChatPage() {
               ),
             );
             setProposalActionError(
-              latestConversation.activeProposal?.status === "pending" ? err.message : "",
+              latestConversation.activeProposal?.status === "pending"
+                ? translateApiError(err.message)
+                : "",
             );
             return;
           }
@@ -557,7 +580,9 @@ export default function CustomerChatPage() {
           // Fall through to the original conflict message if the refresh also fails.
         }
       }
-      setProposalActionError(err?.message || "Không thể gửi phản hồi đề xuất. Vui lòng thử lại.");
+      setProposalActionError(
+        translateApiError(err?.message, "Không thể gửi phản hồi đề xuất. Vui lòng thử lại."),
+      );
     } finally {
       proposalDecisionLockRef.current = false;
       setSubmittingProposalDecision(false);
@@ -661,7 +686,17 @@ export default function CustomerChatPage() {
                         value={inquiryForm.packageId}
                         onChange={(e) => {
                           const nextPkgId = e.target.value;
-                          setInquiryForm((prev) => ({ ...prev, packageId: nextPkgId }));
+                          const nextPkg = catalog?.services
+                            ?.flatMap((s) => s.packages || [])
+                            .find((p) => p.id === nextPkgId);
+                          const nextMakeupAllowed = packageSupportsMakeup(nextPkg);
+                          setInquiryForm((prev) => ({
+                            ...prev,
+                            packageId: nextPkgId,
+                            extras: nextMakeupAllowed
+                              ? prev.extras
+                              : prev.extras.filter((extraId) => extraId !== "ex-makeup"),
+                          }));
                           setFormErrors((prev) => ({
                             ...prev,
                             packageId: undefined,
@@ -790,22 +825,31 @@ export default function CustomerChatPage() {
                     <div className="form-group">
                       <span className="form-label">Dịch vụ phối hợp thêm (Extras):</span>
                       <div className="checkbox-grid">
-                        {catalog.extras?.map((extra) => (
-                          <label
-                            key={extra.id}
-                            className="checkbox-item"
-                            htmlFor={`extra-${extra.id}`}
-                          >
-                            <input
-                              id={`extra-${extra.id}`}
-                              type="checkbox"
-                              checked={inquiryForm.extras.includes(extra.id)}
-                              onChange={() => handleExtraToggle(extra.id)}
-                            />
-                            <span>{extra.name}</span>
-                          </label>
-                        ))}
+                        {catalog.extras?.map((extra) => {
+                          const isDisabled = extra.id === "ex-makeup" && !makeupAllowed;
+                          return (
+                            <label
+                              key={extra.id}
+                              className={`checkbox-item${isDisabled ? " is-disabled" : ""}`}
+                              htmlFor={`extra-${extra.id}`}
+                            >
+                              <input
+                                id={`extra-${extra.id}`}
+                                type="checkbox"
+                                checked={inquiryForm.extras.includes(extra.id)}
+                                disabled={isDisabled}
+                                onChange={() => handleExtraToggle(extra.id)}
+                              />
+                              <span>{extra.name}</span>
+                            </label>
+                          );
+                        })}
                       </div>
+                      {!makeupAllowed && (
+                        <p className="extras-disabled-note">
+                          Gói đã chọn không bao gồm trang điểm.
+                        </p>
+                      )}
                     </div>
 
                     {/* 4. Inquiry Message */}

@@ -1,11 +1,9 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { getHomePathForRole, useAuth } from "../context/AuthContext.jsx";
+import { getRoleLabel } from "../utils/labels.js";
 
 const NAV_BY_ROLE = {
-  visitor: [
-    { to: "/", label: "Dịch vụ", end: true },
-    { to: "/login", label: "Đăng nhập", end: true },
-  ],
+  visitor: [{ to: "/", label: "Dịch vụ", end: true }],
   customer: [
     { to: "/", label: "Dịch vụ", end: true },
     { to: "/chat", label: "Tư vấn", end: true },
@@ -67,7 +65,7 @@ export default function Layout({ children }) {
                 </div>
                 <div className="user-meta">
                   <strong className="user-name">{user.name}</strong>
-                  <span className="user-role">{user.role}</span>
+                  <span className="user-role">{getRoleLabel(user.role)}</span>
                 </div>
               </div>
               <button type="button" className="logout-button" onClick={handleLogout}>
@@ -87,11 +85,9 @@ export default function Layout({ children }) {
       <footer className="site-footer">
         <div className="footer-head">
           <img src="/assets/logo.svg" alt="DUKStudio" />
-          <span>&lt; GradStudio · DUKStudio &gt;</span>
+          <span>&lt; studio ảnh tốt nghiệp &gt;</span>
         </div>
-        <p className="footer-meta">
-          DUKStudio · Nền tảng đặt lịch và giao ảnh tốt nghiệp GradStudio
-        </p>
+        <p className="footer-meta">DUKStudio · Nền tảng đặt lịch và giao ảnh tốt nghiệp</p>
         <nav aria-label="Điều hướng chân trang">
           {navItems.map((item) => (
             <Link key={item.to} to={item.to}>
@@ -99,7 +95,7 @@ export default function Layout({ children }) {
             </Link>
           ))}
         </nav>
-        <p>DUKStudio · CSC13008 PA#3 React SPA</p>
+        <p>DUKStudio · Studio ảnh tốt nghiệp</p>
       </footer>
     </div>
   );

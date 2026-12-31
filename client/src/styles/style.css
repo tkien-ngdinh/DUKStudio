@@ -2235,7 +2235,7 @@
 /* Conversation Navigation & Tabs */
 .chat-nav-bar {
   background: var(--surface-tint);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--round);
   padding: var(--space-2);
 }
@@ -2252,11 +2252,11 @@
   gap: var(--space-2);
   min-height: var(--tap-min);
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   background: var(--white);
   color: var(--ink);
-  font-family: var(--font-body);
+  font-family: var(--font);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -2300,7 +2300,7 @@
 .inquiry-form-card {
   width: 100%;
   background: var(--white);
-  border: 2px solid var(--border);
+  border: 2px solid var(--border-color);
   border-radius: var(--round);
   padding: var(--space-4);
   box-shadow: 0 8px 24px rgba(23, 37, 56, 0.08);
@@ -2309,7 +2309,7 @@
 .inquiry-form-header {
   margin-bottom: var(--space-4);
   padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .inquiry-form-header h2 {
@@ -2320,7 +2320,7 @@
 }
 
 .inquiry-form-header p {
-  color: var(--muted-ink);
+  color: var(--ink-muted);
   font-size: 1rem;
   margin: 0;
 }
@@ -2352,6 +2352,16 @@
   .form-row-duo {
     grid-template-columns: 1fr 1fr;
   }
+  .form-row-duo > .form-group {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    row-gap: var(--space-1);
+    align-content: start;
+  }
+  .form-row-duo > .form-group > .form-label {
+    align-self: end;
+  }
 }
 
 .req-star {
@@ -2379,12 +2389,29 @@
   min-height: var(--tap-min);
   padding: var(--space-2) var(--space-3);
   background: var(--surface-tint);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   cursor: pointer;
   font-size: 1rem;
   color: var(--ink);
   user-select: none;
+}
+
+.checkbox-item.is-disabled {
+  background: var(--disabled-bg);
+  color: var(--disabled-ink);
+  border-color: var(--disabled-border);
+  cursor: not-allowed;
+}
+
+.checkbox-item.is-disabled input[type="checkbox"] {
+  cursor: not-allowed;
+}
+
+.extras-disabled-note {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
 }
 
 .checkbox-item input[type="checkbox"] {
@@ -2494,7 +2521,7 @@
 .proposal-status-line {
   margin-top: var(--space-2);
   padding-top: var(--space-2);
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-color);
 }
 
 .status-agreed {
@@ -2525,7 +2552,7 @@
   gap: var(--space-2);
   margin-top: var(--space-3);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-color);
 }
 
 .btn-proposal-accept {
@@ -2538,7 +2565,7 @@
   border-radius: var(--radius-md);
   background: var(--lime);
   color: var(--deep-blue);
-  font-family: var(--font-body);
+  font-family: var(--font);
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
@@ -2565,7 +2592,7 @@
   border-radius: var(--radius-md);
   background: var(--white);
   color: var(--danger-ink);
-  font-family: var(--font-body);
+  font-family: var(--font);
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
@@ -2601,7 +2628,7 @@
 .empty-subtext {
   list-style: none;
   text-align: center;
-  color: var(--muted-ink);
+  color: var(--ink-muted);
   padding: var(--space-4);
   font-style: italic;
 }
@@ -2940,6 +2967,9 @@
   border-left-color: var(--lime-ink);
   background: var(--lime-soft);
 }
+.clash-result > .clash-option {
+  margin-top: var(--space-3);
+}
 .clash-option {
   display: flex;
   flex-wrap: wrap;
@@ -2969,6 +2999,16 @@
   }
   .clash-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .clash-grid > .form-group:not(.clash-wide) {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    row-gap: var(--space-1);
+    align-content: start;
+  }
+  .clash-grid > .form-group:not(.clash-wide) > .form-label {
+    align-self: end;
   }
   .clash-wide {
     grid-column: 1 / -1;
@@ -3340,6 +3380,16 @@
   .booking-action-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .booking-action-grid > .form-group {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    row-gap: var(--space-1);
+    align-content: start;
+  }
+  .booking-action-grid > .form-group > .form-label {
+    align-self: end;
+  }
 }
 
 /* Touch Targets for Customer Booking & Gallery (A11y D4) */
@@ -3350,9 +3400,4 @@
   min-width: 44px;
   display: inline-flex;
   align-items: center;
-}
-
-.booking-select {
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
 }

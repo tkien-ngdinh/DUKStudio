@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { EmptyState, ErrorState, LoadingState } from "../components/DataStates.jsx";
 import { formatDate, formatDateTime, formatMoney } from "../utils/format.js";
+import { translateApiError } from "../utils/labels.js";
 import { getOnce } from "../utils/requests.js";
 
 const PAGE_TITLE = "Lịch chụp của tôi";
@@ -39,7 +40,7 @@ export default function MyBookingsPage() {
       setState((prev) => ({
         ...prev,
         remindersPhase: "error",
-        remindersMessage: err?.message || "Không thể tải danh sách nhắc lịch.",
+        remindersMessage: translateApiError(err?.message, "Không thể tải danh sách nhắc lịch."),
       }));
     }
   }, []);
@@ -62,7 +63,7 @@ export default function MyBookingsPage() {
         ...prev,
         phase: "error",
         bookings: [],
-        message: err?.message || "Không thể tải danh sách lịch chụp.",
+        message: translateApiError(err?.message, "Không thể tải danh sách lịch chụp."),
       }));
     }
   }, []);
@@ -158,6 +159,12 @@ export default function MyBookingsPage() {
                       <h3 className="customer-booking-package">
                         {b.packageName} · {b.serviceName}
                       </h3>
+
+                      {(b.status === "Đã hủy" || b.status === "Đã huỷ") && b.cancelReason && (
+                        <p className="section-note">
+                          <strong>Lý do hủy:</strong> {b.cancelReason}
+                        </p>
+                      )}
 
                       {b.extras && b.extras.length > 0 && (
                         <p className="section-note">

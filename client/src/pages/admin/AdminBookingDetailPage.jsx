@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ErrorState, LoadingState } from "../../components/DataStates.jsx";
 import { formatDate, formatDateTime, formatMoney } from "../../utils/format.js";
+import { translateApiError } from "../../utils/labels.js";
 import { getOnce } from "../../utils/requests.js";
 import BookingAdminForms from "../../components/admin/BookingAdminForms.jsx";
 
@@ -46,7 +47,10 @@ export default function AdminBookingDetailPage() {
       setState({
         phase: "error",
         booking: null,
-        error: { status: err?.status, message: err?.message || "Không thể tải booking." },
+        error: {
+          status: err?.status,
+          message: translateApiError(err?.message, "Không thể tải booking."),
+        },
       });
     }
   }, [id]);
@@ -81,7 +85,7 @@ export default function AdminBookingDetailPage() {
       </p>
 
       <div className="page-heading">
-        <p className="eyebrow">&lt; G10 &gt;</p>
+        <p className="eyebrow">&lt; Chi tiết booking &gt;</p>
         <h1>Booking {id}</h1>
         <p className="page-subtitle">
           Lịch chụp, nhân viên, chi phí và trạng thái của booking; đổi lịch, hủy và gắn link ảnh

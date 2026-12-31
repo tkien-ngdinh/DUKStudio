@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { apiFetch } from "../api/client.js";
 import { EmptyState, ErrorState, LoadingState } from "../components/DataStates.jsx";
 import { formatDate } from "../utils/format.js";
+import { translateApiError } from "../utils/labels.js";
 
 /**
  * Currency formatter following project brief conventions (e.g. 1.800.000đ)
@@ -64,7 +65,9 @@ export default function HomePage() {
         setCatalog(data);
       })
       .catch((err) => {
-        setError(err?.message || "Không thể tải danh mục dịch vụ. Vui lòng thử lại.");
+        setError(
+          translateApiError(err?.message, "Không thể tải danh mục dịch vụ. Vui lòng thử lại."),
+        );
       })
       .finally(() => {
         setLoading(false);
@@ -83,7 +86,9 @@ export default function HomePage() {
       })
       .catch((err) => {
         if (!ignore) {
-          setError(err?.message || "Không thể tải danh mục dịch vụ. Vui lòng thử lại.");
+          setError(
+            translateApiError(err?.message, "Không thể tải danh mục dịch vụ. Vui lòng thử lại."),
+          );
         }
       })
       .finally(() => {

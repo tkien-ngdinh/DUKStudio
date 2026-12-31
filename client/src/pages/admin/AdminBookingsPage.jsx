@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { EmptyState, ErrorState, LoadingState } from "../../components/DataStates.jsx";
 import { formatDate } from "../../utils/format.js";
+import { translateApiError } from "../../utils/labels.js";
 import { getOnce } from "../../utils/requests.js";
 
 /**
@@ -33,7 +34,7 @@ export default function AdminBookingsPage() {
       });
     } catch (err) {
       if (id !== requestId.current) return;
-      setState({ phase: "error", bookings: [], message: err?.message || "" });
+      setState({ phase: "error", bookings: [], message: translateApiError(err?.message, "") });
     }
   }, []);
 
@@ -50,7 +51,7 @@ export default function AdminBookingsPage() {
   return (
     <div className="page-main">
       <div className="page-heading">
-        <p className="eyebrow">&lt; G10 &gt;</p>
+        <p className="eyebrow">&lt; Quản lý lịch chụp &gt;</p>
         <h1>{PAGE_TITLE}</h1>
         <p className="page-subtitle">
           Toàn bộ booking của studio với trạng thái lịch và thanh toán. Chọn mã booking để xem chi

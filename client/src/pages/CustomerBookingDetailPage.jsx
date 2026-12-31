@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { apiFetch } from "../api/client.js";
 import { EmptyState, ErrorState, LoadingState } from "../components/DataStates.jsx";
 import { formatDate, formatDateTime, formatMoney } from "../utils/format.js";
+import { translateApiError } from "../utils/labels.js";
 import { getActivePayment, goToSandbox } from "../utils/payments.js";
 import { getOnce } from "../utils/requests.js";
 
@@ -67,7 +68,7 @@ export default function CustomerBookingDetailPage() {
             phase: "error",
             booking: null,
             notFound: false,
-            message: err?.message || "Không thể tải thông tin chi tiết booking.",
+            message: translateApiError(err?.message, "Không thể tải thông tin chi tiết booking."),
           });
         }
       }
@@ -107,7 +108,14 @@ export default function CustomerBookingDetailPage() {
       if (requestId.current === pendingId) goToSandbox(payment?.redirectUrl);
     } catch (error) {
       if (requestId.current !== pendingId) return;
-      setDepositError(Object.values(error.fields ?? {}).join(" ") || error.message);
+      const fieldMessage = Object.values(error.fields ?? {})
+        .map((value) => translateApiError(value))
+        .filter(Boolean)
+        .join(" ");
+      setDepositError(
+        fieldMessage ||
+          translateApiError(error.message, "Không thể khởi tạo thanh toán cọc. Vui lòng thử lại."),
+      );
       setDepositSubmitting(false);
       if (error.status === 409 || activeDeposit) await loadBooking({ keepPaymentError: true });
     }
@@ -226,7 +234,15 @@ export default function CustomerBookingDetailPage() {
               )}
               {isCancelled ? (
                 <>
-                  <p role="status">{booking.cancelReason || "Booking đã hủy."}</p>
+                  <p role="status">
+                    {booking.cancelReason ? (
+                      <>
+                        <strong>Lý do hủy:</strong> {booking.cancelReason}
+                      </>
+                    ) : (
+                      "Booking đã hủy."
+                    )}
+                  </p>
                   {booking.unappliedDeposit && (
                     <p role="status">
                       Đã nhận cọc {formatMoney(booking.unappliedDeposit.amount)} — booking đã hủy,

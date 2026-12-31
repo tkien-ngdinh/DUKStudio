@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "../api/client.js";
 import { EmptyState, ErrorState, LoadingState } from "../components/DataStates.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { getRoleLabel, translateApiError } from "../utils/labels.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const OPENING_HOURS_RE = /^([01]\d|2[0-3]):([0-5]\d)\s*-\s*([01]\d|2[0-3]):([0-5]\d)$/;
@@ -151,7 +152,10 @@ export default function SuperadminSettingsPage() {
       } catch (err) {
         if (!isMountedRef.current) return;
         setAccountsError(
-          err?.message || "Không thể tải danh sách tài khoản Admin. Vui lòng thử lại.",
+          translateApiError(
+            err?.message,
+            "Không thể tải danh sách tài khoản Admin. Vui lòng thử lại.",
+          ),
         );
       } finally {
         if (isMountedRef.current) {
@@ -187,7 +191,9 @@ export default function SuperadminSettingsPage() {
         }
       } catch (err) {
         if (!isMountedRef.current) return;
-        setSettingsError(err?.message || "Không thể tải cấu hình hệ thống. Vui lòng thử lại.");
+        setSettingsError(
+          translateApiError(err?.message, "Không thể tải cấu hình hệ thống. Vui lòng thử lại."),
+        );
       } finally {
         if (isMountedRef.current) {
           setSettingsLoading(false);
@@ -289,15 +295,23 @@ export default function SuperadminSettingsPage() {
       );
     } catch (err) {
       const { name, email, password, ...otherFields } = err?.fields ?? {};
-      const otherMessages = Object.values(otherFields).filter(Boolean);
+      const otherMessages = Object.values(otherFields)
+        .filter(Boolean)
+        .map((msg) => translateApiError(msg));
       if (err?.status === 400 && (name || email || password)) {
-        setAccountFieldErrors({ name, email, password });
+        setAccountFieldErrors({
+          name: name ? translateApiError(name) : undefined,
+          email: email ? translateApiError(email) : undefined,
+          password: password ? translateApiError(password) : undefined,
+        });
         if (otherMessages.length > 0) setAccountFormError(otherMessages.join(" "));
       } else {
         setAccountFormError(
           otherMessages.join(" ") ||
-            err?.message ||
-            "Không thể tạo tài khoản Admin. Vui lòng kiểm tra lại thông tin.",
+            translateApiError(
+              err?.message,
+              "Không thể tạo tài khoản Admin. Vui lòng kiểm tra lại thông tin.",
+            ),
         );
       }
     } finally {
@@ -368,15 +382,24 @@ export default function SuperadminSettingsPage() {
       );
     } catch (err) {
       const { openingHours, reminderHoursBefore, ...otherFields } = err?.fields ?? {};
-      const otherMessages = Object.values(otherFields).filter(Boolean);
+      const otherMessages = Object.values(otherFields)
+        .filter(Boolean)
+        .map((msg) => translateApiError(msg));
       if (err?.status === 400 && (openingHours || reminderHoursBefore)) {
-        setSettingsFieldErrors({ openingHours, reminderHoursBefore });
+        setSettingsFieldErrors({
+          openingHours: openingHours ? translateApiError(openingHours) : undefined,
+          reminderHoursBefore: reminderHoursBefore
+            ? translateApiError(reminderHoursBefore)
+            : undefined,
+        });
         if (otherMessages.length > 0) setSettingsFormError(otherMessages.join(" "));
       } else {
         setSettingsFormError(
           otherMessages.join(" ") ||
-            err?.message ||
-            "Không thể lưu cấu hình hệ thống. Vui lòng kiểm tra lại thông tin.",
+            translateApiError(
+              err?.message,
+              "Không thể lưu cấu hình hệ thống. Vui lòng kiểm tra lại thông tin.",
+            ),
         );
       }
     } finally {
@@ -387,7 +410,7 @@ export default function SuperadminSettingsPage() {
   return (
     <div className="page-main">
       <div className="page-heading">
-        <p className="eyebrow">&lt; Quản trị hệ thống · G11 &gt;</p>
+        <p className="eyebrow">&lt; Quản trị hệ thống &gt;</p>
         <h1>Quản trị hệ thống &amp; Cài đặt</h1>
         <p className="page-subtitle">
           {user?.name ? `${user.name} — ` : ""}Quản lý danh sách tài khoản Quản lý studio (Admin) và
@@ -432,7 +455,7 @@ export default function SuperadminSettingsPage() {
                   <li key={acc.id} className="admin-account-card">
                     <div className="admin-account-top">
                       <strong>{acc.name}</strong>
-                      <span className="status-pill">{acc.role}</span>
+                      <span className="status-pill">{getRoleLabel(acc.role)}</span>
                     </div>
                     <p className="admin-account-email">{acc.email}</p>
                     <p className="admin-account-meta">

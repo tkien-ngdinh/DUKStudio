@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import { translateApiError } from "../utils/labels.js";
 
 export default function BookingPreview({ id, alt }) {
   const { token } = useAuth();
@@ -25,7 +26,13 @@ export default function BookingPreview({ id, alt }) {
         setPreview({ id, token, objectUrl });
       })
       .catch((error) => {
-        if (!controller.signal.aborted) setPreview({ id, token, message: error.message });
+        if (!controller.signal.aborted) {
+          setPreview({
+            id,
+            token,
+            message: translateApiError(error?.message, "Không thể tải ảnh xem trước."),
+          });
+        }
       });
 
     return () => {
@@ -37,9 +44,13 @@ export default function BookingPreview({ id, alt }) {
   const current = preview.id === id && preview.token === token ? preview : {};
   if (current.message) {
     return (
-      <div role="status">
+      <div className="gallery-preview-error" role="status">
         <p>{current.message}</p>
-        <button type="button" onClick={() => setAttempt((value) => value + 1)}>
+        <button
+          type="button"
+          className="booking-secondary-button"
+          onClick={() => setAttempt((value) => value + 1)}
+        >
           Tải lại ảnh
         </button>
       </div>
