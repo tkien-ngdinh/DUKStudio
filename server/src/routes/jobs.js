@@ -121,16 +121,33 @@ function createJobsRouter() {
       client = await pool.connect();
       await client.query("BEGIN");
 
+      // Read booking_id first, then lock bookings before staff_jobs to match payments.js lock order.
+      const lookup = await client.query("SELECT booking_id FROM staff_jobs WHERE id = $1", [
+        req.params.id,
+      ]);
+      if (lookup.rows.length === 0) {
+        throw new ApiError(404, `Job ${req.params.id} not found`);
+      }
+
+      const bookingLock = await client.query(
+        "SELECT status FROM bookings WHERE id = $1 FOR UPDATE",
+        [lookup.rows[0].booking_id],
+      );
+      if (bookingLock.rows.length === 0) {
+        throw new ApiError(404, `Job ${req.params.id} not found`);
+      }
+
       const { rows } = await client.query(
         `SELECT sj.id,
+                sj.booking_id,
                 sj.staff_id,
                 b.code AS booking_code,
-                b.status AS booking_status
+                $2::text AS booking_status
          FROM staff_jobs sj
          JOIN bookings b ON b.id = sj.booking_id
          WHERE sj.id = $1
          FOR UPDATE OF sj`,
-        [req.params.id],
+        [req.params.id, bookingLock.rows[0].status],
       );
       if (rows.length === 0) {
         throw new ApiError(404, `Job ${req.params.id} not found`);
@@ -148,6 +165,27 @@ function createJobsRouter() {
 
       if (jobRow.booking_status === "Đã hủy") {
         throw new ApiError(409, "Cannot update a job for a cancelled booking");
+      }
+
+      if (jobRow.booking_status === "Hoàn thành") {
+        throw new ApiError(409, "Cannot update a job for a completed booking");
+      }
+
+      if (req.body.status !== "Hoàn thành") {
+        const { rows: settledRemaining } = await client.query(
+          `SELECT 1 FROM payments
+           WHERE booking_id = $1
+             AND kind = 'remaining'
+             AND status IN ('paid', 'reconciliation_pending')
+           LIMIT 1`,
+          [jobRow.booking_id],
+        );
+        if (settledRemaining.length > 0) {
+          throw new ApiError(
+            409,
+            "Cannot revert a job after the remaining 70% balance has been paid",
+          );
+        }
       }
 
       const now = clock.now();

@@ -154,6 +154,18 @@ const EXACT_ERROR_MESSAGES = {
   "Status must be one of: Chưa bắt đầu, Đang làm, Hoàn thành":
     "Trạng thái phải là một trong: Chưa bắt đầu, Đang làm, Hoàn thành.",
   "Cannot update a job for a cancelled booking": "Không thể cập nhật công việc của booking đã hủy.",
+  "Cannot update a job for a completed booking":
+    "Không thể cập nhật công việc của booking đã hoàn thành.",
+  "Cannot revert a job after the remaining 70% balance has been paid":
+    "Không thể đổi ngược trạng thái công việc sau khi khách đã thanh toán 70% còn lại.",
+  "Preview photos can only be uploaded for photography jobs":
+    "Chỉ công việc chụp ảnh mới được tải ảnh xem trước.",
+  "Cannot upload previews for a cancelled booking":
+    "Không thể tải ảnh xem trước cho booking đã hủy.",
+  "Cannot upload previews for a completed booking":
+    "Không thể tải ảnh xem trước cho booking đã hoàn thành.",
+  "Cannot upload previews after the remaining 70% balance has been paid":
+    "Không thể tải thêm ảnh xem trước sau khi khách đã thanh toán 70% còn lại.",
 
   // Auth & superadmin field errors (server/src/routes/auth.js, admin.js)
   "Email or username is required": "Vui lòng nhập email hoặc tên đăng nhập.",

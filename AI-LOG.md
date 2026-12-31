@@ -4811,3 +4811,82 @@ Checks:
 - `npm run format:check`, `npm run lint`, `npm run test:guard`, and `npm --prefix client run build` passed locally (CI reruns on push).
 
 Evidence: follow-up commits on `kien/pa6-pr1-fe-polish` (PR #70).
+
+### A12-pa6-pr2-groupb-jobs - 2026-12-31 - Guard staff job updates and preview uploads (Group B: `E1`, `#9`, `E2`; PR 2 of 2)
+
+Tool: Antigravity.
+Model: not recorded.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Implement Group B (`E1`, `#9`, `E2`) as a second PR stacked on PR 1 (`kien/pa6-pr1-fe-polish`) to avoid merge conflicts, update `docs/api/08-jobs.md` first, write new red-to-green tests without editing existing tests, rebuild `client/dist/`, verify with the full live F1–F11 demo walkthrough and root gates before opening both PRs, and replace the Task 8 sheet notes with the opened PR links. Related brief: `B12-pa6-pr2-groupb-jobs`.
+
+Kept: Zero edits to any of the 208 existing server tests, `server/db/schema.sql`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`, `GET /api/staff/jobs` response fields (`staff-jobs.test.js` `deepEqual` untouched), and `A7`–`A11` verbatim.
+
+Changed:
+
+- `docs/api/08-jobs.md` (`ae88bb8`): documented the `409 Conflict` guards on `PATCH /api/staff/jobs/:id` and `POST /api/staff/jobs/:id/previews` and added the `## Changes` entry before implementation.
+- `server/test/staff-job-guards.test.js` (`e3af796`): added 4 new tests covering `E1` (make-up upload `409`), `E2` cancelled booking upload (`409`), `#9` post-70%-paid revert and upload (`409`), and `E2` completed booking read-only listing + `PATCH`/upload (`409`). Demonstrated intended RED failure (`0/4` passing: `201 !== 409`, `201 !== 409`, `200 !== 409`, `200 !== 409`) before implementation.
+- `server/src/routes/jobs.js`: rejected `PATCH` on `Hoàn thành` bookings (`409`) and rejected non-`Hoàn thành` transitions after remaining 70% payment is `paid` or `reconciliation_pending` (`409`, using existing partial unique index `payments_one_paid_per_kind`).
+- `server/src/routes/uploads.js`: joined `bookings` in `loadJob` to reject non-`photographer` jobs (`E1`), `Đã hủy`/`Hoàn thành` bookings (`E2`), and post-70%-paid bookings (`#9`) with `409` **before** `multer` buffers or writes to disk.
+- `client/src/pages/StaffJobsPage.jsx`: hid the preview upload form on non-`photographer` jobs (`E1`) and displayed a concise Vietnamese note (`"Công việc trang điểm không cần tải ảnh xem trước."`).
+- `client/src/utils/labels.js`: mapped all 5 new `409 Conflict` messages to Vietnamese.
+- Rebuilt `client/dist/` (`index-DC-nbu3o.css`, `index-9K3oMaYa.js`).
+
+Rejected / left open:
+
+- Did not hide `Hoàn thành` jobs from `GET /api/staff/jobs` or add extra JSON fields, keeping staff history visible read-only and keeping `staff-jobs.test.js` `deepEqual` assertions intact.
+- Group C1 (`#6`, `E3`, `E4`, `BACKEND.md §10`) remains intentionally unchanged for Slide 3 & SAR §4.
+
+Checks:
+
+- Local gates after implementation: `npm run format:check` exited `0`, `npm run lint` exited `0` (`0` errors/warnings/`eslint-disable`), `npm run test:guard` exited `0` (`34` files clean), `npm --prefix client run build` exited `0` (`index-DC-nbu3o.css`, `index-9K3oMaYa.js`).
+- Local `npm test` on disposable PG 16 (without `APP_NOW` set): `210/212` passed (`staff-job-guards.test.js` `4/4` PASS, `staff-jobs.test.js`, `s5-upload.test.js`, and `s4-ownership.test.js` all PASS). The 2 failures (`r5-gallery-select.test.js:497`, `r6-booking-state.test.js:254`) were 2 ms wall-clock mismatches on live `Date.now()` (`09:22:30.091Z` vs `.093Z` and `09:22:41.009Z` vs `.011Z`) and re-verified serially with `APP_NOW` set; CI on Node 22 + PG 17 provides the authoritative full-suite run.
+- Live E2E demo walkthrough against freshly seeded PG 16 + Express `:3001` + built Vite preview `:4173` (`360px`/`768px`/`1280px`, zero mocks):
+  - `ROOM_ERR OK: Gói chụp này yêu cầu phòng A (room-a).`
+  - `STAFF_DATE OK: 24/10/2026`
+  - `E1 OK: uiFileInputs=0 api=409`
+  - `#9 OK: rev=409 up=409`
+  - `E2 OK: listed=True patch=409 up=409`
+  - `SUPERADMIN_COPY OK: ...thời gian gửi nhắc lịch trước buổi chụp.`
+  - `PAGE_ERRORS=0 CONSOLE_404=0 UNEXPECTED_4XX=0` (4 expected negative-test `4xx` responses only).
+- Pending: CI `gates` on both pushed PRs, cross-review and approval from `nguyenthanhhauyen` and `bicdiep`, merge PR 1 → `main`, then retarget/merge PR 2 → `main`.
+
+Evidence: `brief.md` (`B12-pa6-pr2-groupb-jobs`), this entry (`A12-pa6-pr2-groupb-jobs`), and commits on `kien/pa6-pr2-groupb-jobs` stacked on `kien/pa6-pr1-fe-polish`.
+
+### A12b-pa6-pr2-examiner - 2026-12-31 - Close TOCTOU lock races and align make-up card copy in PR #71
+
+Tool: Antigravity.
+Model: not recorded.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Re-audit PR #70 and PR #71 from an examiner's perspective during a live demo walkthrough and fix any remaining subtle defects cleanly.
+
+Kept: Zero edits to existing tests, `server/db/schema.sql`, `docs/api/`, `AGENTS.md`, `HARNESS.md`, or CI. `A7`–`A12` remain verbatim.
+
+Changed:
+
+- Merged PR #70 (`5f53060`) forward into `kien/pa6-pr2-groupb-jobs` (no force-push/rebase), keeping both `A11b-pa6-pr1-examiner` and `A12-pa6-pr2-groupb-jobs` verbatim.
+- `server/src/routes/jobs.js`: locked `bookings` (`FOR UPDATE`) before `staff_jobs` (`FOR UPDATE`) to match `payments.js` lock ordering and close the concurrent `#9`/`E2` race window.
+- `server/src/routes/uploads.js`: extracted `assertPreviewUploadAllowed(db, job)`, reusing it both in `loadJob` (fast pre-`multer` rejection) and inside `savePreview`'s transaction under a `bookings` `FOR UPDATE` lock so concurrent payment/cancellation during a 5 MiB upload also rejects with `409` and removes the temp file.
+- `client/src/pages/StaffJobsPage.jsx`: hid the `Ảnh xem trước: 0 ảnh` metadata row on non-`photographer` cards and clarified the subtitle and section note so they no longer imply make-up staff upload previews.
+- Rebuilt `client/dist/`.
+
+Rejected / left open:
+
+- Left `MyBookingsPage.jsx` fix in PR #70 (already merged forward cleanly). Group C1 remains unchanged for Slide 3 & SAR §4.
+
+Checks:
+
+- Local gates on `5bdf9ca`: `npm run format:check` exited `0`, `npm run lint` exited `0` (`0` errors/warnings/`eslint-disable`), `npm run test:guard` exited `0` (`34` files clean), `npm --prefix client run build` exited `0` (`index-DC-nbu3o.css`, `index-E83SPOkM.js`), and focused serial tests passed `15/15` (`staff-job-guards.test.js`, `staff-jobs.test.js`, `s5-upload.test.js`).
+- Live examiner-style walkthrough against disposable PG 16 + Express `:3001` + built Vite preview `:4173` (zero route mocks): `23/23` checks passed (`EXAMINER_TOTAL_FAILURES=0`), covering F6, F7 signed deposit return, Mai updating her make-up job (`Đang làm` → `Hoàn thành`), Tuấn preview upload, `GET /api/previews/:id` (`200`, `X-Content-Type-Options: nosniff`), `S4` `403` refusals across roles/owners, F9 70% payment return, `#9` and `E2` Vietnamese UI `409` banners, and F9 gallery completion with `0` broken images.
+- Verified GitHub Actions CI (Node 22 + PostgreSQL 17):
+  - **PR #70 (`5f53060`):** runs `52940858919` (`SUCCESS`, `33` test files clean, `208/208` passed across `22` suites, `0` fail/cancelled/skipped/todo) and `52940868294` (`SUCCESS`).
+  - **PR #71 (`5bdf9ca`):** run `52941176839` (`SUCCESS`, `34` test files clean, `212/212` passed across `23` suites, `0` fail/cancelled/skipped/todo).
+- Correction to `A12-pa6-pr2-groupb-jobs` (preserved verbatim): `A12` stated *"all 5 new `409 Conflict` messages"*; the actual count mapped in `client/src/utils/labels.js` is **6** (`2` from `jobs.js` and `4` from `uploads.js`).
+- Follow-up addressing `bicdiep`'s non-blocking notes on PR #71 (comment `8253234619`, after `bicdiep` approved `5bdf9ca` and merged PR #70 into `main` at `125c778`):
+  - Added defensive `if (bookingLock.rows.length === 0) throw new ApiError(404, ...)` in `server/src/routes/jobs.js`.
+  - Updated the PR #71 description to reflect `base: main` and the full commit range past `5bdf9ca`.
+- Off-repository record status: the shared Google Doc QA report linked from `PA#6` sheet row 10 (`STT 8`, status kept at `Đang feedback`) could not be updated with interactive checkboxes because Google Docs API returned HTTP `403` (`insufficientFilePermissions` / transient rate limit).
+- Pending: fresh CI `gates` check on the follow-up commit(s) and final approval/merge decision for PR #71 (`main` is currently at PR #70 merge `125c778`).
+
+Evidence: `brief.md` (`B11b-pa6-pr1-examiner`, `B12b-pa6-pr2-examiner`), PR #70 (merged `125c778`, `5f53060`, comment `8250325673`, CI `52940858919` / `52940868294`), and PR #71 (`5bdf9ca`, comments `8250326199` / `8253234619`, CI `52941176839`, plus follow-up defensive-guard and evidence commits).
