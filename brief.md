@@ -2739,3 +2739,30 @@ After plan approval, implement PR Polish 1 (Group A — pure frontend/CSS) on a 
 
 Related AI-log entry: `A7-pa6-stt8`.
 Commit evidence: baseline brief commit on `kien/pa6-task8-polish` from `6d3d274`, followed by focused Group A frontend/CSS, `client/dist/`, and `AI-LOG.md` commits in the PR to `main`.
+
+### B8-pa6-stt8-review — Address Uyên's PR #69 review findings
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-31 ICT.
+Tool: Antigravity.
+Model: Gemini Helium (High).
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| PR #69 review | GitHub review `pullrequestreview-6569831829` by `nguyenthanhhauyen` | `CHANGES_REQUESTED` review covering the invalid `<select>` chevron regression, the real VNPay signature error strings, broader `U4` translation coverage, requesting `bicdiep`, recapturing 5 screenshots against real API data, and two minor consistency fixes (`ForbiddenPage.jsx`, `client/index.html`) |
+
+#### Prompt
+
+Verify the validity of Uyên's (`nguyenthanhhauyen`) review on PR #69 against the repository, fix every valid issue, push the updates requesting re-review, and explain clearly what was fixed and what remains open across the task scope, own findings, and remaining items, with real before-and-after screenshots.
+
+#### Execution decisions
+
+- Verified every review item against `server/src/routes/` and `client/src/` and confirmed all findings were valid.
+- Fixed Must Fix #1 (`states.css`), Must Fix #2 (real `payments.js` signature/amount/transaction strings in `labels.js` + per-field translation in `PaymentResultPage.jsx`), Should Fix #3 (remaining `payments`, `uploads`, `jobs`, `bookings`, `conversations`, `schedule`, `gallery` messages + missing client call sites), reviewer #4 (added `bicdiep`), and both minor items (`ForbiddenPage.jsx`, `client/index.html`).
+- Preserved `A7-pa6-stt8` intact and appended an explicit correction in `A8-pa6-stt8-review` disclosing that the earlier `16b-payment-result-error` capture used a mocked message (`"Invalid payment return signature"`) that the server never sends.
+- Left rare Zod field-level validation strings such as `makeupArtistId is required` (observed live in `r1-clash-invalid-select-1280.png`) documented honestly as remaining unmapped strings instead of expanding scope further.
+
+Related AI-log entry: `A8-pa6-stt8-review`.
+Commit evidence: focused follow-up commits on `kien/pa6-task8-polish` in PR #69.

@@ -4623,3 +4623,43 @@ Checks:
 - Pending / not run: CI verification on Node 22 + PostgreSQL 17 after push, cross-review and approval by `nguyenthanhhauyen` and `bicdiep`, merge to `main`, and downstream PA#6 video (`STT 10`), cheat-sheet (`STT 9`), slides (`STT 11`), and self-assessment (`STT 12`) updates. Note that native OS dropdown popup menus cannot be captured as pixels in headless Chromium, so `D6` option contrast was verified via computed styles across all three `<option>` elements.
 
 Evidence: `brief.md` (`B7-pa6-stt8`, `9dcf513`), this entry (`A7-pa6-stt8`), and focused commits on branch `kien/pa6-task8-polish` from `origin/main` (`6d3d274`).
+
+### A8-pa6-stt8-review - 2026-12-31 - Address Uyên's PR #69 review findings and correct `A7-pa6-stt8` `16b` disclosure
+
+Tool: Antigravity.
+Model: Gemini Helium (High).
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Independently verify Uyên's (`nguyenthanhhauyen`) `CHANGES_REQUESTED` review on PR #69 (`pullrequestreview-6569831829`), fix all valid findings, rebuild `client/dist/`, recapture the requested screenshots against real API data (with before/after comparison), update the PR description, push forward, and request re-review. Related brief: `B8-pa6-stt8-review`.
+
+Correction to `A7-pa6-stt8`: In the initial `A7-pa6-stt8` verification, screenshot `16b-payment-result-error-1280.png` was captured with a Playwright route mock returning `"Invalid payment return signature"`, a string that does **not** exist in `server/` or `docs/api/`. The real server returns `"Invalid VNPay signature"` with `fields.vnp_SecureHash: "Signature verification failed"` (`server/src/routes/payments.js:416`). `A7-pa6-stt8` is preserved verbatim; this entry records the correction and real-API recapture.
+
+Kept: Zero changes to `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`, Group B (`#9`, `E1`, `E2`), or Group C.
+
+Changed:
+
+- `client/src/styles/states.css` (Must Fix #1): changed `.form-input[aria-invalid="true"]` from shorthand `background: var(--danger-bg)` to `background-color: var(--danger-bg)` so invalid `<select>` controls keep their custom SVG chevron (`background-image`).
+- `client/src/utils/labels.js` (Must Fix #2 + Should Fix #3): removed fictional `"Invalid payment return signature"`; mapped real strings from `payments.js` (`"Invalid VNPay signature"`, `"Signature verification failed"`, `"Payment amount does not match booking"`, `"Amount does not match expected booking amount"`, `"Transaction not found"`, required-field errors, and pending/settled `409` regexes), `uploads.js`, `jobs.js`, `bookings.js`, `conversations.js`, `schedule.js`, and `gallery.js`.
+- Per-field and missing `translateApiError()` call sites: `PaymentResultPage.jsx`, `CustomerBookingDetailPage.jsx`, `CustomerGalleryPage.jsx` (save selection, 70% payment, receive photos), `CustomerChatPage.jsx` (catalog, inquiry submit, message, proposal response `409`), `BookingAdminForms.jsx` (reschedule, cancel, final link), `ClashCheckPanel.jsx` (schedule, check, proposal), `CreateBookingPanel.jsx`, `AdminConversationDetailPage.jsx` (refresh, reply), and `StaffJobsPage.jsx` (`fields.status`, `fields.file`).
+- Minor items: `client/src/pages/ForbiddenPage.jsx` now reuses `getRoleLabel()` from `labels.js`; `client/index.html` meta description updated from `GradStudio` to `DUKStudio`.
+- Rebuilt `client/dist/` (`index-QR93kPHJ.css`, `index-IrFi400u.js`).
+- GitHub reviewer #4: requested `bicdiep` on PR #69 after verifying `reviewRequests` was empty (`gh pr create --reviewer` had not left `bicdiep` assigned).
+
+Rejected / left open:
+
+- Did not add `"The 30% deposit has already been paid"` (cited from memory in review); verified `server/src/routes/payments.js:144` actually emits `"A ${kind} payment for this booking has already been received or is being checked"`, so the regex matches the real server wording.
+- Left rare Zod field-level validation strings such as `makeupArtistId is required` (visible in `r1-clash-invalid-select-1280.png`) unmapped in `ClashCheckPanel.jsx` because they come from `err.fields` passed directly to `setFieldErrors`; documented openly in the PR description.
+- Left Group B (`#9`, `E1`, `E2`) and Group C untouched as before.
+
+Checks:
+
+- Local gates after fixes: `npm run format:check` exited `0`, `npm run lint` exited `0` (`0` errors/warnings/`eslint-disable`), `npm run test:guard` exited `0` (`33` files clean), `npm --prefix client run build` exited `0` (`index-QR93kPHJ.css`, `index-IrFi400u.js`). Note: `npm test` was not re-run locally for this frontend-only round; prior `208/208` passed on `2cc2edf` (both local PG 16 and CI runs `52859555283` / `52859602242`), and CI will rerun all `208` tests on push.
+- Real-API Chromium before (`2cc2edf:client/dist`) vs after (new `client/dist`) against disposable PostgreSQL 16 + Express `:3001` with a disposable local `VNP_HASH_SECRET` (zero route mocks):
+  - `r1-clash-invalid-select` (`1280px`, `360px`, `overflow=False`): BEFORE `bgImage="none"` → AFTER `bgImage="url(\"data:image/svg+xml..."`, `diffPx=0`.
+  - `r2-chat-invalid-package` (`1280px`, `overflow=False`): BEFORE `bgImage="none"` → AFTER `bgImage="url(\"data:image/svg+xml..."`.
+  - `16b-payment-result-error` (`1280px`, real `400`): BEFORE `Signature verification failed` → AFTER `Xác minh chữ ký VNPay thất bại.`.
+  - `r4-payment-409-deposit` (`1280px`, real `409`): BEFORE `A deposit payment is already pending until 2026-12-31T11:07:59+07:00. Continue the existing payment.` → AFTER `Đã có giao dịch cọc 30% đang chờ đến 2026-12-31T11:08:37+07:00. Vui lòng tiếp tục giao dịch hiện tại.`.
+  - `17-staff-jobs-real-1280.png` (`overflow=False`): settled `GS-1024` via real signed VNPay return (`paid`, `Đã đặt lịch`); card renders real DB values (`job-GS-1024-photographer`, `Khung giờ: 14:00 - 16:00`, `Địa điểm: Phòng B`, `Ảnh xem trước: 0 ảnh`).
+- Pending: CI check on the pushed review-fix commits, re-review and approval from `nguyenthanhhauyen` and `bicdiep`, merge to `main`, and updating `STT 9`–`STT 12`.
+
+Evidence: PR #69 (`kien/pa6-task8-polish` → `main`), `brief.md` (`B8-pa6-stt8-review`), this entry (`A8-pa6-stt8-review`), and the updated real-API screenshots on `pr-assets/pr69`.
