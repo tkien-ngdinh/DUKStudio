@@ -4890,3 +4890,55 @@ Checks:
 - Pending: fresh CI `gates` check on the follow-up commit(s) and final approval/merge decision for PR #71 (`main` is currently at PR #70 merge `125c778`).
 
 Evidence: `brief.md` (`B11b-pa6-pr1-examiner`, `B12b-pa6-pr2-examiner`), PR #70 (merged `125c778`, `5f53060`, comment `8250325673`, CI `52940858919` / `52940868294`), and PR #71 (`5bdf9ca`, comments `8250326199` / `8253234619`, CI `52941176839`, plus follow-up defensive-guard and evidence commits).
+
+
+### A13-pa6-stt10-video - 2026-12-31 - Record, refine (v1–v4), and publish the PA#6 main-flow backup video (`STT 10`)
+
+Tool: Antigravity.
+Model: Gemini Helium (High).
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Plan and produce `24120195-24120243-24120247_main-flow.mp4` (`<= 4:00`) for `PA#6 STT 10` matching the 9-step main flow in the team's `PA#6` tracking sheet on frozen commit `7d3160d` (F1–F11, real VNPay sandbox cancellation + success, Mailpit reminder dispatch, staff jobs/previews, 70% payment, final link, `Nhận ảnh` → `Hoàn thành`, reloads, and Superadmin settings). After approving the final cut, upload it to Google Drive with *Anyone with the link — Viewer* access, log the work in `brief.md` and `AI-LOG.md`, and open a PR including the Drive link. Related brief: `B13-pa6-stt10-video`.
+
+Kept: Zero modifications to `client/`, `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`, or any earlier `PA#2`–`PA#6` log/brief entry. Frozen demo build SHA remains `7d3160d17952ad97aca74875ca364b96d80ca033` (PR #71 merged, CI run `52963511293` green, `212/212` tests). No secrets, `.env`, or raw recordings were committed.
+
+Changed:
+
+- Produced and iteratively refined four complete headless Playwright + FFmpeg captures against a detached clean worktree at `7d3160d`, a disposable freshly seeded PostgreSQL 16 database, Express `:3001`, built Vite preview `http://localhost:4173` (matching `VNP_RETURN_URL`), real VNPay sandbox (`sandbox.vnpaytest.vn` via public NCB test card, no CAPTCHA encountered), and portable Mailpit `v1.35.1` (`:1025` / `:8025`) with `APP_NOW=2026-10-23T14:00`:
+  - **v1 (`3:20.5`, `11.03 MB`):** Full F1–F11 happy path plus VNPay deposit cancellation and Mailpit R9 dispatch; trimmed trailing loading spinner on the deposit-failure clip.
+  - **v2 (`3:50.7`, `9.04 MB`):** Added a high-contrast animated mouse cursor, eased glides, hover pauses, expanding click ripples, and smart per-scene pacing (`1.0x–2.35x`).
+  - **v3 (`3:51.1`, `11.19 MB`):** Added a recording-only floating dropdown overlay mirroring real `<option>` elements (since headless Chromium hides native OS `<select>` popups), real mouse-click navigation across all in-app links/tabs (`Đăng nhập`, `Tư vấn`, `Chưa trả lời` / `Đang tư vấn` / `Đã chốt lịch`, `c-linh-06`, generated `GS-1024` link, `Lịch chụp của tôi`, `Chi tiết booking`, `Xem chi tiết booking`, `Thư viện ảnh`, `Quản lý booking`, Mailpit email row), and a synchronized live bottom-center caption pill.
+  - **v4 final approved cut (`3:57.7` / `237.73s`, `16.17 MB`, `1280×720`, `30 fps`, `H.264 High`, `yuv420p`, `+faststart`):** Switched outer page scrolling to `60 fps` `requestAnimationFrame` with `behavior: "instant"` per frame (using native scroll only inside scrollable inner chat panels), added 11 faded transition cards explaining every non-click switch (browser-profile/role switches, terminal dispatch, Mailpit inbox), removed pre-highlighted blue dropdown styling so hover follows real `mousemove`, and rewrote captions in plain English free of internal rule codes while quoting exact Vietnamese UI labels.
+- Uploaded the approved v4 MP4 to Google Drive and set public Viewer access (`anyoneWithLink` / `reader`): https://drive.google.com/file/d/15O25XLR4wEk4Z571XmNktWdvAJIXtXYo/view?usp=drivesdk (`ID: 15O25XLR4wEk4Z571XmNktWdvAJIXtXYo`).
+- Appended `B13-pa6-stt10-video` and `A13-pa6-stt10-video` on docs-only branch `kien/pa6-stt10-video-log` from `origin/main` (`7d3160d`) and opened a pull request containing the Drive video link.
+
+Rejected / issues caught and fixed during production:
+
+- **v1 rejected after user review:** lacked a visible mouse cursor and moved too quickly for viewers to follow.
+- **v2 rejected after user review:** native `<select>` dropdowns looked unchanged without opening, several page switches used direct URL navigation instead of mouse clicks, and the static scene badge did not explain individual actions.
+- **v3 rejected after user review:** stepped `window.scrollTo` looked jerky, account/window switches lacked explanatory transitions, the dropdown helper painted the target option blue before the cursor moved onto it, and caption pills contained developer jargon (`R2/R3`, `S5/E1`, `F6`, `HMAC-SHA512`).
+- **Automation bugs caught and fixed mid-capture (recording harness only, zero app changes):**
+  - Floating dropdown `pointer-events: none` allowed clicks on `Cổng VNPAY` to pass through to `Thanh toán cọc 30%` underneath (fixed with `pointer-events: auto`).
+  - `get_by_text("Thẻ nội địa và tài khoản ngân hàng")` collided with the live caption pill quoting the same text (fixed with `exact=True` and `.first`).
+  - Outer-window `rAF` scrolling fought CSS `scroll-behavior` and did not scroll nested chat panels or sticky `Tạo booking` cleanly (fixed with `behavior: "instant"` per step and inner-container detection).
+  - Conversation `c-linh-06` moved to the `Đã chốt lịch` tab after Linh agreed (updated the Admin click flow to check `Đã chốt lịch` first).
+  - Gallery checkbox inputs needed clicks on their wrapping `label.gallery-photo-checkbox-label`, followed by waiting for `#payment-method-select:not([disabled])`.
+- **Minor visual note in v4:** An `80ms` CSS background fade on dropdown options can leave the previously exited option faintly blue for a split second as the cursor enters the next option, matching natural hover fade.
+
+Checks:
+
+- **`ffprobe` on final approved v4 MP4:** `codec_name=h264`, `profile=High`, `pix_fmt=yuv420p`, `width=1280`, `height=720`, `r_frame_rate=30/1`, `duration=237.730404` (`3:57.7 <= 4:00`), `size=16952743` (`16.17 MB`).
+- **Playwright runtime monitors on final v4 capture:** `0` page errors, `0` unexpected HTTP `>= 400` responses; only external VNPay sandbox `Permissions policy violation: unload is not allowed in this document.` console notices appeared (`5` across the 3 VNPay flows).
+- **Database truth verified directly in disposable PostgreSQL 16 before teardown:**
+  - `bookings`: `GS-1024`, `Hoàn thành`, `1800000` / `540000` / `1260000`, `final_link` saved, `completed_at` set.
+  - `payments`: `deposit` (`failed`, `540000`), `deposit` (`paid`, `540000`), `remaining` (`paid`, `1260000`).
+  - `reminders`: `sent_at` set (Mailpit received `Nhắc lịch chụp GS-1024`, `Reminders sent: 1. Failed: 0.`).
+  - `staff_jobs`: `job-GS-1024-makeup` (`Hoàn thành`), `job-GS-1024-photographer` (`Hoàn thành`).
+  - `previews`: `3` rows.
+- **Visual QA:** Extracted and inspected frames directly from the encoded v4 clips/MP4 covering unopened and hovered dropdown menus, the `Terminal Script → Mailpit (:8025)` transition card, and the final `Hoàn thành` / `Đã thanh toán đủ` plain-English caption view.
+- **Google Drive verification:** Uploaded MP4 (`ID: 15O25XLR4wEk4Z571XmNktWdvAJIXtXYo`) and verified permissions list shows `anyoneWithLink` (`reader`, `anyone`).
+- **Not re-run in this docs-only PR:** Local `npm test` / `contract-check.mjs` were not rerun since zero application, test, or contract code changed; `origin/main` CI run `52963511293` on `7d3160d` provides the authoritative `212/212` pass record.
+- **Cleanup verified:** All 4 temporary daemons stopped; temporary worktree, runtime `.env`, disposable PG16 cluster, Mailpit binary, sample JPEGs, and raw clips deleted.
+- **Unresolved / context caveats:** Three Classroom/procedure PDFs returned HTTP `404` on the connected Drive account; requirements were verified from the live `PA#6` sheet and local/repo docs. Incognito browser test of the Drive share link and cross-review/merge of this docs-only PR remain for team confirmation.
+
+Evidence: `brief.md` (`B13-pa6-stt10-video`), this entry (`A13-pa6-stt10-video`), Google Drive video https://drive.google.com/file/d/15O25XLR4wEk4Z571XmNktWdvAJIXtXYo/view?usp=drivesdk, frozen code SHA `7d3160d` (CI `52963511293`), and the docs-only PR on `kien/pa6-stt10-video-log` → `main`.
