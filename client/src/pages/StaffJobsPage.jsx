@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "../api/client.js";
 import { EmptyState, ErrorState, LoadingState } from "../components/DataStates.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { formatDate } from "../utils/format.js";
 import { translateApiError } from "../utils/labels.js";
 
 const ALLOWED_JOB_STATUSES = ["Chưa bắt đầu", "Đang làm", "Hoàn thành"];
@@ -356,7 +357,7 @@ export default function StaffJobsPage() {
                     </div>
                     <div className="job-meta-row">
                       <dt>Ngày</dt>
-                      <dd>{job.date}</dd>
+                      <dd>{formatDate(job.date)}</dd>
                     </div>
                     <div className="job-meta-row">
                       <dt>Khung giờ</dt>
