@@ -34,8 +34,9 @@ function splitFields(fields, known) {
   const own = {};
   const other = [];
   Object.entries(fields || {}).forEach(([key, value]) => {
-    if (known.includes(key)) own[key] = value;
-    else other.push(value);
+    const translated = translateApiError(value);
+    if (known.includes(key)) own[key] = translated;
+    else other.push(translated);
   });
   return { own, other };
 }
@@ -337,7 +338,7 @@ function FinalLinkForm({ booking, onUpdated }) {
       }
     } catch (err) {
       if (err?.status === 400 && err.fields?.url) {
-        setError(err.fields.url);
+        setError(translateApiError(err.fields.url));
         urlInput.current?.focus();
       } else {
         // 409: the API says why the link cannot be added yet

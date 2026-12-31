@@ -1,8 +1,16 @@
+import { formatDateTime } from "./format.js";
+
 const ROLE_LABELS = {
   customer: "Khách hàng",
   admin: "Quản lý studio",
   staff: "Nhân sự",
   superadmin: "Quản trị cấp cao",
+};
+
+const DEPOSIT_ACTION_LABELS = {
+  "initiate deposit payment": "khởi tạo thanh toán cọc",
+  "apply deposit payment": "áp dụng thanh toán cọc",
+  "recover unapplied deposit": "khôi phục khoản cọc chưa áp dụng",
 };
 
 const EXACT_ERROR_MESSAGES = {
@@ -56,6 +64,66 @@ const EXACT_ERROR_MESSAGES = {
     "Thanh toán bị hủy hoặc không thành công; bạn có thể thử lại.",
   "Payment was received after its deadline and was not applied to the booking.":
     "Đã nhận thanh toán sau hạn nên khoản tiền này chưa được áp dụng cho booking.",
+
+  // Booking lifecycle guards (server/src/services/booking-state.js)
+  "The 30% deposit has already been paid": "Khoản cọc 30% đã được thanh toán trước đó.",
+  "A paid deposit is already awaiting a rescheduled slot":
+    "Đã nhận khoản cọc trước đó và đang chờ đổi lịch chụp mới.",
+  "No unapplied deposit exists to recover": "Không có khoản cọc chưa áp dụng để khôi phục.",
+  "Cannot pay remaining balance for a cancelled booking":
+    "Không thể thanh toán 70% còn lại cho booking đã hủy.",
+  "Cannot pay remaining balance for a completed booking":
+    "Không thể thanh toán 70% còn lại cho booking đã hoàn thành.",
+  "The 30% deposit must be paid before the remaining balance":
+    "Cần thanh toán cọc 30% trước khi thanh toán 70% còn lại.",
+  "The remaining 70% balance has already been paid":
+    "Khoản thanh toán 70% còn lại đã được hoàn tất trước đó.",
+  "The photography job must be completed before paying the remaining balance":
+    "Công việc chụp ảnh phải hoàn thành trước khi thanh toán 70% còn lại.",
+  "At least one photo must be selected before paying the remaining balance":
+    "Cần chọn ít nhất một ảnh trước khi thanh toán 70% còn lại.",
+  "Cannot select photos for a cancelled booking": "Không thể chọn ảnh cho booking đã hủy.",
+  "Photo selection is locked after the booking is completed":
+    "Danh sách ảnh đã chọn bị khóa sau khi booking hoàn thành.",
+  "Photo selection is locked after the remaining balance has been paid":
+    "Danh sách ảnh đã chọn bị khóa sau khi thanh toán 70% còn lại.",
+  "Photo selection is locked after the final photo link has been attached":
+    "Danh sách ảnh đã chọn bị khóa sau khi đã gắn link ảnh cuối.",
+  "The 30% deposit must be paid before selecting photos":
+    "Cần thanh toán cọc 30% trước khi chọn ảnh.",
+  "Cannot add the final link for a cancelled booking":
+    "Không thể gắn link ảnh cuối cho booking đã hủy.",
+  "Cannot add the final link for a completed booking":
+    "Không thể gắn link ảnh cuối cho booking đã hoàn thành.",
+  "Cannot add the final link: the customer has not chosen photos yet":
+    "Không thể gắn link ảnh cuối: khách hàng chưa chọn ảnh.",
+  "Final link has already been attached for this booking":
+    "Link ảnh cuối đã được gắn cho booking này trước đó.",
+  "Cannot add the final link before the booking deposit is confirmed":
+    "Không thể gắn link ảnh cuối trước khi khoản cọc 30% được xác nhận.",
+  "Cannot confirm photo receipt for a cancelled booking":
+    "Không thể xác nhận nhận ảnh cho booking đã hủy.",
+  "Photo receipt has already been confirmed for this booking":
+    "Booking này đã được xác nhận nhận ảnh trước đó.",
+  "At least one photo must be selected before confirming photo receipt":
+    "Cần chọn ít nhất một ảnh trước khi xác nhận nhận ảnh.",
+  "Booking must be confirmed with 30% deposit before confirming photo receipt":
+    "Booking cần được xác nhận cọc 30% trước khi xác nhận nhận ảnh.",
+  "Remaining 70% balance must be settled before confirming photo receipt":
+    "Cần thanh toán đủ 70% còn lại trước khi xác nhận nhận ảnh.",
+  "Final photo deliverables archive link has not been attached yet":
+    "Studio chưa gắn link file ảnh cuối cho booking này.",
+  "Cannot update a cancelled booking": "Không thể cập nhật booking đã hủy.",
+  "Cannot update a completed booking": "Không thể cập nhật booking đã hoàn thành.",
+  "Booking not found": "Không tìm thấy booking.",
+
+  // Clash check field errors (server/src/services/clash.js)
+  "Date is required in format YYYY-MM-DD": "Vui lòng nhập ngày chụp đúng định dạng YYYY-MM-DD.",
+  "Time is required in format HH:MM": "Vui lòng nhập giờ chụp đúng định dạng HH:MM.",
+  "packageId is required": "Vui lòng chọn gói chụp.",
+  "photographerId is required": "Vui lòng chọn thợ chụp.",
+  "makeupArtistId is required": "Vui lòng chọn thợ trang điểm.",
+  "roomId is required": "Vui lòng chọn phòng chụp.",
 
   // Uploads & staff jobs (server/src/routes/uploads.js, jobs.js)
   "Invalid file format": "Định dạng tệp ảnh không hợp lệ.",
@@ -116,7 +184,8 @@ export function translateApiError(message, fallback = "") {
     );
   if (pendingPayment) {
     const label = pendingPayment[1].toLowerCase() === "deposit" ? "cọc 30%" : "thanh toán 70%";
-    return `Đã có giao dịch ${label} đang chờ đến ${pendingPayment[2]}. Vui lòng tiếp tục giao dịch hiện tại.`;
+    const until = formatDateTime(pendingPayment[2]) || pendingPayment[2];
+    return `Đã có giao dịch ${label} đang chờ đến ${until}. Vui lòng tiếp tục giao dịch hiện tại.`;
   }
 
   const settledPayment =
@@ -126,6 +195,30 @@ export function translateApiError(message, fallback = "") {
   if (settledPayment) {
     const label = settledPayment[1].toLowerCase() === "deposit" ? "cọc 30%" : "thanh toán 70%";
     return `Khoản ${label} của booking này đã được nhận hoặc đang được đối soát.`;
+  }
+
+  const depositClosed =
+    /^Cannot (initiate deposit payment|apply deposit payment|recover unapplied deposit) for a (cancelled|completed) booking$/i.exec(
+      raw,
+    );
+  if (depositClosed) {
+    const action = DEPOSIT_ACTION_LABELS[depositClosed[1].toLowerCase()];
+    const state = depositClosed[2].toLowerCase() === "cancelled" ? "đã hủy" : "đã hoàn thành";
+    return `Không thể ${action} cho booking ${state}.`;
+  }
+
+  const depositWrongStatus =
+    /^Cannot (initiate deposit payment|apply deposit payment|recover unapplied deposit): booking status is '(.+)'$/i.exec(
+      raw,
+    );
+  if (depositWrongStatus) {
+    const action = DEPOSIT_ACTION_LABELS[depositWrongStatus[1].toLowerCase()];
+    return `Không thể ${action} khi booking đang ở trạng thái "${depositWrongStatus[2]}".`;
+  }
+
+  const transitionDenied = /^Booking status '(.+)' does not allow action '(.+)'$/i.exec(raw);
+  if (transitionDenied) {
+    return `Trạng thái booking "${transitionDenied[1]}" không cho phép thao tác này.`;
   }
 
   const bookingNotFound = /^Booking (.+) not found$/i.exec(raw);

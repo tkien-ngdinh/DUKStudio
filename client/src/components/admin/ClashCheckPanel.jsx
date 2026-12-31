@@ -207,8 +207,9 @@ export default function ClashCheckPanel({ conversationId, request, catalog, onPr
         const other = [];
         for (const [key, val] of Object.entries(err.fields)) {
           if (!val) continue;
-          if (CHECK_FIELDS.includes(key)) own[key] = val;
-          else other.push(val);
+          const translated = translateApiError(val);
+          if (CHECK_FIELDS.includes(key)) own[key] = translated;
+          else other.push(translated);
         }
         setFieldErrors(own);
         if (other.length > 0) setCheckError(other.join(" "));
@@ -273,8 +274,9 @@ export default function ClashCheckPanel({ conversationId, request, catalog, onPr
         const other = [];
         for (const [key, val] of Object.entries(err.fields)) {
           if (!val) continue;
-          if (PROPOSAL_FIELDS.includes(key)) own[key] = val;
-          else other.push(val);
+          const translated = translateApiError(val);
+          if (PROPOSAL_FIELDS.includes(key)) own[key] = translated;
+          else other.push(translated);
         }
         setProposalErrors(own);
         if (other.length > 0) setProposalError(other.join(" "));
