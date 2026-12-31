@@ -2820,3 +2820,29 @@ Address Diệp's (`bicdiep`) review on PR #69 (`PRR_kwDOVkqwRc8AAAABh7F6Sg`), pu
 
 Related AI-log entry: `A10-pa6-stt8-review3`.
 Commit evidence: focused follow-up commits on `kien/pa6-task8-polish` after `8ffc978` in PR #69.
+
+### B11-pa6-pr1-fe-polish — Safe FE/copy/CSS polish after PR #69 live QA (PR 1 of 2)
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-31 ICT.
+Tool: Antigravity.
+Model: not recorded.
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| STT 8 — PR 1 | PA#6 tracker row 10 split plan (`63e2e48`) | Low-risk FE/copy/CSS polish discovered during the live F1–F11 QA run on merged `63e2e48` (favicon `404`, `/staff/jobs` date format, `"phòng Phòng"` duplicate word, `"nhắc lịch tự động"` copy, desktop sticky admin chat column, header avatar status dot) |
+
+#### Prompt
+
+Complete the safe frontend/copy/CSS polish items from the two-PR split plan on a new branch from `63e2e48` without touching `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, or CI. Rebuild `client/dist/`, verify with the full live F1–F11 demo walkthrough and root quality gates before opening the PR, and record paired `brief.md` / `AI-LOG.md` entries.
+
+#### Execution decisions
+
+- Split the post-`63e2e48` work into two stacked, conflict-free PRs: PR 1 (`kien/pa6-pr1-fe-polish` → `main`, pure FE/copy/CSS) and PR 2 (`kien/pa6-pr2-groupb-jobs` stacked on PR 1, Group B `E1`/`#9`/`E2` with new server tests) because both PRs touch `StaffJobsPage.jsx`, `labels.js`, `client/dist/`, `brief.md`, and `AI-LOG.md`.
+- Kept `server/`, `docs/api/`, `server/test/`, and all 208 existing server tests untouched in PR 1.
+- Reused the already-cached `/assets/logo.svg` for the favicon so zero new assets are loaded.
+
+Related AI-log entry: `A11-pa6-pr1-fe-polish`.
+Commit evidence: baseline brief commit followed by focused FE/copy/CSS, `client/dist/`, and `AI-LOG.md` commits on `kien/pa6-pr1-fe-polish`.

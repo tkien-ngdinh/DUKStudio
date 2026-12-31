@@ -414,7 +414,7 @@ export default function SuperadminSettingsPage() {
         <h1>Quản trị hệ thống &amp; Cài đặt</h1>
         <p className="page-subtitle">
           {user?.name ? `${user.name} — ` : ""}Quản lý danh sách tài khoản Quản lý studio (Admin) và
-          thiết lập giờ mở cửa, thời gian gửi nhắc lịch tự động.
+          thiết lập giờ mở cửa, thời gian gửi nhắc lịch trước buổi chụp.
         </p>
       </div>
 

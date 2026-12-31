@@ -310,7 +310,10 @@ export function translateApiError(message, fallback = "") {
   if (previewNotFound) return `Không tìm thấy ảnh xem trước ${previewNotFound[1]}.`;
 
   const requiredRoom = /^This package requires (.+)$/i.exec(raw);
-  if (requiredRoom) return `Gói chụp này yêu cầu phòng ${requiredRoom[1]}.`;
+  if (requiredRoom) {
+    const roomLabel = requiredRoom[1].replace(/^phòng\s+/i, "");
+    return `Gói chụp này yêu cầu phòng ${roomLabel}.`;
+  }
 
   const notPhotographer = /^Staff (.+) is not a photographer$/i.exec(raw);
   if (notPhotographer) return `Nhân sự ${notPhotographer[1]} không phải là thợ chụp.`;

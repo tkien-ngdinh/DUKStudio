@@ -4754,3 +4754,60 @@ Checks:
 - Pending: CI `gates` check on the pushed Round 3 commits, re-review and approval from `bicdiep` (and re-confirmation from `nguyenthanhhauyen` if desired after the new commits), merge to `main`, and updating `STT 9`–`STT 12`.
 
 Evidence: PR #69 (`kien/pa6-task8-polish` → `main`), `brief.md` (`B10-pa6-stt8-review3`), this entry (`A10-pa6-stt8-review3`), and focused follow-up commits after `8ffc978`.
+
+### A11-pa6-pr1-fe-polish - 2026-12-31 - Safe FE/copy/CSS polish after live QA on `63e2e48` (PR 1 of 2)
+
+Tool: Antigravity.
+Model: not recorded.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Complete the low-risk frontend/copy/CSS items from the two-PR split plan on `kien/pa6-pr1-fe-polish` branched from `63e2e48`, rebuild `client/dist/`, verify with the full live F1–F11 demo walkthrough and root quality gates before opening the PR, and leave `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, and CI untouched. Related brief: `B11-pa6-pr1-fe-polish`.
+
+Kept: Zero changes to `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`, and all 208 existing server tests. `A7`–`A10` remain verbatim.
+
+Changed:
+
+- `client/index.html`: added `<link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />` reusing the already-cached SVG logo to eliminate the console `404` favicon error.
+- `client/src/pages/StaffJobsPage.jsx`: imported `formatDate()` from `../utils/format.js` and rendered `formatDate(job.date)` (`24/10/2026`) instead of raw ISO `YYYY-MM-DD`.
+- `client/src/utils/labels.js`: stripped any leading `"phòng "` prefix inside `This package requires ...` so room-mismatch errors no longer repeat `"phòng Phòng A"`.
+- `client/src/pages/SuperadminSettingsPage.jsx`: changed `"thời gian gửi nhắc lịch tự động."` to `"thời gian gửi nhắc lịch trước buổi chụp."` to accurately reflect manual `npm run reminders`.
+- `client/src/styles/style.css`: made `.admin-detail-layout > .admin-chat` sticky on desktop (`>=1280px`) with `align-items: start` to avoid empty whitespace when clash suggestions grow tall.
+- `client/src/styles/base.css`: nudged `.user-avatar .online-dot` outward (`bottom: -1px; right: -1px; width: 10px; height: 10px;`) so it sits cleanly on the circle border.
+- Rebuilt `client/dist/` (`index-DC-nbu3o.css` `+0.09 kB`, `index-BEgc94To.js` `+0.04 kB`).
+
+Rejected / left open:
+
+- Group B (`E1`, `#9`, `E2`) intentionally deferred to stacked PR 2 (`kien/pa6-pr2-groupb-jobs`) so PR 1 stays pure FE/copy/CSS and independently mergeable.
+- Group C1 (`#6`, `E3`, `E4`, `BACKEND.md §10`) remains unchanged and documented for Slide 3 & SAR §4.
+
+Checks:
+
+- Local gates: `npm run format:check` exited `0`, `npm run lint` exited `0` (`0` errors/warnings/`eslint-disable`), `npm run test:guard` exited `0` (`33` files clean), `npm --prefix client run build` exited `0` (`index-DC-nbu3o.css`, `index-BEgc94To.js`).
+- Live F1–F11 demo walkthrough and CI verification run before opening the PR (recorded in PR description and commit/CI checks).
+
+Evidence: `brief.md` (`B11-pa6-pr1-fe-polish`), this entry (`A11-pa6-pr1-fe-polish`), and commits on `kien/pa6-pr1-fe-polish` from `63e2e48`.
+
+### A11b-pa6-pr1-examiner - 2026-12-31 - Remove leftover "tự động" and hardcoded "24 giờ" reminder copy in `MyBookingsPage.jsx`
+
+Tool: Antigravity.
+Model: not recorded.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Re-audit PR #70 and PR #71 from an examiner's perspective during a live demo walkthrough and fix any remaining subtle defects cleanly.
+
+Kept: Zero changes to `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, or CI. `A7`–`A11` remain verbatim.
+
+Changed:
+
+- `client/src/pages/MyBookingsPage.jsx`: removed `"tự động"` and hardcoded `"24 giờ"` from the reminders subtitle and empty state so they stay accurate when `npm run reminders` is run manually and when Superadmin changes `reminderHoursBefore`.
+- Rebuilt `client/dist/`.
+
+Rejected / left open:
+
+- Left `SuperadminSettingsPage.jsx:671` (`"mặc định 24 giờ"`) unchanged because it accurately describes the default value.
+
+Checks:
+
+- `npm run format:check`, `npm run lint`, `npm run test:guard`, and `npm --prefix client run build` passed locally (CI reruns on push).
+
+Evidence: follow-up commits on `kien/pa6-pr1-fe-polish` (PR #70).
