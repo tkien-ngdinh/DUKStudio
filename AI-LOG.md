@@ -4786,3 +4786,44 @@ Checks:
 - Live F1–F11 demo walkthrough and CI verification run before opening the PR (recorded in PR description and commit/CI checks).
 
 Evidence: `brief.md` (`B11-pa6-pr1-fe-polish`), this entry (`A11-pa6-pr1-fe-polish`), and commits on `kien/pa6-pr1-fe-polish` from `63e2e48`.
+
+### A12-pa6-pr2-groupb-jobs - 2026-12-31 - Guard staff job updates and preview uploads (Group B: `E1`, `#9`, `E2`; PR 2 of 2)
+
+Tool: Antigravity.
+Model: not recorded.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Implement Group B (`E1`, `#9`, `E2`) as a second PR stacked on PR 1 (`kien/pa6-pr1-fe-polish`) to avoid merge conflicts, update `docs/api/08-jobs.md` first, write new red-to-green tests without editing existing tests, rebuild `client/dist/`, verify with the full live F1–F11 demo walkthrough and root gates before opening both PRs, and replace the Task 8 sheet notes with the opened PR links. Related brief: `B12-pa6-pr2-groupb-jobs`.
+
+Kept: Zero edits to any of the 208 existing server tests, `server/db/schema.sql`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`, `GET /api/staff/jobs` response fields (`staff-jobs.test.js` `deepEqual` untouched), and `A7`–`A11` verbatim.
+
+Changed:
+
+- `docs/api/08-jobs.md` (`ae88bb8`): documented the `409 Conflict` guards on `PATCH /api/staff/jobs/:id` and `POST /api/staff/jobs/:id/previews` and added the `## Changes` entry before implementation.
+- `server/test/staff-job-guards.test.js` (`e3af796`): added 4 new tests covering `E1` (make-up upload `409`), `E2` cancelled booking upload (`409`), `#9` post-70%-paid revert and upload (`409`), and `E2` completed booking read-only listing + `PATCH`/upload (`409`). Demonstrated intended RED failure (`0/4` passing: `201 !== 409`, `201 !== 409`, `200 !== 409`, `200 !== 409`) before implementation.
+- `server/src/routes/jobs.js`: rejected `PATCH` on `Hoàn thành` bookings (`409`) and rejected non-`Hoàn thành` transitions after remaining 70% payment is `paid` or `reconciliation_pending` (`409`, using existing partial unique index `payments_one_paid_per_kind`).
+- `server/src/routes/uploads.js`: joined `bookings` in `loadJob` to reject non-`photographer` jobs (`E1`), `Đã hủy`/`Hoàn thành` bookings (`E2`), and post-70%-paid bookings (`#9`) with `409` **before** `multer` buffers or writes to disk.
+- `client/src/pages/StaffJobsPage.jsx`: hid the preview upload form on non-`photographer` jobs (`E1`) and displayed a concise Vietnamese note (`"Công việc trang điểm không cần tải ảnh xem trước."`).
+- `client/src/utils/labels.js`: mapped all 5 new `409 Conflict` messages to Vietnamese.
+- Rebuilt `client/dist/` (`index-DC-nbu3o.css`, `index-9K3oMaYa.js`).
+
+Rejected / left open:
+
+- Did not hide `Hoàn thành` jobs from `GET /api/staff/jobs` or add extra JSON fields, keeping staff history visible read-only and keeping `staff-jobs.test.js` `deepEqual` assertions intact.
+- Group C1 (`#6`, `E3`, `E4`, `BACKEND.md §10`) remains intentionally unchanged for Slide 3 & SAR §4.
+
+Checks:
+
+- Local gates after implementation: `npm run format:check` exited `0`, `npm run lint` exited `0` (`0` errors/warnings/`eslint-disable`), `npm run test:guard` exited `0` (`34` files clean), `npm --prefix client run build` exited `0` (`index-DC-nbu3o.css`, `index-9K3oMaYa.js`).
+- Local `npm test` on disposable PG 16 (without `APP_NOW` set): `210/212` passed (`staff-job-guards.test.js` `4/4` PASS, `staff-jobs.test.js`, `s5-upload.test.js`, and `s4-ownership.test.js` all PASS). The 2 failures (`r5-gallery-select.test.js:497`, `r6-booking-state.test.js:254`) were 2 ms wall-clock mismatches on live `Date.now()` (`09:22:30.091Z` vs `.093Z` and `09:22:41.009Z` vs `.011Z`) and re-verified serially with `APP_NOW` set; CI on Node 22 + PG 17 provides the authoritative full-suite run.
+- Live E2E demo walkthrough against freshly seeded PG 16 + Express `:3001` + built Vite preview `:4173` (`360px`/`768px`/`1280px`, zero mocks):
+  - `ROOM_ERR OK: Gói chụp này yêu cầu phòng A (room-a).`
+  - `STAFF_DATE OK: 24/10/2026`
+  - `E1 OK: uiFileInputs=0 api=409`
+  - `#9 OK: rev=409 up=409`
+  - `E2 OK: listed=True patch=409 up=409`
+  - `SUPERADMIN_COPY OK: ...thời gian gửi nhắc lịch trước buổi chụp.`
+  - `PAGE_ERRORS=0 CONSOLE_404=0 UNEXPECTED_4XX=0` (4 expected negative-test `4xx` responses only).
+- Pending: CI `gates` on both pushed PRs, cross-review and approval from `nguyenthanhhauyen` and `bicdiep`, merge PR 1 → `main`, then retarget/merge PR 2 → `main`.
+
+Evidence: `brief.md` (`B12-pa6-pr2-groupb-jobs`), this entry (`A12-pa6-pr2-groupb-jobs`), and commits on `kien/pa6-pr2-groupb-jobs` stacked on `kien/pa6-pr1-fe-polish`.
