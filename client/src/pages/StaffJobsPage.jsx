@@ -288,7 +288,7 @@ export default function StaffJobsPage() {
         <h1>Công việc được giao</h1>
         <p className="page-subtitle">
           {user?.name ? `Nhân sự ${user.name}` : "Nhân sự"} theo dõi lịch chụp / trang điểm, cập
-          nhật tiến độ và tải ảnh xem trước có watermark lên booking.
+          nhật tiến độ và tải ảnh xem trước có watermark (với lịch chụp).
         </p>
       </div>
 
@@ -315,7 +315,8 @@ export default function StaffJobsPage() {
           <div className="section-bar">
             <h2 id="jobs-list-heading">Danh sách lịch làm việc ({jobs.length})</h2>
             <p className="section-note">
-              Cập nhật trạng thái từng đầu việc và tải ảnh xem trước (JPEG/PNG/WebP, tối đa 5 MiB).
+              Cập nhật trạng thái từng đầu việc; công việc chụp ảnh hỗ trợ tải ảnh xem trước
+              (JPEG/PNG/WebP, tối đa 5 MiB).
             </p>
           </div>
 
@@ -367,10 +368,12 @@ export default function StaffJobsPage() {
                       <dt>Địa điểm</dt>
                       <dd>{job.location}</dd>
                     </div>
-                    <div className="job-meta-row">
-                      <dt>Ảnh xem trước</dt>
-                      <dd>{job.previewsCount} ảnh</dd>
-                    </div>
+                    {job.role === "photographer" && (
+                      <div className="job-meta-row">
+                        <dt>Ảnh xem trước</dt>
+                        <dd>{job.previewsCount} ảnh</dd>
+                      </div>
+                    )}
                   </dl>
 
                   <div className="job-forms-stack">

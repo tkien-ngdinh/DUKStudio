@@ -247,7 +247,7 @@ export default function MyBookingsPage() {
           <section className="customer-reminders-section" aria-labelledby="my-reminders-heading">
             <h2 id="my-reminders-heading">Danh sách nhắc lịch ({reminders.length})</h2>
             <p className="section-note">
-              Thông báo nhắc lịch tự động gửi qua email và ứng dụng 24 giờ trước thời gian hẹn.
+              Thông báo nhắc lịch gửi qua email và ứng dụng trước buổi chụp theo cấu hình studio.
             </p>
 
             {remindersPhase === "loading" && (
@@ -265,7 +265,7 @@ export default function MyBookingsPage() {
             {remindersPhase === "ready" && reminders.length === 0 && (
               <EmptyState
                 title="Chưa có thông báo nhắc lịch"
-                description="Khi bạn có lịch hẹn sắp tới, các nhắc lịch tự động gửi qua email và thông báo sẽ được lưu tại đây."
+                description="Khi bạn có lịch hẹn sắp tới, các nhắc lịch gửi qua email và thông báo trong ứng dụng sẽ được lưu tại đây."
               />
             )}
 

@@ -4787,6 +4787,31 @@ Checks:
 
 Evidence: `brief.md` (`B11-pa6-pr1-fe-polish`), this entry (`A11-pa6-pr1-fe-polish`), and commits on `kien/pa6-pr1-fe-polish` from `63e2e48`.
 
+### A11b-pa6-pr1-examiner - 2026-12-31 - Remove leftover "tự động" and hardcoded "24 giờ" reminder copy in `MyBookingsPage.jsx`
+
+Tool: Antigravity.
+Model: not recorded.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Re-audit PR #70 and PR #71 from an examiner's perspective during a live demo walkthrough and fix any remaining subtle defects cleanly.
+
+Kept: Zero changes to `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, or CI. `A7`–`A11` remain verbatim.
+
+Changed:
+
+- `client/src/pages/MyBookingsPage.jsx`: removed `"tự động"` and hardcoded `"24 giờ"` from the reminders subtitle and empty state so they stay accurate when `npm run reminders` is run manually and when Superadmin changes `reminderHoursBefore`.
+- Rebuilt `client/dist/`.
+
+Rejected / left open:
+
+- Left `SuperadminSettingsPage.jsx:671` (`"mặc định 24 giờ"`) unchanged because it accurately describes the default value.
+
+Checks:
+
+- `npm run format:check`, `npm run lint`, `npm run test:guard`, and `npm --prefix client run build` passed locally (CI reruns on push).
+
+Evidence: follow-up commits on `kien/pa6-pr1-fe-polish` (PR #70).
+
 ### A12-pa6-pr2-groupb-jobs - 2026-12-31 - Guard staff job updates and preview uploads (Group B: `E1`, `#9`, `E2`; PR 2 of 2)
 
 Tool: Antigravity.
@@ -4827,3 +4852,31 @@ Checks:
 - Pending: CI `gates` on both pushed PRs, cross-review and approval from `nguyenthanhhauyen` and `bicdiep`, merge PR 1 → `main`, then retarget/merge PR 2 → `main`.
 
 Evidence: `brief.md` (`B12-pa6-pr2-groupb-jobs`), this entry (`A12-pa6-pr2-groupb-jobs`), and commits on `kien/pa6-pr2-groupb-jobs` stacked on `kien/pa6-pr1-fe-polish`.
+
+### A12b-pa6-pr2-examiner - 2026-12-31 - Close TOCTOU lock races and align make-up card copy in PR #71
+
+Tool: Antigravity.
+Model: not recorded.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Re-audit PR #70 and PR #71 from an examiner's perspective during a live demo walkthrough and fix any remaining subtle defects cleanly.
+
+Kept: Zero edits to existing tests, `server/db/schema.sql`, `docs/api/`, `AGENTS.md`, `HARNESS.md`, or CI. `A7`–`A12` remain verbatim.
+
+Changed:
+
+- Merged PR #70 (`5f53060`) forward into `kien/pa6-pr2-groupb-jobs` (no force-push/rebase), keeping both `A11b-pa6-pr1-examiner` and `A12-pa6-pr2-groupb-jobs` verbatim.
+- `server/src/routes/jobs.js`: locked `bookings` (`FOR UPDATE`) before `staff_jobs` (`FOR UPDATE`) to match `payments.js` lock ordering and close the concurrent `#9`/`E2` race window.
+- `server/src/routes/uploads.js`: extracted `assertPreviewUploadAllowed(db, job)`, reusing it both in `loadJob` (fast pre-`multer` rejection) and inside `savePreview`'s transaction under a `bookings` `FOR UPDATE` lock so concurrent payment/cancellation during a 5 MiB upload also rejects with `409` and removes the temp file.
+- `client/src/pages/StaffJobsPage.jsx`: hid the `Ảnh xem trước: 0 ảnh` metadata row on non-`photographer` cards and clarified the subtitle and section note so they no longer imply make-up staff upload previews.
+- Rebuilt `client/dist/`.
+
+Rejected / left open:
+
+- Left `MyBookingsPage.jsx` fix in PR #70 (already merged forward cleanly). Group C1 remains unchanged for Slide 3 & SAR §4.
+
+Checks:
+
+- Local `format:check`, `lint`, `test:guard`, `client` build, and `staff-job-guards.test.js` + `staff-jobs.test.js` + `s5-upload.test.js` verified before pushing; CI on Node 22 + PG 17 runs all 212 tests.
+
+Evidence: merge and examiner-hardening commits on `kien/pa6-pr2-groupb-jobs` (PR #71).

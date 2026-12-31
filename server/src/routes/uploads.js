@@ -60,6 +60,29 @@ function parseUpload(req, res, next) {
   });
 }
 
+async function assertPreviewUploadAllowed(db, job) {
+  if (job.kind !== "photographer") {
+    throw new ApiError(409, "Preview photos can only be uploaded for photography jobs");
+  }
+  if (job.booking_status === "Đã hủy") {
+    throw new ApiError(409, "Cannot upload previews for a cancelled booking");
+  }
+  if (job.booking_status === "Hoàn thành") {
+    throw new ApiError(409, "Cannot upload previews for a completed booking");
+  }
+  const { rows: settledRemaining } = await db.query(
+    `SELECT 1 FROM payments
+     WHERE booking_id = $1
+       AND kind = 'remaining'
+       AND status IN ('paid', 'reconciliation_pending')
+     LIMIT 1`,
+    [job.booking_id],
+  );
+  if (settledRemaining.length > 0) {
+    throw new ApiError(409, "Cannot upload previews after the remaining 70% balance has been paid");
+  }
+}
+
 async function loadJob(req, _res, next) {
   try {
     if (req.params.id.includes("\0")) throw new ApiError(404, `Job ${req.params.id} not found`);
@@ -78,29 +101,7 @@ async function loadJob(req, _res, next) {
     if (rows[0].staff_id !== req.auth.userId) {
       throw new ApiError(403, "Access denied. This job is assigned to another staff member");
     }
-    if (rows[0].kind !== "photographer") {
-      throw new ApiError(409, "Preview photos can only be uploaded for photography jobs");
-    }
-    if (rows[0].booking_status === "Đã hủy") {
-      throw new ApiError(409, "Cannot upload previews for a cancelled booking");
-    }
-    if (rows[0].booking_status === "Hoàn thành") {
-      throw new ApiError(409, "Cannot upload previews for a completed booking");
-    }
-    const { rows: settledRemaining } = await pool.query(
-      `SELECT 1 FROM payments
-       WHERE booking_id = $1
-         AND kind = 'remaining'
-         AND status IN ('paid', 'reconciliation_pending')
-       LIMIT 1`,
-      [rows[0].booking_id],
-    );
-    if (settledRemaining.length > 0) {
-      throw new ApiError(
-        409,
-        "Cannot upload previews after the remaining 70% balance has been paid",
-      );
-    }
+    await assertPreviewUploadAllowed(pool, rows[0]);
     req.job = rows[0];
     next();
   } catch (error) {
@@ -119,6 +120,16 @@ async function savePreview(job, file, image) {
     await fs.writeFile(target, file.buffer, { flag: "wx", mode: 0o600 });
 
     await client.query("BEGIN");
+    // Re-check under the bookings row lock to prevent TOCTOU races with concurrent payments/cancels.
+    const {
+      rows: [lockedBooking],
+    } = await client.query("SELECT status FROM bookings WHERE id = $1 FOR UPDATE", [
+      job.booking_id,
+    ]);
+    await assertPreviewUploadAllowed(client, {
+      ...job,
+      booking_status: lockedBooking?.status,
+    });
     await client.query("SELECT pg_advisory_xact_lock(hashtext('gradstudio.previews'))");
     const {
       rows: [sequence],
