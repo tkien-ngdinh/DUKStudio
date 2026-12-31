@@ -183,7 +183,7 @@ export default function StaffJobsPage() {
       }));
     } catch (err) {
       if (err?.status === 400 && err?.fields?.status) {
-        setStatusErrors((prev) => ({ ...prev, [jobId]: err.fields.status }));
+        setStatusErrors((prev) => ({ ...prev, [jobId]: translateApiError(err.fields.status) }));
       } else {
         setStatusBanners((prev) => ({
           ...prev,
@@ -262,7 +262,10 @@ export default function StaffJobsPage() {
       }));
     } catch (err) {
       if (err?.status === 413 || (err?.status === 400 && err?.fields?.file)) {
-        setFileErrors((prev) => ({ ...prev, [jobId]: err.fields?.file || UPLOAD_SIZE_ERROR }));
+        setFileErrors((prev) => ({
+          ...prev,
+          [jobId]: translateApiError(err.fields?.file, UPLOAD_SIZE_ERROR),
+        }));
       } else {
         setUploadBanners((prev) => ({
           ...prev,

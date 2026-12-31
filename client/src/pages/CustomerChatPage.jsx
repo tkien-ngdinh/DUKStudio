@@ -197,7 +197,9 @@ export default function CustomerChatPage() {
         setCatalog(data);
       })
       .catch((err) => {
-        setCatalogError(err?.message || "Không thể tải danh mục dịch vụ và tiện ích chụp.");
+        setCatalogError(
+          translateApiError(err?.message, "Không thể tải danh mục dịch vụ và tiện ích chụp."),
+        );
       })
       .finally(() => {
         setLoadingCatalog(false);
@@ -391,14 +393,16 @@ export default function CustomerChatPage() {
         }
         setFormErrors(mappedErrors);
         if (unmappedMessages.length > 0) {
-          setInquirySubmitError(unmappedMessages.join(" "));
+          setInquirySubmitError(unmappedMessages.map((m) => translateApiError(m)).join(" "));
         } else if (Object.keys(mappedErrors).length === 0) {
           setInquirySubmitError(
-            err?.message || "Không thể gửi yêu cầu đặt lịch. Vui lòng thử lại.",
+            translateApiError(err?.message, "Không thể gửi yêu cầu đặt lịch. Vui lòng thử lại."),
           );
         }
       } else {
-        setInquirySubmitError(err?.message || "Không thể gửi yêu cầu đặt lịch. Vui lòng thử lại.");
+        setInquirySubmitError(
+          translateApiError(err?.message, "Không thể gửi yêu cầu đặt lịch. Vui lòng thử lại."),
+        );
       }
     } finally {
       setSubmittingInquiry(false);
@@ -456,7 +460,7 @@ export default function CustomerChatPage() {
       if (err?.status === 400 && err.fields?.text) {
         setMsgError(err.fields.text);
       } else {
-        setMsgError(err?.message || "Không thể gửi tin nhắn. Vui lòng thử lại.");
+        setMsgError(translateApiError(err?.message, "Không thể gửi tin nhắn. Vui lòng thử lại."));
       }
     } finally {
       setSendingMsg(false);
@@ -566,7 +570,9 @@ export default function CustomerChatPage() {
               ),
             );
             setProposalActionError(
-              latestConversation.activeProposal?.status === "pending" ? err.message : "",
+              latestConversation.activeProposal?.status === "pending"
+                ? translateApiError(err.message)
+                : "",
             );
             return;
           }
@@ -574,7 +580,9 @@ export default function CustomerChatPage() {
           // Fall through to the original conflict message if the refresh also fails.
         }
       }
-      setProposalActionError(err?.message || "Không thể gửi phản hồi đề xuất. Vui lòng thử lại.");
+      setProposalActionError(
+        translateApiError(err?.message, "Không thể gửi phản hồi đề xuất. Vui lòng thử lại."),
+      );
     } finally {
       proposalDecisionLockRef.current = false;
       setSubmittingProposalDecision(false);

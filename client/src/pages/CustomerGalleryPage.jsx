@@ -203,7 +203,10 @@ export default function CustomerGalleryPage() {
       if (requestIdRef.current !== requestId) return;
       const fieldsErr = err?.fields?.photoIds || err?.fields?.notes;
       setSelectionError(
-        fieldsErr || err?.message || "Không thể lưu lựa chọn ảnh. Vui lòng thử lại.",
+        translateApiError(
+          fieldsErr || err?.message,
+          "Không thể lưu lựa chọn ảnh. Vui lòng thử lại.",
+        ),
       );
     } finally {
       if (requestIdRef.current === requestId) setSelectionSaving(false);
@@ -249,7 +252,14 @@ export default function CustomerGalleryPage() {
         if (requestIdRef.current !== requestId) return;
         if (latest?.booking) setBooking(latest.booking);
       }
-      setPaymentError(Object.values(error.fields ?? {}).join(" ") || error.message);
+      const fieldMessage = Object.values(error.fields ?? {})
+        .map((value) => translateApiError(value))
+        .filter(Boolean)
+        .join(" ");
+      setPaymentError(
+        fieldMessage ||
+          translateApiError(error.message, "Không thể khởi tạo thanh toán 70%. Vui lòng thử lại."),
+      );
       setPayingRemaining(false);
     }
   };
@@ -290,7 +300,9 @@ export default function CustomerGalleryPage() {
       );
     } catch (err) {
       if (requestIdRef.current === requestId) {
-        setReceiveError(err?.message || "Không thể xác nhận nhận ảnh. Vui lòng thử lại.");
+        setReceiveError(
+          translateApiError(err?.message, "Không thể xác nhận nhận ảnh. Vui lòng thử lại."),
+        );
       }
     } finally {
       if (requestIdRef.current === requestId) setReceiving(false);

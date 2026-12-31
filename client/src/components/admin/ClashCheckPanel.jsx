@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "../../api/client.js";
 import { ErrorState, LoadingState } from "../DataStates.jsx";
 import { formatDate } from "../../utils/format.js";
+import { translateApiError } from "../../utils/labels.js";
 import { getOnce } from "../../utils/requests.js";
 
 /**
@@ -105,7 +106,12 @@ export default function ClashCheckPanel({ conversationId, request, catalog, onPr
       setSchedule({ phase: "ready", date, data: data || {}, message: "" });
     } catch (err) {
       if (!mounted.current || current !== scheduleRequest.current) return;
-      setSchedule({ phase: "error", date, data: null, message: err?.message || "" });
+      setSchedule({
+        phase: "error",
+        date,
+        data: null,
+        message: translateApiError(err?.message, ""),
+      });
     }
   }, []);
 
@@ -208,7 +214,9 @@ export default function ClashCheckPanel({ conversationId, request, catalog, onPr
         if (other.length > 0) setCheckError(other.join(" "));
         focusFirst(own, "clash", CHECK_FIELDS);
       } else {
-        setCheckError(err?.message || "Không kiểm tra được lịch. Vui lòng thử lại.");
+        setCheckError(
+          translateApiError(err?.message, "Không kiểm tra được lịch. Vui lòng thử lại."),
+        );
       }
     } finally {
       if (mounted.current) setChecking(false);
@@ -272,7 +280,9 @@ export default function ClashCheckPanel({ conversationId, request, catalog, onPr
         if (other.length > 0) setProposalError(other.join(" "));
         focusFirst(own, "proposal", PROPOSAL_FIELDS);
       } else {
-        setProposalError(err?.message || "Không gửi được đề xuất. Vui lòng thử lại.");
+        setProposalError(
+          translateApiError(err?.message, "Không gửi được đề xuất. Vui lòng thử lại."),
+        );
       }
     } finally {
       if (mounted.current) setProposing(false);

@@ -213,7 +213,7 @@ select.form-input:disabled,
 
 .form-input[aria-invalid="true"] {
   border-color: var(--danger-ink);
-  background: var(--danger-bg);
+  background-color: var(--danger-bg);
 }
 
 .field-error {

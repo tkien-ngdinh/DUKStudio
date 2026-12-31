@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { apiFetch } from "../../api/client.js";
 import { formatDate } from "../../utils/format.js";
+import { translateApiError } from "../../utils/labels.js";
 
 /**
  * G10 admin actions on one booking (05-bookings.md):
@@ -105,7 +106,7 @@ function RescheduleForm({ booking, onUpdated }) {
         if (firstField) refs[firstField].current?.focus();
       } else {
         // 409: the clash explanation from the API, shown as sent; the booking is unchanged
-        setBanner(err?.message || "Không đổi được lịch. Vui lòng thử lại.");
+        setBanner(translateApiError(err?.message, "Không đổi được lịch. Vui lòng thử lại."));
       }
     } finally {
       inFlight.current = false;
@@ -222,7 +223,7 @@ function CancelForm({ booking, onUpdated }) {
         setError(own.cancelReason || "");
         if (other.length) setBanner(other.join(" "));
       } else {
-        setBanner(err?.message || "Không hủy được booking. Vui lòng thử lại.");
+        setBanner(translateApiError(err?.message, "Không hủy được booking. Vui lòng thử lại."));
       }
       // The confirm step is gone: keep keyboard focus in the form, on the kept reason
       setTimeout(() => reasonInput.current?.focus(), 0);
@@ -340,7 +341,9 @@ function FinalLinkForm({ booking, onUpdated }) {
         urlInput.current?.focus();
       } else {
         // 409: the API says why the link cannot be added yet
-        setBanner(err?.message || "Không gắn được link ảnh cuối. Vui lòng thử lại.");
+        setBanner(
+          translateApiError(err?.message, "Không gắn được link ảnh cuối. Vui lòng thử lại."),
+        );
       }
     } finally {
       inFlight.current = false;

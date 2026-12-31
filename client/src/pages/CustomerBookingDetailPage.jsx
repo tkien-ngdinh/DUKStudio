@@ -108,11 +108,13 @@ export default function CustomerBookingDetailPage() {
       if (requestId.current === pendingId) goToSandbox(payment?.redirectUrl);
     } catch (error) {
       if (requestId.current !== pendingId) return;
+      const fieldMessage = Object.values(error.fields ?? {})
+        .map((value) => translateApiError(value))
+        .filter(Boolean)
+        .join(" ");
       setDepositError(
-        translateApiError(
-          Object.values(error.fields ?? {}).join(" ") || error.message,
-          "Không thể khởi tạo thanh toán cọc. Vui lòng thử lại.",
-        ),
+        fieldMessage ||
+          translateApiError(error.message, "Không thể khởi tạo thanh toán cọc. Vui lòng thử lại."),
       );
       setDepositSubmitting(false);
       if (error.status === 409 || activeDeposit) await loadBooking({ keepPaymentError: true });

@@ -128,7 +128,10 @@ export default function AdminConversationDetailPage() {
       setRefresh({ phase: "idle", message: "" });
     } catch (err) {
       if (current !== requestId.current) return;
-      setRefresh({ phase: "error", message: err?.message || "Không thể tải hội thoại." });
+      setRefresh({
+        phase: "error",
+        message: translateApiError(err?.message, "Không thể tải hội thoại."),
+      });
     }
   }, [id]);
 
@@ -189,7 +192,7 @@ export default function AdminConversationDetailPage() {
         setReplyError(err.fields.text);
         replyInput.current?.focus();
       } else {
-        setFormError(err?.message || "Không gửi được tin nhắn. Vui lòng thử lại.");
+        setFormError(translateApiError(err?.message, "Không gửi được tin nhắn. Vui lòng thử lại."));
       }
     } finally {
       if (mounted.current) setSending(false);

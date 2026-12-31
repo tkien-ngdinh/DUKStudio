@@ -123,12 +123,18 @@ export default function PaymentResultPage() {
       })
       .catch((error) => {
         if (controller.signal.aborted) return;
+        const translatedFields = Object.values(error.fields ?? {})
+          .map((value) => translateApiError(value))
+          .filter(Boolean)
+          .join(" ");
         setState({
           phase: "error",
-          message: translateApiError(
-            Object.values(error.fields ?? {}).join(" ") || error.message,
-            "Không thể xác minh kết quả thanh toán. Vui lòng thử lại.",
-          ),
+          message:
+            translatedFields ||
+            translateApiError(
+              error.message,
+              "Không thể xác minh kết quả thanh toán. Vui lòng thử lại.",
+            ),
           retryable: !error.status || error.status >= 500,
         });
       });
