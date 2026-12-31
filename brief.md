@@ -2846,3 +2846,30 @@ Complete the safe frontend/copy/CSS polish items from the two-PR split plan on a
 
 Related AI-log entry: `A11-pa6-pr1-fe-polish`.
 Commit evidence: baseline brief commit followed by focused FE/copy/CSS, `client/dist/`, and `AI-LOG.md` commits on `kien/pa6-pr1-fe-polish`.
+
+### B12-pa6-pr2-groupb-jobs — Guard staff job updates and preview uploads (Group B: `E1`, `#9`, `E2`; PR 2 of 2)
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-31 ICT.
+Tool: Antigravity.
+Model: not recorded.
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| STT 8 — PR 2 | PA#6 tracker row 10 split plan (team polish backlog, Group B) | Backend + Staff UI guards for `E1` (block preview uploads on make-up jobs), `#9` (block reverting job status or uploading previews after 70% remaining balance is paid), and `E2` (block job status changes or preview uploads after booking reaches `Hoàn thành` or `Đã hủy`, while keeping completed jobs visible read-only) |
+
+#### Prompt
+
+Implement the Group B (`E1`, `#9`, `E2`) backend and Staff UI guards as a second PR stacked cleanly on PR 1 (`kien/pa6-pr1-fe-polish`) to avoid merge conflicts. Document the `409 Conflict` contract clarifications in `docs/api/08-jobs.md` first, write new red-to-green server tests without editing or weakening any of the 208 existing tests, keep `GET /api/staff/jobs` payload shape unchanged for backward compatibility, rebuild `client/dist/`, pass all gates and the live F1–F11 demo walkthrough before opening the PR, and record paired `brief.md` / `AI-LOG.md` entries.
+
+#### Execution decisions
+
+- Stacked `kien/pa6-pr2-groupb-jobs` on top of `kien/pa6-pr1-fe-polish` because both PRs touch `StaffJobsPage.jsx`, `labels.js`, `client/dist/`, `brief.md`, and `AI-LOG.md`.
+- Kept `GET /api/staff/jobs` response fields unchanged (`staff-jobs.test.js` asserts `deepEqual` on job rows) and kept `Hoàn thành` jobs visible read-only; server `PATCH` and upload endpoints enforce `409 Conflict` authoritatively.
+- Used the existing `payments_one_paid_per_kind` partial unique index (no `schema.sql` change) and rejected invalid uploads in `loadJob` before `multer` buffers or writes to disk.
+- Added new test file `server/test/staff-job-guards.test.js` only; zero edits to existing test files.
+
+Related AI-log entry: `A12-pa6-pr2-groupb-jobs`.
+Commit evidence: baseline brief commit, `docs(api)` commit, red test commit, implementation commit, `client/dist/` rebuild, and `AI-LOG.md` commit on `kien/pa6-pr2-groupb-jobs`.
