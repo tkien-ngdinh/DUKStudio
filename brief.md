@@ -2928,3 +2928,41 @@ Re-audit PR #71 alongside PR #70 as an examiner observing a live demo, harden an
 
 Related AI-log entry: `A12b-pa6-pr2-examiner`.
 Commit evidence: `5bdf9ca` (CI run `52941176839` green, `212/212` tests) plus the follow-up defensive-guard and `brief.md`/`AI-LOG.md` commits on `kien/pa6-pr2-groupb-jobs` (PR #71 → `main`).
+
+
+### B13-pa6-stt10-video — Record, iterate, and publish the PA#6 main-flow backup video (`STT 10`)
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2026-12-31 ICT.
+Tool: Antigravity.
+Model: Gemini Helium (High).
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| `PA#6 STT 10` | Team `PA#6` tracking sheet, row 12 | Record and edit the backup main-flow video `24120195-24120243-24120247_main-flow.mp4` (`<= 4:00`) on the frozen post-`STT 8` commit (`7d3160d`), covering F1–F11 through the real backend |
+
+#### Prompt
+
+Read the project links, repository documentation, and the team's `PA#6` tracking sheet to locate Kiên's Task 10 (`STT 10`) deliverable. Propose a completion plan matching the 9-step main flow in the `PA#6` sheet before starting, then execute headless recording on the frozen demo commit (`7d3160d`) using the real Express backend, real VNPay sandbox (credentials loaded silently from local environment outside version control), and local Mailpit (`:1025` / `:8025`), without modifying repository source code or `origin/main` demo state.
+
+Follow-up refinements during review:
+1. Delete the first take and re-record with a clearly visible animated mouse cursor and slower, easier-to-follow pacing.
+2. Delete the second take and re-record with visibly opening dropdown menus (mirroring real `<option>` lists because headless Chromium omits native OS `<select>` popups), real mouse-click navigation between in-app pages, and a synchronized live caption pill explaining each action as it happens.
+3. Delete the third take and re-record with smooth `60 fps` `requestAnimationFrame` scrolling, short faded transition cards explaining every non-click switch (browser-profile / role changes, terminal dispatch, Mailpit inbox), real cursor-driven dropdown hover highlighting (no option highlighted blue before the cursor enters it), and plain-English captions free of internal rule codes.
+4. After approving the fourth take (`3:57.7`), upload the final MP4 to Google Drive with *Anyone with the link — Viewer* access, record `brief.md` and `AI-LOG.md` entries in a new branch (`kien/pa6-stt10-video-log`), and open a pull request including the Drive video link.
+
+#### Constraints and scope decisions
+
+- Recorded from a detached clean worktree at frozen `origin/main` SHA `7d3160d17952ad97aca74875ca364b96d80ca033` (Merge PR #71, CI run `52963511293` green, `212/212` tests).
+- Used an isolated disposable PostgreSQL 16 database seeded cleanly with zero initial bookings (so `GS-1024` is created live on screen), separate Playwright browser contexts per role on `http://localhost:4173` matching `VNP_RETURN_URL`, and `APP_NOW=2026-10-23T14:00` alongside real wall-clock payment deadlines (`paymentClock`).
+- Zero edits to `client/`, `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, or CI configuration. All temporary worktrees, runtime `.env`, disposable DB cluster, Mailpit binary, sample JPEGs, and raw clips were deleted after final export.
+- Deliverable kept outside Git; uploaded MP4 link: https://drive.google.com/file/d/15O25XLR4wEk4Z571XmNktWdvAJIXtXYo/view?usp=drivesdk
+
+#### Context caveat
+
+- Three Classroom/procedure PDFs linked from earlier notes returned HTTP `404` on the connected Drive account; Task 10 requirements were cross-verified against the live `PA#6` tracking sheet (rows 1–42, including the 5-stage demo procedure and 9-step main-flow table), the polish backlog document, the `63e2e48` QA report document, local PA#6 notes, and `origin/main` (`7d3160d`).
+
+Related AI-log entry: `A13-pa6-stt10-video`.
+Commit evidence: docs-only branch `kien/pa6-stt10-video-log` branched from `origin/main` (`7d3160d`).
