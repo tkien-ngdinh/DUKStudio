@@ -2966,3 +2966,38 @@ Follow-up refinements during review:
 
 Related AI-log entry: `A13-pa6-stt10-video`.
 Commit evidence: docs-only branch `kien/pa6-stt10-video-log` branched from `origin/main` (`7d3160d`).
+
+
+### B13b-pa6-stt10-video-review — Re-record v5 main-flow video addressing PR #72 review
+
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+Date: 2027-01-01 ICT.
+Tool: Antigravity.
+Model: not recorded.
+
+#### Work identifiers
+
+| Code | Source | Meaning |
+| --- | --- | --- |
+| `PA#6 STT 10` | Team `PA#6` tracking sheet, row 12 | Backup main-flow video `24120195-24120243-24120247_main-flow.mp4` (`<= 4:00`) recorded on frozen commit `7d3160d` |
+| PR #72 review | https://github.com/tkien-ngdinh/DUKStudio/pull/72#issuecomment-8274532972 | Review feedback from Dương Thị Bích Diệp (`bicdiep`) on the v4 video |
+
+#### Prompt
+
+Address every review note from Diệp on PR #72 by re-recording and re-assembling `24120195-24120243-24120247_main-flow.mp4` on the frozen `7d3160d` build, keeping total duration within 4 minutes, then follow the same publishing workflow: replace the existing Google Drive video in place (preserving public viewer access), append paired `brief.md` and `AI-LOG.md` entries on `kien/pa6-stt10-video-log`, update PR #72, reply to the review comment, and update the `PA#6` tracking sheet notes.
+
+#### Execution requirements and review items
+
+1. Remove lag and blank white, solid-blue, and gray startup flash frames: merge the visitor catalog and customer sign-in into one continuous browser context (eliminating the duplicate `/` → `/login` navigation), log explicit start/reload paint markers, and run pixel-level flash scanning to drop unpainted startup, solid-white, solid-blue, auth-loader, and Mailpit `Loading messages` frames.
+2. Relax transition pacing: extend all `SWITCH ACCOUNT` and inbox transition cards to roughly `1.9s–2.0s` with fade-in/out, and hold longer after the 70% payment locked-gallery screen and after reloading the final photo delivery link.
+3. Align captions with visible content: scroll directly to `#anh-mau` (sample photos) and `#danh-gia` (customer reviews) on `/`, scroll the customer chat message list to the bottom after reload so Linh's saved message is visible, and scroll `#booking-price-title` (`Chi phí`) into view on `/admin/bookings/GS-1024` when quoting `1.800.000đ` / `540.000đ` / `1.260.000đ`.
+4. Demonstrate a real Superadmin settings change (F11) with reload persistence so the outro matches all demonstrated features (`24` → `12` hours on `#settings-reminder-hours`, saved and reloaded).
+
+#### Constraints
+
+- Frozen demo build remains `7d3160d17952ad97aca74875ca364b96d80ca033` (Merge PR #71, CI run `52963511293` green, `212/212` tests). Zero edits to `client/`, `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, or CI.
+- `B13-pa6-stt10-video` and `A13-pa6-stt10-video` remain verbatim; append only `B13b` and `A13b`.
+- Same Google Drive deliverable link updated in place: https://drive.google.com/file/d/15O25XLR4wEk4Z571XmNktWdvAJIXtXYo/view?usp=drivesdk
+
+Related AI-log entry: `A13b-pa6-stt10-video-review`.
+Commit evidence: docs-only follow-up commits on `kien/pa6-stt10-video-log` (PR #72 → `main`).
