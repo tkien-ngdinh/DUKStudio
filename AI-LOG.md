@@ -4947,7 +4947,7 @@ Evidence: `brief.md` (`B13-pa6-stt10-video`), this entry (`A13-pa6-stt10-video`)
 ### A13b-pa6-stt10-video-review - 2027-01-01 - Re-record v5 main-flow video and update PR #72 after Diệp's review
 
 Tool: Antigravity.
-Model: not recorded.
+Model: Gemini Helium (High).
 Contributor: Nguyễn Đình Trung Kiên (24120195).
 
 Asked for: Resolve all four groups of review notes from Dương Thị Bích Diệp (`bicdiep`) on PR #72 (`#issuecomment-8274532972`) by re-recording a smoother, flash-free **v5** MP4 on frozen commit `7d3160d` (`<= 4:00`), updating the existing Google Drive video in place while keeping public Viewer access, appending paired `brief.md` and `AI-LOG.md` entries, committing and pushing to `kien/pa6-stt10-video-log`, updating PR #72, replying to Diệp, and updating `PA#6` sheet row 12 notes. Related brief: `B13b-pa6-stt10-video-review`.
