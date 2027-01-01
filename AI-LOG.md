@@ -4942,3 +4942,47 @@ Checks:
 - **Unresolved / context caveats:** Three Classroom/procedure PDFs returned HTTP `404` on the connected Drive account; requirements were verified from the live `PA#6` sheet and local/repo docs. Incognito browser test of the Drive share link and cross-review/merge of this docs-only PR remain for team confirmation.
 
 Evidence: `brief.md` (`B13-pa6-stt10-video`), this entry (`A13-pa6-stt10-video`), Google Drive video https://drive.google.com/file/d/15O25XLR4wEk4Z571XmNktWdvAJIXtXYo/view?usp=drivesdk, frozen code SHA `7d3160d` (CI `52963511293`), and the docs-only PR on `kien/pa6-stt10-video-log` → `main`.
+
+
+### A13b-pa6-stt10-video-review - 2027-01-01 - Re-record v5 main-flow video and update PR #72 after Diệp's review
+
+Tool: Antigravity.
+Model: not recorded.
+Contributor: Nguyễn Đình Trung Kiên (24120195).
+
+Asked for: Resolve all four groups of review notes from Dương Thị Bích Diệp (`bicdiep`) on PR #72 (`#issuecomment-8274532972`) by re-recording a smoother, flash-free **v5** MP4 on frozen commit `7d3160d` (`<= 4:00`), updating the existing Google Drive video in place while keeping public Viewer access, appending paired `brief.md` and `AI-LOG.md` entries, committing and pushing to `kien/pa6-stt10-video-log`, updating PR #72, replying to Diệp, and updating `PA#6` sheet row 12 notes. Related brief: `B13b-pa6-stt10-video-review`.
+
+Kept: Zero modifications to `client/`, `server/`, `docs/api/`, `server/test/`, `AGENTS.md`, `HARNESS.md`, `package.json`, `.github/`, `.githooks/`, `tools/`, or any earlier `PA#2`–`PA#6` brief/log entries (`B13` and `A13` remain verbatim). Frozen demo build remains `7d3160d17952ad97aca74875ca364b96d80ca033` (PR #71 merged, CI run `52963511293` green, `212/212` tests). No secrets, `.env`, or raw recordings were committed.
+
+Changed:
+
+- Recorded and assembled **v5** (`234.10s` / `3:54.1`, `15.12 MB`, `1280×720`, `30 fps`, `H.264 High`, `yuv420p`, `+faststart`) against a clean detached worktree at `7d3160d`, a disposable freshly seeded PostgreSQL 16 database, Express `:3001`, built Vite preview `http://localhost:4173`, real VNPay sandbox (`sandbox.vnpaytest.vn` via public NCB test card, no CAPTCHA encountered), and portable Mailpit `v1.35.1` (`:1025` / `:8025`) with `APP_NOW=2026-10-23T14:00`:
+  - **Eliminated duplicate login (`00:14–00:16` in v4):** Merged the visitor catalog walkthrough and customer Linh sign-in into a single continuous browser context (`s01_f1_f3_catalog_login_chat`) so clicking `Đăng nhập` proceeds straight into the login form without jumping back to `/`.
+  - **Removed blank white, solid-blue, gray-startup, auth-loader, and Mailpit-loading flashes:** Added font/two-`rAF` paint-settled start markers, explicit reload/auth-overlay cut spans (`Xác thực phiên đăng nhập` and Mailpit `Loading messages`), and a `10 fps` NumPy/Pillow pixel flash scanner removing `165` bad samples (`white`, `blue`, `gray`) across all UI clips.
+  - **Improved pacing:** Extended all 11 transition cards (`t01`–`t11`) to `1.93s–2.00s` with `0.22s` fade-in/out; increased hold durations after the 70% payment locked-gallery screen (`2.6s` raw) and after reloading the saved final link (`2.3s` raw); and tuned UI playback multipliers to `1.05x–2.00x` (down from up to `2.60x` in v4).
+  - **Matched captions to visible screen:** Scrolled directly to `#anh-mau` (`Ảnh mẫu & Concept thực hiện`) and `#danh-gia` (`Cảm nhận từ khách hàng`) on `/`; scrolled `ol.chat-messages` and the viewport to the bottom after reload so Linh's newly sent follow-up message appears above the caption pill; and scrolled `#booking-price-title` (`Chi phí`) into view on `/admin/bookings/GS-1024` showing `1.800.000đ`, `540.000đ`, and `1.260.000đ`.
+  - **Completed real F11 edit in Superadmin (`/superadmin/settings`):** Updated `#settings-reminder-hours` from `24` to `12`, clicked `Lưu cài đặt`, reloaded the page, and scrolled to confirm `12 giờ` persisted in PostgreSQL.
+- Updated Google Drive file `15O25XLR4wEk4Z571XmNktWdvAJIXtXYo` in place (preserving the exact public URL and `anyoneWithLink` / `reader` permission): https://drive.google.com/file/d/15O25XLR4wEk4Z571XmNktWdvAJIXtXYo/view?usp=drivesdk
+- Appended `B13b-pa6-stt10-video-review` and `A13b-pa6-stt10-video-review` in separate commits on `kien/pa6-stt10-video-log`, updated PR #72 description, replied to Diệp's review comment (`8274532972`), and updated `PA#6!H12` notes (keeping `PA#6!E12` at `Đang feedback` until merge).
+
+Rejected / issues caught and fixed during v5:
+
+- Initial v5 encoding pass used brisker speed multipliers (`210.43s` / `3:30.4`); because removing flashes opened nearly 30 seconds of headroom under the `4:00` cap, re-encoded with calmer multipliers (`1.05x–2.00x` and `1.93s–2.00s` cards) to reach `234.10s` (`3:54.1`) without re-recording.
+- Three local `psql` verification attempts guessed camel/wrong column names (`payment_status`, `jobs`, `preview_photos`, `channel`) before inspecting `\dt` and querying the canonical schema (`bookings.code`, `staff_jobs`, `previews`, `selected_photos`, `reminders`, `studio_settings`).
+
+Checks:
+
+- **`ffprobe` on final v5 MP4:** `codec_name=h264`, `profile=High`, `pix_fmt=yuv420p`, `width=1280`, `height=720`, `r_frame_rate=30/1`, `duration=234.10` (`3:54.1 <= 4:00`), `size=15.12 MB`.
+- **Automated flash audit on final v5 MP4 (`5 fps` scan):** `0` bad frames detected (`white`, `blue`, or `gray`).
+- **Playwright runtime monitors:** `0` page errors, `0` unexpected HTTP `>= 400` responses; only `5` external VNPay sandbox `Permissions policy violation: unload is not allowed in this document.` console notices appeared.
+- **Database truth verified directly in disposable PostgreSQL 16:**
+  - `bookings`: `GS-1024` (`id=1`), `Hoàn thành`, `1800000` / `540000` / `1260000`, `final_link` saved, `completed_at` set.
+  - `payments`: `deposit` (`failed`, `540000`, `vnpay`), `deposit` (`paid`, `540000`, `bank_transfer`), `remaining` (`paid`, `1260000`, `vnpay`).
+  - `staff_jobs`: `job-GS-1024-makeup` (`u-mai`, `Hoàn thành`), `job-GS-1024-photographer` (`u-tuan`, `Hoàn thành`).
+  - `previews`: `3` rows; `selected_photos`: `3` rows; `reminders`: `1` row (`sent_at` set).
+  - `studio_settings`: `opens_at=08:00:00`, `closes_at=19:00:00`, `reminder_hours_before=12`.
+- **Visual QA:** Extracted and inspected frames directly from the encoded v5 MP4 covering `#anh-mau`, `#danh-gia`, Linh's reloaded chat at bottom, transition card `t01_to_admin`, `GS-1024` `Chi phí` card, Mailpit `Nhắc lịch chụp GS-1024`, `Đã gửi` badge, locked gallery after 70% payment, reloaded `final_link`, and reloaded Superadmin `12 giờ` setting.
+- **Not re-run in this docs-only PR:** Local `npm test` / `contract-check.mjs` were not rerun since zero application, test, or contract code changed; `origin/main` CI run `52963511293` on `7d3160d` provides the authoritative `212/212` pass record.
+- **Unresolved / context caveats:** Incognito browser check of the updated Drive video, team re-review of PR #72, and merge authorization remain pending. The three Classroom/procedure PDFs previously noted as HTTP `404` remain outside the accessible Drive scope.
+
+Evidence: `brief.md` (`B13b-pa6-stt10-video-review`), this entry (`A13b-pa6-stt10-video-review`), Google Drive video https://drive.google.com/file/d/15O25XLR4wEk4Z571XmNktWdvAJIXtXYo/view?usp=drivesdk, PR #72 review comment `8274532972`, frozen code SHA `7d3160d` (CI `52963511293`), and follow-up commits on `kien/pa6-stt10-video-log` → `main`.
