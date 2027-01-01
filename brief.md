@@ -2973,7 +2973,7 @@ Commit evidence: docs-only branch `kien/pa6-stt10-video-log` branched from `orig
 Contributor: Nguyễn Đình Trung Kiên (24120195).
 Date: 2027-01-01 ICT.
 Tool: Antigravity.
-Model: not recorded.
+Model: Gemini Helium (High).
 
 #### Work identifiers
 
